@@ -1,38 +1,61 @@
-# Umber Gable
+# Manaburn
 
-Misty Step’s living design system: archival paper, editorial slate, self-hosted type, and an interactive halftone field. No framework, runtime dependencies, bundling step, or external requests.
+Misty Step’s shared house design system (`@misty-step/manaburn`) for **Scry**, **Spellbook**, **MistyStep**, **Overmind**, and **Cantrip**: archival paper, editorial slate, self-hosted type, tactile springs and an interactive halftone field. Manaburn succeeds Umber Gable. No framework, runtime dependencies, bundling step or external requests.
+
+## Upstream-first package contract
+
+`@misty-step/manaburn` is the upstream source of truth for shared Misty Step visual, motion, field, and component craft. **Any shared visual, motion, or component refinement must land directly in `misty-step/manaburn` first** and be consumed downstream by Scry, Spellbook, MistyStep, Overmind, and Cantrip rather than patched ad hoc inside consuming apps. Product-specific variation stays in CSS custom property overrides (`--mb-*`) and package control presets.
 
 ## Use it
 
-Install with `npm install github:misty-step/umber-gable` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself.
+Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The package ships `src/` only; the playground stays out of your runtime.
 
-Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer`, or `type="module"`. Apply `.ug` to the root or to a wrapper for the primitive surface and typography:
+Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer` or `type="module"`. Apply `.mb` to the root or to a wrapper for the primitive surface and typography:
 
 ```html
-<html lang="en" class="ug">
+<html lang="en" class="mb">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <script src="/assets/umber-gable/theme-init.js"></script>
-  <link rel="stylesheet" href="/assets/umber-gable/umber-gable.css">
-  <link rel="stylesheet" href="/assets/umber-gable/primitives.css">
+  <script src="/assets/manaburn/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/manaburn/manaburn.css">
+  <link rel="stylesheet" href="/assets/manaburn/primitives.css">
 </head>
 ```
 
-CSS alone follows the OS. In your external module, use `createTheme()` from `@misty-step/umber-gable/theme.mjs` to wire appearance controls to `theme.set('system' | 'light' | 'dark')`. Read `theme.preference` (the choice) or `theme.resolved` (the actual palette); `theme.subscribe(({ preference, resolved }) => …)` returns an unsubscribe function. Use one controller per document and call `destroy()` on teardown. The explicit choice is stored per origin; System removes it.
+CSS alone follows the OS. In your external module, use `createTheme()` from `@misty-step/manaburn/theme.mjs` to wire one appearance control to `theme.set('system' | 'light' | 'dark')`. Read `theme.preference` (the choice) or `theme.resolved` (the actual palette); `theme.subscribe(({ preference, resolved }) => …)` returns an unsubscribe function. Use one controller per document and call `destroy()` on teardown. The explicit choice is stored per origin under `manaburn.theme`; System removes it.
 
-- **Tokens:** `@misty-step/umber-gable/tokens.json` and the corresponding `--ug-*` CSS properties. The palettes use standard CSS `color-scheme` and `light-dark()`.
-- **Primitives:** `ug-chrome`, `ug-segment`, `ug-card`, `ug-card-divide`, `ug-pill`, `ug-pill-secondary`, `ug-icon`, `ug-meta`, `ug-popover` and native `dialog.ug-dialog`. See [the specimen markup](showcase/index.html) for accessible composition. Wire the dialog with `showModal()` / `close()`.
-- **Field:** `mountField(box, canvas, theme.resolved, () => hero)` from `field.mjs`. Give the decorative canvas a fixed, viewport-sized `.ug-field` wrapper marked `aria-hidden="true"`. Wire viewport coordinates to `pointer` and `poke`, call `leave` on pointer exit, and `measureCalm()` after the hero moves or its fonts load. Call `setTheme(resolved)` to change immediately or `setTheme(resolved, [x, y])` for the dithered seam. The renderer follows reduced motion itself, pauses when hidden, and has a static CSS fallback without WebGL2. Call `destroy()` when removing it.
-- **Springs:** `spring(k, c, initial)` returns a state with position `x`, velocity `v` and target `t`. Change `t` and use `runSprings(dt => stepSpring(state, dt))` on the shared frame loop. `stepSpring` returns true at rest, and `snapSpring(state, target)` sets the target without animation.
-- **Mark:** use `mark.svg` and `mark-dark.svg` as supplied. The source geometry and fills are preserved; the specimen selects the matching variant.
+- **Tokens:** `@misty-step/manaburn/tokens.json` and the matching `--mb-*` CSS properties, including per-role size and tracking (`--mb-display-scale`, `--mb-body-scale`, `--mb-meta-scale`, `--mb-body-tracking`, `--mb-meta-tracking`), `--mb-measure`, `--mb-pad`, `--mb-row`, `--mb-stroke` (which `--mb-hairline` uses) and `--mb-shadow`. The palettes use standard CSS `color-scheme` and `light-dark()`. Use `--mb-accent` for marks, rules, focus and display type, and `--mb-accent-text` for small accent text (4.5:1).
+- **Vary your product’s look without forking:** override roles after `manaburn.css`, for the whole document or a wrapper. The [playground](#see-and-verify) exports exactly this block:
+
+  ```css
+  :root {
+    --mb-accent: light-dark(#4A6A26, #9CBF6A);
+    --mb-accent-secondary: light-dark(#4A6A26, #9CBF6A);
+    --mb-accent-text: light-dark(#4A6A26, #9CBF6A);
+    --mb-display: 'IBM Plex Sans', sans-serif;
+    --mb-display-scale: 1.2;
+    --mb-measure: 60ch;
+    --mb-card-radius: 6px;
+    --mb-pill-radius: 4px;
+    --mb-press-scale: 0.93;
+  }
+  ```
+
+- **Primitives:** `mb-chrome`, `mb-segment`, `mb-tabs`, `mb-card`, `mb-card-divide`, `mb-lift`, `mb-pill`, `mb-pill-secondary`, `mb-pill-ghost`, `mb-pill-accent`, `mb-icon`, `mb-badge`, `mb-notice`, `mb-empty`, `mb-pulse`, `mb-progress`, `mb-kbd`, `mb-skeleton`, `mb-input`, `mb-select`, `mb-switch`, `mb-meta`, `mb-display`, `mb-title`, `mb-popover`, `mb-options` and native `dialog.mb-dialog` (wire it with `showModal()` / `close()`). Pills and segments press with a scale (`--mb-press-scale`) and a tint, rely on plain action labels without decorative arrows, and scale cleanly from sharp (`0px`) through pill (`9999px`). See [the playground markup](kit/index.html) and [isolated consumer proofs](examples/folio.html) for accessible composition.
+- **Design controls & consumer runtime (`design.mjs`):** `ACCENTS` (12 WCAG-verified editorial accent pairs), `IDENTITIES` (`folio` on `currents` and `instrument` on `caustics`), `SCHEMA`, `DEFAULTS`, `normalize`, `css`, `exportJSON`, `exportConsumerCode`, and `mountSurface({ design, theme, fieldBox, canvas, calmBox })` apply any tuned design via constructed stylesheets and drive both the WebGL2 living field and CSS-texture pointer lens/ripples without copying playground code.
+- **Field (`field.mjs`):** `mountField(box, canvas, theme.resolved, () => calmElement)` ships three genuinely distinct ordered-dither living behaviors (`FIELD_FORMS`): `organic` (original Studio metaballs + lens swell + circular ripples), `currents` (curl-noise streamlines + velocity-driven wake swirl + spinning vortex eddies), and `caustics` (Voronoi optical ridges + refractive convergence + shock-front fission). Defaults apply less-is-more restraint (`dot: 0.7`, `speed: 0.6`, `count: 5`, `intensity: 0.8` with subtle resting energy that ramps up smoothly on pointer interaction, pokes, or dial adjustment). Palette and behavior are independent: `setTheme(resolved, [x, y]?)` and `setForm(behavior, [x, y]?)` sweep a dithered seam that can be interrupted mid-wave. `tune({ cell, dot, count, speed, balance, calm, lens, lensReach, ripple, rippleReach })` adjusts from `FIELD_DEFAULTS`. The renderer follows reduced motion on a static composed frame per behavior, pauses when hidden or frozen (`speed: 0`), and falls back cleanly without WebGL2.
+- **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
+- **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides 24+ crisp 16 px familiar stroke icons for routine controls.
 
 ## See and verify
 
-- `npm run preview` serves the specimen at `/showcase/` on port 4173 with a strict CSP. The same assets work on any static host that serves `.mjs` as JavaScript.
+- `npm run preview` builds `dist/` and serves it on port 4173 with the strict CSP from `dist/_headers`. The site root is the playground at `/#kit`. It opens on Misty Step Studio at the live proportions. Tune one design and carry it through Advisory, Spellbook search and its field guide, the Overmind inbox, a run with evidence, the ledger, settings and every component. Compare with the starting point, reset a setting, a group or everything, copy a link that reopens the view and design (first-preview links still open), and export CSS or JSON.
+- `npm run build` regenerates `dist/`, the deployable static site (kit at the root, the package under `/src/`, `_headers` with the CSP and JavaScript type for `.mjs`). `npx wrangler deploy` from the repository root serves it through Workers static assets with the bespoke 404 (`wrangler.jsonc`). A test fails if `dist/` is stale.
 - `npm test` runs the dependency-free Node test suite.
-- [DESIGN.md](DESIGN.md) records the source revision, design rules, and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
+- `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
+- [DESIGN.md](DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
 
 ### Native interaction feedback
 
-Load `feedback.css` after the theme and before product styles. Add `mb-feedback` to a container to enable press and tint transitions and native dialog, popover and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with the Umber Gable and Manaburn timing tokens.
+Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` and before product styles. Add `mb-feedback` to a container to enable press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.

@@ -6,6 +6,17 @@ export function spring(k, c, x = 0) {
   return { k, c, x, v: 0, t: x }
 }
 
+/** Create a spring from stiffness `k` and damping ratio `zeta` (1 = critical). */
+export function springFromRatio(k, zeta, x = 0) {
+  return spring(k, 2 * Math.sqrt(Math.max(1, k)) * Math.max(0.05, zeta), x)
+}
+
+/** Retune `s` in place without losing position or velocity. */
+export function tuneSpring(s, k, zeta) {
+  s.k = Math.max(1, k)
+  s.c = 2 * Math.sqrt(s.k) * Math.max(0.05, zeta)
+}
+
 /** Advance `s` by `dt` seconds; true once it has settled on its target. */
 export function stepSpring(s, dt) {
   const h = 1 / 240
@@ -40,5 +51,14 @@ export function runSprings(task) {
   if (!raf) {
     last = performance.now()
     raf = requestAnimationFrame(tick)
+  }
+}
+
+/** Stop a running spring task immediately (e.g. on teardown). */
+export function cancelSpringTask(task) {
+  tasks.delete(task)
+  if (!tasks.size && raf) {
+    if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf)
+    raf = 0
   }
 }
