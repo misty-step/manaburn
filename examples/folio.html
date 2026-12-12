@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="mb proof-folio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../src/theme-init.js"></script>
+  <title>Folio — Package-only Manaburn proof</title>
+  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="proof.css">
+  <script type="module" src="folio.mjs"></script>
+</head>
+<body>
+  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
+  <div class="proof-shell">
+    <header class="proof-hdr">
+      <a class="proof-brand" href="folio.html" id="brand-slot"><span>Folio</span></a>
+      <div class="proof-actions">
+        <a class="mb-pill mb-pill-secondary" href="instrument.html">Compare Instrument</a>
+        <a class="mb-pill mb-pill-ghost" href="../#kit">Open Studio</a>
+        <button class="mb-pill mb-pill-secondary mb-icon" id="theme" type="button" aria-label="Theme: System. Switch to Light."></button>
+      </div>
+    </header>
+    <main class="proof-main" data-calm>
+      <section class="proof-hero" data-primary-task>
+        <h1 class="mb-display">Notes that <em>flow</em> with you.</h1>
+        <p>Built strictly from @misty-step/manaburn exports: Jade accent, Instrument Serif, full pills, calm springs and velocity-swirling Currents. Swipe or poke open canvas around the clearing.</p>
+        <div class="mb-segment proof-seg" id="window-seg" role="tablist" aria-label="Reading window">
+          <button type="button" role="tab" aria-selected="true" id="f-t1" aria-controls="f-panel">Day</button>
+          <button type="button" role="tab" aria-selected="false" id="f-t2" aria-controls="f-panel" tabindex="-1">Week</button>
+          <button type="button" role="tab" aria-selected="false" id="f-t3" aria-controls="f-panel" tabindex="-1">Month</button>
+        </div>
+      </section>
+      <section class="mb-card proof-panel" id="f-panel" role="tabpanel" aria-labelledby="f-t1">
+        <dl class="proof-metrics" id="metrics"></dl>
+        <ul class="proof-list" id="notes"></ul>
+        <div id="empty-slot" hidden></div>
+        <div class="proof-row">
+          <button class="mb-pill" type="button" id="sync-btn">Archive digest</button>
+          <button class="mb-pill mb-pill-secondary" type="button" id="cancel-btn" hidden>Cancel</button>
+          <button class="mb-pill mb-pill-secondary" type="button" id="empty-btn">Test empty</button>
+          <p class="mb-meta" id="status-line" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <footer class="proof-foot mb-meta">
+      <span>Folio · Package-only identity proof (zero kit imports)</span>
+      <nav aria-label="Proof links">
+        <a href="instrument.html">Instrument proof</a>
+        <a href="../#kit">Manaburn Studio</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
