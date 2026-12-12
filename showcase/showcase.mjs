@@ -38,6 +38,22 @@ function chooseTheme(radio) {
   themes.hidePopover()
   themeButton.focus({ preventScroll: true })
 }
+// Preview adjacent choices without dismissing the menu after one step.
+themes.addEventListener('keydown', (event) => {
+  const index = radios.indexOf(event.target)
+  if (index < 0) return
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    chooseTheme(radios[index])
+    return
+  }
+  const direction = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+  if (!direction || event.altKey || event.metaKey || event.ctrlKey) return
+  event.preventDefault()
+  const next = radios[(index + direction + radios.length) % radios.length]
+  theme.set(next.value)
+  next.focus({ preventScroll: true })
+})
 themes.addEventListener('change', (event) => {
   if (event.target.name === 'theme') chooseTheme(event.target)
 })
@@ -141,6 +157,8 @@ for (const button of $$('[data-inspect]')) {
     const id = button.dataset.inspect
     drawerTitle.textContent = detailTitles[id]
     for (const section of detail) section.hidden = section.dataset.detail !== id
+    const root = document.documentElement
+    root.classList.toggle('reserve-scrollbar', window.innerWidth > root.clientWidth)
     dialog.showModal()
     field.leave()
     field.pause(true)

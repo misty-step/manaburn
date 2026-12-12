@@ -1,6 +1,6 @@
 /* Keep the same layout width when only one door needs a classic scrollbar. */
 html { overflow-y: scroll; }
-html:has(.ug-dialog:modal) { scrollbar-gutter: stable; }
+html.reserve-scrollbar:has(.ug-dialog:modal) { scrollbar-gutter: stable; }
 
 body {
   margin: 0;

@@ -13,7 +13,7 @@
       border-color var(--mb-feedback-tint), box-shadow var(--mb-feedback-tint),
       scale var(--mb-feedback-press) var(--mb-feedback-ease);
   }
-  :where(.mb-feedback) :where(button:enabled:not(.ug-pill), [role="button"]:not([aria-disabled="true"])):active {
+  :where(.mb-feedback) :where(button:enabled:not(.ug-pill, .ug-lift, [role="tab"]), [role="button"]:not([aria-disabled="true"])):active {
     scale: .97;
   }
   :where(.mb-feedback) :where(dialog:not(.ug-dialog), [popover]) {
