@@ -32,3 +32,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - `npm run preview` serves the specimen at `/showcase/` on port 4173 with a strict CSP. The same assets work on any static host that serves `.mjs` as JavaScript.
 - `npm test` runs the dependency-free Node test suite.
 - [DESIGN.md](DESIGN.md) records the source revision, design rules, and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
+
+### Native interaction feedback
+
+Load `feedback.css` after the theme and before product styles. Add `mb-feedback` to a container to enable press and tint transitions and native dialog, popover and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with the Umber Gable and Manaburn timing tokens.

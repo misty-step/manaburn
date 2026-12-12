@@ -213,6 +213,7 @@
   background: color-mix(in srgb, var(--ug-ink) 8%, transparent);
 }
 .ug-option:has(:focus-visible) { outline: 2px solid var(--ug-accent); outline-offset: -2px; }
+.ug .ug-option:has(:focus-visible) input:focus-visible { outline: none; }
 .ug-option input { margin: 0; accent-color: var(--ug-cta-bg); }
 
 .ug-dialog {
