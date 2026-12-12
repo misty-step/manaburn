@@ -13,6 +13,7 @@
   "exports": {
     "./umber-gable.css": "./src/umber-gable.css",
     "./primitives.css": "./src/primitives.css",
+    "./feedback.css": "./src/feedback.css",
     "./tokens.json": "./src/tokens.json",
     "./field.mjs": "./src/field.mjs",
     "./springs.mjs": "./src/springs.mjs",
