@@ -230,6 +230,7 @@
 .mb .mb-segment > button[aria-selected='true'] {
   background: var(--mb-cta-bg);
   color: var(--mb-cta-fg);
+  transition: transform var(--mb-press-time) var(--mb-ease-out);
 }
 /* The spring overlay is decorative. On keyboard focus the real buttons paint
    both the selection and the focus ring, with no second label covering either. */
@@ -312,7 +313,7 @@
   }
   .mb .mb-pill-secondary:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-ink) 36%, transparent); }
   .mb .mb-pill-ghost:hover { background-color: color-mix(in srgb, var(--mb-ink) 7%, transparent); }
-  .mb .mb-segment > button:hover { color: var(--mb-ink); }
+  .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
   .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
 }
 .mb .mb-lift:active { transform: translateY(-1px) scale(var(--mb-press-scale)); }
@@ -569,7 +570,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-dialog-body { padding-block-end: calc(var(--mb-space-6) + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb .mb-segment > button, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
+  .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
+  .mb .mb-segment > button { transition: none; }
   .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active { transform: none; }
   .mb-dialog:open { animation: none; }
   .mb-pulse i { animation: none; transform: skewX(-16deg) scaleY(.72); opacity: .75; }

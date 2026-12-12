@@ -468,8 +468,10 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
   const validInitial = FLOW_STATUSES.includes(initial) ? initial : 'idle'
   let status = validInitial
   let prevStable = validInitial === 'waiting' ? 'idle' : validInitial
+  let prevError = ''
   let gen = 0
   let attempt = 0
+  let failures = 0
   let interrupted = 0
   let message = ''
   let payload = null
@@ -480,7 +482,9 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
     busy: status === 'waiting',
     gen,
     attempt,
+    failures,
     interrupted,
+    firstPass: status === 'done' && attempt === 1 && failures === 0 && interrupted === 0,
     message,
     payload,
     lastError,
@@ -496,8 +500,19 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
     snapshot,
     /** Begin a waiting operation. Supersedes any in-flight waiting attempt cleanly. */
     begin(nextMessage = 'Working…', nextPayload = null) {
-      if (status === 'waiting') interrupted += 1
-      else prevStable = status
+      if (status === 'waiting') {
+        interrupted += 1
+      } else {
+        if (status === 'done' || status === 'empty') {
+          attempt = 0
+          failures = 0
+          interrupted = 0
+          prevError = ''
+        } else {
+          prevError = lastError
+        }
+        prevStable = status
+      }
       gen += 1
       attempt += 1
       status = 'waiting'
@@ -511,6 +526,7 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
       if (token !== gen || status !== 'waiting') return false
       status = 'done'
       prevStable = 'done'
+      prevError = ''
       message = String(nextMessage ?? '')
       payload = nextPayload
       lastError = ''
@@ -520,9 +536,11 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
     /** Commit an error state only if `token` still matches the active generation. */
     fail(token, errorMessage = 'Something went wrong.', nextPayload = null) {
       if (token !== gen || status !== 'waiting') return false
+      failures += 1
       status = 'error'
       prevStable = 'error'
       lastError = String(errorMessage ?? '')
+      prevError = lastError
       message = lastError
       payload = nextPayload
       emit()
@@ -537,6 +555,7 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
       }
       status = 'empty'
       prevStable = 'empty'
+      prevError = ''
       message = String(nextMessage ?? '')
       payload = nextPayload
       lastError = ''
@@ -549,16 +568,20 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
       gen += 1
       interrupted += 1
       status = prevStable === 'waiting' ? 'idle' : prevStable
-      message = String(nextMessage ?? '')
+      lastError = status === 'error' ? prevError : ''
+      message = status === 'error' && prevError ? prevError : String(nextMessage ?? '')
       emit()
       return true
     },
     /** Recover from error or empty by returning cleanly to idle (cancels any active wait). */
     recover(nextMessage = '') {
-      if (status === 'waiting') interrupted += 1
       gen += 1
       status = 'idle'
       prevStable = 'idle'
+      prevError = ''
+      attempt = 0
+      failures = 0
+      interrupted = 0
       message = String(nextMessage ?? '')
       payload = null
       lastError = ''
@@ -566,10 +589,13 @@ export function createFlowMachine({ initial = 'idle', onChange } = {}) {
     },
     /** Reset back to initial idle state, invalidating any pending tokens. */
     reset() {
-      if (status === 'waiting') interrupted += 1
       gen += 1
       status = 'idle'
       prevStable = 'idle'
+      prevError = ''
+      attempt = 0
+      failures = 0
+      interrupted = 0
       message = ''
       payload = null
       lastError = ''

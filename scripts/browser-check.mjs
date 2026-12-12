@@ -309,16 +309,129 @@ if (want('motion')) {
   await sleep(1250)
   const afterFail = await t.ev(`({ err: document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? '' })`)
   await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
-  await sleep(1250)
-  const afterRetry = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '' })`)
+  await sleep(100)
+  const retryWaiting = await t.ev(`document.getElementById('flow-stage').textContent`)
+  await sleep(1200)
+  const afterRetry = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
   await t.ev(`document.getElementById('flow-empty').click()`)
   await sleep(120)
   const atEmpty = await t.ev(`({ empty: !!document.querySelector('#flow-stage .mb-empty') })`)
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(120)
   const atReturn = await t.ev(`({ ready: /Preview channel ready/.test(document.getElementById('flow-stage').textContent) })`)
-  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /synced/.test(afterRetry.done) && atEmpty.empty && atReturn.ready, JSON.stringify({ midWait, afterFail, afterRetry, atEmpty, atReturn }))
+  // Fresh timeout -> Retry sync (Attempt 2) must report Recovered on retry (attempt 2), NEVER Completed on first pass.
+  await t.ev(`document.getElementById('flow-reset').click()`)
+  await sleep(100)
+  await t.ev(`document.getElementById('flow-run').click()`)
+  await sleep(1250)
+  const cleanFail = await t.ev(`document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? ''`)
+  await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
+  await sleep(100)
+  const attempt2Waiting = await t.ev(`document.getElementById('flow-stage').textContent`)
+  await sleep(1200)
+  const attempt2Done = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
+  // Fresh clean run after Return must report Completed on first pass.
+  await t.ev(`document.getElementById('flow-reset').click(); document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
+  await sleep(1250)
+  const cleanFirstPass = await t.ev(`document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? ''`)
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Attempt 3/.test(retryWaiting) && /synced/.test(afterRetry.done) && /Recovered on attempt 3/.test(afterRetry.meta) && !/first pass/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Attempt 2/.test(attempt2Waiting) && /Recovered on retry \(attempt 2\)/.test(attempt2Done.meta) && !/first pass/i.test(attempt2Done.meta) && /Completed on first pass/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
   await t.close()
+
+  // Regression: hovered keyboard-selected segment button keeps contrasting foreground/background in Light & Dark, reduced & normal motion, across Components, Folio and Instrument.
+  for (const [surfaceName, pageUrl, segSel, daySel] of [
+    ['Components', `${url}#kit?v=2&view=components`, '#cx-seg', '#cx-t1'],
+    ['Folio', `${url}examples/folio.html`, '#window-seg', '#f-t1'],
+    ['Instrument', `${url}examples/instrument.html`, '#window-seg', '#i-t1'],
+  ]) {
+    for (const reduced of [true, false]) {
+      for (const dark of [false, true]) {
+        const kt = await tab(`seg-kbd-hover-${surfaceName}-${reduced ? 'red' : 'norm'}-${dark ? 'dark' : 'light'}`, { w: 1280, h: 900, dark, reduced })
+        await kt.send('Page.navigate', { url: pageUrl })
+        await waitFor(() => kt.ev(`document.readyState === 'complete' && !!document.querySelector(${JSON.stringify(daySel)})`), surfaceName)
+        await sleep(250)
+        const [x, y] = await kt.ev(`(() => { const el = document.querySelector(${JSON.stringify(daySel)}); el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`)
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await kt.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+        await sleep(60)
+        await kt.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End' })
+        await kt.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End' })
+        await sleep(60)
+        await kt.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Home', code: 'Home' })
+        await kt.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Home', code: 'Home' })
+        await kt.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        await sleep(200)
+        const state = await kt.ev(`(() => {
+          const parse = (c) => {
+            const m = /rgba?\\(([^)]+)\\)/.exec(c)
+            if (!m) return null
+            const p = m[1].split(/[,\\s/]+/).filter(Boolean).map(Number)
+            return [p[0] / 255, p[1] / 255, p[2] / 255, p[3] ?? 1]
+          }
+          const lum = ([r, g, b]) => [r, g, b].map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0)
+          const day = document.querySelector(${JSON.stringify(daySel)})
+          const ink = document.querySelector(${JSON.stringify(segSel + ' .mb-segment-ink')})
+          const cs = getComputedStyle(day)
+          const fg = parse(cs.color)
+          const bg = parse(cs.backgroundColor)
+          const ratio = fg && bg && bg[3] > 0.99 ? (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05) : 0
+          return {
+            selected: day.getAttribute('aria-selected'),
+            hover: day.matches(':hover'),
+            focusVisible: day.matches(':focus-visible'),
+            inkHidden: getComputedStyle(ink).visibility === 'hidden',
+            color: cs.color,
+            bg: cs.backgroundColor,
+            ratio: Number(ratio.toFixed(2)),
+          }
+        })()`)
+        check(`segment hover+keyboard ${surfaceName} (${reduced ? 'reduced' : 'motion'}, ${dark ? 'Dark' : 'Light'}): Day stays high-contrast`, state.selected === 'true' && state.hover && state.focusVisible && state.inkHidden && state.color !== state.bg && state.ratio >= 4.5, JSON.stringify(state))
+        await kt.close()
+      }
+    }
+  }
+
+  // Regression: Folio and Instrument recovery state coherence across window switches and dynamic node counts.
+  {
+    const ft = await tab('folio-recovery', { w: 1280, h: 900, dark: false })
+    await ft.send('Page.navigate', { url: `${url}examples/folio.html` })
+    await waitFor(() => ft.ev(`document.readyState === 'complete' && !!document.getElementById('empty-btn')`), 'folio recovery')
+    await sleep(200)
+    await ft.ev(`document.getElementById('empty-btn').click()`)
+    await sleep(80)
+    await ft.ev(`document.getElementById('f-t3').click()`)
+    await sleep(100)
+    const afterMonth = await ft.ev(`({ notesHidden: document.getElementById('notes').hidden, emptyHidden: document.getElementById('empty-slot').hidden, status: document.getElementById('status-line').textContent })`)
+    await ft.ev(`document.getElementById('empty-btn').click()`)
+    await sleep(80)
+    await ft.ev(`document.getElementById('f-t3').click()`)
+    await sleep(100)
+    const afterSameTab = await ft.ev(`({ notesHidden: document.getElementById('notes').hidden, emptyHidden: document.getElementById('empty-slot').hidden, status: document.getElementById('status-line').textContent })`)
+    await ft.ev(`document.getElementById('empty-btn').click()`)
+    await sleep(80)
+    await ft.ev(`document.querySelector('#empty-slot button').click()`)
+    await sleep(100)
+    const afterRestore = await ft.ev(`({ notesHidden: document.getElementById('notes').hidden, emptyHidden: document.getElementById('empty-slot').hidden, status: document.getElementById('status-line').textContent })`)
+    check('Folio empty state never contradicts populated rows after Day/Month/Restore', !afterMonth.notesHidden && afterMonth.emptyHidden && !/empty/i.test(afterMonth.status) && !afterSameTab.notesHidden && afterSameTab.emptyHidden && !/empty/i.test(afterSameTab.status) && !afterRestore.notesHidden && afterRestore.emptyHidden && afterRestore.status === 'Notes restored.', JSON.stringify({ afterMonth, afterSameTab, afterRestore }))
+    await ft.close()
+
+    const it = await tab('instrument-recovery', { w: 1280, h: 900, dark: true })
+    await it.send('Page.navigate', { url: `${url}examples/instrument.html` })
+    await waitFor(() => it.ev(`document.readyState === 'complete' && !!document.getElementById('fail-btn')`), 'instrument recovery')
+    await sleep(200)
+    await it.ev(`document.getElementById('fail-btn').click()`)
+    await sleep(1000)
+    await it.ev(`document.getElementById('i-t2').click()`)
+    await sleep(120)
+    const afterSwitch = await it.ev(`({ stateHidden: document.getElementById('state-slot').hidden, retryBtn: !!document.querySelector('#state-slot button'), status: document.getElementById('status-line').textContent })`)
+    await it.ev(`document.getElementById('i-t3').click()`)
+    await sleep(100)
+    await it.ev(`document.getElementById('fail-btn').click()`)
+    await sleep(1000)
+    await it.ev(`document.querySelector('#state-slot button').click()`)
+    await sleep(1000)
+    const afterMonthRecovery = await it.ev(`({ activeNodes: [...document.querySelectorAll('#metrics div')].find((d) => /Active nodes/.test(d.textContent))?.querySelector('dd')?.textContent, status: document.getElementById('status-line').textContent, stateHidden: document.getElementById('state-slot').hidden })`)
+    check('Instrument fault switch clears retry prompt and Month recovery matches 20 active nodes', afterSwitch.stateHidden && !afterSwitch.retryBtn && afterSwitch.status === '' && afterMonthRecovery.activeNodes === '20' && /All 20 nodes healthy/.test(afterMonthRecovery.status) && afterMonthRecovery.stateHidden, JSON.stringify({ afterSwitch, afterMonthRecovery }))
+    await it.close()
+  }
 }
 
 // ---- state: compare, reload, theme -----------------------------------------------
@@ -418,6 +531,41 @@ if (want('links')) {
   const outsideRes = await outsideTab.ev(`({ theme: document.documentElement.dataset.mbTheme, radius: document.getElementById('k-radius').value, storedTheme: localStorage.getItem('manaburn.theme') })`)
   check('shared default Studio + System follows receiver OS live and leaves usual theme/edits alone outside link', /theme=system/.test(defaultSysHash) && sysLightBg.attr === null && sysLightBg.storedTheme === 'light' && sysLightBg.radius === '16' && sysLightBg.bg !== sysDarkBg && outsideRes.theme === 'light' && outsideRes.radius === '6', JSON.stringify({ defaultSysHash, sysLightBg, sysDarkBg, outsideRes }))
   await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
+
+  // Studio public outbound links point to verified HTTPS destinations in a safe new tab without toast interception.
+  const outTab = await tab('links-outbound', { w: 1280, h: 900, dark: false })
+  await outTab.open('#kit')
+  const outbound = await outTab.ev(`(() => {
+    const anchors = [...document.querySelectorAll('.ms-ship a, .ms-foot a')]
+    return anchors.map((a) => ({
+      text: (a.querySelector('b')?.textContent ?? a.textContent).trim(),
+      href: a.getAttribute('href'),
+      target: a.getAttribute('target'),
+      rel: a.getAttribute('rel'),
+      external: a.hasAttribute('data-external'),
+      go: a.dataset.go ?? null,
+      example: a.dataset.example ?? null,
+    }))
+  })()`)
+  const expectedExternal = {
+    Chrondle: 'https://chrondle.app/',
+    Linejam: 'https://linejam.mistystep.io/',
+    Cantrip: 'https://cantrip.mistystep.io/',
+    'Book a call': 'https://mistystep.io/book',
+    Privacy: 'https://mistystep.io/privacy',
+    Terms: 'https://mistystep.io/terms',
+    'llms.txt': 'https://mistystep.io/llms.txt',
+  }
+  const externalOk = Object.entries(expectedExternal).every(([name, href]) => {
+    const hit = outbound.find((o) => o.text === name)
+    return hit && hit.href === href && hit.target === '_blank' && hit.rel === 'noopener noreferrer' && hit.external && !hit.example
+  })
+  const internalOk = ['Spellbook', 'Systems', 'Brand kit'].every((name) => {
+    const hit = outbound.find((o) => o.text === name)
+    return hit && Boolean(hit.go) && !hit.example
+  })
+  check('Studio public outbound links use verified HTTPS destinations safely in new tabs while canonical playground routes stay live', externalOk && internalOk, JSON.stringify(outbound))
+  await outTab.close()
 }
 
 // ---- fit: overflow and touch targets ------------------------------------------------

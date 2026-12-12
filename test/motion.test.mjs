@@ -127,6 +127,50 @@ test('flow state machine supports waiting, cancellation, failure recovery, empty
   assert.ok(seen.every((st) => FLOW_STATUSES.includes(st)))
 })
 
+test('flow state machine tracks failure retries honestly and resets cycle counters cleanly', () => {
+  const flow = createFlowMachine()
+
+  // Simulated timeout on attempt 1 -> retry on attempt 2 must NEVER report firstPass === true
+  const first = flow.begin('Syncing')
+  assert.equal(flow.snapshot().attempt, 1)
+  assert.equal(flow.fail(first.gen, 'Timed out'), true)
+  assert.equal(flow.snapshot().failures, 1)
+  assert.equal(flow.snapshot().lastError, 'Timed out')
+
+  // Cancelling a retry returns to error while preserving lastError
+  const abortedRetry = flow.begin('Retrying')
+  assert.equal(flow.cancel('Cancelled'), true)
+  assert.equal(flow.snapshot().status, 'error')
+  assert.equal(flow.snapshot().lastError, 'Timed out')
+  assert.equal(flow.succeed(abortedRetry.gen, 'Stale'), false)
+
+  // Real retry succeeds -> firstPass must be false, failures >= 1
+  const retry = flow.begin('Retrying again')
+  assert.equal(flow.succeed(retry.gen, 'Synced'), true)
+  const doneAfterRetry = flow.snapshot()
+  assert.equal(doneAfterRetry.status, 'done')
+  assert.equal(doneAfterRetry.firstPass, false)
+  assert.equal(doneAfterRetry.failures, 1)
+  assert.ok(doneAfterRetry.attempt >= 2)
+
+  // Recover/reset starts a fresh cycle while keeping gen monotonic
+  const genBeforeReset = doneAfterRetry.gen
+  flow.reset()
+  assert.equal(flow.snapshot().status, 'idle')
+  assert.equal(flow.snapshot().attempt, 0)
+  assert.equal(flow.snapshot().failures, 0)
+  assert.equal(flow.snapshot().interrupted, 0)
+  assert.ok(flow.snapshot().gen > genBeforeReset)
+
+  // Clean first pass on new cycle reports firstPass === true
+  const clean = flow.begin('Clean run')
+  assert.equal(flow.succeed(clean.gen, 'OK'), true)
+  assert.equal(flow.snapshot().firstPass, true)
+  assert.equal(flow.snapshot().attempt, 1)
+  assert.equal(flow.snapshot().failures, 0)
+  assert.equal(flow.snapshot().interrupted, 0)
+})
+
 test('package exports familiar drawn icons and companion brand marks', () => {
   assert.ok(ICON_NAMES.length >= 20)
   for (const required of ['system', 'light', 'dark', 'search', 'back', 'check', 'x', 'alert', 'arrow', 'out']) {

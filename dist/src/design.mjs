@@ -253,10 +253,10 @@ export function cssLines(design) {
   if (any('canvasL', 'canvasD')) add('canvas', pair(d, 'canvas'))
   if (any('surfaceL', 'surfaceD')) add('surface', pair(d, 'surface'))
   if (any('textL', 'textD')) add('ink', pair(d, 'text'))
-  if (any('textL', 'textD', 'canvasL', 'canvasD')) {
+  if (any('textL', 'textD', 'canvasL', 'canvasD', 'surfaceL', 'surfaceD')) {
     add('muted', `light-dark(${mix(d.textL, d.canvasL, 0.36)}, ${mix(d.textD, d.canvasD, 0.36)})`)
-    add('cta-bg', 'var(--mb-ink)')
-    add('cta-fg', 'light-dark(var(--mb-surface), var(--mb-canvas))')
+    add('cta-bg', `light-dark(${d.textL}, ${d.textD})`)
+    add('cta-fg', `light-dark(${d.surfaceL}, ${d.canvasD})`)
   }
   if (any('accentL', 'accentD', 'canvasL', 'canvasD', 'surfaceL', 'surfaceD', 'textL', 'textD')) {
     const [tl, td] = accentText(d)

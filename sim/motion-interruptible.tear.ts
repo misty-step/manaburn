@@ -184,5 +184,14 @@ export default test<Act, State, { motion: typeof motionHost }>({
     assert(FLOW_STATUSES.includes(flow.status as (typeof FLOW_STATUSES)[number]), 'flow-valid-status', flow.status)
     expect(flow.busy, 'flow-busy-matches-waiting').toEqual(flow.status === 'waiting')
     assert(flow.gen >= w.state.lastGen, 'flow-gen-monotonic', `${flow.gen} < ${w.state.lastGen}`)
+    if (flow.status === 'done') {
+      const expectedFirstPass = flow.attempt === 1 && flow.failures === 0 && flow.interrupted === 0
+      expect(flow.firstPass, 'flow-first-pass-honest').toEqual(expectedFirstPass)
+    } else {
+      expect(flow.firstPass, 'flow-first-pass-only-when-done').toEqual(false)
+    }
+    if (flow.status === 'error') {
+      assert(flow.lastError.length > 0, 'flow-error-preserves-message', JSON.stringify(flow))
+    }
   },
 })

@@ -125,6 +125,16 @@ function checkLocal(file, value) {
   assert.ok(statSync(path, { throwIfNoEntry: false }), `${file}: missing ${value}`)
 }
 
+const VERIFIED_EXTERNAL_LINKS = new Set([
+  'https://chrondle.app/',
+  'https://linejam.mistystep.io/',
+  'https://cantrip.mistystep.io/',
+  'https://mistystep.io/book',
+  'https://mistystep.io/privacy',
+  'https://mistystep.io/terms',
+  'https://mistystep.io/llms.txt',
+])
+
 test('all browser assets are self-contained and use no inline JS, style, handlers or markup injection', () => {
   // dist/ is the published site: kit at the root, the package under /src/.
   for (const file of walk('dist')) {
@@ -132,7 +142,23 @@ test('all browser assets are self-contained and use no inline JS, style, handler
     if (!['.html', '.svg', '.css', '.js', '.mjs'].includes(ext)) continue
     const code = read(file)
     const withoutXmlNamespace = code.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')
-    assert.doesNotMatch(withoutXmlNamespace, /(?:\bhttps?:\/\/|(?:href|src)\s*=\s*["']\/\/)/i, file)
+    // Only explicit verified <a href="https://..."> navigation links in dist/index.html may use https://;
+    // all subresources (src=, <link>, CSS url(), JS imports, package src/) remain 100% local.
+    let externalScan = withoutXmlNamespace
+    if (file === 'dist/index.html') {
+      const seenExternal = []
+      externalScan = withoutXmlNamespace.replace(/<a\b([^>]*\bhref\s*=\s*["']https:\/\/[^"']+["'][^>]*)>/gi, (full, attrs) => {
+        const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1] ?? ''
+        assert.ok(VERIFIED_EXTERNAL_LINKS.has(href), `unverified external anchor in ${file}: ${href}`)
+        assert.match(attrs, /\btarget\s*=\s*["']_blank["']/i, `external link must open safely in new tab: ${href}`)
+        assert.match(attrs, /\brel\s*=\s*["']noopener noreferrer["']/i, `external link must carry rel="noopener noreferrer": ${href}`)
+        assert.doesNotMatch(attrs, /\bdata-example\b/i, `external link must not simulate navigation with toast: ${href}`)
+        seenExternal.push(href)
+        return '<a data-verified-external>'
+      })
+      assert.deepEqual([...new Set(seenExternal)].sort(), [...VERIFIED_EXTERNAL_LINKS].sort(), 'all verified Studio outbound links must be present')
+    }
+    assert.doesNotMatch(externalScan, /(?:\bhttps?:\/\/|(?:href|src)\s*=\s*["']\/\/)/i, file)
     assert.doesNotMatch(code, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setAttributeNS)\b|\beval\s*\(|new\s+Function\b/, file)
     assert.doesNotMatch(code, /\.style\b|\bsetAttribute\s*\(\s*['"](?:style|on\w+)['"]/i, file)
     if (ext === '.html' || ext === '.svg') {
@@ -142,7 +168,7 @@ test('all browser assets are self-contained and use no inline JS, style, handler
         assert.match(attrs, /\bsrc\s*=/i, file)
         assert.equal(inline.trim(), '', file)
       }
-      for (const [, value] of withoutXmlNamespace.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) checkLocal(file, value)
+      for (const [, value] of externalScan.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) checkLocal(file, value)
     }
     if (ext === '.css') {
       assert.doesNotMatch(code, /@import\b/i, file)
@@ -176,6 +202,8 @@ test('keyboard focus uses the real segment labels and their contrasting selected
   assert.match(rules[spring], /background: transparent;/)
   assert.match(rules[`.mb-segment${keyboard} > .mb-segment-ink`], /visibility: hidden;/)
   assert.match(rules['.mb .mb-segment > button:focus-visible'], /outline-offset: -2px;/)
+  assert.equal(rules['.mb .mb-segment > button:hover'], undefined, 'selected segment button must not inherit unselected hover color')
+  assert.match(rules[".mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover"], /color: var\(--mb-ink\);/)
 })
 
 test('the playground preloads both marks without unused font preloads', () => {

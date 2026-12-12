@@ -396,7 +396,7 @@ const recipeBox = el('pre')
     const a = el('a', 'kp-btn', `Open ${spec.label} proof`)
     a.href = `examples/${id}.html`
     a.target = '_blank'
-    a.rel = 'noopener'
+    a.rel = 'noopener noreferrer'
     a.dataset.standalone = id
     proofRow.append(a)
   }
@@ -594,7 +594,7 @@ for (const [id, spec] of Object.entries(IDENTITIES)) {
   const openLink = el('a', 'mb-pill mb-pill-secondary', 'Open standalone proof')
   openLink.href = `examples/${id}.html`
   openLink.target = '_blank'
-  openLink.rel = 'noopener'
+  openLink.rel = 'noopener noreferrer'
   openLink.dataset.standalone = id
   actions.append(applyBtn, openLink)
   card.append(head, el('p', null, spec.description), actions)
@@ -706,12 +706,15 @@ function go(view, from) {
   goOrigin = null
 }
 const scrolls = {}
+const viewLeaveHooks = []
 const panelSwappers = new Map(viewPanels.map((p) => [p.dataset.viewPanel, createSwapper(p)]))
 function renderView(before) {
   const view = state.view
   if (view === lastView) return
-  if (lastView === 'run') runFlow.cancel('Cancelled when leaving run.')
-  if (lastView) scrolls[lastView] = stage.scrollTop
+  if (lastView) {
+    for (const hook of viewLeaveHooks) hook(lastView)
+    scrolls[lastView] = stage.scrollTop
+  }
   lastView = view
   stage.dataset.view = view
   for (const app of apps) app.hidden = !app.dataset.app.split(' ').includes(view)
@@ -735,7 +738,7 @@ stage.addEventListener('click', (event) => {
   if (picking) return
   const a = event.target.closest('a[href], button[data-go], [data-example]')
   if (!a || !stage.contains(a)) return
-  if (a.dataset.standalone) return
+  if (a.dataset.standalone || a.dataset.external) return
   if (a.dataset.go) {
     event.preventDefault()
     go(a.dataset.go, a)
@@ -924,6 +927,12 @@ function renderInbox(focusIndex, animate = false) {
     const title = el('button', 'inbox-title', run.title)
     title.type = 'button'
     title.addEventListener('click', () => {
+      if (runId !== run.id) {
+        clearTimeout(runTimer)
+        runFlow.reset()
+        runFeedback.className = 'om-feedback'
+        runFeedback.textContent = ''
+      }
       runId = run.id
       go('run', title)
     })
@@ -975,6 +984,12 @@ const runFlow = createFlowMachine({
       clearTimeout(runTimer)
     }
   },
+})
+viewLeaveHooks.push((left) => {
+  if (left !== 'run' || !runFlow.snapshot().busy) return
+  clearTimeout(runTimer)
+  runFlow.cancel('Cancelled when leaving run.')
+  renderRun()
 })
 function renderRun() {
   const run = box.runs.find((r) => r.id === runId) ?? box.runs[0]
@@ -1088,6 +1103,12 @@ for (const [id, label] of Object.entries(MODELS)) modelSelect.append(Object.assi
 let tried = false
 let saveTimer
 const settingsFlow = createFlowMachine()
+viewLeaveHooks.push((left) => {
+  if (left !== 'settings' || !settingsFlow.snapshot().busy) return
+  clearTimeout(saveTimer)
+  settingsFlow.cancel('Cancelled when leaving settings.')
+  finishSaveButton()
+})
 function readForm() {
   const f = form.elements
   return {
@@ -1230,7 +1251,7 @@ $('#s-revert').addEventListener('click', () => {
     flowStage.replaceChildren()
     if (snap.status === 'idle') {
       const head = el('div', 'cx-flow-head')
-      head.append(icon('layers'), el('b', null, 'Preview channel ready'), el('span', 'mb-badge', '3 checks queued'))
+      head.append(icon('layers'), el('b', null, 'Preview channel ready'), el('span', 'mb-badge', snap.message || '3 checks queued'))
       const rows = el('div', 'cx-flow-rows')
       for (const [label, meta] of [['Design tokens', 'Zero overrides drifted'], ['Spring selection', '240 Hz interruptible'], ['Phone fit at 160% Mono', '0 px overflow']]) {
         const row = el('div', 'cx-flow-row')
@@ -1276,13 +1297,37 @@ $('#s-revert').addEventListener('click', () => {
       const back = el('button', 'mb-pill mb-pill-secondary', 'Return to ready')
       back.type = 'button'
       back.addEventListener('click', () => flowMachine.recover('Ready.'))
-      row.append(back, el('span', 'mb-meta', snap.interrupted ? `Recovered cleanly after ${snap.interrupted} interruption${snap.interrupted === 1 ? '' : 's'}` : 'Completed on first pass'))
+      const meta = snap.firstPass
+        ? 'Completed on first pass'
+        : snap.failures > 0 && snap.interrupted > 0
+          ? `Recovered on attempt ${snap.attempt} after ${snap.failures} ${snap.failures === 1 ? 'failure' : 'failures'} and ${snap.interrupted} ${snap.interrupted === 1 ? 'interruption' : 'interruptions'}`
+          : snap.failures > 0
+            ? `Recovered on retry (attempt ${snap.attempt})`
+            : snap.interrupted > 0
+              ? `Completed on attempt ${snap.attempt} after ${snap.interrupted} ${snap.interrupted === 1 ? 'interruption' : 'interruptions'}`
+              : `Completed on attempt ${snap.attempt}`
+      row.append(back, el('span', 'mb-meta', meta))
       flowStage.append(notice, row)
     }
     flowSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
   }
 
   const flowMachine = createFlowMachine({ onChange: renderFlow })
+  viewLeaveHooks.push((left) => {
+    if (left !== 'components') return
+    if (busyFlow.snapshot().busy) {
+      clearTimeout(busyTimer)
+      clearTimeout(resetTimer)
+      busyFlow.cancel('Cancelled.')
+      busy.removeAttribute('aria-busy')
+      busy.replaceChildren(el('span', null, 'Run checks'))
+      busyMsg.textContent = 'Interrupted when leaving view. Ready again.'
+    }
+    if (flowMachine.snapshot().busy) {
+      clearTimeout(flowTimer)
+      flowMachine.cancel('Sync cancelled.')
+    }
+  })
 
   function startFlow(allowFail = flowFail.checked) {
     clearTimeout(flowTimer)

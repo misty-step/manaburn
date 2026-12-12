@@ -37,7 +37,9 @@ themeBtn.addEventListener('click', () => theme.set(NEXT[theme.preference]))
 // Interruptible Day / Week / Month spring selection + telemetry panel swap
 const WINDOWS = [
   {
-    metrics: [['P95 latency', '42 ms'], ['Error rate', '0.04%'], ['Active nodes', '18']],
+    label: 'Day',
+    nodes: 18,
+    metrics: [['P95 latency', '42 ms'], ['Error rate', '0.04%']],
     items: [
       ['edge-iad-04 · shader pass', 'Passed · 11 ms'],
       ['worker-sjc-02 · static assets', 'Passed · 19 ms'],
@@ -45,7 +47,9 @@ const WINDOWS = [
     ],
   },
   {
-    metrics: [['P95 latency', '48 ms'], ['Error rate', '0.11%'], ['Active nodes', '18']],
+    label: 'Week',
+    nodes: 18,
+    metrics: [['P95 latency', '48 ms'], ['Error rate', '0.11%']],
     items: [
       ['edge-iad-04 · shader pass', 'Passed · 99.9%'],
       ['worker-sjc-02 · static assets', 'Passed · 100%'],
@@ -53,7 +57,9 @@ const WINDOWS = [
     ],
   },
   {
-    metrics: [['P95 latency', '51 ms'], ['Error rate', '0.08%'], ['Active nodes', '20']],
+    label: 'Month',
+    nodes: 20,
+    metrics: [['P95 latency', '51 ms'], ['Error rate', '0.08%']],
     items: [
       ['edge-iad-04 · shader pass', 'Passed · 1,420 runs'],
       ['worker-sjc-02 · static assets', 'Passed · 1,420 runs'],
@@ -67,52 +73,14 @@ const metricsEl = document.getElementById('metrics')
 const probesEl = document.getElementById('probes')
 const stateSlot = document.getElementById('state-slot')
 const swapper = createSwapper(panel)
-let prevIdx = 0
-
-function renderWindow(idx, animate = true) {
-  const w = WINDOWS[idx] ?? WINDOWS[0]
-  metricsEl.replaceChildren(...w.metrics.map(([k, v]) => {
-    const div = document.createElement('div')
-    const dt = document.createElement('dt')
-    dt.textContent = k
-    const dd = document.createElement('dd')
-    dd.textContent = v
-    div.append(dt, dd)
-    return div
-  }))
-  probesEl.replaceChildren(...w.items.map(([name, status]) => {
-    const li = document.createElement('li')
-    const b = document.createElement('b')
-    b.textContent = name
-    const badge = document.createElement('span')
-    badge.className = `mb-badge ${status.startsWith('Passed') ? 'mb-badge-ok' : status.startsWith('Needs') ? 'mb-badge-warn' : ''}`
-    badge.textContent = status
-    li.append(b, badge)
-    return li
-  }))
-  probesEl.hidden = false
-  stateSlot.hidden = true
-  if (animate) swapper.play({ direction: idx === prevIdx ? 0 : idx > prevIdx ? 1 : -1, duration: identity.values.timing })
-  prevIdx = idx
-  surface.measureCalm(false)
-}
-
-const seg = mountSegment(document.getElementById('window-seg'), {
-  manageSelection: true,
-  spring: surface.springConfig(),
-  onSelect(idx, { button }) {
-    panel.setAttribute('aria-labelledby', button.id)
-    renderWindow(idx, true)
-  },
-})
-renderWindow(0, false)
-
-// Interruptible waiting / failure / retry recovery lifecycle
 const probeBtn = document.getElementById('probe-btn')
 const cancelBtn = document.getElementById('cancel-btn')
 const failBtn = document.getElementById('fail-btn')
 const statusLine = document.getElementById('status-line')
+let prevIdx = 0
 let timer
+
+// Single source of truth for waiting / failure / retry / healthy state.
 const flow = createFlowMachine({
   onChange(snap) {
     cancelBtn.hidden = !snap.busy
@@ -120,6 +88,8 @@ const flow = createFlowMachine({
     if (snap.status === 'waiting') {
       probeBtn.setAttribute('aria-busy', 'true')
       probeBtn.replaceChildren(createCadenceMark(), document.createTextNode('Probing'))
+      stateSlot.hidden = true
+      probesEl.hidden = false
     } else if (snap.status === 'done') {
       probeBtn.removeAttribute('aria-busy')
       probeBtn.replaceChildren(createIcon('check'), document.createTextNode('Healthy'))
@@ -149,16 +119,59 @@ const flow = createFlowMachine({
       probeBtn.removeAttribute('aria-busy')
       probeBtn.textContent = 'Run probe'
       stateSlot.hidden = true
+      stateSlot.replaceChildren()
       probesEl.hidden = false
     }
   },
 })
+
+function renderWindow(idx, animate = true) {
+  const w = WINDOWS[idx] ?? WINDOWS[0]
+  const rows = [...w.metrics, ['Active nodes', String(w.nodes)]]
+  metricsEl.replaceChildren(...rows.map(([k, v]) => {
+    const div = document.createElement('div')
+    const dt = document.createElement('dt')
+    dt.textContent = k
+    const dd = document.createElement('dd')
+    dd.textContent = v
+    div.append(dt, dd)
+    return div
+  }))
+  probesEl.replaceChildren(...w.items.map(([name, status]) => {
+    const li = document.createElement('li')
+    const b = document.createElement('b')
+    b.textContent = name
+    const badge = document.createElement('span')
+    badge.className = `mb-badge ${status.startsWith('Passed') ? 'mb-badge-ok' : status.startsWith('Needs') ? 'mb-badge-warn' : ''}`
+    badge.textContent = status
+    li.append(b, badge)
+    return li
+  }))
+  if (animate) swapper.play({ direction: idx === prevIdx ? 0 : idx > prevIdx ? 1 : -1, duration: identity.values.timing })
+  prevIdx = idx
+  surface.measureCalm(false)
+}
+
+const seg = mountSegment(document.getElementById('window-seg'), {
+  manageSelection: true,
+  spring: surface.springConfig(),
+  onSelect(idx, { button }) {
+    panel.setAttribute('aria-labelledby', button.id)
+    clearTimeout(timer)
+    const snap = flow.snapshot()
+    if (snap.status !== 'idle' || snap.message) flow.reset()
+    renderWindow(idx, true)
+  },
+})
+renderWindow(0, false)
+
 function startProbe(shouldFail) {
   clearTimeout(timer)
-  const { gen } = flow.begin('Probing active lattice nodes…')
+  const win = WINDOWS[seg.getIndex()] ?? WINDOWS[0]
+  const { gen } = flow.begin(`Probing ${win.nodes} active lattice nodes (${win.label})…`)
   timer = setTimeout(() => {
-    if (shouldFail) flow.fail(gen, 'Node worker-sjc-02 timed out after 800ms. Retry to recover.')
-    else flow.succeed(gen, 'All 18 nodes healthy.')
+    if (shouldFail) flow.fail(gen, `Node worker-sjc-02 timed out after 800ms (${win.label}, ${win.nodes} nodes). Retry to recover.`)
+    else flow.succeed(gen, `All ${win.nodes} nodes healthy (${win.label}).`)
   }, 850)
 }
 probeBtn.addEventListener('click', () => startProbe(false))

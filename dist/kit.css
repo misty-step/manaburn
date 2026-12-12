@@ -132,7 +132,7 @@ body { margin: 0; overflow: hidden; }
   white-space: nowrap;
   transition: background-color 120ms var(--mb-ease-out), color 120ms var(--mb-ease-out);
 }
-.kp-tab:hover { color: var(--mb-ink); }
+.kp-tab:not([aria-selected='true']):hover { color: var(--mb-ink); }
 .kp-tab[aria-selected='true'] { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
 .kp-tab .kp-dot { display: inline-block; inline-size: 6px; block-size: 6px; margin-inline-start: 5px; border-radius: 50%; background: var(--mb-accent); vertical-align: middle; }
 .kp-tab[aria-selected='true'] .kp-dot { background: currentColor; }

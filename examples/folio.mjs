@@ -37,6 +37,7 @@ themeBtn.addEventListener('click', () => theme.set(NEXT[theme.preference]))
 // Interruptible Day / Week / Month spring selection + panel swap
 const DIGESTS = [
   {
+    label: 'Day',
     metrics: [['Notes read', '6'], ['Reading time', '28 min'], ['Saved quotes', '4']],
     items: [
       ['Paper grain and optical rhythm', 'Typography · 6 min'],
@@ -45,6 +46,7 @@ const DIGESTS = [
     ],
   },
   {
+    label: 'Week',
     metrics: [['Notes read', '24'], ['Reading time', '2h 14m'], ['Saved quotes', '19']],
     items: [
       ['Curl fields and physical ink wakes', 'Shaders · 11 min'],
@@ -53,6 +55,7 @@ const DIGESTS = [
     ],
   },
   {
+    label: 'Month',
     metrics: [['Notes read', '91'], ['Reading time', '8h 40m'], ['Saved quotes', '63']],
     items: [
       ['One visual grammar across four scales', 'Brand · 14 min'],
@@ -67,7 +70,52 @@ const metricsEl = document.getElementById('metrics')
 const notesEl = document.getElementById('notes')
 const emptySlot = document.getElementById('empty-slot')
 const swapper = createSwapper(panel)
+const syncBtn = document.getElementById('sync-btn')
+const cancelBtn = document.getElementById('cancel-btn')
+const emptyBtn = document.getElementById('empty-btn')
+const statusLine = document.getElementById('status-line')
 let prevIdx = 0
+let timer
+
+function buildEmptyBox() {
+  const box = document.createElement('div')
+  box.className = 'mb-empty'
+  const p = document.createElement('p')
+  p.textContent = 'No field notes match this filter.'
+  const restore = document.createElement('button')
+  restore.className = 'mb-pill mb-pill-secondary'
+  restore.type = 'button'
+  restore.textContent = 'Restore notes'
+  restore.addEventListener('click', () => {
+    clearTimeout(timer)
+    flow.recover('Notes restored.')
+    renderDigest(seg.getIndex(), true)
+  })
+  box.append(createFieldGlyph('currents', { size: 32, dot: 0.7 }), p, restore)
+  return box
+}
+
+// Single source of truth for empty / waiting / done / idle UI state.
+const flow = createFlowMachine({
+  onChange(snap) {
+    cancelBtn.hidden = !snap.busy
+    statusLine.textContent = snap.message
+    const isEmpty = snap.status === 'empty'
+    notesEl.hidden = isEmpty
+    emptySlot.hidden = !isEmpty
+    if (isEmpty && !emptySlot.childElementCount) emptySlot.replaceChildren(buildEmptyBox())
+    if (snap.status === 'waiting') {
+      syncBtn.setAttribute('aria-busy', 'true')
+      syncBtn.replaceChildren(createCadenceMark(), document.createTextNode('Archiving'))
+    } else if (snap.status === 'done') {
+      syncBtn.removeAttribute('aria-busy')
+      syncBtn.replaceChildren(createIcon('check'), document.createTextNode('Archived'))
+    } else {
+      syncBtn.removeAttribute('aria-busy')
+      syncBtn.textContent = 'Archive digest'
+    }
+  },
+})
 
 function renderDigest(idx, animate = true) {
   const d = DIGESTS[idx] ?? DIGESTS[0]
@@ -90,8 +138,6 @@ function renderDigest(idx, animate = true) {
     li.append(b, s)
     return li
   }))
-  notesEl.hidden = false
-  emptySlot.hidden = true
   if (animate) swapper.play({ direction: idx === prevIdx ? 0 : idx > prevIdx ? 1 : -1, duration: identity.values.timing })
   prevIdx = idx
   surface.measureCalm(false)
@@ -102,37 +148,21 @@ const seg = mountSegment(document.getElementById('window-seg'), {
   spring: surface.springConfig(),
   onSelect(idx, { button }) {
     panel.setAttribute('aria-labelledby', button.id)
+    clearTimeout(timer)
+    const snap = flow.snapshot()
+    if (snap.status !== 'idle' || snap.message) flow.reset()
     renderDigest(idx, true)
   },
 })
 renderDigest(0, false)
 
-// Interruptible waiting / empty / returning lifecycle
-const syncBtn = document.getElementById('sync-btn')
-const cancelBtn = document.getElementById('cancel-btn')
-const emptyBtn = document.getElementById('empty-btn')
-const statusLine = document.getElementById('status-line')
-let timer
-const flow = createFlowMachine({
-  onChange(snap) {
-    cancelBtn.hidden = !snap.busy
-    statusLine.textContent = snap.message
-    if (snap.status === 'waiting') {
-      syncBtn.setAttribute('aria-busy', 'true')
-      syncBtn.replaceChildren(createCadenceMark(), document.createTextNode('Archiving'))
-    } else if (snap.status === 'done') {
-      syncBtn.removeAttribute('aria-busy')
-      syncBtn.replaceChildren(createIcon('check'), document.createTextNode('Archived'))
-    } else {
-      syncBtn.removeAttribute('aria-busy')
-      syncBtn.textContent = 'Archive digest'
-    }
-  },
-})
 syncBtn.addEventListener('click', () => {
   clearTimeout(timer)
-  const { gen } = flow.begin('Archiving current digest…')
-  timer = setTimeout(() => { flow.succeed(gen, 'Digest archived locally.') }, 950)
+  const win = DIGESTS[seg.getIndex()] ?? DIGESTS[0]
+  const { gen } = flow.begin(`Archiving ${win.label.toLowerCase()} digest…`)
+  timer = setTimeout(() => {
+    flow.succeed(gen, `Archived ${win.label.toLowerCase()} digest (${win.items.length} notes).`)
+  }, 950)
 })
 cancelBtn.addEventListener('click', () => {
   clearTimeout(timer)
@@ -140,23 +170,8 @@ cancelBtn.addEventListener('click', () => {
 })
 emptyBtn.addEventListener('click', () => {
   clearTimeout(timer)
+  emptySlot.replaceChildren(buildEmptyBox())
   flow.empty(null, 'Showing empty archive state.')
-  notesEl.hidden = true
-  const box = document.createElement('div')
-  box.className = 'mb-empty'
-  const p = document.createElement('p')
-  p.textContent = 'No field notes match this filter.'
-  const restore = document.createElement('button')
-  restore.className = 'mb-pill mb-pill-secondary'
-  restore.type = 'button'
-  restore.textContent = 'Restore notes'
-  restore.addEventListener('click', () => {
-    flow.recover('Notes restored.')
-    renderDigest(seg.getIndex(), true)
-  })
-  box.append(createFieldGlyph('currents', { size: 32, dot: 0.7 }), p, restore)
-  emptySlot.replaceChildren(box)
-  emptySlot.hidden = false
   swapper.play({ direction: 0, duration: identity.values.timing })
 })
 
