@@ -50,6 +50,13 @@ body { margin: 0; }
   justify-items: start;
   gap: var(--mb-space-4);
 }
+.proof-hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--mb-space-4);
+  max-inline-size: 100%;
+}
 .proof-hero p {
   margin: 0;
   max-inline-size: var(--mb-measure);
@@ -100,5 +107,8 @@ body { margin: 0; }
 .proof-foot a { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
 .proof-foot a:hover { color: var(--mb-ink); }
 @media (max-width: 640px) {
+  .proof-hdr { min-block-size: 56px; gap: 8px; padding-block: 8px; }
+  .proof-actions .mb-pill:not(.mb-icon) { padding-inline: 12px; }
+  .proof-main { padding-block-start: 108px; }
   .proof-metrics { grid-template-columns: 1fr; }
 }

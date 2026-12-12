@@ -10,6 +10,7 @@ type Act =
   | { op: 'leave' }
   | { op: 'pause'; on: boolean }
   | { op: 'reduced'; on: boolean }
+  | { op: 'viewport'; phone: boolean }
   | { op: 'tick'; ms: number }
   | { op: 'settle' }
 
@@ -34,6 +35,8 @@ interface Snap {
   uDot: number | null
   uSub: number | null
   uE: number | null
+  uCalm: number[] | null
+  phone: boolean
 }
 
 interface Harness {
@@ -41,6 +44,9 @@ interface Harness {
   motion: EventTarget & { matches: boolean }
   uniforms: Map<string, unknown>
   pending: Map<number, (t: number) => void>
+  box: { clientWidth: number; clientHeight: number }
+  phone: boolean
+  triggerResize: () => void
   now: number
   step: (ms: number) => void
   destroy: () => void
@@ -59,7 +65,9 @@ function createHarness(): Harness {
   doc.hidden = false
   const motion = Object.assign(new EventTarget(), { matches: false })
   const win = { devicePixelRatio: 1, matchMedia: () => motion }
+  let resizeCb = () => {}
   class FakeResizeObserver {
+    constructor(fn: () => void) { resizeCb = fn }
     observe() {}
     disconnect() {}
   }
@@ -110,7 +118,14 @@ function createHarness(): Harness {
       remove: (v: string) => classes.delete(v),
     },
   })
-  const field = mountField({ clientWidth: 960, clientHeight: 720 }, canvas, 'light')
+  const box = { clientWidth: 960, clientHeight: 720 }
+  let phone = false
+  const calmEl = {
+    getBoundingClientRect: () => (phone
+      ? { left: 22, right: 368, top: 225, bottom: 485 }
+      : { left: 260, right: 700, top: 140, bottom: 380 }),
+  }
+  const field = mountField(box, canvas, 'light', () => calmEl)
 
   const step = (ms: number) => {
     now += ms
@@ -125,6 +140,10 @@ function createHarness(): Harness {
     motion,
     uniforms,
     pending,
+    box,
+    get phone() { return phone },
+    set phone(v: boolean) { phone = v },
+    triggerResize: () => resizeCb(),
     get now() { return now },
     step,
     destroy() {
@@ -168,6 +187,12 @@ const fieldHost = host<Harness, Act, Snap, Snap>({
         h.motion.matches = a.on
         h.motion.dispatchEvent(Object.assign(new Event('change'), { matches: a.on }))
         break
+      case 'viewport':
+        h.phone = a.phone
+        h.box.clientWidth = a.phone ? 390 : 960
+        h.box.clientHeight = a.phone ? 844 : 720
+        h.triggerResize()
+        break
       case 'tick':
         h.step(a.ms)
         break
@@ -205,6 +230,8 @@ function observeHarness(h: Harness): Snap {
     uDot: (h.uniforms.get('uDot') as number | undefined) ?? null,
     uSub: (h.uniforms.get('uSub') as number | undefined) ?? null,
     uE: (h.uniforms.get('uE') as number | undefined) ?? null,
+    uCalm: (h.uniforms.get('uCalm') as number[] | undefined) ?? null,
+    phone: h.phone,
   }
 }
 
@@ -239,6 +266,8 @@ export default test<Act, State, { field: typeof fieldHost }>({
       choice<Act>({ op: 'pause', on: false }, 1),
       choice<Act>({ op: 'reduced', on: true }, 1),
       choice<Act>({ op: 'reduced', on: false }, 2),
+      choice<Act>({ op: 'viewport', phone: true }, 2),
+      choice<Act>({ op: 'viewport', phone: false }, 1),
       choice<Act>({ op: 'tick', ms: 250 }, 3),
       choice<Act>({ op: 'settle' }, 2),
     ]
@@ -294,6 +323,10 @@ export default test<Act, State, { field: typeof fieldHost }>({
       expect(s.uE, 'reduced-motion-zero-energy').toEqual(0)
     }
     assert(s.sub >= 1 && s.width > 0 && s.width % s.sub === 0, 'subcell-alignment', `w=${s.width} sub=${s.sub}`)
+    if (s.phone && s.uCalm) {
+      assert(s.uCalm[0] > 0, 'phone-calm-leaves-left-margin', JSON.stringify(s.uCalm))
+      assert(s.uCalm[1] > 0.35 && s.uCalm[3] < 0.76, 'phone-calm-leaves-top-and-bottom-field', JSON.stringify(s.uCalm))
+    }
     if (s.uCount !== null) assert(s.uCount >= 0 && s.uCount <= 10, 'count-clamped', `uCount=${s.uCount}`)
     if (s.uDot !== null) assert(s.uDot >= 0.2 && s.uDot <= 1, 'dot-clamped', `uDot=${s.uDot}`)
   },

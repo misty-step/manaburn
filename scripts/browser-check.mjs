@@ -15,6 +15,67 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { inflateSync } from 'node:zlib'
+
+function decodePngPixels(buf) {
+  let pos = 8
+  let width = 0
+  let height = 0
+  let colorType = 0
+  const idats = []
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos)
+    const type = buf.toString('ascii', pos + 4, pos + 8)
+    const data = buf.subarray(pos + 8, pos + 8 + len)
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0)
+      height = data.readUInt32BE(4)
+      colorType = data[9]
+    } else if (type === 'IDAT') idats.push(data)
+    else if (type === 'IEND') break
+    pos += 12 + len
+  }
+  const bpp = colorType === 6 ? 4 : 3
+  const raw = inflateSync(Buffer.concat(idats))
+  const stride = width * bpp
+  const out = Buffer.alloc(height * stride)
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)]
+    const rowIn = y * (stride + 1) + 1
+    const rowOut = y * stride
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[rowOut + x - bpp] : 0
+      const b = y > 0 ? out[rowOut - stride + x] : 0
+      const c = x >= bpp && y > 0 ? out[rowOut - stride + x - bpp] : 0
+      let recon = raw[rowIn + x]
+      if (f === 1) recon = (recon + a) & 255
+      else if (f === 2) recon = (recon + b) & 255
+      else if (f === 3) recon = (recon + ((a + b) >> 1)) & 255
+      else if (f === 4) {
+        const p = a + b - c
+        const pa = Math.abs(p - a)
+        const pb = Math.abs(p - b)
+        const pc = Math.abs(p - c)
+        recon = (recon + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255
+      }
+      out[rowOut + x] = recon
+    }
+  }
+  return { width, height, bpp, data: out }
+}
+
+function diffPngBelowY(pngA, pngB, yStart) {
+  const a = decodePngPixels(pngA)
+  const b = decodePngPixels(pngB)
+  let changed = 0
+  for (let y = yStart; y < a.height; y++) {
+    for (let x = 0; x < a.width; x++) {
+      const i = (y * a.width + x) * a.bpp
+      if (a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1] || a.data[i + 2] !== b.data[i + 2]) changed++
+    }
+  }
+  return changed
+}
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -1047,6 +1108,60 @@ if (want('fit')) {
     }
   }
   check('standalone Folio and Instrument proofs look unmistakably distinct using only the package', proofData.folio && proofData.instrument && proofData.folio.accent !== proofData.instrument.accent && proofData.folio.pillRadius !== proofData.instrument.pillRadius && proofData.folio.font !== proofData.instrument.font && proofData.folio.bg !== proofData.instrument.bg, JSON.stringify(proofData))
+
+  // Regression: standalone Instrument (Caustics) and Folio (Currents) fields must be visibly alive
+  // and touch-interactive below the header on 390x844 phones in both Light and Dark without hurting readability.
+  for (const [id, topTap] of [['instrument', [180, 145]], ['folio', [180, 210]]]) {
+    for (const dark of [false, true]) {
+      const label = dark ? 'Dark' : 'Light'
+      const pt = await tab(`proof-phone-field-${id}-${label}`, { w: 390, h: 844, dark })
+      await pt.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+      await pt.send('Page.navigate', { url: `${url}examples/${id}.html` })
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && document.querySelector('.mb-field canvas')?.classList.contains('ready')`), `${id} phone field`)
+      await pt.send('Page.reload')
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && document.querySelector('.mb-field canvas')?.classList.contains('ready')`), `${id} phone reload`)
+      await sleep(800)
+      const geom = await pt.ev(`(() => {
+        const hdr = document.querySelector('.proof-hdr').getBoundingClientRect()
+        const hero = document.querySelector('.proof-hero-copy').getBoundingClientRect()
+        const h1 = document.querySelector('.proof-hero h1')
+        const p = document.querySelector('.proof-hero p')
+        const parse = (c) => {
+          const m = /rgba?\\(([^)]+)\\)/.exec(c)
+          if (!m) return null
+          return m[1].split(/[,\\s/]+/).filter(Boolean).map(Number)
+        }
+        const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
+        const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return Number(((hi + 0.05) / (lo + 0.05)).toFixed(2)) }
+        const bg = parse(getComputedStyle(document.documentElement).backgroundColor)
+        return {
+          hdrBottom: Math.ceil(hdr.bottom),
+          heroTop: Math.round(hero.top),
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          h1Contrast: ratio(parse(getComputedStyle(h1).color), bg),
+          pContrast: ratio(parse(getComputedStyle(p).color), bg),
+        }
+      })()`)
+      const grab = async () => Buffer.from((await pt.send('Page.captureScreenshot', { format: 'png' })).data, 'base64')
+      const baseShot = await grab()
+      await sleep(320)
+      const driftShot = await grab()
+      const driftPixels = diffPngBelowY(baseShot, driftShot, geom.hdrBottom)
+      const tapChanges = []
+      for (const [x, y] of [[8, 360], [381, 590], [6, 812], topTap]) {
+        const before = await grab()
+        await pt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
+        await sleep(40)
+        await pt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await sleep(180)
+        const after = await grab()
+        tapChanges.push({ tap: [x, y], changed: diffPngBelowY(before, after, geom.hdrBottom) })
+      }
+      const ok = geom.overflow <= 0 && geom.hdrBottom <= 140 && geom.heroTop - geom.hdrBottom >= 80 && geom.h1Contrast >= 4.5 && geom.pContrast >= 4.5 && driftPixels > 500 && tapChanges.every((t) => t.changed > 500)
+      check(`standalone ${id} phone 390x844 ${label}: living field visible & touch-interactive below header with readable hero`, ok, JSON.stringify({ geom, driftPixels, tapChanges }))
+      await pt.close()
+    }
+  }
 }
 
 // ---- contrast: every accent preset, both themes --------------------------------------

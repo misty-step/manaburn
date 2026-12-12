@@ -191,7 +191,8 @@ void main(){
  }
  float wake=clamp(uE*.65+min(1.,uPres)*.35,0.,1.);
  float v=res.x*(.84+.24*wake),ac=res.y*(.78+.38*wake)*(1.+uBal);
- vec2 lo=smoothstep(uCalm.xy-.09,uCalm.xy+.01,p),hi=1.-smoothstep(uCalm.zw-.01,uCalm.zw+.09,p);
+ float fth=min(.09,uAsp*.085);
+ vec2 lo=smoothstep(uCalm.xy-fth,uCalm.xy+.01,p),hi=1.-smoothstep(uCalm.zw-.01,uCalm.zw+fth,p);
  float calm=lo.x*lo.y*hi.x*hi.y;v*=1.-calm;ac*=1.-calm;
  float seam=0.;
  if(uW0.z>0.)seam=max(seam,exp(-pow((uW0.z-d0)/.011,2.)));
@@ -500,8 +501,10 @@ export function mountField(
     }
     const r = el.getBoundingClientRect()
     const pad = st.tune.calm
-    const a = toP(r.left - pad, r.bottom + pad)
-    const b = toP(r.right + pad, r.top - pad)
+    const padX = st.cssW < 640 ? Math.min(pad, 10) : pad
+    const padY = st.cssW < 640 ? Math.min(pad, 12) : pad
+    const a = toP(r.left - padX, r.bottom + padY)
+    const b = toP(r.right + padX, r.top - padY)
     st.calmT = [a[0], a[1], b[0], b[1]]
     if (snap || reduce) st.calm = st.calmT.slice()
     kick()

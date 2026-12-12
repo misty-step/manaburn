@@ -213,3 +213,53 @@ test('all three living field behaviors sweep, interrupt mid-wave, ramp energy on
 
   field.destroy()
 })
+
+test('phone calm clearing bounds padding so living field remains visible above and below hero copy', (t) => {
+  const document = new EventTarget()
+  document.hidden = false
+  const motion = new EventTarget()
+  motion.matches = true
+  const window = { devicePixelRatio: 1, matchMedia: () => motion }
+  class ResizeObserver {
+    observe() {}
+    disconnect() {}
+  }
+  let id = 0
+  let now = 0
+  const pending = new Map()
+  const requestAnimationFrame = (fn) => { pending.set(++id, fn); return id }
+  const cancelAnimationFrame = (key) => pending.delete(key)
+  for (const [key, value] of Object.entries({ document, window, ResizeObserver, requestAnimationFrame, cancelAnimationFrame })) {
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => delete globalThis[key])
+  }
+  t.mock.method(globalThis.performance, 'now', () => now)
+  const step = () => {
+    now += 16
+    const frames = [...pending.values()]
+    pending.clear()
+    frames.forEach((fn) => fn(now))
+  }
+  const uniforms = new Map()
+  const gl = new Proxy({
+    getShaderParameter: () => true,
+    getProgramParameter: () => true,
+    getUniformLocation: (_, name) => name,
+    uniform1f: (name, v) => uniforms.set(name, v),
+    uniform2f: (name, a, b) => uniforms.set(name, [a, b]),
+    uniform4fv: (name, v) => uniforms.set(name, [...v]),
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  const canvas = new EventTarget()
+  canvas.getContext = () => gl
+  canvas.classList = { add() {}, contains: () => true, remove() {} }
+  const heroBox = { getBoundingClientRect: () => ({ left: 22, right: 368, top: 225, bottom: 485 }) }
+  const field = mountField({ clientWidth: 390, clientHeight: 844 }, canvas, 'light', () => heroBox)
+  field.tune({ calm: 24 })
+  step()
+  const calm = uniforms.get('uCalm')
+  // On 390x844 phone, calm padding is clamped (padX<=10, padY<=12) so top/bottom/edge bands stay open.
+  assert.ok(calm[0] > 0, `expected positive left margin in field coords, got ${calm[0]}`)
+  assert.ok(calm[1] > 0.35, `expected open field below hero copy, got ${calm[1]}`)
+  assert.ok(calm[3] < 0.76, `expected open field band above hero copy, got ${calm[3]}`)
+  field.destroy()
+})
