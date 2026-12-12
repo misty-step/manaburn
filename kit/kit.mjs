@@ -1,9 +1,13 @@
-import { mountField } from './src/field.mjs'
-import { runSprings, snapSpring, spring, stepSpring } from './src/springs.mjs'
-import { createTheme } from './src/theme.mjs'
+import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
+import { createTheme } from '../src/theme.mjs'
+import { mountSurface } from '../src/design.mjs'
+import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
+import { ICON_NAMES, createIcon } from '../src/icons.mjs'
+import { PRODUCT_MARKS, createCadenceMark, createFieldGlyph, createProductMark } from '../src/brand.mjs'
 import {
-  ACCENTS, DEFAULTS, FACES, GROUPS, KEYS, ROLES, SCHEMA, VIEWS, changed, contrast, css, encode, exportJSON, fieldFor,
-  isKitHash, keysIn, linkThemeEnv, mix, open, reduce, save, shown, springFor, weightsFor, accentText,
+  ACCENTS, DEFAULTS, FACES, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, VIEWS, accentText, changed, contrast, css, encode,
+  exportConsumerCode, exportJSON, fieldFor, isKitHash, keysIn, linkThemeEnv, mix, open, reduce, save, shown, springFor,
+  weightsFor,
 } from './design.mjs'
 import { SKILLS, highlight, search } from './skills.mjs'
 import { STATUS, counts, detail, inbox, reduceInbox, visible } from './inbox.mjs'
@@ -18,32 +22,8 @@ const el = (tag, className, text) => {
   if (text != null) node.textContent = text
   return node
 }
-// Icons clone the theme button's drawn <svg><use> and point it at another symbol.
-const icon = (id) => {
-  const svg = $('#theme svg').cloneNode(true)
-  svg.firstElementChild.setAttribute('href', `#i-${id}`)
-  return svg
-}
+const icon = (id) => createIcon(id)
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
-// Paint a value every frame without style attributes: a paused animation with
-// two identical keyframes holds exactly that frame.
-function pin(node) {
-  let anim
-  return {
-    set(frame) {
-      if (anim) anim.effect.setKeyframes([frame, frame])
-      else {
-        anim = node.animate([frame, frame], { duration: 1000, fill: 'both' })
-        anim.pause()
-        anim.currentTime = 0
-      }
-    },
-    clear() {
-      anim?.cancel()
-      anim = undefined
-    },
-  }
-}
 const storage = (() => { try { return localStorage } catch { return undefined } })()
 async function copy(text) {
   try {
@@ -66,12 +46,14 @@ function syncHash() {
 syncHash()
 if (state.theme === null) save(storage, state)
 
-// One constructed sheet carries the shown design for the page and field only;
-// the panel keeps the package defaults. CSSOM, not style attributes.
-const sheet = new CSSStyleSheet()
+// Swatch custom colors for the panel's 12 accent presets (strict CSP via CSSOM).
 const kitSheet = new CSSStyleSheet()
-kitSheet.replaceSync(Object.entries(ACCENTS).map(([id, c]) => `.kc-swatch[data-accent='${id}'] { --swatch: light-dark(${c.light}, ${c.dark}); }`).join('\n'))
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, kitSheet, sheet]
+kitSheet.replaceSync(
+  Object.entries(ACCENTS)
+    .map(([id, c]) => `.kc-swatch[data-accent='${id}'] { --swatch: light-dark(${c.light}, ${c.dark}); }`)
+    .join('\n'),
+)
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, kitSheet]
 
 const kit = $('#kit')
 const stage = $('#stage')
@@ -105,7 +87,7 @@ function dispatch(action) {
   render(before)
 }
 
-// ---- Panel: generated from the schema -----------------------------------------
+// ---- Panel: generated directly from the package schema ------------------------
 const TABS = [['page', 'Page'], ['color', 'Color'], ['type', 'Type'], ['space', 'Space'], ['buttons', 'Buttons'], ['field', 'Field'], ['share', 'Share']]
 const tabsBox = $('#tabs')
 const body = $('#kp-body')
@@ -203,7 +185,11 @@ function choiceControl(key, labels = SCHEMA[key].labels ?? {}) {
     const option = el('label')
     const input = el('input')
     Object.assign(input, { type: 'radio', name: `k-${key}`, value: String(value) })
-    input.addEventListener('change', () => dispatch({ type: 'edit', key, value }))
+    input.addEventListener('change', (event) => {
+      goOrigin = key === 'form' ? center(event.currentTarget.closest('label')) : null
+      dispatch({ type: 'edit', key, value })
+      goOrigin = null
+    })
     option.append(input, el('span', null, labels[value] ?? String(value)))
     track.append(option)
     radios.push(input)
@@ -255,7 +241,16 @@ function groupReset(group) {
   return button
 }
 
-// Page tab: views, the two original looks, find controls, focus.
+function applyIdentity(id, trigger) {
+  const spec = IDENTITIES[id]
+  if (!spec) return
+  goOrigin = trigger ? center(trigger) : null
+  dispatch({ type: 'set', values: { ...DEFAULTS, ...spec.values }, undoable: true })
+  goOrigin = null
+  say(`${spec.label} applied: ${spec.subtitle}.`, { undo: Boolean(state.undo) })
+}
+
+// Page tab: views, original looks, two distinct product identities, element picker.
 {
   const p = tabPanels.page
   const views = el('div', 'kp-views')
@@ -289,6 +284,14 @@ function groupReset(group) {
     })
     looks.append(button)
   }
+  const identitiesRow = el('div', 'kp-row')
+  for (const [id, spec] of Object.entries(IDENTITIES)) {
+    const button = el('button', 'kp-btn', `${spec.label} · ${FIELD_BEHAVIORS[spec.values.form].label}`)
+    button.type = 'button'
+    button.dataset.identity = id
+    button.addEventListener('click', (event) => applyIdentity(id, event.currentTarget))
+    identitiesRow.append(button)
+  }
   const pick = el('button', 'kp-btn', 'Find controls for an element')
   pick.type = 'button'
   pick.id = 'pick'
@@ -296,10 +299,11 @@ function groupReset(group) {
   p.append(
     views,
     el('h2', 'kp-sub', 'Original looks'), el('p', 'kp-hint', 'Recall the live pages exactly. Your edits stay one Undo away.'), looks,
+    el('h2', 'kp-sub', 'Product identities'), el('p', 'kp-hint', 'Two unmistakable looks from the same package — apply live here or open standalone.'), identitiesRow,
     el('h2', 'kp-sub', 'Where does a change land?'), el('p', 'kp-hint', 'Hover or focus any control to trace what it changes on the page, or pick an element to jump to its controls.'), pick,
   )
 }
-// Color tab: presets, then canvas, surface, text, accent and divider for the theme showing.
+// Color tab: 12 expressive accent presets + per-theme custom color controls.
 {
   const p = tabPanels.color
   const themeHint = el('p', 'kp-hint')
@@ -307,7 +311,7 @@ function groupReset(group) {
   const presets = el('fieldset', 'kc')
   presets.dataset.key = 'accentL'
   const legend = el('legend', 'kc-top')
-  legend.append(el('span', 'kc-label', 'Accent presets'))
+  legend.append(el('span', 'kc-label', 'Expressive accents'))
   const swatches = el('div', 'kc-swatches')
   for (const [id, accent] of Object.entries(ACCENTS)) {
     const label = el('label', 'kc-swatch')
@@ -324,12 +328,16 @@ function groupReset(group) {
   for (const key of keysIn('color')) p.append(controlFor(key))
   p.append(groupReset('color'))
 }
+const behaviorNote = el('p', 'kp-behavior-note')
 for (const [group, tab] of [['space', 'space'], ['buttons', 'buttons'], ['field', 'field']]) {
   const p = tabPanels[tab]
   if (group === 'field') {
-    p.append(el('p', 'kp-hint', 'Shape the background. Page, theme and form are independent.'))
+    p.append(el('p', 'kp-hint', 'Five living behaviors in one ordered halftone family. Page, theme and behavior stay independent.'))
   }
-  for (const key of keysIn(group)) p.append(controlFor(key))
+  for (const key of keysIn(group)) {
+    p.append(controlFor(key))
+    if (key === 'form') p.append(behaviorNote)
+  }
   p.append(groupReset(group))
 }
 {
@@ -343,9 +351,10 @@ for (const [group, tab] of [['space', 'space'], ['buttons', 'buttons'], ['field'
   }
   p.append(groupReset('type'))
 }
-// Share tab: link, export, reset everything.
+// Share tab: link, CSS/JSON export, package-only consumer recipe & standalone proofs.
 const linkOut = el('input', 'kp-link-out')
 const exportBox = el('pre')
+const recipeBox = el('pre')
 {
   const p = tabPanels.share
   Object.assign(linkOut, { type: 'text', readOnly: true })
@@ -364,6 +373,9 @@ const exportBox = el('pre')
   const copyJson = el('button', 'kp-btn', 'Copy JSON')
   copyJson.type = 'button'
   copyJson.addEventListener('click', async () => say(await copy(exportJSON(state.edits)) ? 'JSON copied: settings, CSS, springs and field.' : 'Copy blocked by the browser.'))
+  const copyRecipe = el('button', 'kp-btn', 'Copy package code')
+  copyRecipe.type = 'button'
+  copyRecipe.addEventListener('click', async () => say(await copy(exportConsumerCode(state.edits)) ? 'Package recipe copied. Runs with zero playground code.' : 'Copy blocked. Select the recipe above.'))
   const resetAll = el('button', 'kp-btn', 'Reset everything')
   resetAll.type = 'button'
   resetAll.id = 'reset'
@@ -373,13 +385,25 @@ const exportBox = el('pre')
   })
   const exportWrap = el('div', 'kc kp-export')
   exportWrap.append(exportBox)
+  const recipeWrap = el('div', 'kc kp-export')
+  recipeWrap.append(recipeBox)
   const shareRow = el('div', 'kp-row')
   shareRow.append(share)
   const exportRow = el('div', 'kp-row')
   exportRow.append(copyCss, copyJson)
+  const proofRow = el('div', 'kp-row')
+  for (const [id, spec] of Object.entries(IDENTITIES)) {
+    const a = el('a', 'kp-btn', `Open ${spec.label} proof`)
+    a.href = `examples/${id}.html`
+    a.target = '_blank'
+    a.rel = 'noopener'
+    a.dataset.standalone = id
+    proofRow.append(a)
+  }
   p.append(
     el('h2', 'kp-sub', 'Share'), el('p', 'kp-hint', 'Opens this view, design and theme in a fresh browser. No form input or personal data.'), linkOut, shareRow,
-    el('h2', 'kp-sub', 'Export'), el('p', 'kp-hint', 'Custom properties that reproduce these changes in any product using manaburn.css.'), exportWrap, exportRow,
+    el('h2', 'kp-sub', 'Export CSS & JSON'), el('p', 'kp-hint', 'Custom properties and tokens that reproduce these changes in any product using manaburn.css.'), exportWrap, exportRow,
+    el('h2', 'kp-sub', 'Reproduce outside Studio'), el('p', 'kp-hint', 'Use the package runtime directly without copying playground code.'), recipeWrap, copyRecipe, proofRow,
     el('h2', 'kp-sub', 'Start over'), resetAll,
   )
 }
@@ -395,22 +419,21 @@ function why(key, d) {
   if (SCHEMA[key].group === 'field' && key !== 'texture') {
     if (d.texture === 'off') return 'The background is off.'
     const halftoneOnly = ['form', 'count', 'speed', 'balance', 'calm']
-    if ((d.texture === 'dots' || d.texture === 'hatch') && halftoneOnly.includes(key)) return key === 'calm' ? 'Only the halftone keeps a quiet area around text.' : 'Only the halftone field has moving forms.'
+    if ((d.texture === 'dots' || d.texture === 'hatch') && halftoneOnly.includes(key)) return key === 'calm' ? 'Only the halftone keeps a quiet area around text.' : 'Only the halftone field has living behaviors.'
     if (!webgl && ['form', 'count', 'speed', 'balance', 'calm', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'This browser has no WebGL2, so the halftone is a still pattern.'
     if (d.texture === 'still' && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Still holds one frame and ignores the pointer.'
     if (motion.matches && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Reduced motion is on, so the field holds still.'
-    if (key === 'count' && fieldFor(d, state.view).form === 'contours') return 'Contours have no moving forms. Choose Organic to vary them.'
+    if (key === 'count' && fieldFor(d, state.view).form === 'contours') return 'Contours use a fixed topographic grid. Choose Organic, Currents, Lattice or Caustics to vary density.'
     if (key === 'lensReach' && d.lens === 0) return 'Lens strength is 0.'
     if (key === 'rippleReach' && d.ripple === 0) return 'Ripple strength is 0.'
   }
-  if (motion.matches && ['timing', 'stiffness', 'damping'].includes(key)) return 'Reduced motion is on, so transitions and springs snap.'
+  if (motion.matches && ['timing', 'stiffness', 'damping'].includes(key)) return 'Reduced motion is on, so transitions and springs snap calmly.'
   return ''
 }
 const ratio = (a, b) => {
   const r = contrast(a, b)
   const grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'large only' : 'too low'
-  const span = el('b', r < 3 ? 'is-low' : null, `${r.toFixed(1)}:1 ${grade}`)
-  return span
+  return el('b', r < 3 ? 'is-low' : null, `${r.toFixed(1)}:1 ${grade}`)
 }
 function meter(key, d) {
   const t = SCHEMA[key].theme === 'dark' ? 'D' : 'L'
@@ -431,7 +454,7 @@ function meter(key, d) {
   m.replaceChildren(...parts)
 }
 
-// ---- Rendering --------------------------------------------------------------------
+// ---- Panel hide/show ----------------------------------------------------------
 const dock = $('#dock')
 const float = el('div', 'kit-float')
 float.hidden = true
@@ -448,15 +471,151 @@ function setPanel(openIt, focus = false) {
   if (openIt) $('.kp-head').append(dock)
   else float.append(dock)
   if (focus) toggle.focus()
-  requestAnimationFrame(() => field?.measureCalm(false))
+  requestAnimationFrame(() => surface?.measureCalm(false))
 }
 $('#toggle').addEventListener('click', () => setPanel(!panelOpen, true))
 
-let field
+// ---- Surface runtime from the package -----------------------------------------
+const apps = $$('[data-app]', stage)
+const viewPanels = $$('[data-view-panel]', stage)
+const center = (node) => {
+  const r = node.getBoundingClientRect()
+  return [r.left + r.width / 2, r.top + r.height / 2]
+}
+const calmBox = () => {
+  const p = viewPanels.find((x) => !x.hidden)
+  return p ? (p.matches('[data-calm]') ? p : p.querySelector('[data-calm]')) : null
+}
+const openGround = (target) => !target?.closest?.('a, button, input, label, select, summary, textarea, table, .kit-panel, .kit-float, .app-top, .ms-hdr, .ms-ship, .ms-door, .ms-rung, .om-form, .brand-id-card, .cx-flow-stage')
+const surface = mountSurface({
+  design: shown(state),
+  selector: '.kit-stage, .mb-field',
+  fieldBox,
+  canvas: $('canvas', fieldBox),
+  calmBox,
+  theme: theme.resolved,
+  fallbackForm: VIEWS[state.view]?.form ?? 'organic',
+  ignorePointer: (target) => picking || panel.contains(target) || float.contains(target),
+  openGround,
+})
+panel.addEventListener('pointerenter', () => surface.leave())
+
+// ---- Spring selectors powered by the package ----------------------------------
+const doorSegment = mountSegment($('.ms-seg'), {
+  spring: springFor(shown(state)),
+  manageSelection: false,
+  getSelectedIndex: () => (state.view === 'advisory' ? 1 : 0),
+})
+
+const WINDOW_DATA = [
+  { title: 'Today · 14 runs', stats: [['Pass rate', '92.9%'], ['Median', '11 min'], ['Spend', '$38.40']] },
+  { title: 'Past 7 days · 86 runs', stats: [['Pass rate', '89.5%'], ['Median', '14 min'], ['Spend', '$241.10']] },
+  { title: 'Past 30 days · 342 runs', stats: [['Pass rate', '91.2%'], ['Median', '13 min'], ['Spend', '$964.80']] },
+]
+const windowPanel = $('#cx-p1')
+const windowSwapper = createSwapper(windowPanel)
+let prevWindow = 0
+const windowSegment = mountSegment($('#cx-seg'), {
+  spring: springFor(shown(state)),
+  manageSelection: true,
+  onSelect(idx, { button }) {
+    const dir = idx === prevWindow ? 0 : idx > prevWindow ? 1 : -1
+    prevWindow = idx
+    const data = WINDOW_DATA[idx] ?? WINDOW_DATA[0]
+    $('#cx-w-title').textContent = data.title
+    $('#cx-w-stats').replaceChildren(...data.stats.map(([k, v]) => {
+      const box = el('div')
+      box.append(el('dt', null, k), el('dd', null, v))
+      return box
+    }))
+    windowPanel.setAttribute('aria-labelledby', button.id)
+    windowSwapper.play({ direction: dir, duration: shown(state).timing || 180 })
+  },
+})
+
+const cxTabs = mountTabs($('#cx-tabs'), { spring: springFor(shown(state)) })
+
+// ---- Brand kit population (live marks, glyphs, icons, identities) -------------
+const brandMarksList = $('#brand-marks')
+for (const [id, spec] of Object.entries(PRODUCT_MARKS)) {
+  const li = el('li', 'brand-mark-row')
+  const sw = el('span', 'brand-swatch')
+  sw.append(createProductMark(id, { size: 32 }))
+  const copyBox = el('span', 'brand-copy')
+  copyBox.append(el('b', null, spec.label), el('span', null, spec.summary))
+  li.append(sw, copyBox)
+  brandMarksList.append(li)
+}
+
+const brandBehaviorsBox = $('#brand-behaviors')
+const brandBehaviorButtons = new Map()
+for (const id of FIELD_FORMS) {
+  const b = FIELD_BEHAVIORS[id]
+  const btn = el('button', 'brand-behavior-btn')
+  btn.type = 'button'
+  btn.dataset.behavior = id
+  btn.setAttribute('aria-pressed', 'false')
+  const glyphWrap = el('span', 'brand-glyph-slot')
+  glyphWrap.append(createFieldGlyph(id, { size: 32 }))
+  const copyBox = el('span', 'brand-copy')
+  copyBox.append(el('b', null, b.label), el('span', null, `${b.motion} · ${b.poke}`))
+  btn.append(glyphWrap, copyBox)
+  btn.addEventListener('click', (event) => {
+    goOrigin = center(event.currentTarget)
+    dispatch({ type: 'edit', key: 'form', value: id })
+    goOrigin = null
+    say(`${b.label}: ${b.pointer}.`)
+  })
+  brandBehaviorsBox.append(btn)
+  brandBehaviorButtons.set(id, btn)
+}
+
+const brandIconsBox = $('#brand-icons')
+const SHOWCASE_ICONS = ICON_NAMES.filter((name) => !name.startsWith('st-'))
+for (const name of SHOWCASE_ICONS) {
+  const item = el('div', 'brand-icon-item')
+  item.append(createIcon(name), el('span', null, name))
+  brandIconsBox.append(item)
+}
+
+const brandIdsBox = $('#brand-identities')
+for (const [id, spec] of Object.entries(IDENTITIES)) {
+  const card = el('article', 'brand-id-card')
+  const head = el('div', 'brand-id-head')
+  const sw = el('span', 'brand-swatch')
+  sw.append(createProductMark(spec.mark, { size: 32 }))
+  const titleBox = el('span', 'brand-copy')
+  titleBox.append(el('b', null, spec.label), el('span', null, spec.subtitle))
+  head.append(sw, titleBox)
+  const actions = el('div', 'brand-id-actions')
+  const applyBtn = el('button', 'mb-pill', `Apply ${spec.label}`)
+  applyBtn.type = 'button'
+  applyBtn.addEventListener('click', (event) => applyIdentity(id, event.currentTarget))
+  const openLink = el('a', 'mb-pill mb-pill-secondary', 'Open standalone proof')
+  openLink.href = `examples/${id}.html`
+  openLink.target = '_blank'
+  openLink.rel = 'noopener'
+  openLink.dataset.standalone = id
+  actions.append(applyBtn, openLink)
+  card.append(head, el('p', null, spec.description), actions)
+  brandIdsBox.append(card)
+}
+
+function renderBrandDynamic(design) {
+  const activeForm = fieldFor(design, state.view).form
+  const sharp = design.button <= 4
+  const dot = design.dot / 100
+  for (const [id, btn] of brandBehaviorButtons) {
+    btn.setAttribute('aria-pressed', String(id === activeForm))
+    btn.querySelector('.brand-glyph-slot').replaceChildren(createFieldGlyph(id, { size: 32, dot, sharp }))
+  }
+}
+
+// ---- Rendering --------------------------------------------------------------------
 let lastView = null
+let goOrigin = null
 function render(before) {
   const design = shown(state)
-  sheet.replaceSync(css(design, '.kit-stage, .mb-field') + lensCss(design))
   const diff = new Set(changed(state.edits))
   for (const key of KEYS) {
     const c = controls[key]
@@ -504,6 +663,8 @@ function render(before) {
     input.disabled = state.comparing
   }
   $('#color-theme').textContent = `Editing ${resolved === 'dark' ? 'Dark' : 'Light'} colors. Switch the theme to edit ${resolved === 'dark' ? 'Light' : 'Dark'}.`
+  const activeBehavior = FIELD_BEHAVIORS[fieldFor(design, state.view).form]
+  behaviorNote.textContent = `${activeBehavior.label}: ${activeBehavior.motion}. Pointer: ${activeBehavior.pointer}. Poke: ${activeBehavior.poke}.`
   for (const [id, button] of Object.entries(tabButtons)) {
     const dirty = id in GROUPS && keysIn(id).some((k) => diff.has(k))
     const dot = $('.kp-dot', button)
@@ -518,22 +679,26 @@ function render(before) {
   compareButton.title = compareButton.disabled ? 'No edits yet to compare' : ''
   linkOut.value = new URL(shareHash(), location.href).href
   exportBox.textContent = css(state.edits)
+  recipeBox.textContent = exportConsumerCode(state.edits)
+
+  const sp = springFor(design)
+  doorSegment.setSpring(sp)
+  windowSegment.setSpring(sp)
+  cxTabs.setSpring(sp)
+
   renderView(before)
-  applyField(design)
-  placeSegment(!before || before.view === state.view)
-  requestAnimationFrame(() => field?.measureCalm(false))
+  surface.apply(design, { fallbackForm: VIEWS[state.view]?.form ?? 'organic', origin: goOrigin })
+  renderBrandDynamic(design)
+  const snapDoor = !before || before.view === state.view || !['studio', 'advisory'].includes(state.view)
+  doorSegment.select(state.view === 'advisory' ? 1 : 0, { snap: snapDoor, silent: true })
+  if (state.view === 'components') {
+    windowSegment.sync(true)
+    cxTabs.sync(true)
+  }
+  requestAnimationFrame(() => surface.measureCalm(false))
 }
-// The CSS lens and ripple for the dots and hatch textures follow the same strength and reach.
-const lensCss = (d) => `.mb-field { --k-lens: ${Math.round(320 * d.lensReach / 100)}px; --k-lens-o: ${Math.min(1, d.lens / 100)}; --k-ripple: ${Math.round(360 * d.rippleReach / 100)}px; --k-ripple-o: ${Math.min(1, d.ripple / 100)}; }\n`
 
 // ---- Views ---------------------------------------------------------------------
-const apps = $$('[data-app]', stage)
-const viewPanels = $$('[data-view-panel]', stage)
-const center = (node) => {
-  const r = node.getBoundingClientRect()
-  return [r.left + r.width / 2, r.top + r.height / 2]
-}
-let goOrigin = null
 function go(view, from) {
   if (!VIEWS[view]) return
   goOrigin = from ? center(from) : null
@@ -541,9 +706,11 @@ function go(view, from) {
   goOrigin = null
 }
 const scrolls = {}
+const panelSwappers = new Map(viewPanels.map((p) => [p.dataset.viewPanel, createSwapper(p)]))
 function renderView(before) {
   const view = state.view
   if (view === lastView) return
+  if (lastView === 'run') runFlow.cancel('Cancelled when leaving run.')
   if (lastView) scrolls[lastView] = stage.scrollTop
   lastView = view
   stage.dataset.view = view
@@ -561,16 +728,14 @@ function renderView(before) {
   }
   if (view === 'run') renderRun()
   stage.scrollTop = scrolls[view] ?? 0
-  if (before && !motion.matches) {
-    const p = viewPanels.find((x) => x.dataset.viewPanel === view)
-    p?.animate([{ opacity: 0.5, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' })
-  }
+  if (before) panelSwappers.get(view)?.play({ direction: 0, duration: Math.max(140, shown(state).timing || 220) })
   document.title = `${VIEWS[view].label} · ${VIEWS[view].product} — Manaburn kit`
 }
 stage.addEventListener('click', (event) => {
   if (picking) return
   const a = event.target.closest('a[href], button[data-go], [data-example]')
   if (!a || !stage.contains(a)) return
+  if (a.dataset.standalone) return
   if (a.dataset.go) {
     event.preventDefault()
     go(a.dataset.go, a)
@@ -580,8 +745,9 @@ stage.addEventListener('click', (event) => {
   } else if (a.matches('a[href]')) {
     event.preventDefault()
     if (a.closest('.cx-tabs')) {
-      for (const t of $$('a', a.parentElement)) t.removeAttribute('aria-current')
-      a.setAttribute('aria-current', 'page')
+      const links = $$('a', a.parentElement)
+      const idx = links.indexOf(a)
+      if (idx >= 0) cxTabs.select(idx)
     }
   }
 })
@@ -599,7 +765,7 @@ function reflectTheme({ preference, resolved: next }, origin) {
   resolved = next
   syncHash()
   linkOut.value = new URL(shareHash(), location.href).href
-  if (changedTheme) field?.setTheme(next, origin)
+  if (changedTheme) surface.setTheme(next, origin)
   return changedTheme
 }
 const onTheme = (t) => { if (reflectTheme(t, themeOrigin)) render(state) }
@@ -630,51 +796,11 @@ $('#compare').addEventListener('click', () => {
   say(state.comparing ? 'Showing the starting point. Your edits and the page are kept.' : 'Back to your edits.')
 })
 
-// ---- Studio / Advisory segment on the tuned spring -------------------------------------
-const seg = $('.ms-seg')
-const segButtons = $$('button', seg)
-const ink = $('.mb-segment-ink', seg)
-const segLeft = spring(420, 36)
-const segRight = spring(420, 36)
-const segPin = pin(ink)
-const tune = (s, k, zeta) => { s.k = k; s.c = 2 * Math.sqrt(k) * zeta }
-const segClip = () => `inset(0 ${Math.max(0, segRight.x)}px 0 ${Math.max(0, segLeft.x)}px round ${getComputedStyle(ink).borderTopLeftRadius})`
-function segTarget() {
-  const index = state.view === 'advisory' ? 1 : 0
-  const b = segButtons[index]
-  const l = b.offsetLeft - ink.offsetLeft
-  return [l, ink.offsetWidth - l - b.offsetWidth]
-}
-function paintSegment(dt) {
-  const a = stepSpring(segLeft, dt)
-  const b = stepSpring(segRight, dt)
-  if (a && b) { segPin.clear(); return true }
-  segPin.set({ clipPath: segClip() })
-  return false
-}
-function placeSegment(snap) {
-  if (seg.offsetParent === null) return
-  const [l, r] = segTarget()
-  if (snap || motion.matches || !['studio', 'advisory'].includes(state.view)) {
-    snapSpring(segLeft, l)
-    snapSpring(segRight, r)
-    segPin.clear()
-    return
-  }
-  const { leadingK, trailingK, dampingRatio } = springFor(shown(state))
-  const movingRight = l > segLeft.t
-  tune(segLeft, movingRight ? trailingK : leadingK, dampingRatio)
-  tune(segRight, movingRight ? leadingK : trailingK, dampingRatio)
-  segLeft.t = l
-  segRight.t = r
-  segPin.set({ clipPath: segClip() })
-  runSprings(paintSegment)
-}
 // The header gains its surface once the page scrolls, as on the live site.
 const ms = $('.ms')
 stage.addEventListener('scroll', () => {
   ms.toggleAttribute('data-scrolled', stage.scrollTop > 4)
-  field?.measureCalm(true)
+  surface.measureCalm(true)
 }, { passive: true })
 
 // ---- Advisory ladder ------------------------------------------------------------------
@@ -685,9 +811,11 @@ for (const rung of $$('.ms-rung')) {
   })
 }
 
-// ---- Spellbook search ---------------------------------------------------------------------
+// ---- Spellbook search (interruptible transitions, empty & returning) ------------------
 const query = $('#q')
 const results = $('#results')
+const resultsStage = $('#results-stage')
+const resultsSwapper = createSwapper(resultsStage)
 const count = $('#count')
 const empty = $('#empty')
 function marked(text, q) {
@@ -695,7 +823,7 @@ function marked(text, q) {
   for (const run of highlight(text, q)) span.append(run.hit ? el('mark', null, run.text) : run.text)
   return span
 }
-function runSearch(q, browse = false) {
+function runSearch(q, browse = false, animate = true) {
   const found = q.trim() || browse ? search(q) : []
   results.replaceChildren(...found.map((skill, i) => {
     const li = el('li', 'kit-result')
@@ -713,6 +841,7 @@ function runSearch(q, browse = false) {
     const detailBox = el('div', 'kit-detail')
     detailBox.id = `skill-${i}-detail`
     detailBox.hidden = true
+    const detailSwapper = createSwapper(detailBox)
     const use = el('button', 'mb-pill', `Copy /${skill.name}`)
     use.type = 'button'
     use.addEventListener('click', async () => {
@@ -724,8 +853,9 @@ function runSearch(q, browse = false) {
       const openIt = button.getAttribute('aria-expanded') !== 'true'
       button.setAttribute('aria-expanded', String(openIt))
       detailBox.hidden = !openIt
-      if (openIt && !motion.matches) detailBox.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.23,1,.32,1)' })
-      field?.measureCalm(false)
+      if (openIt) detailSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+      else detailSwapper.cancel()
+      surface.measureCalm(false)
     })
     li.append(button, detailBox)
     return li
@@ -737,7 +867,8 @@ function runSearch(q, browse = false) {
   count.textContent = !trimmed ? `${SKILLS.length} skills in this selection`
     : found.length ? `${found.length} ${found.length === 1 ? 'skill matches' : 'skills match'} “${trimmed}”`
       : 'No matches'
-  field?.measureCalm(false)
+  if (animate) resultsSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+  surface.measureCalm(false)
 }
 const reveal = () => (empty.hidden ? count : empty).scrollIntoView({ block: 'nearest', behavior: motion.matches ? 'instant' : 'smooth' })
 $('#search').addEventListener('submit', (event) => {
@@ -758,10 +889,12 @@ $('#clear').addEventListener('click', () => {
   runSearch('')
   query.focus()
 })
-runSearch('')
+runSearch('', false, false)
 
-// ---- Overmind inbox and run detail ------------------------------------------------------------
+// ---- Overmind inbox and run detail (interruptible flow machine) -----------------------
 const rowsBox = $('#rows')
+const inboxStage = $('#inbox-stage')
+const inboxSwapper = createSwapper(inboxStage)
 const inboxEmpty = $('#inbox-empty')
 const inboxFilter = $('.inbox-filter')
 const filterRadios = $$('input[name=inbox]', inboxFilter)
@@ -773,7 +906,7 @@ function act(run) {
   const now = box.runs.find((r) => r.id === run.id).status
   return now === 'archived' ? 'archived' : STATUS[now].label
 }
-function renderInbox(focusIndex) {
+function renderInbox(focusIndex, animate = false) {
   for (const radio of filterRadios) radio.checked = radio.value === box.filter
   const shownRuns = visible(box)
   const n = counts(box)
@@ -801,31 +934,48 @@ function renderInbox(focusIndex) {
     action.setAttribute('aria-label', `${s.action}: ${run.title}`)
     action.addEventListener('click', () => {
       live.textContent = `${run.title}: ${act(run)}`
-      renderInbox(index)
+      renderInbox(index, true)
     })
     li.append(time, status, text, action)
     return li
   }))
   inboxEmpty.hidden = shownRuns.length > 0
   rowsBox.hidden = shownRuns.length === 0
+  if (animate) inboxSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
   if (focusIndex != null) {
     const buttons = $$('.inbox-action:not(:disabled)', rowsBox)
     ;(buttons[Math.min(focusIndex, buttons.length - 1)] ?? (inboxEmpty.hidden ? $('input[name=inbox]:checked', inboxFilter) : $('#show-all'))).focus()
   }
-  field?.measureCalm(false)
+  surface.measureCalm(false)
 }
 inboxFilter.addEventListener('change', (event) => {
   box = reduceInbox(box, { type: 'filter', filter: event.target.value })
-  renderInbox()
+  renderInbox(null, true)
 })
 $('#show-all').addEventListener('click', () => {
   box = reduceInbox(box, { type: 'filter', filter: 'all' })
-  renderInbox(0)
+  renderInbox(0, true)
+})
+$('#reset-inbox').addEventListener('click', () => {
+  box = inbox()
+  renderInbox(0, true)
+  live.textContent = 'Sample runs restored.'
 })
 renderInbox()
 
 const runAct = $('#run-act')
+const runCancel = $('#run-cancel')
 const runFeedback = $('#run-feedback')
+let runTimer
+const runFlow = createFlowMachine({
+  onChange(snap) {
+    runCancel.hidden = !snap.busy
+    if (!snap.busy) {
+      runAct.removeAttribute('aria-busy')
+      clearTimeout(runTimer)
+    }
+  },
+})
 function renderRun() {
   const run = box.runs.find((r) => r.id === runId) ?? box.runs[0]
   const info = detail(run)
@@ -849,23 +999,36 @@ function renderRun() {
   runAct.textContent = s ? s.action : 'Archived'
   runAct.disabled = !s?.next
   runAct.title = run.status === 'running' ? 'Wait for the run to finish' : ''
+  runCancel.hidden = true
 }
 runAct.addEventListener('click', () => {
   const run = box.runs.find((r) => r.id === runId)
+  if (!run) return
+  const label = runAct.textContent
+  const { gen } = runFlow.begin(`${label} in progress…`)
   runAct.setAttribute('aria-busy', 'true')
   runAct.disabled = true
-  const label = runAct.textContent
-  runAct.replaceChildren(el('span', 'k-spinner'), label)
-  setTimeout(() => {
-    runAct.removeAttribute('aria-busy')
+  runAct.replaceChildren(createCadenceMark(), el('span', null, label))
+  runFeedback.className = 'om-feedback'
+  runFeedback.textContent = `${label}… Cancel anytime.`
+  runTimer = setTimeout(() => {
+    if (!runFlow.succeed(gen)) return
     const now = act(run)
     runFeedback.className = 'om-feedback is-ok'
     runFeedback.textContent = `${label} done. ${run.title} is now ${now.toLowerCase()}.`
     renderRun()
     renderInbox()
-  }, motion.matches ? 150 : 700)
+  }, motion.matches ? 180 : 900)
+})
+runCancel.addEventListener('click', () => {
+  if (!runFlow.cancel('Cancelled.')) return
+  renderRun()
+  runFeedback.className = 'om-feedback'
+  runFeedback.textContent = 'Cancelled before completion. Run unchanged.'
 })
 $('#run-changes').addEventListener('click', () => {
+  runFlow.cancel()
+  renderRun()
   runFeedback.className = 'om-feedback'
   runFeedback.textContent = 'Changes requested. In the real inbox this reopens the run; here nothing is sent.'
 })
@@ -918,11 +1081,13 @@ $('#ledger-status').addEventListener('change', (e) => { ledger = reduceTable(led
 $('#ledger-clear').addEventListener('click', () => { ledger = reduceTable(ledger, { type: 'clear' }); renderLedger(); $('#ledger-q').focus() })
 renderLedger()
 
-// ---- Overmind settings -------------------------------------------------------------------------
+// ---- Overmind settings (interruptible save) ---------------------------------------------------
 const form = $('#settings')
 const modelSelect = $('#s-model')
 for (const [id, label] of Object.entries(MODELS)) modelSelect.append(Object.assign(el('option', null, label), { value: id }))
 let tried = false
+let saveTimer
+const settingsFlow = createFlowMachine()
 function readForm() {
   const f = form.elements
   return {
@@ -948,8 +1113,19 @@ function showErrors(errors) {
     if (input) input.setAttribute('aria-invalid', String(Boolean(errors[name])))
   }
 }
+function finishSaveButton() {
+  const saveBtn = $('#s-save')
+  saveBtn.removeAttribute('aria-busy')
+  saveBtn.disabled = false
+  saveBtn.textContent = 'Save settings'
+}
 fillForm(SETTINGS_DEFAULTS)
 form.addEventListener('input', () => {
+  if (settingsFlow.snapshot().busy) {
+    clearTimeout(saveTimer)
+    settingsFlow.cancel()
+    finishSaveButton()
+  }
   $('#s-parallel-out').textContent = form.elements.parallel.value
   if (tried) showErrors(validate(readForm()))
   $('#s-feedback').textContent = ''
@@ -967,19 +1143,22 @@ form.addEventListener('submit', (event) => {
     ;(first === 'policy' ? form.elements.policy[0] : form.elements[first]).focus()
     return
   }
-  const save = $('#s-save')
-  save.setAttribute('aria-busy', 'true')
-  save.disabled = true
-  save.replaceChildren(el('span', 'k-spinner'), 'Saving')
-  setTimeout(() => {
-    save.removeAttribute('aria-busy')
-    save.disabled = false
-    save.textContent = 'Save settings'
+  const saveBtn = $('#s-save')
+  const { gen } = settingsFlow.begin('Saving')
+  saveBtn.setAttribute('aria-busy', 'true')
+  saveBtn.disabled = true
+  saveBtn.replaceChildren(createCadenceMark(), el('span', null, 'Saving'))
+  saveTimer = setTimeout(() => {
+    if (!settingsFlow.succeed(gen)) return
+    finishSaveButton()
     feedback.className = 'om-feedback is-ok'
     feedback.textContent = 'Saved in this page. Nothing left the browser.'
-  }, motion.matches ? 150 : 700)
+  }, motion.matches ? 160 : 750)
 })
 $('#s-revert').addEventListener('click', () => {
+  clearTimeout(saveTimer)
+  settingsFlow.reset()
+  finishSaveButton()
   tried = false
   fillForm(SETTINGS_DEFAULTS)
   showErrors({})
@@ -987,38 +1166,44 @@ $('#s-revert').addEventListener('click', () => {
   $('#s-feedback').textContent = 'Reverted to the workspace defaults.'
 })
 
-// ---- Components ------------------------------------------------------------------------------------
+// ---- Components interactions (waiting, recovery, empty, returning) ----------------------------
 {
-  const tabs = $$('.cx-seg [role=tab]')
-  const select = (i, focus) => {
-    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1 })
-    $('#cx-p1').textContent = `Showing: ${tabs[i].textContent}`
-    $('#cx-p1').setAttribute('aria-labelledby', tabs[i].id)
-    if (focus) tabs[i].focus()
-  }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(i))
-    t.addEventListener('keydown', (e) => {
-      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
-      if (n == null) return
-      e.preventDefault()
-      select((n + tabs.length) % tabs.length, true)
-    })
-  })
   const busy = $('#cx-busy')
+  const busyCancel = $('#cx-cancel')
+  const busyMsg = $('#cx-busy-msg')
+  let busyTimer
+  let resetTimer
+  const busyFlow = createFlowMachine({
+    onChange(snap) {
+      busyCancel.hidden = !snap.busy
+    },
+  })
   busy.addEventListener('click', () => {
-    if (busy.getAttribute('aria-busy') === 'true') return
+    clearTimeout(busyTimer)
+    clearTimeout(resetTimer)
+    const { gen } = busyFlow.begin('Running checks…')
     busy.setAttribute('aria-busy', 'true')
-    busy.replaceChildren(el('span', 'k-spinner'), el('span', null, 'Running'))
-    $('#cx-busy-msg').textContent = 'Running checks…'
-    setTimeout(() => {
+    busy.replaceChildren(createCadenceMark(), el('span', null, 'Running'))
+    busyMsg.textContent = 'Running checks… Tap Cancel to interrupt.'
+    busyTimer = setTimeout(() => {
+      if (!busyFlow.succeed(gen)) return
+      busy.removeAttribute('aria-busy')
       busy.replaceChildren(icon('check'), el('span', null, 'Passed'))
-      $('#cx-busy-msg').textContent = 'All 41 checks passed.'
-      setTimeout(() => {
-        busy.removeAttribute('aria-busy')
+      busyMsg.textContent = 'All checks passed.'
+      resetTimer = setTimeout(() => {
+        if (busyFlow.snapshot().status !== 'done') return
+        busyFlow.reset()
         busy.replaceChildren(el('span', null, 'Run checks'))
-      }, 1600)
-    }, motion.matches ? 200 : 1100)
+      }, 1800)
+    }, motion.matches ? 220 : 1200)
+  })
+  busyCancel.addEventListener('click', () => {
+    clearTimeout(busyTimer)
+    clearTimeout(resetTimer)
+    if (!busyFlow.cancel('Cancelled.')) return
+    busy.removeAttribute('aria-busy')
+    busy.replaceChildren(el('span', null, 'Run checks'))
+    busyMsg.textContent = 'Interrupted mid-run. Ready again.'
   })
   const toggle = $('#cx-toggle')
   toggle.addEventListener('click', () => {
@@ -1028,28 +1213,122 @@ $('#s-revert').addEventListener('click', () => {
   })
   const range = $('#cx-range')
   range.addEventListener('input', () => { $('#cx-range-out').textContent = `$${range.value}` })
+
+  // Interactive Waiting / Failure / Recovery / Empty / Returning stage
+  const flowStage = $('#flow-stage')
+  const flowSwapper = createSwapper(flowStage)
+  const flowRunBtn = $('#flow-run')
+  const flowCancelBtn = $('#flow-cancel')
+  const flowEmptyBtn = $('#flow-empty')
+  const flowResetBtn = $('#flow-reset')
+  const flowFail = $('#flow-fail')
+  let flowTimer
+
+  const renderFlow = (snap) => {
+    flowCancelBtn.hidden = !snap.busy
+    flowRunBtn.disabled = false
+    flowStage.replaceChildren()
+    if (snap.status === 'idle') {
+      const head = el('div', 'cx-flow-head')
+      head.append(icon('layers'), el('b', null, 'Preview channel ready'), el('span', 'mb-badge', '3 checks queued'))
+      const rows = el('div', 'cx-flow-rows')
+      for (const [label, meta] of [['Design tokens', 'Zero overrides drifted'], ['Spring selection', '240 Hz interruptible'], ['Phone fit at 160% Mono', '0 px overflow']]) {
+        const row = el('div', 'cx-flow-row')
+        row.append(el('span', null, label), el('span', 'mb-meta', meta))
+        rows.append(row)
+      }
+      flowStage.append(head, rows)
+    } else if (snap.status === 'waiting') {
+      const head = el('div', 'cx-flow-head')
+      head.append(createCadenceMark(), el('b', null, snap.message || 'Syncing preview…'), el('span', 'mb-meta', `Attempt ${snap.attempt}`))
+      const prog = el('div', 'mb-progress')
+      prog.dataset.indeterminate = ''
+      prog.setAttribute('role', 'progressbar')
+      prog.setAttribute('aria-label', 'Syncing preview')
+      prog.append(el('span'))
+      const skel = el('span', 'mb-skeleton')
+      flowStage.append(head, prog, skel)
+    } else if (snap.status === 'error') {
+      const notice = el('p', 'mb-notice mb-notice-bad')
+      notice.append(icon('alert'), el('span', null, snap.lastError || 'Preview host did not respond in time.'))
+      const row = el('div', 'cx-row')
+      const retry = el('button', 'mb-pill', 'Retry sync')
+      retry.type = 'button'
+      retry.addEventListener('click', () => startFlow(false))
+      const back = el('button', 'mb-pill mb-pill-secondary', 'Return to idle')
+      back.type = 'button'
+      back.addEventListener('click', () => flowMachine.recover('Returned to ready.'))
+      row.append(retry, back)
+      flowStage.append(notice, row)
+    } else if (snap.status === 'empty') {
+      const emptyBox = el('div', 'mb-empty')
+      const glyph = createFieldGlyph(fieldFor(shown(state), state.view).form, { size: 32, dot: shown(state).dot / 100, sharp: shown(state).button <= 4 })
+      const p = el('p', null, 'No matching preview items.')
+      const ret = el('button', 'mb-pill mb-pill-secondary', 'Restore items')
+      ret.type = 'button'
+      ret.addEventListener('click', () => flowMachine.recover('Items restored.'))
+      emptyBox.append(glyph, p, ret)
+      flowStage.append(emptyBox)
+    } else if (snap.status === 'done') {
+      const notice = el('p', 'mb-notice')
+      notice.append(icon('check'), el('span', null, snap.message || 'Preview synced cleanly.'))
+      const row = el('div', 'cx-row')
+      const back = el('button', 'mb-pill mb-pill-secondary', 'Return to ready')
+      back.type = 'button'
+      back.addEventListener('click', () => flowMachine.recover('Ready.'))
+      row.append(back, el('span', 'mb-meta', snap.interrupted ? `Recovered cleanly after ${snap.interrupted} interruption${snap.interrupted === 1 ? '' : 's'}` : 'Completed on first pass'))
+      flowStage.append(notice, row)
+    }
+    flowSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+  }
+
+  const flowMachine = createFlowMachine({ onChange: renderFlow })
+
+  function startFlow(allowFail = flowFail.checked) {
+    clearTimeout(flowTimer)
+    const { gen } = flowMachine.begin('Syncing preview across viewports…')
+    flowTimer = setTimeout(() => {
+      if (allowFail) flowMachine.fail(gen, 'Preview sync timed out on mobile viewport. Retry to recover cleanly.')
+      else flowMachine.succeed(gen, 'Preview synced across 1440px and 390px in both themes.')
+    }, motion.matches ? 220 : 1050)
+  }
+
+  flowRunBtn.addEventListener('click', () => startFlow(flowFail.checked))
+  flowCancelBtn.addEventListener('click', () => {
+    clearTimeout(flowTimer)
+    flowMachine.cancel('Sync cancelled.')
+  })
+  flowEmptyBtn.addEventListener('click', () => {
+    clearTimeout(flowTimer)
+    flowMachine.empty(null, 'No matching preview items.')
+  })
+  flowResetBtn.addEventListener('click', () => {
+    clearTimeout(flowTimer)
+    flowMachine.reset()
+  })
+  renderFlow(flowMachine.snapshot())
 }
 
 // ---- Trace: where a control lands, and pick an element to find its controls ----------------------------
 const TRACE = [
-  ['button', '.mb-pill, .ms-mark, .ms-cta, .app-nav a, .ms-go i'],
-  ['size', '.mb-pill, .ms-mark, .ms-cta, .ms-seg, .k-field input, .k-field select, .kit-searchbox input'],
-  ['press', '.mb-pill, .ms-mark, .ms-ship a, .ms-door, .ms-rung'],
+  ['button', '.mb-pill, .ms-mark, .ms-cta, .app-nav a, .ms-go i, .cx-seg, .brand-behavior-btn'],
+  ['size', '.mb-pill, .ms-mark, .ms-cta, .ms-seg, .cx-seg, .k-field input, .k-field select, .kit-searchbox input'],
+  ['press', '.mb-pill, .ms-mark, .ms-ship a, .ms-door, .ms-rung, .brand-behavior-btn'],
   ['timing', '.mb-pill, .app-nav a, .kit-result-head, .k-switch-track'],
-  ['stiffness', '.ms-seg'], ['damping', '.ms-seg'],
-  ['meta', '.mb-meta, time, code, pre, .ms-ship span, .ms-foot, .ms-rung .n, .ms-rung .pr, .ms-rung .mt, .ms-door small, .ms-note, td.mono, td.num, .kit-skill, .k-badge, .om-badge, .om-facts dd, .om-facts dt'],
+  ['stiffness', '.ms-seg, .cx-seg, .cx-tabs'], ['damping', '.ms-seg, .cx-seg, .cx-tabs'],
+  ['meta', '.mb-meta, time, code, pre, .ms-ship span, .ms-foot, .ms-rung .n, .ms-rung .pr, .ms-rung .mt, .ms-door small, .ms-note, td.mono, td.num, .kit-skill, .k-badge, .om-badge, .om-facts dd, .om-facts dt, .cx-window-stats dd'],
   ['display', 'h1, h2, .mb-title, .cx-h, .ms-door strong, .ms-rung .nm, .kit-empty p, blockquote, .cx-card-t'],
   ['row', '.ms-ship a, .inbox-row, .om-table td, .kit-result-head, .cx-list li'],
-  ['pad', '.ms-door, .ms-rung, .om-form, .cx-card'],
-  ['radius', '.ms-ship, .ms-door, .ms-rung, .om-table-wrap, .om-form, .om-facts, .mb-card, .sb-guide blockquote'],
-  ['elevation', '.ms-ship, .ms-door, .ms-rung, .om-table-wrap, .om-form, .mb-card, .kit-searchbox'],
-  ['stroke', '.ms-ship, .ms-rung, .inbox-row, .kit-result, .om-table-wrap, .om-form, .app-top, .ms-foot, .cx-sec, .mb-card'],
-  ['line', '.ms-ship, .ms-rung, .inbox-row, .kit-result, .om-table td, .om-form, .app-top, .ms-foot, .cx-sec, .mb-card, .cx-list li'],
+  ['pad', '.ms-door, .ms-rung, .om-form, .cx-card, .cx-flow-stage, .brand-id-card'],
+  ['radius', '.ms-ship, .ms-door, .ms-rung, .om-table-wrap, .om-form, .om-facts, .mb-card, .sb-guide blockquote, .cx-window, .cx-flow-stage, .brand-id-card'],
+  ['elevation', '.ms-ship, .ms-door, .ms-rung, .om-table-wrap, .om-form, .mb-card, .kit-searchbox, .cx-flow-stage, .brand-id-card'],
+  ['stroke', '.ms-ship, .ms-rung, .inbox-row, .kit-result, .om-table-wrap, .om-form, .app-top, .ms-foot, .cx-sec, .mb-card, .brand-sec'],
+  ['line', '.ms-ship, .ms-rung, .inbox-row, .kit-result, .om-table td, .om-form, .app-top, .ms-foot, .cx-sec, .mb-card, .cx-list li, .brand-sec'],
   ['measure', '.sb-guide p, .sb-standfirst, .om-sub-lede, .kit-detail p'],
-  ['gap', '.ms-grid, .cx-grid, .kit-search, .om-form, .kit-try, .cx-row'],
+  ['gap', '.ms-grid, .cx-grid, .kit-search, .om-form, .kit-try, .cx-row, .brand-behaviors'],
   ['margin', '.ms-main, .app-page, .ms-hdr, .app-top, .ms-foot'],
-  ['accent', 'em, mark, .k-badge.is-warn, .k-badge.is-bad, .k-progress span, .inbox-row[data-status=review] .inbox-status, .inbox-row[data-status=failed] .inbox-status, .kit-empty q'],
-  ['surface', '.ms-ship, .ms-rung, .om-form, .om-table-wrap, .kit-searchbox, .om-facts div, .mb-card, .ms-foot, .ms-mark'],
+  ['accent', 'em, mark, .k-badge.is-warn, .k-badge.is-bad, .k-progress span, .mb-progress span, .inbox-row[data-status=review] .inbox-status, .inbox-row[data-status=failed] .inbox-status, .kit-empty q'],
+  ['surface', '.ms-ship, .ms-rung, .om-form, .om-table-wrap, .kit-searchbox, .om-facts div, .mb-card, .ms-foot, .ms-mark, .cx-window, .cx-flow-stage, .brand-id-card'],
   ['body', 'p, li, label, .ms-ship b, .ms-lede, td.title, .inbox-title'],
   ['text', 'h1, h2, p, li, td, label, .ms-ship b'],
   ['canvas', '.ms-main, .app-page'],
@@ -1110,89 +1389,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && picking) { stopPick(); say('Pick cancelled.') }
 })
 
-// ---- Field --------------------------------------------------------------------------------------------
-function applyField(design) {
-  if (!field) return
-  const f = fieldFor(design, state.view)
-  fieldBox.dataset.mbTexture = design.texture
-  field.setColors(f.colors)
-  field.tune(f)
-  field.setForm(f.form, goOrigin)
-  field.pause(design.texture !== 'halftone')
-  if (design.texture === 'off' || design.texture === 'still' || (design.lens === 0 && design.ripple === 0)) { field.leave(); lensOff() }
-}
-const calmBox = () => {
-  const p = viewPanels.find((x) => !x.hidden)
-  return p ? (p.matches('[data-calm]') ? p : p.querySelector('[data-calm]')) : null
-}
-const lens = $('.kit-lens')
-const lx = spring(90, 17)
-const ly = spring(90, 17)
-const lensPin = pin(lens)
-let lensShown = false
-function lensOff() {
-  lensShown = false
-  lens.classList.remove('on')
-}
-function paintLens(dt) {
-  const a = stepSpring(lx, dt)
-  const b = stepSpring(ly, dt)
-  lensPin.set({ transform: `translate(${lx.x}px, ${ly.x}px)` })
-  return a && b
-}
-function cssPointer(x, y) {
-  const { leadingK, dampingRatio } = springFor(shown(state))
-  tune(lx, leadingK / 4, dampingRatio)
-  tune(ly, leadingK / 4, dampingRatio)
-  if (!lensShown) { snapSpring(lx, x); snapSpring(ly, y) }
-  lx.t = x
-  ly.t = y
-  lensPin.set({ transform: `translate(${lx.x}px, ${ly.x}px)` })
-  lensShown = true
-  lens.classList.add('on')
-  runSprings(paintLens)
-}
-function cssRipple(x, y) {
-  const ring = el('span', 'kit-ripple')
-  fieldBox.append(ring)
-  ring.animate(
-    [{ transform: `translate(${x}px, ${y}px) scale(.1)`, opacity: 0.7 }, { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 0 }],
-    { duration: 700, easing: 'cubic-bezier(.23,1,.32,1)' },
-  ).finished.then(() => ring.remove(), () => ring.remove())
-}
-const openGround = (target) => !target.closest('a, button, input, label, select, summary, textarea, table, .kit-panel, .kit-float, .app-top, .ms-hdr, .ms-ship, .ms-door, .ms-rung, .om-form')
-const live2D = (d) => d.texture === 'dots' || d.texture === 'hatch'
-window.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse' && !e.buttons) return
-  if (panel.contains(e.target) || float.contains(e.target)) return
-  const d = shown(state)
-  if (d.lens === 0 || d.texture === 'off' || d.texture === 'still') return
-  if (d.texture === 'halftone') field.pointer(e.clientX, e.clientY)
-  else if (live2D(d) && !motion.matches) cssPointer(e.clientX, e.clientY)
-}, { passive: true })
-window.addEventListener('pointerdown', (e) => {
-  if (picking || panel.contains(e.target) || float.contains(e.target)) return
-  const d = shown(state)
-  if (d.texture === 'off' || d.texture === 'still') return
-  const ripple = d.ripple > 0 && openGround(e.target)
-  if (d.texture === 'halftone') {
-    if (d.lens > 0) field.pointer(e.clientX, e.clientY)
-    if (ripple) field.poke(e.clientX, e.clientY)
-  } else if (!motion.matches) {
-    if (d.lens > 0) cssPointer(e.clientX, e.clientY)
-    if (ripple) cssRipple(e.clientX, e.clientY)
-  }
-}, { passive: true })
-const leave = () => { field.leave(); lensOff() }
-window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave() }, { passive: true })
-window.addEventListener('pointercancel', leave)
-window.addEventListener('blur', leave)
-document.documentElement.addEventListener('pointerleave', leave)
-panel.addEventListener('pointerenter', leave)
-new ResizeObserver(() => { placeSegment(true); field?.measureCalm(true) }).observe(stage)
-motion.addEventListener('change', () => { lensOff(); render(state) })
+new ResizeObserver(() => {
+  doorSegment.sync(true)
+  windowSegment.sync(true)
+  cxTabs.sync(true)
+  surface.measureCalm(true)
+}).observe(stage)
+motion.addEventListener('change', () => { render(state) })
 
-field = mountField(fieldBox, $('canvas', fieldBox), theme.resolved, calmBox)
 reflectTheme(theme)
 showTab('page')
 render(null)
@@ -1203,6 +1407,8 @@ const faces = [
   '400 16px "Instrument Serif"', 'italic 400 16px "Instrument Serif"',
 ]
 Promise.allSettled(faces.map((face) => document.fonts.load(face))).then(() => {
-  placeSegment(true)
-  field.measureCalm(true)
+  doorSegment.sync(true)
+  windowSegment.sync(true)
+  cxTabs.sync(true)
+  surface.measureCalm(true)
 })

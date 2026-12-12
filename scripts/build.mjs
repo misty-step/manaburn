@@ -1,7 +1,8 @@
 // Assemble the public playground as plain static files: the kit at the site
-// root, the package under /src/, and a _headers file carrying the same strict
-// CSP the preview server sends. Nothing else (tests, intent, scripts) ships.
-import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+// root, the package under /src/, isolated package-only consumer proofs under
+// /examples/, and a _headers file carrying the same strict CSP the preview
+// server sends. Nothing else (tests, intent, scripts) ships.
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,7 +23,19 @@ export async function build(out = join(root, 'dist')) {
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
   await cp(join(root, 'kit'), out, { recursive: true })
+  // Rewrite kit/*.mjs sibling imports from ../src/ to ./src/ for the flat dist root.
+  for (const entry of await readdir(out, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.mjs')) continue
+    const file = join(out, entry.name)
+    const text = await readFile(file, 'utf8')
+    const rewritten = text.replaceAll("from '../src/", "from './src/").replaceAll('from "../src/', 'from "./src/')
+    if (rewritten !== text) await writeFile(file, rewritten)
+  }
   await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
+  const examplesDir = join(root, 'examples')
+  if (await stat(examplesDir).then((s) => s.isDirectory(), () => false)) {
+    await cp(examplesDir, join(out, 'examples'), { recursive: true })
+  }
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
     .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()
   const headers = [

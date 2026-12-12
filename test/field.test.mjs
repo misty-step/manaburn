@@ -120,3 +120,77 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   assert.equal(observer.connected, false)
   assert.equal(classes.has('ready'), false)
 })
+
+test('all five living field behaviors sweep, interrupt mid-wave, track velocity and settle cleanly', (t) => {
+  const document = new EventTarget()
+  document.hidden = false
+  const motion = new EventTarget()
+  motion.matches = false
+  const window = { devicePixelRatio: 1, matchMedia: () => motion }
+  class ResizeObserver {
+    constructor(fn) { this.resize = fn }
+    observe() {}
+    disconnect() {}
+  }
+  let id = 0
+  let now = 0
+  const pending = new Map()
+  const requestAnimationFrame = (fn) => { pending.set(++id, fn); return id }
+  const cancelAnimationFrame = (key) => pending.delete(key)
+  for (const [key, value] of Object.entries({ document, window, ResizeObserver, requestAnimationFrame, cancelAnimationFrame })) {
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => delete globalThis[key])
+  }
+  t.mock.method(globalThis.performance, 'now', () => now)
+  const step = (ms = 1000 / 60) => {
+    now += ms
+    const frames = [...pending.values()]
+    pending.clear()
+    frames.forEach((fn) => fn(now))
+  }
+  const uniforms = new Map()
+  const gl = new Proxy({
+    getShaderParameter: () => true,
+    getProgramParameter: () => true,
+    getUniformLocation: (_, name) => name,
+    uniform1f: (name, value) => uniforms.set(name, value),
+    uniform2f: (name, a, b) => uniforms.set(name, [a, b]),
+    uniform2fv: (name, v) => uniforms.set(name, [...v]),
+    uniform3fv: (name, v) => uniforms.set(name, [...v]),
+    uniform4fv: (name, v) => uniforms.set(name, [...v]),
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  const classes = new Set()
+  const canvas = new EventTarget()
+  canvas.getContext = () => gl
+  canvas.classList = { add: (v) => classes.add(v), contains: (v) => classes.has(v), remove: (v) => classes.delete(v) }
+  const field = mountField({ clientWidth: 1280, clientHeight: 900 }, canvas, 'light')
+  step()
+  assert.equal(field.inspect().form, 'organic')
+
+  // Trigger currents wave, interrupt mid-sweep with lattice, then caustics
+  field.setForm('currents', [200, 200])
+  step(300)
+  assert.equal(field.inspect().waves, 1)
+  field.setForm('lattice', [600, 400])
+  step(300)
+  assert.equal(field.inspect().waves, 2)
+  field.setForm('caustics', [900, 500])
+  assert.ok(field.inspect().waves <= 2)
+  assert.equal(field.inspect().targetForm, 'caustics')
+
+  // Pointer velocity updates uVel
+  field.pointer(300, 300)
+  step(16)
+  field.pointer(520, 340)
+  step(16)
+  const vel = uniforms.get('uVel')
+  assert.ok(Math.hypot(vel[0], vel[1]) > 0.01, `expected pointer velocity, got ${JSON.stringify(vel)}`)
+
+  // Advance past WAVE_MS -> all waves settle onto caustics (index 4)
+  for (let i = 0; i < 80; i++) step(20)
+  assert.equal(field.inspect().waves, 0)
+  assert.equal(field.inspect().form, 'caustics')
+  assert.deepEqual(uniforms.get('uBase'), [4, 0])
+
+  field.destroy()
+})

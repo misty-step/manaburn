@@ -79,6 +79,7 @@ const raw = (method, params = {}, sessionId) => new Promise((resolve, reject) =>
 
 // A tab in its own browser context (fresh storage) unless `context` is shared.
 async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, context } = {}) {
+  const ownsContext = !context
   const browserContextId = context ?? (await raw('Target.createBrowserContext')).browserContextId
   const { targetId } = await raw('Target.createTarget', { url: 'about:blank', browserContextId })
   const { sessionId } = await raw('Target.attachToTarget', { targetId, flatten: true })
@@ -89,7 +90,13 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
   await send('Page.enable')
   const t = {
     context: browserContextId,
+    targetId,
     send,
+    async close() {
+      sessions.delete(sessionId)
+      if (ownsContext) await raw('Target.disposeBrowserContext', { browserContextId }).catch(() => {})
+      else await raw('Target.closeTarget', { targetId }).catch(() => {})
+    },
     async size(width, height) { await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }) },
     async media(d, r) { await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: d ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: r ? 'reduce' : 'no-preference' }] }) },
     async ev(expression) {
@@ -136,7 +143,7 @@ const check = (name, ok, detail) => {
   results.push({ name, ok })
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
-const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components']
+const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
 
 // ---- render: every setting changes what is drawn --------------------------------
 // Reduced motion freezes the field on one frame, so any pixel change is the setting.
@@ -186,6 +193,7 @@ if (want('render')) {
     await t.set('displayFace', 'serif')
     const weightWhy = await t.ev(`({ why: document.querySelector('[data-key=displayWeight] .kc-why').textContent, disabled: [...document.querySelectorAll('input[name=k-displayWeight]')].filter((r) => r.disabled).length })`)
     check('unavailable: Instrument Serif weights it does not ship are disabled with a reason', weightWhy.disabled === 2 && /one weight/.test(weightWhy.why), JSON.stringify(weightWhy))
+    await t.close()
   }
 }
 
@@ -247,6 +255,70 @@ if (want('motion')) {
   await sleep(400)
   const f = await t.hash()
   check('speed 0% freezes the forms', e === f)
+
+  // All 5 living field behaviors render distinct static compositions under reduced motion.
+  const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
+  await bTab.open()
+  await bTab.click('#toggle')
+  await sleep(250)
+  const bHashes = {}
+  for (const form of ['organic', 'contours', 'currents', 'lattice', 'caustics']) {
+    await bTab.set('form', form)
+    await sleep(140)
+    bHashes[form] = await bTab.hash()
+  }
+  check('all five living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === 5, JSON.stringify(bHashes))
+  await bTab.close()
+
+  // Day / Week / Month spring selection glides and handles mid-flight interruption cleanly.
+  await t.ev(`document.getElementById('reset').click()`)
+  await t.go('components')
+  await sleep(250)
+  const cxSegResult = await t.ev(`new Promise((done) => {
+    const seg = document.getElementById('cx-seg')
+    const ink = seg.querySelector('.mb-segment-ink')
+    const frames = []
+    const t0 = performance.now()
+    let interrupted = false
+    const tick = () => {
+      frames.push(getComputedStyle(ink).clipPath)
+      const elapsed = performance.now() - t0
+      if (!interrupted && elapsed > 70) {
+        interrupted = true
+        document.getElementById('cx-t2').click()
+      }
+      if (elapsed < 950) requestAnimationFrame(tick)
+      else done({
+        distinct: new Set(frames).size,
+        selected: document.getElementById('cx-t2').getAttribute('aria-selected'),
+        title: document.getElementById('cx-w-title').textContent,
+      })
+    }
+    document.getElementById('cx-t3').click()
+    requestAnimationFrame(tick)
+  })`)
+  check('Day/Week/Month spring selection glides and interrupts mid-flight cleanly', cxSegResult.distinct > 5 && cxSegResult.selected === 'true' && /7 days/.test(cxSegResult.title), JSON.stringify(cxSegResult))
+
+  // Waiting -> mid-wait Cancel -> simulated Failure -> Retry recovery -> Empty -> Return lifecycle.
+  await t.ev(`document.getElementById('flow-run').click()`)
+  await sleep(160)
+  const midWait = await t.ev(`({ cancelVisible: !document.getElementById('flow-cancel').hidden, hasCadence: !!document.querySelector('#flow-stage .mb-pulse') })`)
+  await t.ev(`document.getElementById('flow-cancel').click()`)
+  await sleep(100)
+  await t.ev(`document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
+  await sleep(1250)
+  const afterFail = await t.ev(`({ err: document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? '' })`)
+  await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
+  await sleep(1250)
+  const afterRetry = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '' })`)
+  await t.ev(`document.getElementById('flow-empty').click()`)
+  await sleep(120)
+  const atEmpty = await t.ev(`({ empty: !!document.querySelector('#flow-stage .mb-empty') })`)
+  await t.ev(`document.getElementById('flow-reset').click()`)
+  await sleep(120)
+  const atReturn = await t.ev(`({ ready: /Preview channel ready/.test(document.getElementById('flow-stage').textContent) })`)
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /synced/.test(afterRetry.done) && atEmpty.empty && atReturn.ready, JSON.stringify({ midWait, afterFail, afterRetry, atEmpty, atReturn }))
+  await t.close()
 }
 
 // ---- state: compare, reload, theme -----------------------------------------------
@@ -281,6 +353,7 @@ if (want('state')) {
   await sleep(200)
   const dark = await bg()
   check('System follows a live OS theme change', light !== dark, `${light} → ${dark}`)
+  await t.close()
 }
 
 // ---- links: fresh sessions reopen the view and design ----------------------------
@@ -300,6 +373,7 @@ if (want('links')) {
   await old.open('#kit?accent=moss&type=120&density=compact&shape=square&press=deep&spring=bouncy&texture=hatch&pointer=ripple&intensity=40')
   const legacy = await old.ev(`(() => { const s = getComputedStyle(document.getElementById('stage')); return { accent: s.getPropertyValue('--mb-accent').trim(), radius: s.getPropertyValue('--mb-pill-radius').trim(), texture: document.querySelector('.mb-field').dataset.mbTexture, size: document.getElementById('k-bodySize').value } })()`)
   check('a first-preview link still opens its design', /4A6A26/i.test(legacy.accent) && legacy.radius === '4px' && legacy.texture === 'hatch' && legacy.size === '120', JSON.stringify(legacy))
+  await a.close(); await b.close(); await old.close()
 
   // Explicit Dark travels laptop -> phone (saved Light, OS Light), survives view change and return, leaves saved theme untouched (fresh load & same-tab hashchange).
   const laptop = await tab('links-rt-laptop', { w: 1280, h: 900, dark: false })
@@ -343,6 +417,7 @@ if (want('links')) {
   await outsideTab.open('#kit')
   const outsideRes = await outsideTab.ev(`({ theme: document.documentElement.dataset.mbTheme, radius: document.getElementById('k-radius').value, storedTheme: localStorage.getItem('manaburn.theme') })`)
   check('shared default Studio + System follows receiver OS live and leaves usual theme/edits alone outside link', /theme=system/.test(defaultSysHash) && sysLightBg.attr === null && sysLightBg.storedTheme === 'light' && sysLightBg.radius === '16' && sysLightBg.bg !== sysDarkBg && outsideRes.theme === 'light' && outsideRes.radius === '6', JSON.stringify({ defaultSysHash, sysLightBg, sysDarkBg, outsideRes }))
+  await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
 }
 
 // ---- fit: overflow and touch targets ------------------------------------------------
@@ -360,7 +435,7 @@ const fitScan = `(() => {
   return { overflow: Math.max(document.documentElement.scrollWidth - innerWidth, stage.scrollWidth - stage.clientWidth), small }
 })()`
 if (want('fit')) {
-  for (const [w, h] of [[1280, 900], [390, 844]]) {
+  for (const [w, h] of [[1440, 900], [1280, 900], [390, 844]]) {
     for (const dark of [false, true]) {
       const t = await tab(`fit-${w}-${dark ? 'dark' : 'light'}`, { w, h, dark })
       await t.open()
@@ -370,6 +445,7 @@ if (want('fit')) {
         const r = await t.ev(fitScan)
         check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ${view}: 0px overflow${w < 600 ? ', 44px targets' : ''}`, r.overflow <= 0 && (w >= 600 || r.small.length === 0), `overflow ${r.overflow}px${r.small.length ? '; small: ' + r.small.join(', ') : ''}`)
       }
+      await t.close()
     }
   }
   for (const dark of [false, true]) {
@@ -416,6 +492,7 @@ if (want('fit')) {
     await sleep(350)
     const reopened = await m.ev(`({ panel: document.getElementById('kit').dataset.panel, view: document.getElementById('stage').dataset.view })`)
     check(`fit 390x844 ${label} mobile Advisory controls-hidden: rung, CTA and Show controls work with 0px overflow`, advFit.overflow <= 0 && advFit.small.length === 0 && advAction.label === 'Request a Build Sprint' && advAction.hitsRequest && !advAction.hitsFloat && reopened.panel === 'open' && reopened.view === 'advisory', JSON.stringify({ advFit, advAction, reopened }))
+    await m.close()
   }
   const ph = await tab('fit-phone-heights', { w: 390, h: 667 })
   await ph.open()
@@ -441,6 +518,7 @@ if (want('fit')) {
     const scan = await ph.ev(fitScan)
     check(`fit 390x${h} controls-hidden Studio: 0px overflow, 44px targets, arrow unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
   }
+  await ph.close()
   const dt = await tab('fit-desktop-hidden', { w: 1280, h: 900 })
   await dt.open()
   await dt.click('#toggle')
@@ -451,6 +529,7 @@ if (want('fit')) {
     return { stageW: Math.round(s.width), stageH: Math.round(s.height), floatW: Math.round(f.width), floatRight: Math.round(f.right), floatMidY: Math.round(f.top + f.height / 2) }
   })()`)
   check('fit 1280x900 desktop controls-hidden keeps full stage and mid-right float', desk.stageW === 1280 && desk.stageH === 900 && desk.floatW < 100 && desk.floatRight >= 1260 && Math.abs(desk.floatMidY - 450) < 20, JSON.stringify(desk))
+  await dt.close()
   const t = await tab('fit-extreme', { w: 390, h: 844 })
   await t.open()
   for (const [k, v] of Object.entries({ displaySize: 160, bodySize: 160, metaSize: 160, gap: 200, margin: 200, pad: 48, size: 60, row: 72, displayTracking: 40, bodyTracking: 40, metaTracking: 80 })) await t.set(k, v)
@@ -460,6 +539,7 @@ if (want('fit')) {
     const r = await t.ev(fitScan)
     check(`fit 390px at extreme type and spacing, ${view}: 0px overflow`, r.overflow <= 0, `overflow ${r.overflow}px`)
   }
+  await t.close()
   // Advisory phone cards at large mono type: price and duration stay readable inside every card.
   for (const dark of [false, true]) {
     const adv = await tab(`fit-advisory-mono-${dark ? 'dark' : 'light'}`, { w: 390, h: 844, dark })
@@ -493,6 +573,7 @@ if (want('fit')) {
     })()`)
     const ok = cards.stageOverflow <= 0 && cards.cards.every((c) => c.overflowX <= 0 && c.durFits && c.priceFits && c.nameFits && !c.overlap)
     check(`fit 390px ${dark ? 'Dark' : 'Light'} Advisory large mono cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
+    await adv.close()
   }
   // Inner text ranges and interactive geometry across all 9 views at offered mono/tracking extremes (controls open and hidden, fresh and same-tab).
   const innerRangeScan = `(() => {
@@ -536,9 +617,63 @@ if (want('fit')) {
         const r = await m.ev(innerRangeScan)
         if (r.docOx > 0 || r.stageOx > 0 || r.badText.length || r.badEl.length) issues.push(`${view}: ${JSON.stringify(r)}`)
       }
-      check(`fit 390px ${mode} ${hide ? 'controls-hidden' : 'controls-open'} mono 160% + tracking across all 9 views: 0 inner clipping/overflow`, issues.length === 0, issues.slice(0, 4).join(' | '))
+      check(`fit 390px ${mode} ${hide ? 'controls-hidden' : 'controls-open'} mono 160% + tracking across all 10 views: 0 inner clipping/overflow`, issues.length === 0, issues.slice(0, 4).join(' | '))
+    }
+    await m.close()
+  }
+  // Empty search for "accessibility" at 160% Mono on a 390px phone in both Light and Dark.
+  for (const dark of [false, true]) {
+    const label = dark ? 'Dark' : 'Light'
+    const accTab = await tab(`fit-accessibility-${label}`, { w: 390, h: 844, dark })
+    await accTab.open(`#kit?v=2&view=spellbook&theme=${dark ? 'dark' : 'light'}&displayFace=mono&displaySize=160&bodyFace=mono&bodySize=160&metaFace=mono&metaSize=160`)
+    await accTab.click('#toggle')
+    await sleep(250)
+    await accTab.ev(`document.getElementById('q').value = 'accessibility'; document.getElementById('search').requestSubmit()`)
+    await sleep(250)
+    const r = await accTab.ev(innerRangeScan)
+    const visibleEmpty = await accTab.ev(`!document.getElementById('empty').hidden && document.getElementById('empty-query').textContent === 'accessibility'`)
+    check(`fit 390px ${label} empty search "accessibility" at 160% Mono: 0px overflow and 0 clipped text`, visibleEmpty && r.docOx <= 0 && r.stageOx <= 0 && r.badText.length === 0 && r.badEl.length === 0, JSON.stringify({ visibleEmpty, ...r }))
+    await accTab.close()
+  }
+
+  // Standalone package-only consumer identity proofs (Folio vs Instrument) at 1440 and 390 in both themes.
+  const proofData = {}
+  for (const id of ['folio', 'instrument']) {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      for (const dark of [false, true]) {
+        const pt = await tab(`proof-${id}-${w}-${dark ? 'dark' : 'light'}`, { w, h, dark })
+        await pt.send('Page.navigate', { url: `${url}examples/${id}.html` })
+        await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.getElementById('window-seg')`), `${id} proof`)
+        await sleep(350)
+        const snap = await pt.ev(`(() => {
+          const cs = getComputedStyle(document.documentElement)
+          const btn = document.querySelector('.mb-pill')
+          const bcs = getComputedStyle(btn)
+          const h1 = document.querySelector('h1')
+          const hcs = getComputedStyle(h1)
+          const small = []
+          for (const el of document.querySelectorAll('a, button')) {
+            if (!el.checkVisibility()) continue
+            const r = el.getBoundingClientRect()
+            if (Math.min(r.width, r.height) < 43.5) small.push((el.textContent || el.getAttribute('aria-label') || '').trim() + ' ' + Math.round(r.width) + 'x' + Math.round(r.height))
+          }
+          return {
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            small,
+            bg: cs.backgroundColor,
+            accent: cs.getPropertyValue('--mb-accent').trim(),
+            pillRadius: bcs.borderRadius,
+            font: hcs.fontFamily,
+            canvasReady: document.querySelector('.mb-field canvas')?.classList.contains('ready') ?? false,
+          }
+        })()`)
+        if (w === 1440 && !dark) proofData[id] = snap
+        check(`standalone ${id} proof ${w}px ${dark ? 'Dark' : 'Light'}: 0px overflow, ready field${w < 600 ? ', 44px targets' : ''}`, snap.overflow <= 0 && snap.canvasReady && (w >= 600 || snap.small.length === 0), JSON.stringify(snap))
+        await pt.close()
+      }
     }
   }
+  check('standalone Folio and Instrument proofs look unmistakably distinct using only the package', proofData.folio && proofData.instrument && proofData.folio.accent !== proofData.instrument.accent && proofData.folio.pillRadius !== proofData.instrument.pillRadius && proofData.folio.font !== proofData.instrument.font && proofData.folio.bg !== proofData.instrument.bg, JSON.stringify(proofData))
 }
 
 // ---- contrast: every accent preset, both themes --------------------------------------
@@ -587,7 +722,7 @@ if (want('contrast')) {
     await t.open()
     await t.set('bodySize', 85)
     await t.set('metaSize', 85)
-    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum']) {
+    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum', 'cobalt', 'teal', 'jade', 'amber', 'crimson', 'indigo', 'graphite']) {
       await t.ev(`(() => { const r = document.querySelector('input[name=k-accent-preset][value=${accent}]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })()`)
       const fails = []
       let n = 0
@@ -603,6 +738,7 @@ if (want('contrast')) {
       }
       check(`contrast ${dark ? 'Dark' : 'Light'} ${accent} at 85% type, every view`, fails.length === 0, `${n} text runs${fails.length ? '; ' + fails.slice(0, 8).join('; ') : ''}`)
     }
+    await t.close()
   }
 }
 

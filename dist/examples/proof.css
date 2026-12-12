@@ -1,0 +1,104 @@
+/* Minimal layout grid shared by the two isolated package-only consumer proofs.
+   All colors, type, spacing, radii, press depth, springs and field behaviors
+   come strictly from ../src/manaburn.css, ../src/primitives.css and mountSurface(). */
+html, body { min-block-size: 100%; }
+body { margin: 0; }
+.proof-folio { --mb-display-scale: 1.1; --mb-body-scale: 1.05; --mb-body-leading: 1.64; --mb-pad: 24px; --mb-row: 48px; }
+.proof-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100svh;
+}
+.proof-hdr {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-3);
+  min-block-size: 68px;
+  padding: var(--mb-space-2) var(--mb-gutter);
+  background: color-mix(in srgb, var(--mb-canvas) 84%, transparent);
+  border-block-end: var(--mb-hairline);
+  backdrop-filter: blur(6px);
+}
+.proof-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mb-space-3);
+  min-block-size: var(--mb-tap);
+  text-decoration: none;
+  font: 500 calc(1rem * var(--mb-body-scale))/1 var(--mb-sans);
+}
+.proof-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2); }
+.proof-main {
+  inline-size: 100%;
+  max-inline-size: 920px;
+  margin: 0 auto;
+  padding: clamp(32px, 7svh, 76px) var(--mb-gutter) var(--mb-space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-space-8);
+}
+.proof-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--mb-space-4);
+}
+.proof-hero p {
+  margin: 0;
+  max-inline-size: var(--mb-measure);
+  color: var(--mb-muted);
+  overflow-wrap: anywhere;
+}
+.proof-seg { --mb-seg-width: minmax(76px, 1fr); inline-size: min(100%, 300px); }
+.proof-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-space-4);
+  padding: var(--mb-pad);
+}
+.proof-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mb-space-4);
+  min-block-size: 54px;
+  margin: 0;
+}
+.proof-metrics div { min-inline-size: 0; }
+.proof-metrics dt { color: var(--mb-muted); font: 400 calc(.8125rem * var(--mb-body-scale))/1.3 var(--mb-sans); }
+.proof-metrics dd { margin: 4px 0 0; font: 500 calc(1.375rem * var(--mb-meta-scale))/1.1 var(--mb-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.proof-list { margin: 0; padding: 0; min-block-size: 158px; list-style: none; border-block-start: var(--mb-hairline); }
+.proof-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-2) var(--mb-space-4);
+  min-block-size: var(--mb-row);
+  padding: var(--mb-space-2) 0;
+  border-block-end: var(--mb-hairline);
+}
+.proof-list b { font-weight: 500; overflow-wrap: anywhere; }
+.proof-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2) var(--mb-space-3); }
+.proof-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-4) var(--mb-gutter);
+  border-block-start: var(--mb-hairline);
+  background: var(--mb-surface);
+}
+.proof-foot nav { display: flex; flex-wrap: wrap; gap: var(--mb-space-4); }
+.proof-foot a { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
+.proof-foot a:hover { color: var(--mb-ink); }
+@media (max-width: 640px) {
+  .proof-metrics { grid-template-columns: 1fr; }
+}

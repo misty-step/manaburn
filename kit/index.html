@@ -17,7 +17,7 @@
 </head>
 <body>
   <a class="kit-skip" href="#stage">Skip to page</a>
-  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="kit-lens"></span></div>
+  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
     <symbol id="i-system" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></symbol>
     <symbol id="i-light" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.4 1.4m7.2 7.2L13 13M3 13l1.4-1.4m7.2-7.2L13 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
@@ -103,9 +103,9 @@
           <nav aria-label="Footer">
             <a href="#kit" data-example="Opens a booking page on mistystep.io.">Book a call</a>
             <a href="#kit" data-go="guide">Systems</a>
+            <a href="#kit" data-go="brand">Brand kit</a>
             <a href="#kit" data-example="Privacy lives on mistystep.io.">Privacy</a>
             <a href="#kit" data-example="Terms live on mistystep.io.">Terms</a>
-            <a href="#kit" data-example="advisory.md lives on mistystep.io.">advisory.md</a>
             <a href="#kit" data-example="llms.txt lives on mistystep.io.">llms.txt</a>
           </nav>
         </footer>
@@ -131,14 +131,20 @@
             <p class="kit-try"><span class="mb-meta">Try</span>
               <button class="mb-pill mb-pill-secondary" type="button" data-try="motion">motion</button>
               <button class="mb-pill mb-pill-secondary" type="button" data-try="verify live">verify live</button>
+              <button class="mb-pill mb-pill-secondary" type="button" data-try="accessibility">accessibility</button>
               <button class="mb-pill mb-pill-secondary" type="button" data-try="teleport">teleport</button>
             </p>
           </form>
           <p class="mb-meta kit-count" id="count" role="status"></p>
-          <ol class="kit-results" id="results"></ol>
-          <div class="kit-empty" id="empty" hidden>
-            <p>No skill matches <q id="empty-query"></q>.</p>
-            <button class="mb-pill mb-pill-secondary" type="button" id="clear">Clear search</button>
+          <div class="kit-results-stage" id="results-stage">
+            <ol class="kit-results" id="results"></ol>
+            <div class="mb-empty kit-empty" id="empty" hidden>
+              <p>No skill matches <q id="empty-query"></q>.</p>
+              <div class="cx-row">
+                <button class="mb-pill mb-pill-secondary" type="button" id="clear">Clear search</button>
+                <button class="mb-pill mb-pill-ghost" type="button" data-try="design">Try design</button>
+              </div>
+            </div>
           </div>
         </section>
         <article class="app-page sb-guide k-measure" data-calm data-view-panel="guide" aria-labelledby="guide-h" hidden>
@@ -189,10 +195,15 @@
               <label><input type="radio" name="inbox" value="all"><span>All <b class="mb-meta" id="all-count"></b></span></label>
             </fieldset>
           </div>
-          <ol class="inbox-rows" id="rows"></ol>
-          <div class="kit-empty" id="inbox-empty" hidden>
-            <p>Nothing needs you.</p>
-            <button class="mb-pill mb-pill-secondary" type="button" id="show-all">Show all runs</button>
+          <div id="inbox-stage">
+            <ol class="inbox-rows" id="rows"></ol>
+            <div class="mb-empty kit-empty" id="inbox-empty" hidden>
+              <p>Nothing needs you.</p>
+              <div class="cx-row">
+                <button class="mb-pill mb-pill-secondary" type="button" id="show-all">Show all runs</button>
+                <button class="mb-pill mb-pill-ghost" type="button" id="reset-inbox">Restore runs</button>
+              </div>
+            </div>
           </div>
           <p class="mb-sr" id="inbox-live" role="status"></p>
         </section>
@@ -208,6 +219,7 @@
           <ol class="om-evidence" id="run-evidence"></ol>
           <div class="om-run-actions">
             <button class="mb-pill" type="button" id="run-act">Approve</button>
+            <button class="mb-pill mb-pill-secondary" type="button" id="run-cancel" hidden>Cancel</button>
             <button class="mb-pill mb-pill-secondary" type="button" id="run-changes">Request changes</button>
             <p class="om-feedback" id="run-feedback" role="status"></p>
           </div>
@@ -236,7 +248,7 @@
               <tfoot><tr id="ledger-total"></tr></tfoot>
             </table>
           </div>
-          <div class="kit-empty" id="ledger-empty" hidden>
+          <div class="mb-empty kit-empty" id="ledger-empty" hidden>
             <p>No runs match.</p>
             <button class="mb-pill mb-pill-secondary" type="button" id="ledger-clear">Clear filters</button>
           </div>
@@ -291,40 +303,68 @@
         </section>
       </div>
 
-      <!-- Components on their own, with their states. -->
-      <div class="app cx" data-app="components" hidden>
+      <!-- Components & Brand kit views share Kit navigation. -->
+      <div class="app cx" data-app="components brand" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit" data-go="components"><img class="mb-mark-image mark-light" src="src/mark.svg" width="22" height="22" alt=""><img class="mb-mark-image mark-dark" src="src/mark-dark.svg" width="22" height="22" alt=""><span>Manaburn kit</span></a>
+          <nav class="app-nav" aria-label="Kit views">
+            <a href="#kit" data-go="components">Components</a>
+            <a href="#kit" data-go="brand">Brand kit</a>
+          </nav>
+        </header>
+
         <section class="app-page cx-page" data-calm data-view-panel="components" aria-labelledby="cx-h">
           <header>
             <h1 class="mb-title" id="cx-h">Components</h1>
-            <p class="om-sub-lede">Every shared component in its states. Tune the design and watch them move together.</p>
+            <p class="om-sub-lede">Shared primitives in motion. Change your mind mid-transition, test sharp through pill, and feel press depth across real states.</p>
           </header>
           <div class="cx-grid">
-            <section class="cx-sec" aria-labelledby="cx-nav"><h2 id="cx-nav" class="cx-h">Navigation and tabs</h2>
-              <div class="mb-segment cx-seg" role="tablist" aria-label="Segment example">
+            <section class="cx-sec" aria-labelledby="cx-nav"><h2 id="cx-nav" class="cx-h">Navigation and selection</h2>
+              <div class="mb-segment cx-seg" id="cx-seg" role="tablist" aria-label="Time window">
                 <button type="button" role="tab" aria-selected="true" id="cx-t1" aria-controls="cx-p1">Day</button>
                 <button type="button" role="tab" aria-selected="false" id="cx-t2" aria-controls="cx-p1" tabindex="-1">Week</button>
                 <button type="button" role="tab" aria-selected="false" id="cx-t3" aria-controls="cx-p1" tabindex="-1">Month</button>
               </div>
-              <p class="mb-meta" id="cx-p1" role="tabpanel" aria-labelledby="cx-t1">Showing: Day</p>
-              <nav class="cx-tabs" aria-label="Tabs example"><a href="#kit" aria-current="page" data-noop>Overview</a><a href="#kit" data-noop>Runs</a><a href="#kit" data-noop>Evidence with a much longer label</a></nav>
+              <div class="cx-window" id="cx-p1" role="tabpanel" aria-labelledby="cx-t1">
+                <p class="cx-window-title" id="cx-w-title">Today · 14 runs</p>
+                <dl class="cx-window-stats" id="cx-w-stats">
+                  <div><dt>Pass rate</dt><dd>92.9%</dd></div>
+                  <div><dt>Median</dt><dd>11 min</dd></div>
+                  <div><dt>Spend</dt><dd>$38.40</dd></div>
+                </dl>
+              </div>
+              <nav class="mb-tabs cx-tabs" id="cx-tabs" aria-label="Tabs example"><a href="#kit" aria-current="page" data-noop>Overview</a><a href="#kit" data-noop>Runs</a><a href="#kit" data-noop>Evidence with a much longer label</a></nav>
             </section>
-            <section class="cx-sec" aria-labelledby="cx-btn"><h2 id="cx-btn" class="cx-h">Buttons and icon actions</h2>
+            <section class="cx-sec" aria-labelledby="cx-btn"><h2 id="cx-btn" class="cx-h">Buttons and press depth</h2>
               <div class="cx-row">
                 <button class="mb-pill" type="button">Primary</button>
                 <button class="mb-pill mb-pill-secondary" type="button">Secondary</button>
+                <button class="mb-pill mb-pill-ghost" type="button">Ghost</button>
                 <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
                 <button class="mb-pill" type="button" disabled>Disabled</button>
               </div>
               <div class="cx-row">
                 <button class="mb-pill" type="button" id="cx-busy"><span>Run checks</span></button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="cx-cancel" hidden>Cancel</button>
                 <button class="mb-pill mb-pill-secondary" type="button" aria-pressed="false" id="cx-toggle">Pin</button>
                 <button class="mb-pill mb-pill-secondary cx-long" type="button">A much longer action label that wraps</button>
               </div>
               <p class="mb-meta" id="cx-busy-msg" role="status"></p>
             </section>
-            <section class="cx-sec" aria-labelledby="cx-link"><h2 id="cx-link" class="cx-h">Links</h2>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-flow-h"><h2 id="cx-flow-h" class="cx-h">Waiting, recovery, empty and returning</h2>
+              <div class="cx-flow-controls">
+                <button class="mb-pill" type="button" id="flow-run">Sync preview</button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="flow-cancel" hidden>Cancel</button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="flow-empty">Empty results</button>
+                <button class="mb-pill mb-pill-ghost" type="button" id="flow-reset">Return</button>
+                <label class="mb-switch cx-fail-switch"><input type="checkbox" role="switch" id="flow-fail"><span class="mb-switch-track" aria-hidden="true"></span><span>Simulate failure</span></label>
+              </div>
+              <div class="cx-flow-stage" id="flow-stage" aria-live="polite"></div>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-link"><h2 id="cx-link" class="cx-h">Links and shortcuts</h2>
               <p>Read the <a href="#kit" data-go="guide">field guide</a>, or <a href="#kit" data-go="ledger">open the ledger</a> to compare runs across a deliberately long sentence that wraps onto a second line.</p>
               <p><a class="cx-standalone" href="#kit" data-go="inbox">Open inbox<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+              <p class="cx-keys"><span class="mb-kbd">Tab</span><span class="mb-kbd">Arrows</span><span class="mb-kbd">Esc</span><span class="mb-meta">Full keyboard reach</span></p>
             </section>
             <section class="cx-sec" aria-labelledby="cx-in"><h2 id="cx-in" class="cx-h">Text inputs and selects</h2>
               <label class="k-field"><span>Default</span><input type="text" placeholder="Name a run"></label>
@@ -371,6 +411,59 @@
               <div class="k-progress" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span></div>
             </section>
           </div>
+        </section>
+
+        <!-- Brand kit: one visual grammar across four scales + familiar drawn icons + consumer identities. -->
+        <section class="app-page brand-page" data-calm data-view-panel="brand" aria-labelledby="brand-h" hidden>
+          <header>
+            <h1 class="mb-title" id="brand-h">One grammar, <em>four scales</em></h1>
+            <p class="om-sub-lede">Three stepped strokes and an ordered halftone matrix produce the mark, signature glyph, small waiting cadence and whole living field — while routine reading and controls stay plain.</p>
+          </header>
+
+          <section class="brand-sec" aria-labelledby="brand-marks-h">
+            <h2 id="brand-marks-h" class="cx-h">Canonical and companion marks</h2>
+            <ul class="brand-marks" id="brand-marks">
+              <li class="brand-mark-row">
+                <span class="brand-swatch">
+                  <img class="mark-light" src="src/mark.svg" width="32" height="32" alt="Misty Step canonical mark">
+                  <img class="mark-dark" src="src/mark-dark.svg" width="32" height="32" alt="Misty Step canonical mark">
+                </span>
+                <span class="brand-copy"><b>Misty Step</b><span>Canonical M2 · C1 bytes preserved unchanged.</span></span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="brand-sec" aria-labelledby="brand-field-h">
+            <h2 id="brand-field-h" class="cx-h">Icon-scale glyphs to whole-page fields</h2>
+            <p class="om-sub-lede">Select any behavior to sweep the live background and echo it at 32px glyph scale.</p>
+            <div class="brand-behaviors" id="brand-behaviors"></div>
+          </section>
+
+          <section class="brand-sec" aria-labelledby="brand-trans-h">
+            <h2 id="brand-trans-h" class="cx-h">Small transitions from the same cadence</h2>
+            <div class="brand-trans-grid">
+              <div class="brand-trans-row">
+                <span class="mb-pulse" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="brand-copy"><b>Three-bar wait cadence</b><span>Skewed strokes echo the mark instead of a generic spinner.</span></span>
+              </div>
+              <div class="brand-trans-row">
+                <div class="mb-progress brand-demo-prog" data-indeterminate role="progressbar" aria-label="Stepped sweep"><span></span></div>
+                <span class="brand-copy"><b>Composited sweep</b><span>Transform-only travel that settles calmly under reduced motion.</span></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="brand-sec" aria-labelledby="brand-icons-h">
+            <h2 id="brand-icons-h" class="cx-h">Where a familiar drawn icon wins</h2>
+            <p class="om-sub-lede">Keep expressive halftones on marks, sweeps and empty emblems. For search, back, close, check, errors and theme controls, a clear 16px stroke icon reads immediately.</p>
+            <div class="brand-icon-grid" id="brand-icons"></div>
+          </section>
+
+          <section class="brand-sec" aria-labelledby="brand-id-h">
+            <h2 id="brand-id-h" class="cx-h">Two products from one package</h2>
+            <p class="om-sub-lede">Apply either identity live here, or open its standalone proof built strictly from package imports with zero playground code.</p>
+            <div class="brand-identities" id="brand-identities"></div>
+          </section>
         </section>
       </div>
       <p class="mb-sr" id="example-live" role="status"></p>

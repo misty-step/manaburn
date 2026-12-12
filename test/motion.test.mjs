@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
+import { ACCENTS, DEFAULTS, IDENTITIES, css, exportConsumerCode, fieldFor, normalize, springFor } from '../src/design.mjs'
+import { DEFAULT_SPRING, FLOW_STATUSES, createFlowMachine, createSegmentState } from '../src/motion.mjs'
+import { ICON_NAMES, ICONS } from '../src/icons.mjs'
+import { PRODUCT_MARKS } from '../src/brand.mjs'
+
+test('all five living field behaviors are exported with distinct kinematics metadata', () => {
+  assert.deepEqual(FIELD_FORMS, ['organic', 'contours', 'currents', 'lattice', 'caustics'])
+  const motions = new Set()
+  const pointers = new Set()
+  const pokes = new Set()
+  for (const [idx, id] of FIELD_FORMS.entries()) {
+    const b = FIELD_BEHAVIORS[id]
+    assert.equal(b.id, id)
+    assert.equal(b.index, idx)
+    assert.ok(b.label && b.motion && b.pointer && b.poke && b.summary)
+    motions.add(b.motion)
+    pointers.add(b.pointer)
+    pokes.add(b.poke)
+  }
+  assert.equal(motions.size, 5)
+  assert.equal(pointers.size, 5)
+  assert.equal(pokes.size, 5)
+})
+
+test('package ships 12 expressive accents and two distinct consumer identities', () => {
+  assert.ok(Object.keys(ACCENTS).length >= 12)
+  for (const original of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum']) {
+    assert.ok(original in ACCENTS, original)
+  }
+  const folio = normalize(IDENTITIES.folio.values)
+  const instrument = normalize(IDENTITIES.instrument.values)
+  assert.notEqual(folio.form, instrument.form)
+  assert.notEqual(folio.accentL, instrument.accentL)
+  assert.notEqual(folio.displayFace, instrument.displayFace)
+  assert.notEqual(folio.button, instrument.button)
+  assert.notEqual(folio.stiffness, instrument.stiffness)
+  assert.notEqual(folio.cell, instrument.cell)
+  assert.notEqual(folio.dot, instrument.dot)
+  assert.notEqual(fieldFor(folio).form, fieldFor(instrument).form)
+  assert.notDeepEqual(springFor(folio), springFor(instrument))
+  assert.match(css(folio), /--mb-accent:/)
+  assert.match(css(instrument), /--mb-pill-radius: 2px;/)
+  assert.match(exportConsumerCode(folio), /mountSurface/)
+  assert.match(exportConsumerCode(instrument), /mountSegment/)
+})
+
+test('N-item segment spring tracks Day, Week, Month, handles mid-flight interruption and reduced motion', () => {
+  const items = [
+    { left: 0, width: 92 },
+    { left: 92, width: 92 },
+    { left: 184, width: 92 },
+  ]
+  const seg = createSegmentState(items, DEFAULT_SPRING, 0)
+  assert.equal(seg.inspect().index, 0)
+  assert.equal(seg.inspect().left, 0)
+  assert.equal(seg.inspect().right, 184)
+  assert.equal(seg.inspect().settled, true)
+
+  // Start gliding from Day (0) -> Month (2), then interrupt mid-flight to Week (1)
+  seg.select(2)
+  assert.equal(seg.inspect().settled, false)
+  let mid
+  for (let i = 0; i < 4; i++) mid = seg.step(1 / 60)
+  assert.ok(mid.left > 0 && mid.left < 184, `expected mid-flight glide, got left=${mid.left}`)
+  const velBeforeInterrupt = mid.velLeft
+  assert.ok(velBeforeInterrupt > 0)
+
+  // Change mind mid-transition to Week (1) without snapping or losing position
+  const afterInterrupt = seg.select(1)
+  assert.equal(afterInterrupt.index, 1)
+  assert.ok(Math.abs(afterInterrupt.rawLeft - mid.rawLeft) < 1e-6, 'interrupt preserves live position')
+  assert.equal(afterInterrupt.targetLeft, 92)
+  assert.equal(afterInterrupt.targetRight, 92)
+
+  let snap = afterInterrupt
+  for (let i = 0; i < 180 && !snap.settled; i++) snap = seg.step(1 / 60)
+  assert.equal(snap.settled, true)
+  assert.equal(snap.left, 92)
+  assert.equal(snap.right, 92)
+
+  // Reduced motion snaps cleanly with zero residual velocity
+  const red = seg.select(2, { reduced: true })
+  assert.equal(red.settled, true)
+  assert.equal(red.left, 184)
+  assert.equal(red.right, 0)
+  assert.equal(red.velLeft, 0)
+})
+
+test('flow state machine supports waiting, cancellation, failure recovery, empty and ignores stale completions', () => {
+  const seen = []
+  const flow = createFlowMachine({ onChange: (s) => seen.push(s.status) })
+  assert.equal(flow.snapshot().status, 'idle')
+  assert.equal(flow.snapshot().busy, false)
+
+  const a = flow.begin('Loading A')
+  assert.equal(flow.snapshot().status, 'waiting')
+  assert.equal(flow.snapshot().busy, true)
+
+  // Interrupt mid-wait with a newer attempt B
+  const b = flow.begin('Loading B')
+  assert.equal(b.gen, a.gen + 1)
+  assert.equal(flow.snapshot().interrupted, 1)
+  // Stale completion from A must be ignored
+  assert.equal(flow.succeed(a.gen, 'Stale A'), false)
+  assert.equal(flow.snapshot().status, 'waiting')
+
+  // B fails, user recovers and retries cleanly
+  assert.equal(flow.fail(b.gen, 'Timed out'), true)
+  assert.equal(flow.snapshot().status, 'error')
+  assert.equal(flow.snapshot().lastError, 'Timed out')
+
+  const c = flow.begin('Retry')
+  assert.equal(flow.cancel('Never mind'), true)
+  assert.equal(flow.snapshot().status, 'error')
+  assert.equal(flow.succeed(c.gen, 'Late C'), false)
+
+  flow.recover('Recovered')
+  assert.equal(flow.snapshot().status, 'idle')
+
+  flow.empty(null, 'No items')
+  assert.equal(flow.snapshot().status, 'empty')
+  flow.recover('Restored')
+  assert.equal(flow.snapshot().status, 'idle')
+  assert.ok(seen.every((st) => FLOW_STATUSES.includes(st)))
+})
+
+test('package exports familiar drawn icons and companion brand marks', () => {
+  assert.ok(ICON_NAMES.length >= 20)
+  for (const required of ['system', 'light', 'dark', 'search', 'back', 'check', 'x', 'alert', 'arrow', 'out']) {
+    assert.ok(required in ICONS, required)
+  }
+  for (const mark of ['spellbook', 'overmind', 'folio', 'instrument']) {
+    assert.ok(mark in PRODUCT_MARKS, mark)
+    assert.ok(PRODUCT_MARKS[mark].shapes.length >= 3)
+  }
+})

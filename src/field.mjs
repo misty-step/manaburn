@@ -1,29 +1,90 @@
 import { snapSpring, spring, stepSpring } from './springs.mjs'
 
 /**
- * The Manaburn dither field: one WebGL2 full-screen pass, ordered-dithered
- * through an 8×8 Bayer matrix. Studio's form is drifting metaballs; Advisory's
- * is a contour map with traced circuits. Palette (paper or slate) and form are
- * independent: a theme or form change sweeps a dithered seam from the control
- * that was pressed, the pointer lenses the field, and a poke on open ground
- * sends a ripple. The hero's text box stays calm. Reduced motion freezes time
- * and drops the pointer, ripples and seam. Without WebGL2 the CSS halftone
- * shows through. `tune()` adjusts cell and dot size, forms, speed, ink and
- * accent balance, the quiet area, lens and ripple; defaults are the source.
+ * The Manaburn living halftone field: one WebGL2 full-screen pass,
+ * ordered-dithered through an 8×8 Bayer matrix, with five genuinely distinct
+ * physical behaviors that share one archival print family resemblance:
+ *   0. organic  — original Studio drifting metaballs, lens swell & circular ripples
+ *   1. contours — original Advisory topographic contours, traced circuits & radar ping
+ *   2. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
+ *   3. lattice  — coupled harmonic pin membrane, thumb-press depression & drumhead waves
+ *   4. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
+ *
+ * Palette (paper or slate) and behavior are independent: any change sweeps a
+ * dithered seam from the control that triggered it and can be interrupted mid-sweep.
+ * The focal text box stays calm. Reduced motion freezes time on a composed frame for
+ * whichever behavior is chosen and drops pointer/ripple/seam motion. Without WebGL2
+ * the CSS halftone shows through.
  */
+
+export const FIELD_FORMS = Object.freeze(['organic', 'contours', 'currents', 'lattice', 'caustics'])
+export const FIELD_TEXTURES = Object.freeze(['halftone', 'still', 'dots', 'hatch', 'off'])
+
+export const FIELD_BEHAVIORS = Object.freeze({
+  organic: Object.freeze({
+    id: 'organic',
+    index: 0,
+    label: 'Organic',
+    motion: 'Drifting metaballs',
+    pointer: 'Radial density lens swell',
+    poke: 'Expanding circular ink ripple',
+    summary: 'Original Studio field: drifting ink pools that swell under the pointer and ripple on poke.',
+  }),
+  contours: Object.freeze({
+    id: 'contours',
+    index: 1,
+    label: 'Contours',
+    motion: 'Topographic lines and circuit pulses',
+    pointer: 'Spotlight clarity with radar halo',
+    poke: 'Accent pulse along traces',
+    summary: 'Original Advisory field: topographic contours and traced signals lit by a crisp pointer halo.',
+  }),
+  currents: Object.freeze({
+    id: 'currents',
+    index: 2,
+    label: 'Currents',
+    motion: 'Curl-noise calligraphic streamlines',
+    pointer: 'Velocity wake and tangential swirl',
+    poke: 'Spinning vortex eddy shedding sparks',
+    summary: 'Directional ink currents that part and swirl with pointer velocity and spin spiral eddies on poke.',
+  }),
+  lattice: Object.freeze({
+    id: 'lattice',
+    index: 3,
+    label: 'Lattice',
+    motion: 'Coupled harmonic pin membrane',
+    pointer: 'Tactile thumb-press depression and lean',
+    poke: 'Oscillating drumhead standing wave',
+    summary: 'Architectural pin-bed membrane that depresses toward the pointer and rings with standing waves on poke.',
+  }),
+  caustics: Object.freeze({
+    id: 'caustics',
+    index: 4,
+    label: 'Caustics',
+    motion: 'Voronoi optical ridge network',
+    pointer: 'Refractive convergence and filament pull',
+    poke: 'Faceted shock-front scatter and re-heal',
+    summary: 'Luminous optical caustic ridges that gather toward the pointer and fracture then re-coalesce on poke.',
+  }),
+})
+
+const FORM_INDEX = Object.fromEntries(FIELD_FORMS.map((name, index) => [name, index]))
+const formIndexOf = (name) => (Object.hasOwn(FORM_INDEX, name) ? FORM_INDEX[name] : 0)
 
 const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
 
-// Advisory is one notch calmer than the explored design: fewer traces and
-// nodes, softer contour ink, and dimmer accent pulses.
+// Five living halftone behaviors unified through one 8x8 Bayer ordered dither pass.
+// Studio (0) and Advisory (1) keep exact source math; Currents (2), Lattice (3),
+// and Caustics (4) introduce genuinely distinct kinematics, pointer, and poke physics.
 const FS = `#version 300 es
 precision highp float;precision highp int;
 out vec4 o;
-uniform vec2 uRes;uniform float uT,uAsp,uPres,uE,uNS,uNA,uSub,uDot,uCount,uBal,uLensR,uRipS,uRipR;uniform vec2 uPtr,uBase;
+uniform vec2 uRes;uniform float uT,uAsp,uPres,uE,uNS,uNA,uSub,uDot,uCount,uBal,uLensR,uRipS,uRipR;uniform vec2 uPtr,uVel,uBase;
 uniform vec4 uW0,uW1,uCalm;uniform vec2 uWT0,uWT1;uniform vec4 uRip[4];
 uniform vec3 BG0,BG1,INK0,INK1,AS0,AS1,AA0,AA1;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+19.17));}
 uniform sampler2D uN;
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(uN,(i+f+.5)/256.).r;}
 float fbm3(vec2 p){float s=.5*vn(p);p=p*2.03+vec2(17.1,9.2);s+=.25*vn(p);p=p*2.03+vec2(17.1,9.2);return s+.125*vn(p);}
@@ -31,17 +92,24 @@ float fbm2(vec2 p){return .5*vn(p)+.25*vn(p*2.03+vec2(17.1,9.2));}
 float bayer8(ivec2 p){int x=p.x&7,y=p.y&7,r=x^y;
  int v=((r&1)<<5)|((y&1)<<4)|((r&2)<<2)|((y&2)<<1)|((r&4)>>1)|((y&4)>>2);return (float(v)+.5)/64.;}
 float dist(vec2 n){return step(.5,vn(n*.19+vec2(11.3,4.1)));}
-vec2 studio(vec2 p,float t){
+float rip(vec2 p){float s=0.;for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+ float d=length(p-R.xy);float rad=R.z*.5*uRipR;float w=(.012+R.z*.03)*uRipR;
+ s+=uRipS*R.w*exp(-pow((d-rad)/w,2.))*exp(-R.z*1.4);}return s;}
+
+// 0: Original Studio — drifting metaballs + radial swell lens + circular ripple.
+vec2 studio(vec2 p,float t,float rp){
  float f=0.;
  for(int i=0;i<10;i++){float fi=float(i);if(fi>=uCount)break;
   vec2 c=vec2(uAsp*(.10+.84*fract(fi*.618+.31))+.17*sin(t*(.13+.05*fi)+fi*2.1),.5+.38*cos(t*(.11+.04*fi)+fi*1.7));
   float r=.085+.05*fract(fi*.37+.2);vec2 d=p-c;f+=r*r/(dot(d,d)+1e-4);}
  vec2 dp=(p-uPtr)/uLensR;f+=uPres*(.010+.016*uE)/(dot(dp,dp)+.0025);
  float g=fbm2(p*4.2+vec2(t*.05,-t*.035));
- float v=clamp(smoothstep(.5,2.4,f)+(g-.41)*.5,0.,1.);
+ float v=clamp(smoothstep(.5,2.4,f)+(g-.41)*.5,0.,1.)+rp;
  float ac=smoothstep(3.4,7.5,f);
  return vec2(v,ac);}
-vec2 advisory(vec2 p,float t,float h,float fw){
+
+// 1: Original Advisory — topographic contours + orthogonal circuits + spotlight halo.
+vec2 advisory(vec2 p,float t,float h,float fw,float rp){
  float k=h*15.;
  float cl=1.-smoothstep(.5,1.5,abs(fract(k-.5)-.5)/fw);
  float pd=length(p-uPtr)/uLensR;float lens=min(1.,uPres)*(1.-smoothstep(.10,.24,pd));
@@ -63,23 +131,152 @@ vec2 advisory(vec2 p,float t,float h,float fw){
  v=max(v,max(hl,vl)*(.42+.35*lens));v=max(v,node*(.75+.2*lens));
  ac=.62*max(hp,vp)+node*lens*.5;
  ac+=uPres*exp(-pow((pd-.24)*uLensR/.004,2.))*.45;
+ return vec2(v+rp*.4,ac+rp*.6);}
+
+// 2: Currents — curl-noise calligraphic ink streamlines, cursor velocity wake & vortex eddies.
+vec2 currents(vec2 p,float t){
+ vec2 q=p;
+ // Pointer velocity wake: tangential swirl + directional drag around stylus
+ vec2 dp=q-uPtr;float r2=dot(dp,dp)/(uLensR*uLensR);
+ float w=min(1.8,uPres)*exp(-r2*16.);
+ float spd=clamp(length(uVel),0.,2.5);
+ vec2 tang=vec2(-dp.y,dp.x)/(length(dp)+.04);
+ q-=w*(uVel*.11+tang*(.055+.07*spd));
+ // Poke vortex eddies: counter-rotating spiral arms unwinding downstream
+ float eddyAc=0.;
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 rd=q-R.xy;float d=length(rd);float age=R.z;
+  float reach=(.16+age*.26)*uRipR;
+  float env=uRipS*R.w*exp(-pow(d/max(.04,reach),2.))*exp(-age*1.15);
+  float ang=atan(rd.y,rd.x);float spin=env*(2.6-age*.6);
+  float cs=cos(spin),sn=sin(spin);
+  q=R.xy+mat2(cs,-sn,sn,cs)*rd;
+  float arm=pow(.5+.5*sin(3.*ang-d*30.+age*5.5),4.);
+  eddyAc+=env*arm*1.35;}
+ // Streamfunction + directional advection -> crisp woodcut flow filaments
+ vec2 sc=q*1.55+vec2(t*.075,-t*.045);
+ float e=.035;
+ float psi=fbm3(sc);
+ float psi2=fbm2(sc);
+ float gx=(fbm2(sc+vec2(e,0.))-psi2)/e;
+ float gy=(fbm2(sc+vec2(0.,e))-psi2)/e;
+ vec2 curl=vec2(gy,-gx);
+ float bands=5.+uCount*1.45;
+ float phase=psi*bands+dot(q,vec2(.35,.22))*bands*.45-t*.55;
+ float ridge=pow(.5+.5*sin(phase*6.28318),2.2);
+ float fine=pow(.5+.5*sin((psi*bands*2.+t*.9)*6.28318),5.);
+ float shear=clamp(length(curl)*1.6,0.,1.);
+ float v=clamp(.06+.54*ridge*(.55+.45*shear)+.18*fine+w*.22,0.,1.);
+ float wakeRim=w*smoothstep(.04,.16,length(dp)/uLensR)*(.55+.65*spd);
+ float ac=clamp(smoothstep(.62,.95,ridge*shear)*.58+wakeRim*.85+eddyAc,0.,1.);
  return vec2(v,ac);}
-float rip(vec2 p){float s=0.;for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
- float d=length(p-R.xy);float rad=R.z*.5*uRipR;float w=(.012+R.z*.03)*uRipR;
- s+=uRipS*R.w*exp(-pow((d-rad)/w,2.))*exp(-R.z*1.4);}return s;}
+
+// 3: Lattice — coupled harmonic pin membrane, thumb-press depression & drumhead percussion.
+vec2 lattice(vec2 p,float t){
+ float density=8.+uCount*1.35;
+ vec2 g=p*density;vec2 cid=floor(g);vec2 gf=fract(g)-.5;
+ vec2 cellCenter=(cid+.5)/density;
+ // Three coupled harmonic interference wave modes across the membrane
+ float w1=sin(dot(cellCenter,vec2(8.5,3.2))-t*1.45);
+ float w2=cos(dot(cellCenter,vec2(-4.4,9.1))+t*1.15);
+ float w3=sin(length(cellCenter-vec2(uAsp*.5,.5))*10.-t*.95);
+ float h=(w1+w2*.8+w3*.65)/2.45;
+ // Pointer thumb-press: pins lean inward toward the depression with an elastic rim
+ vec2 dp=cellCenter-uPtr;float pd=length(dp)/uLensR;
+ float press=min(1.6,uPres)*exp(-pd*pd*24.);
+ float rim=min(1.4,uPres)*exp(-pow((pd-.20)/.055,2.));
+ vec2 lean=normalize(dp+vec2(1e-4))*press*.26;
+ // Poke drumhead standing wave: dispersive oscillating positive/negative rings
+ float drum=0.;float drumAc=0.;
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 rd=cellCenter-R.xy;float d=length(rd);float age=R.z;
+  float front=age*.55*uRipR;
+  float band=exp(-pow((d-front)/((.065+age*.05)*uRipR),2.));
+  float osc=cos((d-front)*38.-age*9.)*exp(-age*1.25);
+  float amp=uRipS*R.w*band*osc;
+  drum+=amp;
+  drumAc+=abs(amp);
+  lean+=normalize(rd+vec2(1e-4))*amp*.16;}
+ vec2 pinP=gf+lean;
+ float radius=clamp(.16+.19*(.5+.5*h)+press*.12+drum*.16,.07,.44);
+ // Crisp chamfered pin-head SDF (Chebyshev-Euclidean blend)
+ float dPin=mix(length(pinP),max(abs(pinP.x),abs(pinP.y)),.55);
+ float pin=1.-smoothstep(radius-.06,radius+.04,dPin);
+ float gridLine=(1.-smoothstep(.44,.49,max(abs(gf.x),abs(gf.y))))*.12;
+ float v=clamp(gridLine+pin*(.32+.56*smoothstep(-.5,.75,h+drum*.65))+rim*.28,0.,1.);
+ float crest=smoothstep(.42,.88,h)*pin*.42;
+ float ac=clamp(crest+pin*press*.75+rim*.32+pin*drumAc*.95,0.,1.);
+ return vec2(v,ac);}
+
+// 4: Caustics — Voronoi ridge optical network, refractive focal pull & shock-front fission.
+vec2 caustics(vec2 p,float t){
+ vec2 q=p;
+ // Pointer gravitational refraction: bends ridges inward toward cursor focus
+ vec2 dp=q-uPtr;float pd=length(dp)/uLensR;
+ float pull=min(1.5,uPres)*exp(-pd*pd*15.);
+ q+=dp*pull*.34;
+ // Poke faceted shock-front: fractures cells outward then lets them re-coalesce
+ float shatter=0.;
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 rd=q-R.xy;float d=length(rd);float age=R.z;
+  float front=age*.48*uRipR;
+  float shell=exp(-pow((d-front)/((.05+age*.04)*uRipR),2.))*exp(-age*1.3);
+  float push=uRipS*R.w*shell;
+  q-=normalize(rd+vec2(1e-4))*push*.12;
+  shatter+=push;}
+ float scale=3.2+uCount*.55;
+ vec2 st=q*scale;vec2 ib=floor(st);vec2 fb=fract(st);
+ float d1=8.,d2=8.;
+ for(int y=-1;y<=1;y++){
+  for(int x=-1;x<=1;x++){
+   vec2 nb=vec2(float(x),float(y));
+   vec2 rnd=h22(ib+nb);
+   vec2 pt=nb+.5+.36*sin(t*(.55+rnd*.45)+6.28318*rnd);
+   float d=length(pt-fb);
+   if(d<d1){d2=d1;d1=d;}
+   else if(d<d2){d2=d;}
+  }
+ }
+ float edge=d2-d1;
+ float filament=1.-smoothstep(.02,.18,edge);
+ float node=(1.-smoothstep(.0,.12,edge))*smoothstep(.26,.48,d1);
+ float pool=smoothstep(.25,.75,d1)*.24;
+ float v=clamp(pool+filament*.78+pull*.28+shatter*.45,0.,1.);
+ float glint=pow(filament,2.8)*(.55+node*.65)+pull*exp(-pd*pd*38.)*.85+shatter*(.45+.95*filament);
+ float ac=clamp(glint*.72,0.,1.);
+ return vec2(v,ac);}
+
+vec2 evalForm(int id,vec2 p,float t,float hA,float fwA,float rp,out float isAdv){
+ isAdv=id==1?1.:0.;
+ if(id==0)return studio(p,t,rp);
+ if(id==1)return advisory(p,t,hA,fwA,rp);
+ if(id==2)return currents(p,t);
+ if(id==3)return lattice(p,t);
+ return caustics(p,t);}
+
 void main(){
  vec2 cell=floor(gl_FragCoord.xy/uSub);vec2 loc=fract(gl_FragCoord.xy/uSub)-.5;
  vec2 fc=cell+.5;vec2 p=fc/(uRes.y/uSub);float t=uT;
- float m=uBase.x,pal=uBase.y;float d0=length(p-uW0.xy),d1=length(p-uW1.xy);
- if(uW0.z>0.){float k=clamp((uW0.z-d0)/.14,0.,1.);m=mix(m,uWT0.x,k);pal=mix(pal,uWT0.y,k);}
- if(uW1.z>0.){float k=clamp((uW1.z-d1)/.14,0.,1.);m=mix(m,uWT1.x,k);pal=mix(pal,uWT1.y,k);}
+ float pal=uBase.y;float d0=length(p-uW0.xy),d1=length(p-uW1.xy);
  float hA=0.,fwA=1.;
  if(uNA>.5){hA=fbm3(p*1.3+vec2(t*.011,-t*.007)+3.7)*1.14;fwA=max(fwidth(hA*15.),1e-4);}
- vec2 s=vec2(0),a=vec2(0);
- if(uNS>.5&&m<.999)s=studio(p,t);
- if(uNA>.5&&m>.001)a=advisory(p,t,hA,fwA);
- float v=mix(s.x,a.x,m),ac=mix(s.y,a.y,m)*(1.+uBal);
- float rp=rip(p);v+=rp*(1.-.6*m);ac+=rp*m*.6;
+ float rp=rip(p);
+ int fBase=int(uBase.x+.5);
+ float m=0.;
+ vec2 res=evalForm(fBase,p,t,hA,fwA,rp,m);
+ if(uW0.z>0.){
+  float k=clamp((uW0.z-d0)/.14,0.,1.);
+  pal=mix(pal,uWT0.y,k);
+  int f0=int(uWT0.x+.5);
+  if(k>.001&&f0!=fBase){float m0=0.;vec2 r0=evalForm(f0,p,t,hA,fwA,rp,m0);res=mix(res,r0,k);m=mix(m,m0,k);}
+ }
+ if(uW1.z>0.){
+  float k=clamp((uW1.z-d1)/.14,0.,1.);
+  pal=mix(pal,uWT1.y,k);
+  int f1=int(uWT1.x+.5);
+  if(k>.001){float m1=0.;vec2 r1=evalForm(f1,p,t,hA,fwA,rp,m1);res=mix(res,r1,k);m=mix(m,m1,k);}
+ }
+ float v=res.x,ac=res.y*(1.+uBal);
  vec2 lo=smoothstep(uCalm.xy-.09,uCalm.xy+.01,p),hi=1.-smoothstep(uCalm.zw-.01,uCalm.zw+.09,p);
  float calm=lo.x*lo.y*hi.x*hi.y;v*=1.-calm;ac*=1.-calm;
  float seam=0.;
@@ -94,7 +291,7 @@ void main(){
  o=vec4(col,1.);}`
 
 const UNIFORMS = [
-  'uRes', 'uT', 'uAsp', 'uBase', 'uPres', 'uE', 'uNS', 'uNA', 'uPtr', 'uW0', 'uW1', 'uWT0', 'uWT1',
+  'uRes', 'uT', 'uAsp', 'uBase', 'uPres', 'uE', 'uNS', 'uNA', 'uPtr', 'uVel', 'uW0', 'uW1', 'uWT0', 'uWT1',
   'uCalm', 'uRip', 'uN', 'uSub', 'uDot', 'uCount', 'uBal', 'uLensR', 'uRipS', 'uRipR',
   'BG0', 'BG1', 'INK0', 'INK1', 'AS0', 'AS1', 'AA0', 'AA1',
 ]
@@ -127,8 +324,8 @@ export function mountField(
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reduce = motion.matches
   const st = {
-    // form: 0 organic, 1 contours; pal: 0 paper, 1 slate. The form follows the
-    // palette, as in the source, until setForm() makes it independent.
+    // form: 0 organic, 1 contours, 2 currents, 3 lattice, 4 caustics;
+    // pal: 0 paper, 1 slate. The form follows the palette until setForm().
     form: theme === 'dark' ? 1 : 0,
     pal: theme === 'dark' ? 1 : 0,
     formFollows: true,
@@ -141,10 +338,13 @@ export function mountField(
     calmT: [0, 0, 0, 0],
     px: spring(90, 17),
     py: spring(90, 17),
+    vx: spring(55, 13),
+    vy: spring(55, 13),
     pres: spring(40, 12),
     energy: 0,
     W: 0,
     H: 0,
+    sub: 1,
     cssW: 0,
     cssH: 0,
     boost: 0,
@@ -264,7 +464,7 @@ export function mountField(
     const dpr = Math.min(window.devicePixelRatio || 1, 3)
     const cssW = st.cssW = box.clientWidth
     const cssH = st.cssH = box.clientHeight
-    const cellCss = st.tune.cell - (cssW < 640 ? 0.5 : 0) + st.boost
+    const cellCss = Math.max(0.5, st.tune.cell - (cssW < 640 ? 0.5 : 0) + st.boost)
     const cellDev = Math.max(1, Math.round(cellCss * dpr))
     // Round dots need a few pixels per cell; full-size cells stay one pixel, as in the source.
     st.sub = st.tune.dot < 1 ? Math.min(6, Math.max(3, cellDev)) : 1
@@ -303,7 +503,7 @@ export function mountField(
     const prev = st.waves.at(-1)
     const [fromForm, fromPal] = prev ? [prev.form, prev.pal] : [st.form, st.pal]
     if (form === fromForm && pal === fromPal) return
-    if (!origin || reduce || !ok || !st.H) {
+    if (!origin || reduce || paused || !ok || !st.H) {
       st.waves = []
       st.form = form
       st.pal = pal
@@ -331,7 +531,7 @@ export function mountField(
   }
   function setForm(to, origin = null) {
     st.formFollows = false
-    sweep(to === 'contours' ? 1 : 0, target().pal, origin)
+    sweep(formIndexOf(to), target().pal, origin)
   }
 
   function poke(x, y) {
@@ -347,13 +547,17 @@ export function mountField(
   function pointer(x, y) {
     if (reduce || !ok || !st.H || paused) return
     const p = toP(x, y)
-    if (st.pres.x < 0.02) {
+    if (st.pres.t < 0.5 && st.pres.x < 0.02) {
       snapSpring(st.px, p[0])
       snapSpring(st.py, p[1])
+      snapSpring(st.vx, 0)
+      snapSpring(st.vy, 0)
     }
     const dx = p[0] - st.px.t
     const dy = p[1] - st.py.t
     st.energy = Math.min(1, st.energy + Math.hypot(dx, dy) * 6)
+    st.vx.t = Math.max(-2.5, Math.min(2.5, dx * 28))
+    st.vy.t = Math.max(-2.5, Math.min(2.5, dy * 28))
     st.px.t = p[0]
     st.py.t = p[1]
     st.pres.t = 1
@@ -362,6 +566,8 @@ export function mountField(
 
   function leave() {
     st.pres.t = 0
+    st.vx.t = 0
+    st.vy.t = 0
     kick()
   }
 
@@ -375,7 +581,7 @@ export function mountField(
   // Adaptive cell size: if the GPU can't hold ~60fps, coarsen in bounded steps.
   const pf = { since: performance.now() + 700, iv: [], prev: 0 }
   function probe(now) {
-    if (st.waves.length || paused) {
+    if (st.waves.length || paused || st.tune.speed === 0) {
       pf.since = now + 500
       pf.iv = []
     }
@@ -411,11 +617,11 @@ export function mountField(
 
   function draw(t) {
     const g = gl
-    let needS = st.form < 1
-    let needA = st.form > 0
+    let needS = st.form === 0
+    let needA = st.form === 1
     for (const w of st.waves) {
       if (w.form === 1) needA = true
-      else needS = true
+      if (w.form === 0) needS = true
     }
     const k = st.tune
     const c = st.colors
@@ -441,6 +647,7 @@ export function mountField(
     g.uniform1f(U.uNS, needS ? 1 : 0)
     g.uniform1f(U.uNA, needA ? 1 : 0)
     g.uniform2f(U.uPtr, st.px.x, st.py.x)
+    g.uniform2f(U.uVel, reduce ? 0 : st.vx.x, reduce ? 0 : st.vy.x)
     g.uniform4fv(U.uW0, waveU(0))
     g.uniform4fv(U.uW1, waveU(1))
     g.uniform4fv(U.uCalm, st.calm)
@@ -459,17 +666,22 @@ export function mountField(
 
   function frame(now) {
     raf = 0
-    const dt = Math.min(0.05, (now - last) / 1000)
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
     last = now
     let animating = !reduce && !paused
     if (animating) st.time += dt * st.tune.speed
     const t = reduce ? 23 : st.time
     stepSpring(st.px, dt)
     stepSpring(st.py, dt)
+    stepSpring(st.vx, dt)
+    stepSpring(st.vy, dt)
     stepSpring(st.pres, dt)
+    const decay = Math.exp(-dt * 4.5)
+    st.vx.t *= decay
+    st.vy.t *= decay
     st.energy *= Math.exp(-dt * 2.2)
     for (const w of st.waves) {
-      const k = Math.min(1, (now - w.start) / WAVE_MS)
+      const k = Math.min(1, Math.max(0, (now - w.start) / WAVE_MS))
       w.r = (1 - Math.pow(1 - k, 3)) * w.far
     }
     while (st.waves.length && now - st.waves[0].start >= WAVE_MS)
@@ -480,8 +692,13 @@ export function mountField(
       st.calm[i] += (st.calmT[i] - st.calm[i]) * ease
     draw(t)
     if (!reduce) probe(now)
-    if (st.waves.length) animating = true
-    if (animating && alive && !document.hidden && !raf)
+    const calmMoving = st.calm.some((v, i) => Math.abs(v - st.calmT[i]) > 0.001)
+    const pointerActive = st.pres.t > 0 || st.pres.x > 0.005 || Math.abs(st.vx.x) > 0.01 || Math.abs(st.vy.x) > 0.01 || st.energy > 0.005
+    const needMore = !reduce && (
+      st.waves.length > 0 ||
+      (!paused && (st.tune.speed > 0 || st.rip.length > 0 || pointerActive || calmMoving))
+    )
+    if (needMore && alive && !document.hidden && !raf)
       raf = requestAnimationFrame(frame)
   }
 
@@ -518,6 +735,8 @@ export function mountField(
       st.rip = []
       st.energy = 0
       snapSpring(st.pres, 0)
+      snapSpring(st.vx, 0)
+      snapSpring(st.vy, 0)
       st.calm = st.calmT.slice()
     }
     kick()
@@ -557,6 +776,13 @@ export function mountField(
       st.tune.count = Math.round(Math.min(10, Math.max(0, st.tune.count)))
       st.tune.dot = Math.min(1, Math.max(0.2, st.tune.dot))
       st.tune.cell = Math.min(12, Math.max(1, st.tune.cell))
+      st.tune.speed = Math.min(5, Math.max(0, st.tune.speed))
+      st.tune.balance = Math.min(1, Math.max(-1, st.tune.balance))
+      st.tune.calm = Math.min(200, Math.max(0, st.tune.calm))
+      st.tune.lens = Math.min(3, Math.max(0, st.tune.lens))
+      st.tune.lensReach = Math.min(3, Math.max(0.25, st.tune.lensReach))
+      st.tune.ripple = Math.min(3, Math.max(0, st.tune.ripple))
+      st.tune.rippleReach = Math.min(3, Math.max(0.25, st.tune.rippleReach))
       if (before.cell !== st.tune.cell || (before.dot < 1) !== (st.tune.dot < 1)) {
         st.boost = 0
         st.W = 0
@@ -569,8 +795,29 @@ export function mountField(
     leave,
     measureCalm,
     pause(on) {
-      paused = on
-      if (!on) kick()
+      paused = Boolean(on)
+      if (!paused) kick()
+    },
+    /** Read-only snapshot of live state for verification and diagnostics. */
+    inspect() {
+      const dest = target()
+      return {
+        ok,
+        form: FIELD_FORMS[st.form],
+        formIndex: st.form,
+        targetForm: FIELD_FORMS[dest.form],
+        palette: st.pal === 1 ? 'dark' : 'light',
+        targetPalette: dest.pal === 1 ? 'dark' : 'light',
+        formFollows: st.formFollows,
+        waves: st.waves.length,
+        ripples: st.rip.length,
+        reduced: reduce,
+        paused,
+        width: st.W,
+        height: st.H,
+        sub: st.sub,
+        tune: { ...st.tune },
+      }
     },
     destroy() {
       alive = false

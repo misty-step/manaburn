@@ -4,6 +4,10 @@
   Referrer-Policy: no-referrer
 /design.mjs
   Content-Type: text/javascript; charset=utf-8
+/examples/folio.mjs
+  Content-Type: text/javascript; charset=utf-8
+/examples/instrument.mjs
+  Content-Type: text/javascript; charset=utf-8
 /inbox.mjs
   Content-Type: text/javascript; charset=utf-8
 /kit.mjs
@@ -14,7 +18,15 @@
   Content-Type: text/javascript; charset=utf-8
 /skills.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/brand.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/design.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/field.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/icons.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/motion.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
   Content-Type: text/javascript; charset=utf-8
