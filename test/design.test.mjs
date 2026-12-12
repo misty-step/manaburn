@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, contrast, css, cssLines, decode, encode, exportJSON,
-  fieldFor, isKitHash, keysIn, linkThemeEnv, load, normalize, open, reduce, save, session, shown, springFor,
+  fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, load, navigateHash, normalize, open, reduce, routeView, save, session, shown,
+  springFor, viewHash,
 } from '../kit/design.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
@@ -318,4 +319,84 @@ test('shared themes travel (including default Studio/view + System), follow live
   assert.equal(isKitHash(''), true)
   assert.equal(isKitHash('#stage'), false)
   assert.equal(isKitHash('#studio-h'), false)
+})
+
+test('native #kit/<view> routes preserve design, theme scope and return cleanly across personal and shared sessions', () => {
+  assert.equal(routeView('#kit/advisory'), 'advisory')
+  assert.equal(routeView('#kit/studio'), 'studio')
+  assert.equal(routeView('#kit/brand'), 'brand')
+  assert.equal(routeView('#kit'), null)
+  assert.equal(routeView('#kit?v=2&view=advisory'), null)
+  assert.equal(routeView('#kit/notaview'), null)
+  assert.equal(routeView('#stage'), null)
+  assert.equal(viewHash('studio'), '#kit')
+  assert.equal(viewHash('advisory'), '#kit/advisory')
+  assert.equal(viewHash('__proto__'), '#kit')
+
+  // Opening a pure native #kit/<view> route fresh (e.g. middle-click / new tab / reload)
+  // resumes saved personal edits and keeps personal theme scope (theme: null).
+  const savedKit = JSON.stringify({ v: 2, view: 'studio', start: DEFAULTS, edits: normalize({ radius: 4, accentL: '#167048', form: 'lattice' }) })
+  const { store } = mockBrowser({ dark: false, savedTheme: 'dark', savedKit })
+  const openedTab = open('#kit/brand', store)
+  assert.equal(openedTab.view, 'brand')
+  assert.equal(openedTab.theme, null, 'native view route stays in personal theme scope')
+  assert.equal(openedTab.edits.radius, 4)
+  assert.equal(openedTab.edits.accentL, '#167048')
+  assert.equal(openedTab.edits.form, 'lattice')
+  assert.equal(hashFor(openedTab, 'dark'), '#kit/brand')
+
+  // Same-tab native navigation (#kit/<view> and Browser Back to #kit) in a personal session
+  // never discards edits, comparing state, undo history, or usual theme.
+  let personal = reduce(openedTab, { type: 'set', values: { button: 2 }, undoable: true })
+  personal = reduce(personal, { type: 'compare', on: true })
+  const toAdv = navigateHash(personal, '#kit/advisory', store)
+  assert.equal(toAdv.changed, true)
+  assert.equal(toAdv.swapTheme, false)
+  assert.equal(toAdv.state.view, 'advisory')
+  assert.equal(toAdv.state.comparing, true)
+  assert.equal(toAdv.state.edits.button, 2)
+  assert.ok(toAdv.state.undo)
+  assert.equal(hashFor(toAdv.state, 'dark'), '#kit/advisory')
+
+  const backStudio = navigateHash(toAdv.state, '#kit', store)
+  assert.equal(backStudio.changed, true)
+  assert.equal(backStudio.swapTheme, false)
+  assert.equal(backStudio.state.view, 'studio')
+  assert.equal(backStudio.state.edits.button, 2)
+  assert.equal(backStudio.state.theme, null)
+  assert.equal(hashFor(backStudio.state, 'dark'), '#kit')
+
+  // Navigating to the already-active view is idempotent; non-kit fragments are ignored.
+  assert.equal(reduce(backStudio.state, { type: 'view', view: 'studio' }), backStudio.state)
+  const skipAnchor = navigateHash(backStudio.state, '#stage', store)
+  assert.deepEqual(skipAnchor, { state: backStudio.state, swapTheme: false, changed: false })
+
+  // Inside a link-scoped shared session, native #kit/<view> links switch view while
+  // keeping link-scoped edits, theme scope and share hash without touching saved storage.
+  const sharedHash = encode(normalize({ accentD: '#66FFCC', radius: 6 }), 'advisory', 'dark')
+  const shared = open(sharedHash, store)
+  assert.equal(shared.theme, 'dark')
+  const sharedToBrand = navigateHash(shared, '#kit/brand', store)
+  assert.equal(sharedToBrand.changed, true)
+  assert.equal(sharedToBrand.swapTheme, false)
+  assert.equal(sharedToBrand.state.view, 'brand')
+  assert.equal(sharedToBrand.state.theme, 'dark')
+  assert.equal(sharedToBrand.state.edits.accentD, '#66FFCC')
+  assert.equal(sharedToBrand.state.edits.radius, 6)
+  assert.equal(hashFor(sharedToBrand.state, 'dark'), '#kit?v=2&view=brand&theme=dark&accentD=66FFCC&radius=6')
+
+  const sharedToStudio = navigateHash(sharedToBrand.state, '#kit/studio', store)
+  assert.equal(sharedToStudio.changed, true)
+  assert.equal(sharedToStudio.swapTheme, false)
+  assert.equal(sharedToStudio.state.view, 'studio')
+  assert.equal(sharedToStudio.state.edits.accentD, '#66FFCC')
+  assert.equal(hashFor(sharedToStudio.state, 'dark'), '#kit?v=2&theme=dark&accentD=66FFCC&radius=6')
+
+  // Explicitly navigating to bare #kit from a shared link exits link scope and resumes personal session.
+  const backPersonal = navigateHash(sharedToStudio.state, '#kit', store)
+  assert.equal(backPersonal.changed, true)
+  assert.equal(backPersonal.swapTheme, true)
+  assert.equal(backPersonal.state.theme, null)
+  assert.equal(backPersonal.state.edits.accentL, '#167048')
+  assert.equal(store.getItem(THEME_KEY), 'dark')
 })

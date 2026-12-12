@@ -230,3 +230,17 @@ test('package exports resolve without installs, build steps or dependencies', ()
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }
 })
+
+test('the browser owns page links without stage link interception or per-link allowlists', () => {
+  const html = read('dist/index.html')
+  const kitJs = read('dist/kit.mjs')
+  for (const attr of ['data-external', 'data-standalone', 'data-noop']) {
+    assert.ok(!html.includes(attr), `dist/index.html must not carry per-link attribute ${attr}`)
+    assert.ok(!kitJs.includes(attr), `dist/kit.mjs must not recognize per-link attribute ${attr}`)
+  }
+  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'dist/kit.mjs must not whitelist individual links')
+  assert.doesNotMatch(html, /<a\b[^>]*\bdata-go\s*=/i, 'anchors must use native href destinations, not data-go interception')
+  assert.doesNotMatch(html, /<a\b[^>]*\bdata-example\s*=/i, 'anchors must not imitate navigation with data-example')
+  assert.doesNotMatch(kitJs, /closest\([^)]*a\[href\]/, 'stage click handler must not intercept a[href]')
+  assert.doesNotMatch(kitJs, /matches\(\s*['"]a\[href\]['"]\s*\)\s*\{\s*event\.preventDefault/s, 'stage must not swallow anchor clicks')
+})

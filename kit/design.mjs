@@ -86,6 +86,20 @@ export function fromLegacy(get) {
 
 export const isKitHash = (hash) => hash === '' || hash === '#' || /^#kit(?:[/?]|$)/.test(hash ?? '')
 
+/** Canonical fragment route for a view in a personal session (`#kit` on Studio, `#kit/<view>` elsewhere). */
+export const viewHash = (view) => (Object.hasOwn(VIEWS, view) && view !== DEFAULT_VIEW ? `#kit/${view}` : '#kit')
+
+/** View name when `hash` is a pure native view route (`#kit/<view>` with no query payload). */
+export function routeView(hash) {
+  const match = /^#kit\/([a-z]+)$/.exec(hash ?? '')
+  return match && Object.hasOwn(VIEWS, match[1]) ? match[1] : null
+}
+
+/** Address-bar hash representing `state`: view route for personal sessions, full share hash for link sessions. */
+export const hashFor = (state, themePreference) => (
+  state.theme === null ? viewHash(state.view) : encode(state.edits, state.view, themePreference)
+)
+
 export function decode(hash) {
   const match = /^#kit(?:\/([a-z]+))?(?:\?(.*))?$/.exec(hash ?? '')
   if (!match) return { design: null, view: null, theme: null }
@@ -149,7 +163,7 @@ export function reduce(state, action) {
     case 'compare':
       return { ...state, comparing: action.on ?? !state.comparing }
     case 'view':
-      return Object.hasOwn(VIEWS, action.view) ? { ...state, view: action.view } : state
+      return Object.hasOwn(VIEWS, action.view) ? (action.view === state.view ? state : { ...state, view: action.view }) : state
     default:
       return state
   }
@@ -184,12 +198,39 @@ export function save(storage, state) {
 }
 
 export function open(hash, storage) {
+  const pathView = routeView(hash)
+  if (pathView) {
+    const resumed = load(storage)
+    return { ...resumed, view: pathView }
+  }
   const { design, view, theme } = decode(hash)
   if (design) return session(design, design, view ?? DEFAULT_VIEW, theme ?? 'system')
   if (theme) return session(DEFAULTS, DEFAULTS, view ?? DEFAULT_VIEW, theme)
   const resumed = load(storage)
   if (view) return { ...resumed, view, theme: 'system' }
   return resumed
+}
+
+/**
+ * Reconcile a browser fragment navigation (`hashchange` / `popstate`) against an open session:
+ * - Non-kit fragments (such as `#stage`) leave session and theme untouched.
+ * - Pure `#kit/<view>` links switch views inside the active design & theme session.
+ * - Bare `#kit` inside a personal session returns to Studio without discarding edits.
+ * - Share/legacy query links or leaving a shared link for bare `#kit` open that target session.
+ */
+export function navigateHash(state, hash, storage) {
+  if (!isKitHash(hash)) return { state, swapTheme: false, changed: false }
+  const pathView = routeView(hash)
+  if (pathView) {
+    const next = reduce(state, { type: 'view', view: pathView })
+    return { state: next, swapTheme: false, changed: next !== state }
+  }
+  if ((hash === '' || hash === '#' || hash === '#kit') && state.theme === null) {
+    const next = reduce(state, { type: 'view', view: DEFAULT_VIEW })
+    return { state: next, swapTheme: false, changed: next !== state }
+  }
+  const next = open(hash, storage)
+  return { state: next, swapTheme: true, changed: true }
 }
 
 export function linkThemeEnv(initial, env = globalThis.window) {

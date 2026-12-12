@@ -57,12 +57,22 @@ await new Promise((r) => ws.addEventListener('open', r, { once: true }))
 let seq = 0
 const pending = new Map()
 const problems = []
+const createdTargets = []
 ws.addEventListener('message', ({ data }) => {
   const m = JSON.parse(data)
   if (m.id) {
     const p = pending.get(m.id)
     pending.delete(m.id)
     m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result)
+    return
+  }
+  if (m.method === 'Target.targetCreated' && m.params.targetInfo?.type === 'page') {
+    createdTargets.push({ ...m.params.targetInfo })
+    return
+  }
+  if (m.method === 'Target.targetInfoChanged' && m.params.targetInfo?.type === 'page') {
+    const existing = createdTargets.find((item) => item.targetId === m.params.targetInfo.targetId)
+    if (existing) Object.assign(existing, m.params.targetInfo)
     return
   }
   const where = m.sessionId ? sessions.get(m.sessionId) ?? '' : ''
@@ -76,6 +86,7 @@ const raw = (method, params = {}, sessionId) => new Promise((resolve, reject) =>
   pending.set(n, { resolve, reject })
   ws.send(JSON.stringify({ id: n, method, params, sessionId }))
 })
+await raw('Target.setDiscoverTargets', { discover: true })
 
 // A tab in its own browser context (fresh storage) unless `context` is shared.
 async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, context } = {}) {
@@ -532,40 +543,235 @@ if (want('links')) {
   check('shared default Studio + System follows receiver OS live and leaves usual theme/edits alone outside link', /theme=system/.test(defaultSysHash) && sysLightBg.attr === null && sysLightBg.storedTheme === 'light' && sysLightBg.radius === '16' && sysLightBg.bg !== sysDarkBg && outsideRes.theme === 'light' && outsideRes.radius === '6', JSON.stringify({ defaultSysHash, sysLightBg, sysDarkBg, outsideRes }))
   await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
 
-  // Studio public outbound links point to verified HTTPS destinations in a safe new tab without toast interception.
-  const outTab = await tab('links-outbound', { w: 1280, h: 900, dark: false })
-  await outTab.open('#kit')
-  const outbound = await outTab.ev(`(() => {
-    const anchors = [...document.querySelectorAll('.ms-ship a, .ms-foot a')]
-    return anchors.map((a) => ({
-      text: (a.querySelector('b')?.textContent ?? a.textContent).trim(),
-      href: a.getAttribute('href'),
-      target: a.getAttribute('target'),
-      rel: a.getAttribute('rel'),
-      external: a.hasAttribute('data-external'),
-      go: a.dataset.go ?? null,
-      example: a.dataset.example ?? null,
-    }))
-  })()`)
-  const expectedExternal = {
-    Chrondle: 'https://chrondle.app/',
-    Linejam: 'https://linejam.mistystep.io/',
-    Cantrip: 'https://cantrip.mistystep.io/',
-    'Book a call': 'https://mistystep.io/book',
-    Privacy: 'https://mistystep.io/privacy',
-    Terms: 'https://mistystep.io/terms',
-    'llms.txt': 'https://mistystep.io/llms.txt',
+  // Native browser navigation: real trusted desktop mouse, keyboard Enter, and phone touch
+  // activations on all 7 Studio outbound destinations, internal #kit/<view> links, and standalone
+  // proofs — with zero per-link allowlists, real Browser Back, and preserved design/sharing on return.
+  const expectedExternal = [
+    ['Chrondle', 'https://chrondle.app/'],
+    ['Linejam', 'https://linejam.mistystep.io/'],
+    ['Cantrip', 'https://cantrip.mistystep.io/'],
+    ['Book a call', 'https://mistystep.io/book'],
+    ['Privacy', 'https://mistystep.io/privacy'],
+    ['Terms', 'https://mistystep.io/terms'],
+    ['llms.txt', 'https://mistystep.io/llms.txt'],
+  ]
+  const attachNewTarget = async (targetId, label) => {
+    const { sessionId } = await raw('Target.attachToTarget', { targetId, flatten: true })
+    sessions.set(sessionId, label)
+    const send = (method, params) => raw(method, params, sessionId)
+    await send('Runtime.enable')
+    await send('Log.enable')
+    await send('Page.enable')
+    return {
+      send,
+      async ev(expression) {
+        const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
+        if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
+        return r.result.value
+      },
+      async close() {
+        sessions.delete(sessionId)
+        await raw('Target.closeTarget', { targetId }).catch(() => {})
+      },
+    }
   }
-  const externalOk = Object.entries(expectedExternal).every(([name, href]) => {
-    const hit = outbound.find((o) => o.text === name)
-    return hit && hit.href === href && hit.target === '_blank' && hit.rel === 'noopener noreferrer' && hit.external && !hit.example
-  })
-  const internalOk = ['Spellbook', 'Systems', 'Brand kit'].every((name) => {
-    const hit = outbound.find((o) => o.text === name)
-    return hit && Boolean(hit.go) && !hit.example
-  })
-  check('Studio public outbound links use verified HTTPS destinations safely in new tabs while canonical playground routes stay live', externalOk && internalOk, JSON.stringify(outbound))
-  await outTab.close()
+  const waitForCreatedTarget = async (contextId, fromIndex, ms = 4000) => waitFor(
+    () => createdTargets.slice(fromIndex).find((item) => item.browserContextId === contextId),
+    'browser new target',
+    ms,
+  )
+
+  for (const [mode, w, h, mobile] of [['desktop-1440', 1440, 900, false], ['phone-390', 390, 844, true]]) {
+    const nt = await tab(`links-native-${mode}`, { w, h, dark: false })
+    if (mobile) await nt.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+    await nt.open('#kit')
+    // Tune a conspicuous design before following links so we prove return keeps the same design.
+    await nt.set('accentL', '#167048')
+    await nt.set('radius', 4)
+    await nt.set('button', 2)
+    await nt.set('form', 'lattice')
+    const tunedLink = await nt.link()
+    await nt.click('#toggle')
+    await sleep(300)
+
+    const boundary = await nt.ev(`(() => {
+      const anchors = [...document.querySelectorAll('#stage a[href]')]
+      return {
+        anyExternalAttr: anchors.some((a) => a.hasAttribute('data-external')),
+        anyStandaloneAttr: anchors.some((a) => a.hasAttribute('data-standalone')),
+        anyNoopAttr: anchors.some((a) => a.hasAttribute('data-noop')),
+        anyGoAttr: anchors.some((a) => a.hasAttribute('data-go')),
+      }
+    })()`)
+    await nt.ev(`(() => {
+      window.__lastClick = null
+      document.addEventListener('click', (e) => {
+        window.__lastClick = {
+          isTrusted: e.isTrusted,
+          defaultPrevented: e.defaultPrevented,
+          href: e.target?.closest?.('a[href]')?.getAttribute('href') ?? null,
+        }
+      }, false)
+    })()`)
+
+    const outboundResults = []
+    for (const [idx, [name, href]] of expectedExternal.entries()) {
+      const beforeIdx = createdTargets.length
+      const box = await nt.ev(`(() => {
+        const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+        a.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const r = a.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, target: a.getAttribute('target'), rel: a.getAttribute('rel') }
+      })()`)
+      await sleep(50)
+      if (mobile) {
+        await nt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x, y: box.y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
+        await sleep(40)
+        await nt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } else if (idx === 0) {
+        // Prove keyboard Enter activation on desktop in addition to mouse clicks.
+        await nt.ev(`(() => {
+          const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+          a.focus()
+        })()`)
+        await nt.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r' })
+        await nt.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 })
+      } else {
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+          await nt.send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 })
+        }
+      }
+      const opened = await waitForCreatedTarget(nt.context, beforeIdx, 3000).catch(() => null)
+      const clickInfo = await nt.ev(`window.__lastClick`)
+      if (opened) await raw('Target.closeTarget', { targetId: opened.targetId }).catch(() => {})
+      outboundResults.push({
+        name,
+        href,
+        ok: Boolean(opened) && clickInfo?.isTrusted === true && clickInfo?.defaultPrevented === false && box.target === '_blank' && box.rel === 'noopener noreferrer',
+      })
+    }
+
+    // Native internal #kit/<view> links + Browser Back + continued editing/sharing.
+    const activateAnchor = async (sel, useKeyboard = false) => {
+      const box = await nt.ev(`(() => {
+        const a = document.querySelector(${JSON.stringify(sel)})
+        a.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const r = a.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, href: a.getAttribute('href') }
+      })()`)
+      await sleep(50)
+      if (useKeyboard) {
+        await nt.ev(`document.querySelector(${JSON.stringify(sel)}).focus()`)
+        await nt.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r' })
+        await nt.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 })
+      } else if (mobile) {
+        await nt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x, y: box.y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
+        await sleep(40)
+        await nt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } else {
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+          await nt.send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 })
+        }
+      }
+      await sleep(180)
+      return nt.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, click: window.__lastClick })`)
+    }
+
+    const toAdv = await activateAnchor('.ms-door', false)
+    const toBrand = await activateAnchor('.ms-foot a[href="#kit/brand"]', !mobile)
+    await nt.ev(`history.back()`)
+    await sleep(180)
+    const backAdv = await nt.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash })`)
+    await nt.ev(`history.back()`)
+    await sleep(180)
+    const backStudio = await nt.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, link: document.querySelector('.kp-link-out').value })`)
+
+    // Standalone proof navigation from Brand kit -> Folio -> Instrument -> Open Studio returns to the same saved design.
+    await activateAnchor('.ms-foot a[href="#kit/brand"]', false)
+    const beforeProofIdx = createdTargets.length
+    const folioBox = await nt.ev(`(() => {
+      const a = document.querySelector('.brand-id-card a[href="examples/folio.html"]')
+      a.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const r = a.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })()`)
+    await sleep(50)
+    if (mobile) {
+      await nt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: folioBox.x, y: folioBox.y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
+      await sleep(40)
+      await nt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    } else {
+      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+        await nt.send('Input.dispatchMouseEvent', { type, x: folioBox.x, y: folioBox.y, button: 'left', clickCount: 1 })
+      }
+    }
+    const proofTarget = await waitForCreatedTarget(nt.context, beforeProofIdx, 4000).catch(() => null)
+    let roundTripOk = false
+    let roundTripDetail = {}
+    if (proofTarget) {
+      const pt = await attachNewTarget(proofTarget.targetId, `proof-rt-${mode}`)
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/folio\\.html$/.test(location.pathname) && !!document.querySelector('a[href="instrument.html"]')`), 'folio load')
+      await pt.ev(`document.querySelector('a[href="instrument.html"]').click()`)
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/instrument\\.html$/.test(location.pathname) && !!document.querySelector('a[href="../#kit"]')`), 'instrument load')
+      await pt.ev(`document.querySelector('a[href="../#kit"]').click()`)
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-link-out')`), 'return to studio')
+      await sleep(300)
+      roundTripDetail = await pt.ev(`({
+        hash: location.hash,
+        view: document.getElementById('stage').dataset.view,
+        accent: getComputedStyle(document.getElementById('stage')).getPropertyValue('--mb-accent').trim(),
+        radius: document.getElementById('k-radius').value,
+        button: document.getElementById('k-button').value,
+        form: document.querySelector('input[name="k-form"]:checked')?.value,
+      })`)
+      roundTripOk = /167048/i.test(roundTripDetail.accent) && roundTripDetail.radius === '4' && roundTripDetail.button === '2' && roundTripDetail.form === 'lattice'
+      await pt.close()
+    }
+
+    // Continue editing & sharing on the returned playground tab.
+    await nt.click('#toggle')
+    await sleep(250)
+    await nt.set('cell', 6)
+    const afterReturnLink = await nt.link()
+
+    // Components #cx-tabs works via real button clicks and keyboard arrows with zero fake links.
+    await nt.go('components')
+    await sleep(200)
+    const cxTabsCheck = await nt.ev(`(() => {
+      const box = document.getElementById('cx-tabs')
+      const links = box.querySelectorAll('a').length
+      const btns = [...box.querySelectorAll('button[role=tab]')]
+      btns[2].click()
+      return { links, count: btns.length, thirdSelected: btns[2].getAttribute('aria-selected') === 'true' }
+    })()`)
+
+    const ok = !boundary.anyExternalAttr && !boundary.anyStandaloneAttr && !boundary.anyNoopAttr && !boundary.anyGoAttr
+      && outboundResults.every((r) => r.ok)
+      && toAdv.view === 'advisory' && toAdv.hash === '#kit/advisory' && toAdv.click?.defaultPrevented === false
+      && toBrand.view === 'brand' && toBrand.hash === '#kit/brand' && toBrand.click?.defaultPrevented === false
+      && backAdv.view === 'advisory' && backStudio.view === 'studio' && backStudio.link === tunedLink
+      && roundTripOk && /cell=6/.test(afterReturnLink) && /accentL=167048/i.test(afterReturnLink)
+      && cxTabsCheck.links === 0 && cxTabsCheck.count === 3 && cxTabsCheck.thirdSelected
+    check(`native navigation (${mode}, ${mobile ? 'touch' : 'mouse+keyboard'}): 7/7 outbound destinations open natively, internal #kit/<view> + Back + standalone proof return preserve design`, ok, JSON.stringify({ boundary, outboundOk: outboundResults.filter((r) => r.ok).length + '/' + outboundResults.length, toAdv: { view: toAdv.view, hash: toAdv.hash, dp: toAdv.click?.defaultPrevented }, toBrand: { view: toBrand.view, hash: toBrand.hash, dp: toBrand.click?.defaultPrevented }, backAdv, backStudio: { view: backStudio.view, sameLink: backStudio.link === tunedLink }, roundTripOk, roundTripDetail, cxTabsCheck }))
+    await nt.close()
+  }
+
+  // Shared-link session native #kit/<view> navigation & Browser Back preserve link-scoped design & theme without touching saved usual theme.
+  {
+    const seed = await tab('links-shared-nav-seed', { w: 1280, h: 900, dark: false })
+    await seed.open('#kit')
+    await seed.ev(`document.getElementById('theme').click()`) // save usual Light
+    const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
+    await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
+    await st.click('.ms-foot a[href="#kit/brand"]')
+    await sleep(200)
+    const onBrand = await st.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, theme: document.documentElement.dataset.mbTheme, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value })`)
+    await st.ev(`history.back()`)
+    await sleep(200)
+    const backAdv = await st.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, theme: document.documentElement.dataset.mbTheme, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value })`)
+    check('shared-link native #kit/<view> navigation and Browser Back keep link-scoped edits/Dark without touching saved Light', onBrand.view === 'brand' && /view=brand&theme=dark&accentD=66FFCC&radius=6/.test(onBrand.hash) && onBrand.theme === 'dark' && onBrand.storedTheme === 'light' && onBrand.radius === '6' && backAdv.view === 'advisory' && /view=advisory&theme=dark&accentD=66FFCC&radius=6/.test(backAdv.hash) && backAdv.theme === 'dark' && backAdv.storedTheme === 'light', JSON.stringify({ onBrand, backAdv }))
+    await st.close(); await seed.close()
+  }
 }
 
 // ---- fit: overflow and touch targets ------------------------------------------------

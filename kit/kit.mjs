@@ -6,8 +6,8 @@ import { ICON_NAMES, createIcon } from '../src/icons.mjs'
 import { PRODUCT_MARKS, createCadenceMark, createFieldGlyph, createProductMark } from '../src/brand.mjs'
 import {
   ACCENTS, DEFAULTS, FACES, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, VIEWS, accentText, changed, contrast, css, encode,
-  exportConsumerCode, exportJSON, fieldFor, isKitHash, keysIn, linkThemeEnv, mix, open, reduce, save, shown, springFor,
-  weightsFor,
+  exportConsumerCode, exportJSON, fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, mix, navigateHash, open, reduce,
+  routeView, save, shown, springFor, weightsFor,
 } from './design.mjs'
 import { SKILLS, highlight, search } from './skills.mjs'
 import { STATUS, counts, detail, inbox, reduceInbox, visible } from './inbox.mjs'
@@ -39,9 +39,14 @@ let state = open(location.hash, storage)
 let theme = createTheme(state.theme === null ? window : linkThemeEnv(state.theme, window))
 let resolved = theme.resolved
 const shareHash = () => encode(state.edits, state.view, theme.preference)
-function syncHash() {
-  const next = state.theme === null ? '#kit' : shareHash()
-  if (location.hash !== next) history.replaceState(null, '', next)
+let lastHash = location.hash
+function syncHash(push = false) {
+  const next = hashFor(state, theme.preference)
+  if (location.hash !== next) {
+    if (push) history.pushState(null, '', next)
+    else history.replaceState(null, '', next)
+  }
+  lastHash = location.hash
 }
 syncHash()
 if (state.theme === null) save(storage, state)
@@ -77,12 +82,12 @@ function example(text) {
   toastTimer = setTimeout(() => { toast.hidden = true }, 3200)
 }
 
-function dispatch(action) {
+function dispatch(action, { push = false } = {}) {
   const before = state
   state = reduce(state, action)
   if (state !== before) {
     if (state.theme === null) save(storage, state)
-    syncHash()
+    syncHash(push)
   }
   render(before)
 }
@@ -397,7 +402,6 @@ const recipeBox = el('pre')
     a.href = `examples/${id}.html`
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
-    a.dataset.standalone = id
     proofRow.append(a)
   }
   p.append(
@@ -533,7 +537,32 @@ const windowSegment = mountSegment($('#cx-seg'), {
   },
 })
 
-const cxTabs = mountTabs($('#cx-tabs'), { spring: springFor(shown(state)) })
+const cxTabsEl = $('#cx-tabs')
+const cxTabButtons = $$('button', cxTabsEl)
+const cxTabs = mountTabs(cxTabsEl, {
+  spring: springFor(shown(state)),
+  onSelect(idx) {
+    cxTabButtons.forEach((btn, i) => {
+      btn.setAttribute('aria-selected', String(i === idx))
+      btn.tabIndex = i === idx ? 0 : -1
+      btn.removeAttribute('aria-current')
+    })
+  },
+})
+cxTabsEl.addEventListener('click', (event) => {
+  const btn = event.target.closest('button')
+  const idx = cxTabButtons.indexOf(btn)
+  if (idx >= 0) cxTabs.select(idx)
+})
+cxTabsEl.addEventListener('keydown', (event) => {
+  const cur = Math.max(0, cxTabButtons.findIndex((b) => b.getAttribute('aria-selected') === 'true'))
+  const map = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: cxTabButtons.length - 1 }
+  if (!(event.key in map)) return
+  event.preventDefault()
+  const next = (map[event.key] + cxTabButtons.length) % cxTabButtons.length
+  cxTabs.select(next)
+  cxTabButtons[next].focus()
+})
 
 // ---- Brand kit population (live marks, glyphs, icons, identities) -------------
 const brandMarksList = $('#brand-marks')
@@ -595,7 +624,6 @@ for (const [id, spec] of Object.entries(IDENTITIES)) {
   openLink.href = `examples/${id}.html`
   openLink.target = '_blank'
   openLink.rel = 'noopener noreferrer'
-  openLink.dataset.standalone = id
   actions.append(applyBtn, openLink)
   card.append(head, el('p', null, spec.description), actions)
   brandIdsBox.append(card)
@@ -702,7 +730,7 @@ function render(before) {
 function go(view, from) {
   if (!VIEWS[view]) return
   goOrigin = from ? center(from) : null
-  dispatch({ type: 'view', view })
+  dispatch({ type: 'view', view }, { push: true })
   goOrigin = null
 }
 const scrolls = {}
@@ -719,11 +747,10 @@ function renderView(before) {
   stage.dataset.view = view
   for (const app of apps) app.hidden = !app.dataset.app.split(' ').includes(view)
   for (const p of viewPanels) p.hidden = p.dataset.viewPanel !== view
-  for (const a of $$('[data-go]', stage)) {
-    if (a.closest('.app-nav, .ms-seg')) {
-      if (a.dataset.go === view || (view === 'run' && a.dataset.go === 'inbox')) a.setAttribute('aria-current', 'page')
-      else a.removeAttribute('aria-current')
-    }
+  for (const nav of $$('.app-nav a[href], .ms-seg button[data-go]', stage)) {
+    const target = nav.dataset.go ?? routeView(nav.getAttribute('href'))
+    if (target === view || (view === 'run' && target === 'inbox')) nav.setAttribute('aria-current', 'page')
+    else nav.removeAttribute('aria-current')
   }
   for (const b of $$('.kp-view')) {
     if (b.dataset.view === view) b.setAttribute('aria-current', 'page')
@@ -734,26 +761,12 @@ function renderView(before) {
   if (before) panelSwappers.get(view)?.play({ direction: 0, duration: Math.max(140, shown(state).timing || 220) })
   document.title = `${VIEWS[view].label} · ${VIEWS[view].product} — Manaburn kit`
 }
-stage.addEventListener('click', (event) => {
-  if (picking) return
-  const a = event.target.closest('a[href], button[data-go], [data-example]')
-  if (!a || !stage.contains(a)) return
-  if (a.dataset.standalone || a.dataset.external) return
-  if (a.dataset.go) {
-    event.preventDefault()
-    go(a.dataset.go, a)
-  } else if (a.dataset.example) {
-    event.preventDefault()
-    example(a.dataset.example)
-  } else if (a.matches('a[href]')) {
-    event.preventDefault()
-    if (a.closest('.cx-tabs')) {
-      const links = $$('a', a.parentElement)
-      const idx = links.indexOf(a)
-      if (idx >= 0) cxTabs.select(idx)
-    }
-  }
-})
+for (const button of $$('.ms-seg button[data-go]', stage)) {
+  button.addEventListener('click', () => { if (!picking) go(button.dataset.go, button) })
+}
+for (const button of $$('button[data-example]', stage)) {
+  button.addEventListener('click', () => { if (!picking) example(button.dataset.example) })
+}
 
 // ---- Theme: one drawn icon cycles System, Light, Dark -----------------------------
 const themeButton = $('#theme')
@@ -783,15 +796,27 @@ themeButton.addEventListener('click', () => {
   theme.set(NEXT[theme.preference])
   themeOrigin = null
 })
-window.addEventListener('hashchange', () => {
-  if (!isKitHash(location.hash)) return
+function onRouteChange() {
+  if (location.hash === lastHash) return
+  lastHash = location.hash
   const before = state
-  state = open(location.hash, storage)
-  swapTheme(state.theme)
+  const { state: next, swapTheme: shouldSwap, changed: didChange } = navigateHash(state, location.hash, storage)
+  if (!didChange && !shouldSwap) {
+    if (isKitHash(location.hash)) syncHash(false)
+    return
+  }
+  const active = document.activeElement
+  goOrigin = !shouldSwap && active && stage.contains(active) && active.matches('a[href]') ? center(active) : null
+  state = next
+  if (shouldSwap) swapTheme(state.theme)
   if (state.theme === null) save(storage, state)
-  reflectTheme(theme)
+  syncHash(false)
+  if (shouldSwap) reflectTheme(theme)
   render(before)
-})
+  goOrigin = null
+}
+window.addEventListener('hashchange', onRouteChange)
+window.addEventListener('popstate', onRouteChange)
 
 // ---- Compare ------------------------------------------------------------------------
 $('#compare').addEventListener('click', () => {
