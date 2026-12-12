@@ -1,5 +1,5 @@
 import { assert, choice, expect, host, test, type Choice } from '@anomaly/tear/mbt'
-import { FIELD_FORMS, mountField } from '../src/field.mjs'
+import { FIELD_DEFAULTS, FIELD_FORMS, mountField } from '../src/field.mjs'
 
 type Act =
   | { op: 'setForm'; form: string; origin: boolean }
@@ -22,6 +22,7 @@ interface Snap {
   formFollows: boolean
   waves: number
   ripples: number
+  energy: number
   reduced: boolean
   paused: boolean
   width: number
@@ -32,6 +33,7 @@ interface Snap {
   uCount: number | null
   uDot: number | null
   uSub: number | null
+  uE: number | null
 }
 
 interface Harness {
@@ -191,6 +193,7 @@ function observeHarness(h: Harness): Snap {
     formFollows: s.formFollows,
     waves: s.waves,
     ripples: s.ripples,
+    energy: s.energy,
     reduced: s.reduced,
     paused: s.paused,
     width: s.width,
@@ -201,6 +204,7 @@ function observeHarness(h: Harness): Snap {
     uCount: (h.uniforms.get('uCount') as number | undefined) ?? null,
     uDot: (h.uniforms.get('uDot') as number | undefined) ?? null,
     uSub: (h.uniforms.get('uSub') as number | undefined) ?? null,
+    uE: (h.uniforms.get('uE') as number | undefined) ?? null,
   }
 }
 
@@ -218,15 +222,14 @@ export default test<Act, State, { field: typeof fieldHost }>({
   }),
   choices(): Choice<Act>[] {
     return [
-      choice<Act>({ op: 'setForm', form: 'organic', origin: true }, 2),
-      choice<Act>({ op: 'setForm', form: 'contours', origin: true }, 2),
+      choice<Act>({ op: 'setForm', form: 'organic', origin: true }, 3),
       choice<Act>({ op: 'setForm', form: 'currents', origin: true }, 3),
-      choice<Act>({ op: 'setForm', form: 'lattice', origin: true }, 3),
       choice<Act>({ op: 'setForm', form: 'caustics', origin: true }, 3),
       choice<Act>({ op: 'setForm', form: 'currents', origin: false }, 1),
       choice<Act>({ op: 'setTheme', theme: 'dark', origin: true }, 2),
       choice<Act>({ op: 'setTheme', theme: 'light', origin: true }, 2),
       choice<Act>({ op: 'tune', cell: 2.5, dot: 0.65, count: 8, speed: 1.4, balance: 0.4 }, 1),
+      choice<Act>({ op: 'tune', cell: 3, dot: FIELD_DEFAULTS.dot, count: FIELD_DEFAULTS.count, speed: FIELD_DEFAULTS.speed, balance: 0 }, 1),
       choice<Act>({ op: 'tune', cell: 6, dot: 1, count: 3, speed: 0, balance: -0.5 }, 1),
       choice<Act>({ op: 'pointer', x: 240, y: 180 }, 2),
       choice<Act>({ op: 'pointer', x: 540, y: 310 }, 2),
@@ -265,13 +268,20 @@ export default test<Act, State, { field: typeof fieldHost }>({
   },
   check(w) {
     const s = w.snapshots.field
+    expect(FIELD_FORMS.length, 'three-living-fields').toEqual(3)
     assert(FIELD_FORMS.includes(s.form as (typeof FIELD_FORMS)[number]), 'valid-form', `unexpected form ${s.form}`)
+    assert(FIELD_FORMS.includes(s.targetForm as (typeof FIELD_FORMS)[number]), 'valid-target-form', `unexpected targetForm ${s.targetForm}`)
     assert(s.palette === 'light' || s.palette === 'dark', 'valid-palette', `unexpected palette ${s.palette}`)
     assert(s.waves >= 0 && s.waves <= 2, 'bounded-waves', `waves=${s.waves}`)
     assert(s.ripples >= 0 && s.ripples <= 4, 'bounded-ripples', `ripples=${s.ripples}`)
+    assert(Number.isFinite(s.energy) && s.energy >= 0 && s.energy <= 1, 'bounded-energy', `energy=${s.energy}`)
     expect(s.targetForm, 'latest-form-intent').toEqual(w.state.lastCommittedForm)
     expect(s.targetPalette, 'latest-palette-intent').toEqual(w.state.lastCommittedPal)
-    if (w.state.everSetForm) expect(s.formFollows, 'form-independent-after-setForm').toEqual(false)
+    if (w.state.everSetForm) {
+      expect(s.formFollows, 'form-independent-after-setForm').toEqual(false)
+    } else {
+      expect(s.targetForm, 'default-form-follows-palette').toEqual(s.targetPalette === 'dark' ? 'caustics' : 'organic')
+    }
     if (s.waves === 0) {
       expect(s.form, 'settled-form-matches-target').toEqual(s.targetForm)
       expect(s.palette, 'settled-palette-matches-target').toEqual(s.targetPalette)
@@ -281,6 +291,7 @@ export default test<Act, State, { field: typeof fieldHost }>({
       expect(s.waves, 'reduced-motion-no-waves').toEqual(0)
       expect(s.ripples, 'reduced-motion-no-ripples').toEqual(0)
       expect(s.pendingRafs, 'reduced-motion-no-raf').toEqual(0)
+      expect(s.uE, 'reduced-motion-zero-energy').toEqual(0)
     }
     assert(s.sub >= 1 && s.width > 0 && s.width % s.sub === 0, 'subcell-alignment', `w=${s.width} sub=${s.sub}`)
     if (s.uCount !== null) assert(s.uCount >= 0 && s.uCount <= 10, 'count-clamped', `uCount=${s.uCount}`)

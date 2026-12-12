@@ -337,7 +337,7 @@ const behaviorNote = el('p', 'kp-behavior-note')
 for (const [group, tab] of [['space', 'space'], ['buttons', 'buttons'], ['field', 'field']]) {
   const p = tabPanels[tab]
   if (group === 'field') {
-    p.append(el('p', 'kp-hint', 'Five living behaviors in one ordered halftone family. Page, theme and behavior stay independent.'))
+    p.append(el('p', 'kp-hint', 'Three living behaviors in one ordered halftone family. Page, theme and behavior stay independent.'))
   }
   for (const key of keysIn(group)) {
     p.append(controlFor(key))
@@ -427,7 +427,6 @@ function why(key, d) {
     if (!webgl && ['form', 'count', 'speed', 'balance', 'calm', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'This browser has no WebGL2, so the halftone is a still pattern.'
     if (d.texture === 'still' && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Still holds one frame and ignores the pointer.'
     if (motion.matches && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Reduced motion is on, so the field holds still.'
-    if (key === 'count' && fieldFor(d, state.view).form === 'contours') return 'Contours use a fixed topographic grid. Choose Organic, Currents, Lattice or Caustics to vary density.'
     if (key === 'lensReach' && d.lens === 0) return 'Lens strength is 0.'
     if (key === 'rippleReach' && d.ripple === 0) return 'Ripple strength is 0.'
   }
@@ -1381,7 +1380,7 @@ $('#s-revert').addEventListener('click', () => {
 
 // ---- Trace: where a control lands, and pick an element to find its controls ----------------------------
 const TRACE = [
-  ['button', '.mb-pill, .ms-mark, .ms-cta, .app-nav a, .ms-go i, .cx-seg, .brand-behavior-btn'],
+  ['button', '.mb-pill, .ms-mark, .ms-cta, .app-nav a, .ms-go, .cx-seg, .brand-behavior-btn'],
   ['size', '.mb-pill, .ms-mark, .ms-cta, .ms-seg, .cx-seg, .k-field input, .k-field select, .kit-searchbox input'],
   ['press', '.mb-pill, .ms-mark, .ms-ship a, .ms-door, .ms-rung, .brand-behavior-btn'],
   ['timing', '.mb-pill, .app-nav a, .kit-result-head, .k-switch-track'],

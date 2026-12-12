@@ -164,7 +164,7 @@ const EXTREME = {
   lineL: '#FF0000', lineD: '#FF0000', lineAlphaL: 60, lineAlphaD: 60, displayFace: 'mono', bodyFace: 'serif', metaFace: 'sans',
   displaySize: 160, bodySize: 160, metaSize: 160, displayWeight: 500, bodyWeight: 600, metaWeight: 500, displayLeading: 130, bodyLeading: 200, metaLeading: 200,
   displayTracking: 40, bodyTracking: 40, metaTracking: 80, measure: 40, margin: 200, gap: 200, pad: 48, row: 72, radius: 0, stroke: 3, elevation: 3,
-  button: 0, size: 60, texture: 'dots', form: 'contours', cell: 8, dot: 40, count: 2, balance: 100, intensity: 30, calm: 96,
+  button: 0, size: 60, texture: 'dots', form: 'caustics', cell: 8, dot: 40, count: 2, balance: 100, intensity: 30, calm: 96,
 }
 const VIEW_FOR = { measure: 'guide', metaLeading: 'guide', bodyWeight: 'guide' }
 const MOTION_ONLY = ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach', 'timing', 'stiffness', 'damping']
@@ -245,14 +245,17 @@ if (want('motion')) {
   await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 420 })
   await sleep(500)
   const lens = await t.ev(`(() => { const l = document.querySelector('.kit-lens'); const r = l.getBoundingClientRect(); return { w: Math.round(r.width), x: Math.round(r.left + r.width / 2), o: getComputedStyle(l).opacity } })()`)
-  check('lens follows the pointer at the tuned reach and strength', lens.w === 800 && Math.abs(lens.x - 900) < 40 && Number(lens.o) > 0.4 && Number(lens.o) <= 0.5, JSON.stringify(lens))
+  await t.set('intensity', 100)
+  await sleep(400)
+  const lensFull = await t.ev(`getComputedStyle(document.querySelector('.kit-lens')).opacity`)
+  check('lens follows the pointer at the tuned reach and strength', lens.w === 800 && Math.abs(lens.x - 900) < 40 && Math.abs(Number(lens.o) - 0.4) < 0.02 && Math.abs(Number(lensFull) - 0.5) < 0.02, JSON.stringify({ ...lens, oFull: lensFull }))
   await t.ev(`document.getElementById('reset').click()`)
   const still = await t.ev(`(async () => { const c = document.querySelector('.mb-field canvas'); return c.classList.contains('ready') })()`)
   check('halftone field renders with WebGL2', still)
   const a = await t.hash()
-  await sleep(400)
+  await sleep(450)
   const b = await t.hash()
-  check('halftone forms move at speed 100%', a !== b)
+  check('halftone forms move at default restrained speed (60%)', a !== b)
   await t.set('texture', 'still')
   await sleep(200)
   const c = await t.hash()
@@ -266,19 +269,33 @@ if (want('motion')) {
   await sleep(400)
   const f = await t.hash()
   check('speed 0% freezes the forms', e === f)
+  // Interactive pointer sweep and poke visibly disturb a frozen field.
+  await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 640, y: 260 })
+  await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 640, y: 260, button: 'left', clickCount: 1 })
+  await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 640, y: 260, button: 'left', clickCount: 1 })
+  await sleep(160)
+  const poked = await t.hash()
+  check('poking the field visibly disturbs the halftone', poked !== f)
 
-  // All 5 living field behaviors render distinct static compositions under reduced motion.
+  // All 3 living field behaviors render distinct static compositions under reduced motion,
+  // and selector/brand controls expose only organic, currents, and caustics.
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
+  const roster = await bTab.ev(`({
+    formRadios: [...document.querySelectorAll('input[name="k-form"]')].map((r) => r.value),
+    brandBtns: [...document.querySelectorAll('#brand-behaviors button[data-behavior]')].map((b) => b.dataset.behavior),
+    decorativeArrows: [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).map((el) => el.textContent.trim()),
+  })`)
+  check('field roster is trimmed to organic/currents/caustics with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', 'organic', 'currents', 'caustics']) && JSON.stringify(roster.brandBtns) === JSON.stringify(['organic', 'currents', 'caustics']) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
   await bTab.click('#toggle')
   await sleep(250)
   const bHashes = {}
-  for (const form of ['organic', 'contours', 'currents', 'lattice', 'caustics']) {
+  for (const form of ['organic', 'currents', 'caustics']) {
     await bTab.set('form', form)
     await sleep(140)
     bHashes[form] = await bTab.hash()
   }
-  check('all five living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === 5, JSON.stringify(bHashes))
+  check('all three living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === 3, JSON.stringify(bHashes))
   await bTab.close()
 
   // Day / Week / Month spring selection glides and handles mid-flight interruption cleanly.
@@ -589,7 +606,7 @@ if (want('links')) {
     await nt.set('accentL', '#167048')
     await nt.set('radius', 4)
     await nt.set('button', 2)
-    await nt.set('form', 'lattice')
+    await nt.set('form', 'caustics')
     const tunedLink = await nt.link()
     await nt.click('#toggle')
     await sleep(300)
@@ -724,7 +741,7 @@ if (want('links')) {
         button: document.getElementById('k-button').value,
         form: document.querySelector('input[name="k-form"]:checked')?.value,
       })`)
-      roundTripOk = /167048/i.test(roundTripDetail.accent) && roundTripDetail.radius === '4' && roundTripDetail.button === '2' && roundTripDetail.form === 'lattice'
+      roundTripOk = /167048/i.test(roundTripDetail.accent) && roundTripDetail.radius === '4' && roundTripDetail.button === '2' && roundTripDetail.form === 'caustics'
       await pt.close()
     }
 
@@ -811,23 +828,23 @@ if (want('fit')) {
     const hit = await m.ev(`(() => {
       const stage = document.getElementById('stage')
       const door = document.querySelector('.ms-door')
-      const arrow = document.querySelector('.ms-door .ms-go i')
+      const go = document.querySelector('.ms-door .ms-go')
       const fl = document.querySelector('.kit-float')
-      const ab = arrow.getBoundingClientRect()
+      const ab = go.getBoundingClientRect()
       const top = document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
       return {
         scrollTop: stage.scrollTop,
         disjoint: stage.getBoundingClientRect().bottom <= fl.getBoundingClientRect().top + 0.5,
         hitsDoor: Boolean(top && door.contains(top)),
         hitsFloat: Boolean(top && fl.contains(top)),
-        arrowCenter: [Math.round(ab.left + ab.width / 2), Math.round(ab.top + ab.height / 2)],
+        ctaCenter: [Math.round(ab.left + ab.width / 2), Math.round(ab.top + ab.height / 2)],
         floatBottom: Math.round(fl.getBoundingClientRect().bottom),
       }
     })()`)
-    await m.click('.ms-door .ms-go i')
+    await m.click('.ms-door .ms-go')
     await sleep(300)
     const nav = await m.ev(`({ view: document.getElementById('stage').dataset.view, panel: document.getElementById('kit').dataset.panel })`)
-    check(`fit 390x844 ${label} Studio controls-hidden: arrow unobstructed and opens Advisory`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
+    check(`fit 390x844 ${label} Studio controls-hidden: Enter Advisory unobstructed and opens Advisory`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
     const advFit = await m.ev(fitScan)
     await m.click('.ms-rung[data-rung="Build Sprint"]')
     const advAction = await m.ev(`(() => {
@@ -858,9 +875,9 @@ if (want('fit')) {
     const studio = await ph.ev(`(() => {
       const stage = document.getElementById('stage')
       stage.scrollTop = 0
-      const arrow = document.querySelector('.ms-door .ms-go i')
-      if (arrow.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom) arrow.scrollIntoView({ block: 'center', behavior: 'instant' })
-      const ab = arrow.getBoundingClientRect()
+      const go = document.querySelector('.ms-door .ms-go')
+      if (go.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom) go.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const ab = go.getBoundingClientRect()
       const fl = document.querySelector('.kit-float').getBoundingClientRect()
       const top = document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
       return {
@@ -870,7 +887,7 @@ if (want('fit')) {
       }
     })()`)
     const scan = await ph.ev(fitScan)
-    check(`fit 390x${h} controls-hidden Studio: 0px overflow, 44px targets, arrow unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
+    check(`fit 390x${h} controls-hidden Studio: 0px overflow, 44px targets, Enter Advisory unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
   }
   await ph.close()
   const dt = await tab('fit-desktop-hidden', { w: 1280, h: 900 })
@@ -1011,9 +1028,11 @@ if (want('fit')) {
             const r = el.getBoundingClientRect()
             if (Math.min(r.width, r.height) < 43.5) small.push((el.textContent || el.getAttribute('aria-label') || '').trim() + ' ' + Math.round(r.width) + 'x' + Math.round(r.height))
           }
+          const decorativeArrows = [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).length
           return {
             overflow: document.documentElement.scrollWidth - innerWidth,
             small,
+            decorativeArrows,
             bg: cs.backgroundColor,
             accent: cs.getPropertyValue('--mb-accent').trim(),
             pillRadius: bcs.borderRadius,
@@ -1022,7 +1041,7 @@ if (want('fit')) {
           }
         })()`)
         if (w === 1440 && !dark) proofData[id] = snap
-        check(`standalone ${id} proof ${w}px ${dark ? 'Dark' : 'Light'}: 0px overflow, ready field${w < 600 ? ', 44px targets' : ''}`, snap.overflow <= 0 && snap.canvasReady && (w >= 600 || snap.small.length === 0), JSON.stringify(snap))
+        check(`standalone ${id} proof ${w}px ${dark ? 'Dark' : 'Light'}: 0px overflow, ready field, 0 arrows${w < 600 ? ', 44px targets' : ''}`, snap.overflow <= 0 && snap.canvasReady && snap.decorativeArrows === 0 && (w >= 600 || snap.small.length === 0), JSON.stringify(snap))
         await pt.close()
       }
     }

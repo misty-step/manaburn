@@ -6,7 +6,7 @@ const TITLES = [
   'Tune Manaburn across real pages', 'Paginate archived traces', 'Rank Scry results by recency', 'Expire stale Spellbook additions',
   'Bespoke 404 for mistystep.io', 'Daily puzzle rollover at midnight UTC', 'Rotate preview credentials', 'Cache skill search index',
   'Blind verdict for factory run', 'Split inbox by repository', 'Trim field shader cost on phones', 'Retry flaky browser check',
-  'Show cost per run in the ledger', 'Dark contour field for Advisory', 'Validate settings before save', 'Keyboard reach for the table',
+  'Show cost per run in the ledger', 'Dark caustics field for Advisory', 'Validate settings before save', 'Keyboard reach for the table',
   'Export design values as CSS', 'Stream run logs into detail view', 'Fix focus ring on search', 'Move theme bootstrap ahead of CSS',
   'Count tokens per evidence step', 'Archive passed runs after a week', 'Add reduced-motion still frame', 'Contrast check on accent text',
 ]

@@ -141,8 +141,8 @@ export const DEFAULTS = Object.freeze({
   metaFace: 'mono', metaSize: 100, metaWeight: 400, metaLeading: 145, metaTracking: 0,
   measure: 68, margin: 100, gap: 100, pad: 20, row: 44, radius: 16, stroke: 1, elevation: 0,
   button: 25, size: 44, press: 3, timing: 160, stiffness: 520, damping: 78,
-  texture: 'halftone', form: 'auto', cell: 3, dot: 100, count: 6, speed: 100, balance: 0,
-  intensity: 100, calm: 16, lens: 100, lensReach: 100, ripple: 100, rippleReach: 100,
+  texture: 'halftone', form: 'auto', cell: 3, dot: 70, count: 5, speed: 60, balance: 0,
+  intensity: 80, calm: 16, lens: 100, lensReach: 100, ripple: 100, rippleReach: 100,
 })
 
 // ---- Distinct consumer product identities ----------------------------------
@@ -164,15 +164,15 @@ export const IDENTITIES = Object.freeze({
       metaFace: 'mono', metaSize: 95, metaWeight: 400, metaLeading: 145, metaTracking: 10,
       measure: 62, margin: 110, gap: 115, pad: 24, row: 48, radius: 22, stroke: 1, elevation: 1,
       button: 25, size: 46, press: 2.5, timing: 220, stiffness: 250, damping: 88,
-      texture: 'halftone', form: 'currents', cell: 2.5, dot: 70, count: 7, speed: 80, balance: 25,
-      intensity: 95, calm: 24, lens: 130, lensReach: 120, ripple: 120, rippleReach: 120,
+      texture: 'halftone', form: 'currents', cell: 2.5, dot: 65, count: 6, speed: 55, balance: 20,
+      intensity: 85, calm: 24, lens: 130, lensReach: 120, ripple: 120, rippleReach: 120,
     }),
   }),
   instrument: Object.freeze({
     id: 'instrument',
     label: 'Instrument',
-    subtitle: 'Precision Lattice · Sharp · Sans',
-    description: 'Cool stone and carbon-navy planes, Cobalt accent, crisp IBM Plex Sans 600 display, razor-sharp 2px corners, deep press, snappy springs and harmonic Lattice.',
+    subtitle: 'Optical Caustics · Sharp · Sans',
+    description: 'Cool stone and carbon-navy planes, Cobalt accent, crisp IBM Plex Sans 600 display, razor-sharp 2px corners, deep press, snappy springs and optical Caustics.',
     defaultTheme: 'dark',
     mark: 'instrument',
     values: Object.freeze({
@@ -184,8 +184,8 @@ export const IDENTITIES = Object.freeze({
       metaFace: 'mono', metaSize: 100, metaWeight: 500, metaLeading: 140, metaTracking: 20,
       measure: 76, margin: 85, gap: 80, pad: 14, row: 40, radius: 2, stroke: 1.5, elevation: 0,
       button: 2, size: 44, press: 6, timing: 120, stiffness: 720, damping: 54,
-      texture: 'halftone', form: 'lattice', cell: 5, dot: 55, count: 5, speed: 130, balance: -10,
-      intensity: 100, calm: 16, lens: 140, lensReach: 110, ripple: 150, rippleReach: 110,
+      texture: 'halftone', form: 'caustics', cell: 4.5, dot: 55, count: 5, speed: 85, balance: -10,
+      intensity: 90, calm: 16, lens: 140, lensReach: 110, ripple: 150, rippleReach: 110,
     }),
   }),
 })
@@ -390,7 +390,7 @@ const DEFAULT_OPEN_IGNORE = 'a, button, input, label, select, summary, textarea,
 /**
  * Mount a complete Manaburn surface using only the package:
  * - applies design custom properties via an adopted CSSStyleSheet (no inline attributes)
- * - mounts the WebGL2 living halftone field (5 behaviors)
+ * - mounts the WebGL2 living halftone field (3 behaviors)
  * - drives CSS-texture pointer lens & poke ripples for `dots` and `hatch`
  * - wires pointer, poke, leave, resize, and reduced-motion listeners cleanly
  */

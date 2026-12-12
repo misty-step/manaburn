@@ -6,8 +6,8 @@ import { DEFAULT_SPRING, FLOW_STATUSES, createFlowMachine, createSegmentState } 
 import { ICON_NAMES, ICONS } from '../src/icons.mjs'
 import { PRODUCT_MARKS } from '../src/brand.mjs'
 
-test('all five living field behaviors are exported with distinct kinematics metadata', () => {
-  assert.deepEqual(FIELD_FORMS, ['organic', 'contours', 'currents', 'lattice', 'caustics'])
+test('all three living field behaviors are exported with distinct kinematics metadata', () => {
+  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics'])
   const motions = new Set()
   const pointers = new Set()
   const pokes = new Set()
@@ -20,9 +20,9 @@ test('all five living field behaviors are exported with distinct kinematics meta
     pointers.add(b.pointer)
     pokes.add(b.poke)
   }
-  assert.equal(motions.size, 5)
-  assert.equal(pointers.size, 5)
-  assert.equal(pokes.size, 5)
+  assert.equal(motions.size, 3)
+  assert.equal(pointers.size, 3)
+  assert.equal(pokes.size, 3)
 })
 
 test('package ships 12 expressive accents and two distinct consumer identities', () => {
@@ -32,6 +32,8 @@ test('package ships 12 expressive accents and two distinct consumer identities',
   }
   const folio = normalize(IDENTITIES.folio.values)
   const instrument = normalize(IDENTITIES.instrument.values)
+  assert.equal(folio.form, 'currents')
+  assert.equal(instrument.form, 'caustics')
   assert.notEqual(folio.form, instrument.form)
   assert.notEqual(folio.accentL, instrument.accentL)
   assert.notEqual(folio.displayFace, instrument.displayFace)

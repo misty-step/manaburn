@@ -16,13 +16,13 @@ export {
 
 export const VIEWS = Object.freeze({
   studio: { label: 'Studio', product: 'Misty Step', form: 'organic' },
-  advisory: { label: 'Advisory', product: 'Misty Step', form: 'contours' },
+  advisory: { label: 'Advisory', product: 'Misty Step', form: 'caustics' },
   spellbook: { label: 'Search', product: 'Spellbook', form: 'organic' },
   guide: { label: 'Field guide', product: 'Spellbook', form: 'organic' },
-  inbox: { label: 'Inbox', product: 'Overmind', form: 'contours' },
-  run: { label: 'Run detail', product: 'Overmind', form: 'contours' },
-  ledger: { label: 'Ledger', product: 'Overmind', form: 'contours' },
-  settings: { label: 'Settings', product: 'Overmind', form: 'contours' },
+  inbox: { label: 'Inbox', product: 'Overmind', form: 'currents' },
+  run: { label: 'Run detail', product: 'Overmind', form: 'currents' },
+  ledger: { label: 'Ledger', product: 'Overmind', form: 'currents' },
+  settings: { label: 'Settings', product: 'Overmind', form: 'currents' },
   components: { label: 'Components', product: 'Kit', form: 'organic' },
   brand: { label: 'Brand kit', product: 'Kit', form: 'organic' },
 })

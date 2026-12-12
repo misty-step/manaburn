@@ -1,6 +1,7 @@
 import { assert, choice, expect, host, test, type Choice } from '@anomaly/tear/mbt'
+import { FIELD_FORMS } from '../src/field.mjs'
 import {
-  ACCENTS, DEFAULTS, FACES, IDENTITIES, VIEWS, accentText, contrast, decode, encode, hashFor, isKitHash,
+  ACCENTS, DEFAULTS, FACES, IDENTITIES, VIEWS, accentText, contrast, decode, encode, fieldFor, hashFor, isKitHash,
   linkThemeEnv, navigateHash, normalize, open, reduce, routeView, save, session, shown,
 } from '../kit/design.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
@@ -351,9 +352,10 @@ export default test<Act, State, { session: typeof sessionHost }>({
   }),
   choices(): Choice<Act>[] {
     return [
+      choice<Act>({ op: 'edit', key: 'form', value: 'organic' }, 2),
       choice<Act>({ op: 'edit', key: 'form', value: 'currents' }, 2),
-      choice<Act>({ op: 'edit', key: 'form', value: 'lattice' }, 2),
       choice<Act>({ op: 'edit', key: 'form', value: 'caustics' }, 2),
+      choice<Act>({ op: 'edit', key: 'form', value: 'auto' }, 1),
       choice<Act>({ op: 'edit', key: 'button', value: 0 }, 2),
       choice<Act>({ op: 'edit', key: 'button', value: 25 }, 1),
       choice<Act>({ op: 'edit', key: 'cell', value: 6.5 }, 1),
@@ -533,11 +535,15 @@ export default test<Act, State, { session: typeof sessionHost }>({
       expect(s.themeResolved, 'explicit-theme-ignores-os').toEqual(s.themePref)
     }
 
-    // 8. Shipped font weights invariant
+    // 8. Shipped font weights & surviving three living fields invariants
     for (const role of ['display', 'body', 'meta'] as const) {
       const face = String(s.edits[`${role}Face`]) as keyof typeof FACES
       const weight = Number(s.edits[`${role}Weight`])
       assert(FACES[face].weights.includes(weight), 'shipped-weights-only', `${role}: ${face} weight ${weight}`)
     }
+    const allowedForms = ['auto', ...FIELD_FORMS]
+    assert(allowedForms.includes(String(s.edits.form)), 'edits-form-surviving-only', String(s.edits.form))
+    const resolvedForm = fieldFor(s.edits, s.view).form
+    assert(FIELD_FORMS.includes(resolvedForm as (typeof FIELD_FORMS)[number]), 'resolved-field-form-surviving-only', `${s.view}:${resolvedForm}`)
   },
 })

@@ -108,7 +108,7 @@ const flow = createFlowMachine({
       retry.type = 'button'
       retry.textContent = 'Retry probe'
       retry.addEventListener('click', () => startProbe(false))
-      const glyph = createFieldGlyph('lattice', { size: 32, dot: 0.55, sharp: true })
+      const glyph = createFieldGlyph('caustics', { size: 32, dot: 0.55, sharp: true })
       const row = document.createElement('div')
       row.className = 'proof-row'
       row.append(glyph, retry)
@@ -168,7 +168,7 @@ renderWindow(0, false)
 function startProbe(shouldFail) {
   clearTimeout(timer)
   const win = WINDOWS[seg.getIndex()] ?? WINDOWS[0]
-  const { gen } = flow.begin(`Probing ${win.nodes} active lattice nodes (${win.label})…`)
+  const { gen } = flow.begin(`Probing ${win.nodes} active telemetry nodes (${win.label})…`)
   timer = setTimeout(() => {
     if (shouldFail) flow.fail(gen, `Node worker-sjc-02 timed out after 800ms (${win.label}, ${win.nodes} nodes). Retry to recover.`)
     else flow.succeed(gen, `All ${win.nodes} nodes healthy (${win.label}).`)

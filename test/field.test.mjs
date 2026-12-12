@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mountField } from '../src/field.mjs'
+import { FIELD_DEFAULTS, FIELD_FORMS, mountField } from '../src/field.mjs'
 
 test('reduced motion draws a static field, snaps appearance and cleans up its frame loop', (t) => {
   const document = new EventTarget()
@@ -72,7 +72,7 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   field.setTheme('dark', [200, 30])
   step()
   assert.equal(draws, 2)
-  assert.deepEqual(uniforms.get('uBase'), [1, 1], 'until a form is set, the form follows the palette as in the source')
+  assert.deepEqual(uniforms.get('uBase'), [2, 1], 'until a form is set, light uses organic and dark uses caustics')
   assert.equal(pending.size, 0)
 
   motion.matches = false
@@ -86,20 +86,29 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   assert.deepEqual(uniforms.get('uBase'), [0, 0])
   assert.equal(pending.size, 0)
 
-  // Palette and form are independent once a form is chosen: dark organic, light contours.
+  // Palette and form are independent once a form is chosen: dark organic, light caustics.
   field.setForm('organic')
   field.setTheme('dark', [10, 10])
   step()
   assert.deepEqual(uniforms.get('uBase'), [0, 1])
-  field.setForm('contours', [10, 10])
+  field.setForm('caustics', [10, 10])
   field.setTheme('light')
   step()
-  assert.deepEqual(uniforms.get('uBase'), [1, 0])
+  assert.deepEqual(uniforms.get('uBase'), [2, 0])
 
-  // Every tuned value reaches the shader; colors default to the source.
+  // Restrained defaults reach the shader; colors default to the source.
   assert.deepEqual(uniforms.get('BG0').map((v) => Math.round(v * 255)), [0xEC, 0xE7, 0xDB])
   assert.deepEqual(uniforms.get('AA1').map((v) => Math.round(v * 255)), [0x7E, 0xA2, 0xFF])
-  assert.equal(uniforms.get('uCount'), 6)
+  assert.equal(FIELD_DEFAULTS.dot, 0.7)
+  assert.equal(FIELD_DEFAULTS.speed, 0.6)
+  assert.equal(FIELD_DEFAULTS.count, 5)
+  assert.equal(uniforms.get('uCount'), 5)
+  assert.equal(uniforms.get('uDot'), 0.7)
+  assert.equal(uniforms.get('uE'), 0)
+  assert.ok(uniforms.get('uSub') > 1, 'smaller default dots draw centered multi-pixel cells')
+  assert.equal(canvas.width % uniforms.get('uSub'), 0)
+  field.tune({ dot: 1 })
+  step()
   assert.equal(uniforms.get('uSub'), 1, 'full-size dots keep one pixel per cell')
   field.tune({ count: 9, balance: -0.5, lensReach: 2, ripple: 0.5, rippleReach: 1.5, dot: 0.6, cell: 6, calm: 40, bogus: 3 })
   field.setColors({ canvas: ['#FFFFFF', '#000000'], accent: ['#2F4FC4', '#7EA2FF'] })
@@ -121,7 +130,7 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   assert.equal(classes.has('ready'), false)
 })
 
-test('all five living field behaviors sweep, interrupt mid-wave, track velocity and settle cleanly', (t) => {
+test('all three living field behaviors sweep, interrupt mid-wave, ramp energy on interaction and settle cleanly', (t) => {
   const document = new EventTarget()
   document.hidden = false
   const motion = new EventTarget()
@@ -165,32 +174,42 @@ test('all five living field behaviors sweep, interrupt mid-wave, track velocity 
   canvas.classList = { add: (v) => classes.add(v), contains: (v) => classes.has(v), remove: (v) => classes.delete(v) }
   const field = mountField({ clientWidth: 1280, clientHeight: 900 }, canvas, 'light')
   step()
+  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics'])
   assert.equal(field.inspect().form, 'organic')
+  assert.equal(field.inspect().energy, 0, 'resting energy starts at 0')
 
-  // Trigger currents wave, interrupt mid-sweep with lattice, then caustics
+  // Trigger currents wave, interrupt mid-sweep with organic, then caustics
   field.setForm('currents', [200, 200])
   step(300)
   assert.equal(field.inspect().waves, 1)
-  field.setForm('lattice', [600, 400])
+  field.setForm('organic', [600, 400])
   step(300)
   assert.equal(field.inspect().waves, 2)
   field.setForm('caustics', [900, 500])
   assert.ok(field.inspect().waves <= 2)
   assert.equal(field.inspect().targetForm, 'caustics')
 
-  // Pointer velocity updates uVel
+  // Pointer velocity updates uVel and interaction ramps energy above rest
   field.pointer(300, 300)
   step(16)
   field.pointer(520, 340)
   step(16)
   const vel = uniforms.get('uVel')
   assert.ok(Math.hypot(vel[0], vel[1]) > 0.01, `expected pointer velocity, got ${JSON.stringify(vel)}`)
+  assert.ok(uniforms.get('uE') > 0.1, `expected interactive energy ramp, got ${uniforms.get('uE')}`)
 
-  // Advance past WAVE_MS -> all waves settle onto caustics (index 4)
+  // Advance past WAVE_MS -> all waves settle onto caustics (index 2) and energy relaxes
+  field.leave()
   for (let i = 0; i < 80; i++) step(20)
   assert.equal(field.inspect().waves, 0)
   assert.equal(field.inspect().form, 'caustics')
-  assert.deepEqual(uniforms.get('uBase'), [4, 0])
+  assert.deepEqual(uniforms.get('uBase'), [2, 0])
+  assert.ok(field.inspect().energy < 0.05, `expected energy to relax toward rest, got ${field.inspect().energy}`)
+
+  // Unknown form names safely fall back to organic
+  field.setForm('unknown-form')
+  step(16)
+  assert.equal(field.inspect().form, 'organic')
 
   field.destroy()
 })

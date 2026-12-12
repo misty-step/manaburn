@@ -59,7 +59,7 @@ test('type, spacing, radius, motion and theme roles are complete and agree with 
     },
     pressScale: .97,
   })
-  assert.deepEqual(tokens.field, { textures: ['halftone', 'dots', 'hatch', 'off'], default: 'halftone', intensity: 1, cell: '12px', dot: 1 })
+  assert.deepEqual(tokens.field, { textures: ['halftone', 'dots', 'hatch', 'off'], default: 'halftone', intensity: 0.8, cell: '12px', dot: 0.7 })
   assert.ok(css.includes(`--mb-field-cell: ${tokens.field.cell};`) && css.includes(`--mb-field-dot: ${tokens.field.dot};`))
   assert.ok(css.includes(`--mb-type-scale: ${tokens.typography.scale};`))
   assert.ok(css.includes(`--mb-press-scale: ${tokens.motion.pressScale};`))
@@ -243,4 +243,14 @@ test('the browser owns page links without stage link interception or per-link al
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-example\s*=/i, 'anchors must not imitate navigation with data-example')
   assert.doesNotMatch(kitJs, /closest\([^)]*a\[href\]/, 'stage click handler must not intercept a[href]')
   assert.doesNotMatch(kitJs, /matches\(\s*['"]a\[href\]['"]\s*\)\s*\{\s*event\.preventDefault/s, 'stage must not swallow anchor clicks')
+})
+
+test('buttons and interactive links use plain labels with zero decorative arrow icons or glyphs', () => {
+  for (const file of ['dist/index.html', 'dist/404.html', 'dist/examples/folio.html', 'dist/examples/instrument.html']) {
+    const html = read(file)
+    assert.doesNotMatch(html, /#i-arrow|#i-out|id="i-arrow"|id="i-out"/, `${file} must not ship decorative arrow symbols`)
+    for (const [, inner] of html.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)>/gi)) {
+      assert.doesNotMatch(inner, /[→↗»]/, `${file} button/link must not embed directional arrow glyph: ${inner}`)
+    }
+  }
 })

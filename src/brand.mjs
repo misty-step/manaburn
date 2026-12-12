@@ -51,7 +51,7 @@ export const PRODUCT_MARKS = Object.freeze({
   }),
   instrument: Object.freeze({
     label: 'Instrument',
-    summary: 'Chamfered rectilinear cadence built on the pin-grid matrix.',
+    summary: 'Chamfered rectilinear cadence built on optical ridge lines.',
     shapes: [
       ['rect', { x: '4', y: '14', width: '6', height: '12', fill: 'var(--mb-ink)' }],
       ['rect', { x: '13', y: '6', width: '6', height: '20', fill: 'var(--mb-muted)' }],
@@ -87,26 +87,12 @@ const FIELD_MATRICES = Object.freeze({
     [0, 1, 1, 3, 0],
     [0, 0, 3, 0, 0],
   ],
-  contours: [
-    [1, 1, 1, 3, 0],
-    [1, 0, 3, 1, 2],
-    [1, 3, 2, 1, 0],
-    [3, 1, 1, 0, 1],
-    [0, 2, 0, 1, 1],
-  ],
   currents: [
     [0, 3, 1, 2, 0],
     [3, 1, 2, 1, 3],
     [1, 2, 1, 3, 1],
     [3, 1, 3, 1, 2],
     [0, 2, 1, 3, 0],
-  ],
-  lattice: [
-    [1, 3, 1, 3, 1],
-    [3, 2, 2, 2, 3],
-    [1, 2, 1, 2, 1],
-    [3, 2, 2, 2, 3],
-    [1, 3, 1, 3, 1],
   ],
   caustics: [
     [2, 0, 3, 0, 1],

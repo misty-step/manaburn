@@ -109,9 +109,9 @@
   --mb-shadow: none;
   --mb-tap: 44px;
   --mb-press-scale: 0.97;
-  --mb-field-intensity: 1;
+  --mb-field-intensity: 0.8;
   --mb-field-cell: 12px;
-  --mb-field-dot: 1;
+  --mb-field-dot: 0.7;
 
   --mb-tint-time: 120ms;
   --mb-press-time: 160ms;

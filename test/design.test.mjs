@@ -5,13 +5,14 @@ import {
   fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, load, navigateHash, normalize, open, reduce, routeView, save, session, shown,
   springFor, viewHash,
 } from '../kit/design.mjs'
+import { FIELD_FORMS } from '../src/field.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
 const variation = {
   ...DEFAULTS, canvasL: '#F4F0FF', accentL: '#2F4FC4', accentD: '#7EA2FF', textD: '#FFFFFF', lineAlphaL: 30,
   displayFace: 'sans', displayWeight: 600, displaySize: 120, bodyLeading: 170, metaTracking: 40,
   measure: 56, gap: 150, radius: 4, stroke: 2, elevation: 2, button: 0, size: 52, press: 8, timing: 300,
-  stiffness: 200, damping: 30, texture: 'dots', form: 'contours', cell: 5.5, dot: 60, count: 9, speed: 250,
+  stiffness: 200, damping: 30, texture: 'dots', form: 'caustics', cell: 5.5, dot: 60, count: 9, speed: 250,
   balance: -40, intensity: 70, calm: 48, lens: 180, lensReach: 200, ripple: 0, rippleReach: 60,
 }
 const memory = (initial = {}) => {
@@ -88,6 +89,8 @@ test('decoding a hostile or stale link keeps only valid settings', () => {
   assert.deepEqual(decode('#kit?v=2&canvasL=zzzzzz&cell=3.7&count=99&view=__proto__&displayFace=constructor').design, normalize({ cell: 3.5, count: 10 }))
   assert.equal(decode('#kit?v=2&view=__proto__').view, null)
   assert.deepEqual(normalize({ texture: '__proto__', form: 'toString' }), DEFAULTS)
+  assert.equal(decode('#kit?v=2&form=retired').design, null)
+  assert.equal(normalize({ form: 'retired' }).form, 'auto')
   // A weight the face does not ship snaps to one it does.
   assert.equal(normalize({ displayFace: 'serif', displayWeight: 600 }).displayWeight, 400)
   assert.equal(normalize({ metaFace: 'mono', metaWeight: 600 }).metaWeight, 500)
@@ -131,14 +134,15 @@ test('accent text keeps 4.5:1 for presets and for any custom accent or canvas', 
 
 test('field parameters follow the page unless a form is chosen', () => {
   assert.equal(fieldFor(DEFAULTS, 'studio').form, 'organic')
-  assert.equal(fieldFor(DEFAULTS, 'advisory').form, 'contours')
+  assert.equal(fieldFor(DEFAULTS, 'advisory').form, 'caustics')
+  assert.equal(fieldFor(DEFAULTS, 'inbox').form, 'currents')
   assert.equal(fieldFor({ ...DEFAULTS, form: 'organic' }, 'advisory').form, 'organic')
-  assert.equal(fieldFor({ ...DEFAULTS, form: 'contours' }, 'studio').form, 'contours')
+  assert.equal(fieldFor({ ...DEFAULTS, form: 'caustics' }, 'studio').form, 'caustics')
   assert.equal(fieldFor(DEFAULTS, 'studio').colors.accent, null, 'the source field colors stay until the accent changes')
   assert.deepEqual(fieldFor(variation, 'studio').colors.accent, ['#2F4FC4', '#7EA2FF'])
   const f = fieldFor(variation, 'inbox')
   assert.deepEqual([f.cell, f.dot, f.count, f.speed, f.balance, f.calm, f.lens, f.ripple], [5.5, 0.6, 9, 2.5, -0.4, 48, 1.8, 0])
-  for (const view of Object.keys(VIEWS)) assert.ok(['organic', 'contours'].includes(fieldFor(DEFAULTS, view).form))
+  for (const view of Object.keys(VIEWS)) assert.ok(FIELD_FORMS.includes(fieldFor(DEFAULTS, view).form))
   for (const face of Object.values(FACES)) assert.ok(face.weights.length >= 1)
 })
 
@@ -335,14 +339,14 @@ test('native #kit/<view> routes preserve design, theme scope and return cleanly 
 
   // Opening a pure native #kit/<view> route fresh (e.g. middle-click / new tab / reload)
   // resumes saved personal edits and keeps personal theme scope (theme: null).
-  const savedKit = JSON.stringify({ v: 2, view: 'studio', start: DEFAULTS, edits: normalize({ radius: 4, accentL: '#167048', form: 'lattice' }) })
+  const savedKit = JSON.stringify({ v: 2, view: 'studio', start: DEFAULTS, edits: normalize({ radius: 4, accentL: '#167048', form: 'caustics' }) })
   const { store } = mockBrowser({ dark: false, savedTheme: 'dark', savedKit })
   const openedTab = open('#kit/brand', store)
   assert.equal(openedTab.view, 'brand')
   assert.equal(openedTab.theme, null, 'native view route stays in personal theme scope')
   assert.equal(openedTab.edits.radius, 4)
   assert.equal(openedTab.edits.accentL, '#167048')
-  assert.equal(openedTab.edits.form, 'lattice')
+  assert.equal(openedTab.edits.form, 'caustics')
   assert.equal(hashFor(openedTab, 'dark'), '#kit/brand')
 
   // Same-tab native navigation (#kit/<view> and Browser Back to #kit) in a personal session

@@ -2,22 +2,21 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
 
 /**
  * The Manaburn living halftone field: one WebGL2 full-screen pass,
- * ordered-dithered through an 8×8 Bayer matrix, with five genuinely distinct
+ * ordered-dithered through an 8×8 Bayer matrix, with three genuinely distinct
  * physical behaviors that share one archival print family resemblance:
  *   0. organic  — original Studio drifting metaballs, lens swell & circular ripples
- *   1. contours — original Advisory topographic contours, traced circuits & radar ping
- *   2. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
- *   3. lattice  — coupled harmonic pin membrane, thumb-press depression & drumhead waves
- *   4. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
+ *   1. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
+ *   2. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
  *
  * Palette (paper or slate) and behavior are independent: any change sweeps a
  * dithered seam from the control that triggered it and can be interrupted mid-sweep.
- * The focal text box stays calm. Reduced motion freezes time on a composed frame for
- * whichever behavior is chosen and drops pointer/ripple/seam motion. Without WebGL2
- * the CSS halftone shows through.
+ * Resting energy stays calm and subtle, ramping up on pointer interaction, pokes,
+ * or dial adjustment. The focal text box stays calm. Reduced motion freezes time on
+ * a composed frame for whichever behavior is chosen and drops pointer/ripple/seam
+ * motion. Without WebGL2 the CSS halftone shows through.
  */
 
-export const FIELD_FORMS = Object.freeze(['organic', 'contours', 'currents', 'lattice', 'caustics'])
+export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics'])
 export const FIELD_TEXTURES = Object.freeze(['halftone', 'still', 'dots', 'hatch', 'off'])
 
 export const FIELD_BEHAVIORS = Object.freeze({
@@ -30,36 +29,18 @@ export const FIELD_BEHAVIORS = Object.freeze({
     poke: 'Expanding circular ink ripple',
     summary: 'Original Studio field: drifting ink pools that swell under the pointer and ripple on poke.',
   }),
-  contours: Object.freeze({
-    id: 'contours',
-    index: 1,
-    label: 'Contours',
-    motion: 'Topographic lines and circuit pulses',
-    pointer: 'Spotlight clarity with radar halo',
-    poke: 'Accent pulse along traces',
-    summary: 'Original Advisory field: topographic contours and traced signals lit by a crisp pointer halo.',
-  }),
   currents: Object.freeze({
     id: 'currents',
-    index: 2,
+    index: 1,
     label: 'Currents',
     motion: 'Curl-noise calligraphic streamlines',
     pointer: 'Velocity wake and tangential swirl',
     poke: 'Spinning vortex eddy shedding sparks',
     summary: 'Directional ink currents that part and swirl with pointer velocity and spin spiral eddies on poke.',
   }),
-  lattice: Object.freeze({
-    id: 'lattice',
-    index: 3,
-    label: 'Lattice',
-    motion: 'Coupled harmonic pin membrane',
-    pointer: 'Tactile thumb-press depression and lean',
-    poke: 'Oscillating drumhead standing wave',
-    summary: 'Architectural pin-bed membrane that depresses toward the pointer and rings with standing waves on poke.',
-  }),
   caustics: Object.freeze({
     id: 'caustics',
-    index: 4,
+    index: 2,
     label: 'Caustics',
     motion: 'Voronoi optical ridge network',
     pointer: 'Refractive convergence and filament pull',
@@ -74,13 +55,12 @@ const formIndexOf = (name) => (Object.hasOwn(FORM_INDEX, name) ? FORM_INDEX[name
 const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
 
-// Five living halftone behaviors unified through one 8x8 Bayer ordered dither pass.
-// Studio (0) and Advisory (1) keep exact source math; Currents (2), Lattice (3),
-// and Caustics (4) introduce genuinely distinct kinematics, pointer, and poke physics.
+// Three living halftone behaviors unified through one 8x8 Bayer ordered dither pass:
+// Organic (0), Currents (1), and Caustics (2).
 const FS = `#version 300 es
 precision highp float;precision highp int;
 out vec4 o;
-uniform vec2 uRes;uniform float uT,uAsp,uPres,uE,uNS,uNA,uSub,uDot,uCount,uBal,uLensR,uRipS,uRipR;uniform vec2 uPtr,uVel,uBase;
+uniform vec2 uRes;uniform float uT,uAsp,uPres,uE,uSub,uDot,uCount,uBal,uLensR,uRipS,uRipR;uniform vec2 uPtr,uVel,uBase;
 uniform vec4 uW0,uW1,uCalm;uniform vec2 uWT0,uWT1;uniform vec4 uRip[4];
 uniform vec3 BG0,BG1,INK0,INK1,AS0,AS1,AA0,AA1;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -91,13 +71,12 @@ float fbm3(vec2 p){float s=.5*vn(p);p=p*2.03+vec2(17.1,9.2);s+=.25*vn(p);p=p*2.0
 float fbm2(vec2 p){return .5*vn(p)+.25*vn(p*2.03+vec2(17.1,9.2));}
 float bayer8(ivec2 p){int x=p.x&7,y=p.y&7,r=x^y;
  int v=((r&1)<<5)|((y&1)<<4)|((r&2)<<2)|((y&2)<<1)|((r&4)>>1)|((y&4)>>2);return (float(v)+.5)/64.;}
-float dist(vec2 n){return step(.5,vn(n*.19+vec2(11.3,4.1)));}
 float rip(vec2 p){float s=0.;for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
  float d=length(p-R.xy);float rad=R.z*.5*uRipR;float w=(.012+R.z*.03)*uRipR;
  s+=uRipS*R.w*exp(-pow((d-rad)/w,2.))*exp(-R.z*1.4);}return s;}
 
-// 0: Original Studio — drifting metaballs + radial swell lens + circular ripple.
-vec2 studio(vec2 p,float t,float rp){
+// 0: Organic — drifting metaballs + radial swell lens + circular ripple.
+vec2 organic(vec2 p,float t,float rp){
  float f=0.;
  for(int i=0;i<10;i++){float fi=float(i);if(fi>=uCount)break;
   vec2 c=vec2(uAsp*(.10+.84*fract(fi*.618+.31))+.17*sin(t*(.13+.05*fi)+fi*2.1),.5+.38*cos(t*(.11+.04*fi)+fi*1.7));
@@ -108,32 +87,7 @@ vec2 studio(vec2 p,float t,float rp){
  float ac=smoothstep(3.4,7.5,f);
  return vec2(v,ac);}
 
-// 1: Original Advisory — topographic contours + orthogonal circuits + spotlight halo.
-vec2 advisory(vec2 p,float t,float h,float fw,float rp){
- float k=h*15.;
- float cl=1.-smoothstep(.5,1.5,abs(fract(k-.5)-.5)/fw);
- float pd=length(p-uPtr)/uLensR;float lens=min(1.,uPres)*(1.-smoothstep(.10,.24,pd));
- float v=.01+.045*h+cl*(.16+.3*lens);float ac=0.;
- vec2 q=p/.1;vec2 fq=vec2(10./uRes.y);
- float r=floor(q.y+.5),c=floor(q.x);float dy=abs(q.y-r);
- float hOn=step(.58,h21(vec2(c,r)+.37))*dist(vec2(c+.5,r));
- float hl=hOn*(1.-smoothstep(.5*fq.y,1.5*fq.y,dy));
- float ph=fract(t*(.05+.07*h21(vec2(c,r)+5.1))+h21(vec2(c,r)+9.7));
- float hp=hl*exp(-pow((fract(q.x)-ph)*9.,2.));
- float cc=floor(q.x+.5),rr=floor(q.y);float dx=abs(q.x-cc);
- float vOn=step(.7,h21(vec2(cc,rr)+21.7))*dist(vec2(cc,rr+.5));
- float vl=vOn*(1.-smoothstep(.5*fq.x,1.5*fq.x,dx));
- float pv=fract(t*(.04+.06*h21(vec2(cc,rr)+2.9))+h21(vec2(cc,rr)+7.3));
- float vp=vl*exp(-pow((fract(q.y)-pv)*9.,2.));
- vec2 n=floor(q+.5);vec2 nd=abs(q-n);float cheb=max(nd.x,nd.y);
- float nOn=step(.55,h21(n+3.3))*dist(n);
- float node=nOn*(1.-smoothstep(.11,.11+fq.x,cheb));
- v=max(v,max(hl,vl)*(.42+.35*lens));v=max(v,node*(.75+.2*lens));
- ac=.62*max(hp,vp)+node*lens*.5;
- ac+=uPres*exp(-pow((pd-.24)*uLensR/.004,2.))*.45;
- return vec2(v+rp*.4,ac+rp*.6);}
-
-// 2: Currents — curl-noise calligraphic ink streamlines, cursor velocity wake & vortex eddies.
+// 1: Currents — curl-noise calligraphic ink streamlines, cursor velocity wake & vortex eddies.
 vec2 currents(vec2 p,float t){
  vec2 q=p;
  // Pointer velocity wake: tangential swirl + directional drag around stylus
@@ -171,44 +125,7 @@ vec2 currents(vec2 p,float t){
  float ac=clamp(smoothstep(.62,.95,ridge*shear)*.58+wakeRim*.85+eddyAc,0.,1.);
  return vec2(v,ac);}
 
-// 3: Lattice — coupled harmonic pin membrane, thumb-press depression & drumhead percussion.
-vec2 lattice(vec2 p,float t){
- float density=8.+uCount*1.35;
- vec2 g=p*density;vec2 cid=floor(g);vec2 gf=fract(g)-.5;
- vec2 cellCenter=(cid+.5)/density;
- // Three coupled harmonic interference wave modes across the membrane
- float w1=sin(dot(cellCenter,vec2(8.5,3.2))-t*1.45);
- float w2=cos(dot(cellCenter,vec2(-4.4,9.1))+t*1.15);
- float w3=sin(length(cellCenter-vec2(uAsp*.5,.5))*10.-t*.95);
- float h=(w1+w2*.8+w3*.65)/2.45;
- // Pointer thumb-press: pins lean inward toward the depression with an elastic rim
- vec2 dp=cellCenter-uPtr;float pd=length(dp)/uLensR;
- float press=min(1.6,uPres)*exp(-pd*pd*24.);
- float rim=min(1.4,uPres)*exp(-pow((pd-.20)/.055,2.));
- vec2 lean=normalize(dp+vec2(1e-4))*press*.26;
- // Poke drumhead standing wave: dispersive oscillating positive/negative rings
- float drum=0.;float drumAc=0.;
- for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
-  vec2 rd=cellCenter-R.xy;float d=length(rd);float age=R.z;
-  float front=age*.55*uRipR;
-  float band=exp(-pow((d-front)/((.065+age*.05)*uRipR),2.));
-  float osc=cos((d-front)*38.-age*9.)*exp(-age*1.25);
-  float amp=uRipS*R.w*band*osc;
-  drum+=amp;
-  drumAc+=abs(amp);
-  lean+=normalize(rd+vec2(1e-4))*amp*.16;}
- vec2 pinP=gf+lean;
- float radius=clamp(.16+.19*(.5+.5*h)+press*.12+drum*.16,.07,.44);
- // Crisp chamfered pin-head SDF (Chebyshev-Euclidean blend)
- float dPin=mix(length(pinP),max(abs(pinP.x),abs(pinP.y)),.55);
- float pin=1.-smoothstep(radius-.06,radius+.04,dPin);
- float gridLine=(1.-smoothstep(.44,.49,max(abs(gf.x),abs(gf.y))))*.12;
- float v=clamp(gridLine+pin*(.32+.56*smoothstep(-.5,.75,h+drum*.65))+rim*.28,0.,1.);
- float crest=smoothstep(.42,.88,h)*pin*.42;
- float ac=clamp(crest+pin*press*.75+rim*.32+pin*drumAc*.95,0.,1.);
- return vec2(v,ac);}
-
-// 4: Caustics — Voronoi ridge optical network, refractive focal pull & shock-front fission.
+// 2: Caustics — Voronoi ridge optical network, refractive focal pull & shock-front fission.
 vec2 caustics(vec2 p,float t){
  vec2 q=p;
  // Pointer gravitational refraction: bends ridges inward toward cursor focus
@@ -246,37 +163,34 @@ vec2 caustics(vec2 p,float t){
  float ac=clamp(glint*.72,0.,1.);
  return vec2(v,ac);}
 
-vec2 evalForm(int id,vec2 p,float t,float hA,float fwA,float rp,out float isAdv){
- isAdv=id==1?1.:0.;
- if(id==0)return studio(p,t,rp);
- if(id==1)return advisory(p,t,hA,fwA,rp);
- if(id==2)return currents(p,t);
- if(id==3)return lattice(p,t);
+vec2 evalForm(int id,vec2 p,float t,float rp,out float isSec){
+ isSec=id==2?1.:0.;
+ if(id==0)return organic(p,t,rp);
+ if(id==1)return currents(p,t);
  return caustics(p,t);}
 
 void main(){
  vec2 cell=floor(gl_FragCoord.xy/uSub);vec2 loc=fract(gl_FragCoord.xy/uSub)-.5;
  vec2 fc=cell+.5;vec2 p=fc/(uRes.y/uSub);float t=uT;
  float pal=uBase.y;float d0=length(p-uW0.xy),d1=length(p-uW1.xy);
- float hA=0.,fwA=1.;
- if(uNA>.5){hA=fbm3(p*1.3+vec2(t*.011,-t*.007)+3.7)*1.14;fwA=max(fwidth(hA*15.),1e-4);}
  float rp=rip(p);
  int fBase=int(uBase.x+.5);
  float m=0.;
- vec2 res=evalForm(fBase,p,t,hA,fwA,rp,m);
+ vec2 res=evalForm(fBase,p,t,rp,m);
  if(uW0.z>0.){
   float k=clamp((uW0.z-d0)/.14,0.,1.);
   pal=mix(pal,uWT0.y,k);
   int f0=int(uWT0.x+.5);
-  if(k>.001&&f0!=fBase){float m0=0.;vec2 r0=evalForm(f0,p,t,hA,fwA,rp,m0);res=mix(res,r0,k);m=mix(m,m0,k);}
+  if(k>.001&&f0!=fBase){float m0=0.;vec2 r0=evalForm(f0,p,t,rp,m0);res=mix(res,r0,k);m=mix(m,m0,k);}
  }
  if(uW1.z>0.){
   float k=clamp((uW1.z-d1)/.14,0.,1.);
   pal=mix(pal,uWT1.y,k);
   int f1=int(uWT1.x+.5);
-  if(k>.001){float m1=0.;vec2 r1=evalForm(f1,p,t,hA,fwA,rp,m1);res=mix(res,r1,k);m=mix(m,m1,k);}
+  if(k>.001){float m1=0.;vec2 r1=evalForm(f1,p,t,rp,m1);res=mix(res,r1,k);m=mix(m,m1,k);}
  }
- float v=res.x,ac=res.y*(1.+uBal);
+ float wake=clamp(uE*.65+min(1.,uPres)*.35,0.,1.);
+ float v=res.x*(.84+.24*wake),ac=res.y*(.78+.38*wake)*(1.+uBal);
  vec2 lo=smoothstep(uCalm.xy-.09,uCalm.xy+.01,p),hi=1.-smoothstep(uCalm.zw-.01,uCalm.zw+.09,p);
  float calm=lo.x*lo.y*hi.x*hi.y;v*=1.-calm;ac*=1.-calm;
  float seam=0.;
@@ -286,29 +200,47 @@ void main(){
  vec3 bg=mix(BG0,BG1,pal);vec3 col=bg;
  if(v>th)col=mix(INK0,INK1,pal);
  if(ac>fract(th+.37))col=mix(mix(AS0,AS1,pal),mix(AA0,AA1,pal),m);
- if(uSub>1.&&length(loc)>uDot*.5)col=bg;
- if(seam*.95>th)col=mix(mix(AS0,AS1,1.-pal),mix(AA0,AA1,1.-pal),m);
- o=vec4(col,1.);}`
+ bool seamHit=seam*.95>th;
+ if(uSub>1.&&!seamHit&&length(loc)>uDot*.5)col=bg;
+ if(seamHit)col=mix(mix(AS0,AS1,1.-pal),mix(AA0,AA1,1.-pal),m);
+ o=vec4(col,seamHit?1.:pal*.5);}`
+
+// Fast blit pass: expands 1-pixel-per-cell field texture into crisp round dots
+// without re-evaluating noise/metaball/Voronoi math for every subpixel.
+const BLIT_FS = `#version 300 es
+precision highp float;precision highp int;
+out vec4 o;
+uniform sampler2D uCell;
+uniform float uSub,uDot;
+uniform vec3 BG0,BG1;
+void main(){
+ ivec2 cell=ivec2(floor(gl_FragCoord.xy/uSub));
+ vec2 loc=fract(gl_FragCoord.xy/uSub)-.5;
+ vec4 c=texelFetch(uCell,cell,0);
+ if(c.a<.75&&length(loc)>uDot*.5)o=vec4(mix(BG0,BG1,min(1.,c.a*2.)),1.);
+ else o=vec4(c.rgb,1.);
+}`
 
 const UNIFORMS = [
-  'uRes', 'uT', 'uAsp', 'uBase', 'uPres', 'uE', 'uNS', 'uNA', 'uPtr', 'uVel', 'uW0', 'uW1', 'uWT0', 'uWT1',
+  'uRes', 'uT', 'uAsp', 'uBase', 'uPres', 'uE', 'uPtr', 'uVel', 'uW0', 'uW1', 'uWT0', 'uWT1',
   'uCalm', 'uRip', 'uN', 'uSub', 'uDot', 'uCount', 'uBal', 'uLensR', 'uRipS', 'uRipR',
   'BG0', 'BG1', 'INK0', 'INK1', 'AS0', 'AS1', 'AA0', 'AA1',
 ]
 
 const WAVE_MS = 1050
-// The source colors: paper and slate, their ink, vermilion dots on the
-// organic form and slate-blue on the contour form (vermilion on paper).
+// The source colors: paper and slate, their ink, vermilion dots on the primary
+// fields and slate-blue on dark caustics (vermilion on paper).
 const SOURCE = {
   canvas: ['#ECE7DB', '#0E1115'],
   ink: ['#1B1A16', '#8F99A6'],
-  organic: ['#D23F1E', '#E85B3A'],
-  contours: ['#D23F1E', '#7EA2FF'],
+  primary: ['#D23F1E', '#E85B3A'],
+  secondary: ['#D23F1E', '#7EA2FF'],
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-/** Tunable defaults; each matches the source field. */
+const defaultFormForPalette = (pal) => (pal === 1 ? 2 : 0)
+/** Tunable defaults with less-is-more restraint: smaller dots, calmer drift, subtle resting energy. */
 export const FIELD_DEFAULTS = Object.freeze({
-  cell: 3, dot: 1, count: 6, speed: 1, balance: 0, calm: 16, lens: 1, lensReach: 1, ripple: 1, rippleReach: 1,
+  cell: 3, dot: 0.7, count: 5, speed: 0.6, balance: 0, calm: 16, lens: 1, lensReach: 1, ripple: 1, rippleReach: 1,
 })
 
 /**
@@ -323,11 +255,12 @@ export function mountField(
 ) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reduce = motion.matches
+  const initialPal = theme === 'dark' ? 1 : 0
   const st = {
-    // form: 0 organic, 1 contours, 2 currents, 3 lattice, 4 caustics;
-    // pal: 0 paper, 1 slate. The form follows the palette until setForm().
-    form: theme === 'dark' ? 1 : 0,
-    pal: theme === 'dark' ? 1 : 0,
+    // form: 0 organic, 1 currents, 2 caustics;
+    // pal: 0 paper, 1 slate. The form follows the palette (light->organic, dark->caustics) until setForm().
+    form: defaultFormForPalette(initialPal),
+    pal: initialPal,
     formFollows: true,
     time: 0,
     tune: { ...FIELD_DEFAULTS },
@@ -354,8 +287,8 @@ export function mountField(
     st.colors = {
       canvas: (colors.canvas ?? SOURCE.canvas).map(rgb),
       ink: (colors.ink ?? SOURCE.ink).map(rgb),
-      organic: (accent ?? colors.organic ?? SOURCE.organic).map(rgb),
-      contours: (accent ?? colors.contours ?? SOURCE.contours).map(rgb),
+      primary: (accent ?? colors.primary ?? SOURCE.primary).map(rgb),
+      secondary: (accent ?? colors.secondary ?? SOURCE.secondary).map(rgb),
     }
   }
   paint()
@@ -373,6 +306,13 @@ export function mountField(
     desynchronized: true,
   })
   const U = {}
+  const BU = {}
+  let fieldProg = null
+  let blitProg = null
+  let fbo = null
+  let cellTex = null
+  let cellW = 0
+  let cellH = 0
   let ok = false
   let resources = []
 
@@ -387,13 +327,18 @@ export function mountField(
         throw new Error(`field shader: ${gl.getShaderInfoLog(s)}`)
       return s
     }
-    const program = gl.createProgram()
-    resources.push(() => gl.deleteProgram(program))
-    gl.attachShader(program, shader(gl.VERTEX_SHADER, VS))
-    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FS))
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-      throw new Error(`field program: ${gl.getProgramInfoLog(program)}`)
+    const link = (vs, fs) => {
+      const p = gl.createProgram()
+      resources.push(() => gl.deleteProgram(p))
+      gl.attachShader(p, vs)
+      gl.attachShader(p, fs)
+      gl.linkProgram(p)
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+        throw new Error(`field program: ${gl.getProgramInfoLog(p)}`)
+      return p
+    }
+    const vs = shader(gl.VERTEX_SHADER, VS)
+    const program = fieldProg = link(vs, shader(gl.FRAGMENT_SHADER, FS))
     gl.useProgram(program)
     const buffer = gl.createBuffer()
     resources.push(() => gl.deleteBuffer(buffer))
@@ -437,6 +382,52 @@ export function mountField(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
     for (const name of UNIFORMS) U[name] = gl.getUniformLocation(program, name)
     gl.uniform1i(U.uN, 0)
+
+    // Optional FBO + blit program for 1-pass-per-cell round-dot rendering on real GPUs.
+    const fb = gl.createFramebuffer?.()
+    const ct = fb ? gl.createTexture?.() : null
+    if (fb && ct) {
+      try {
+        const bp = link(vs, shader(gl.FRAGMENT_SHADER, BLIT_FS))
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_2D, ct)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ct, 0)
+        const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+        gl.activeTexture(gl.TEXTURE0)
+        if (complete) {
+          fbo = fb
+          cellTex = ct
+          blitProg = bp
+          cellW = 2
+          cellH = 2
+          resources.push(() => gl.deleteTexture(ct))
+          resources.push(() => gl.deleteFramebuffer(fb))
+          gl.useProgram(bp)
+          for (const name of ['uCell', 'uSub', 'uDot', 'BG0', 'BG1']) BU[name] = gl.getUniformLocation(bp, name)
+          gl.uniform1i(BU.uCell, 1)
+          const bLoc = gl.getAttribLocation(bp, 'a')
+          if (bLoc >= 0 && bLoc !== loc) {
+            gl.enableVertexAttribArray(bLoc)
+            gl.vertexAttribPointer(bLoc, 2, gl.FLOAT, false, 0, 0)
+          }
+          gl.useProgram(program)
+        } else {
+          gl.deleteTexture(ct)
+          gl.deleteFramebuffer(fb)
+        }
+      } catch {
+        gl.bindFramebuffer?.(gl.FRAMEBUFFER, null)
+        gl.activeTexture?.(gl.TEXTURE0)
+        gl.useProgram(program)
+      }
+    }
     return true
   }
 
@@ -452,6 +443,12 @@ export function mountField(
   function releaseResources() {
     for (const release of resources.reverse()) release()
     resources = []
+    fieldProg = null
+    blitProg = null
+    fbo = null
+    cellTex = null
+    cellW = 0
+    cellH = 0
   }
 
   // viewport px -> field coords for the fixed, full-viewport box (y up, unit = canvas height)
@@ -466,8 +463,8 @@ export function mountField(
     const cssH = st.cssH = box.clientHeight
     const cellCss = Math.max(0.5, st.tune.cell - (cssW < 640 ? 0.5 : 0) + st.boost)
     const cellDev = Math.max(1, Math.round(cellCss * dpr))
-    // Round dots need a few pixels per cell; full-size cells stay one pixel, as in the source.
-    st.sub = st.tune.dot < 1 ? Math.min(6, Math.max(3, cellDev)) : 1
+    // Round dots need an odd pixel grid per cell so every dot has a centered core; full-size cells stay one pixel.
+    st.sub = st.tune.dot < 1 ? Math.min(5, Math.max(3, cellDev | 1)) : 1
     const W = Math.ceil((cssW * dpr) / cellDev) * st.sub
     const H = Math.ceil((cssH * dpr) / cellDev) * st.sub
     if (!W || !H || !ok) return
@@ -477,6 +474,18 @@ export function mountField(
       canvas.width = W
       canvas.height = H
       gl.viewport(0, 0, W, H)
+    }
+    if (fbo && st.sub > 1) {
+      const cw = W / st.sub
+      const ch = H / st.sub
+      if (cw !== cellW || ch !== cellH) {
+        cellW = cw
+        cellH = ch
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_2D, cellTex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        gl.activeTexture(gl.TEXTURE0)
+      }
     }
     measureCalm(true)
   }
@@ -527,7 +536,7 @@ export function mountField(
   const target = () => st.waves.at(-1) ?? st
   function setTheme(to, origin = null) {
     const pal = to === 'dark' ? 1 : 0
-    sweep(st.formFollows ? pal : target().form, pal, origin)
+    sweep(st.formFollows ? defaultFormForPalette(pal) : target().form, pal, origin)
   }
   function setForm(to, origin = null) {
     st.formFollows = false
@@ -617,20 +626,20 @@ export function mountField(
 
   function draw(t) {
     const g = gl
-    let needS = st.form === 0
-    let needA = st.form === 1
-    for (const w of st.waves) {
-      if (w.form === 1) needA = true
-      if (w.form === 0) needS = true
-    }
     const k = st.tune
     const c = st.colors
-    g.uniform2f(U.uRes, st.W, st.H)
+    const useBlit = Boolean(fbo && blitProg && st.sub > 1)
+    if (useBlit) {
+      g.bindFramebuffer(g.FRAMEBUFFER, fbo)
+      g.viewport(0, 0, cellW, cellH)
+      g.useProgram(fieldProg)
+    }
+    g.uniform2f(U.uRes, useBlit ? cellW : st.W, useBlit ? cellH : st.H)
     g.uniform1f(U.uT, t)
     g.uniform1f(U.uAsp, st.W / st.H)
     g.uniform2f(U.uBase, st.form, st.pal)
     g.uniform1f(U.uPres, reduce ? 0 : st.pres.x * k.lens)
-    g.uniform1f(U.uSub, st.sub)
+    g.uniform1f(U.uSub, useBlit ? 1 : st.sub)
     g.uniform1f(U.uDot, k.dot)
     g.uniform1f(U.uCount, k.count)
     g.uniform1f(U.uBal, k.balance)
@@ -639,13 +648,11 @@ export function mountField(
     g.uniform1f(U.uRipR, k.rippleReach)
     g.uniform2fv(U.uWT0, waveT(0))
     g.uniform2fv(U.uWT1, waveT(1))
-    for (const [name, [l, d]] of [['BG', c.canvas], ['INK', c.ink], ['AS', c.organic], ['AA', c.contours]]) {
+    for (const [name, [l, d]] of [['BG', c.canvas], ['INK', c.ink], ['AS', c.primary], ['AA', c.secondary]]) {
       g.uniform3fv(U[`${name}0`], l)
       g.uniform3fv(U[`${name}1`], d)
     }
-    g.uniform1f(U.uE, st.energy)
-    g.uniform1f(U.uNS, needS ? 1 : 0)
-    g.uniform1f(U.uNA, needA ? 1 : 0)
+    g.uniform1f(U.uE, reduce ? 0 : st.energy)
     g.uniform2f(U.uPtr, st.px.x, st.py.x)
     g.uniform2f(U.uVel, reduce ? 0 : st.vx.x, reduce ? 0 : st.vy.x)
     g.uniform4fv(U.uW0, waveU(0))
@@ -661,6 +668,17 @@ export function mountField(
     })
     g.uniform4fv(U.uRip, R)
     g.drawArrays(g.TRIANGLES, 0, 3)
+    if (useBlit) {
+      g.bindFramebuffer(g.FRAMEBUFFER, null)
+      g.viewport(0, 0, st.W, st.H)
+      g.useProgram(blitProg)
+      g.uniform1f(BU.uSub, st.sub)
+      g.uniform1f(BU.uDot, k.dot)
+      g.uniform3fv(BU.BG0, c.canvas[0])
+      g.uniform3fv(BU.BG1, c.canvas[1])
+      g.drawArrays(g.TRIANGLES, 0, 3)
+      g.useProgram(fieldProg)
+    }
     if (!canvas.classList.contains('ready')) canvas.classList.add('ready')
   }
 
@@ -669,7 +687,7 @@ export function mountField(
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
     last = now
     let animating = !reduce && !paused
-    if (animating) st.time += dt * st.tune.speed
+    if (animating) st.time += dt * st.tune.speed * (1 + st.energy * 0.75)
     const t = reduce ? 23 : st.time
     stepSpring(st.px, dt)
     stepSpring(st.py, dt)
@@ -719,6 +737,12 @@ export function mountField(
     raf = 0
     ok = false
     resources = []
+    fieldProg = null
+    blitProg = null
+    fbo = null
+    cellTex = null
+    cellW = 0
+    cellH = 0
     canvas.classList.remove('ready')
   }
   const onRestored = () => {
@@ -811,6 +835,7 @@ export function mountField(
         formFollows: st.formFollows,
         waves: st.waves.length,
         ripples: st.rip.length,
+        energy: st.energy,
         reduced: reduce,
         paused,
         width: st.W,
