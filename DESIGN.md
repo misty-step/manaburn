@@ -88,6 +88,12 @@ Spellbook reads like a well-set field guide. Overmind uses compact rows and alig
 
 ## Product footer
 
+Use a compact row for utilities and an editorial ending inside the article measure. For a public page, consider the last viewport alongside the first. Leave room below the links for an illustration that could only belong to this product. The text stays on a calm plane and the art reaches the bottom and both edges. Keep the focus visible and the navigation usable even when the image fails.
+
+The Brand kit’s Footers section links to the finished standalone examples. Folio’s reading landscape follows a small sail between cliffs of paper. Instrument ends with a radio telescope under a cobalt sky. The anchor at the end of each page is `#footer`. Use a full-width `.mb-footer-illustrated` with a product heading and navigation, a quiet `.mb-footer` row for the return link and studio credit, and a decorative `.mb-footer-art` image. Each product owns its framing, palette and artwork. Keep the body’s halftone clear of the print.
+
+Folio’s sun becomes a moon when the resolved theme is dark. Instrument keeps the night sky in both themes. Preserve the boat, dish and foreground when cropping. A direct visit to the desktop footer should reveal the bottom edge of the print.
+
 Use `.mb-footer` on a native footer inside the product’s reading measure. A single hairline closes the content. Product links come first in ink, with a fine underline. A trailing `.mb-credit` uses muted body type at 0.8125rem before scaling, with only the studio name underlined. Let it wrap below the product links when space runs out. In Spellbook the closing line reads `Filed under Method`, `Search all skills`, then `By Misty Step` with `Misty Step` linking to https://mistystep.io. No studio mark, badge or call to action.
 
 ## Small halftones

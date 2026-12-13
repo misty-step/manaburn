@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="proof.css">
   <script type="module" src="folio.mjs"></script>
 </head>
-<body>
+<body id="top">
   <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
   <div class="proof-shell">
     <header class="proof-hdr">
@@ -47,12 +47,22 @@
         </div>
       </section>
     </main>
-    <footer class="proof-foot mb-meta">
-      <span>Folio · Package-only identity proof (zero kit imports)</span>
-      <nav aria-label="Proof links">
-        <a href="instrument.html">Instrument proof</a>
-        <a href="../#kit">Manaburn Studio</a>
-      </nav>
+    <footer class="mb-footer-illustrated" id="footer">
+      <header>
+        <h2 class="mb-display">Folio</h2>
+        <nav aria-label="Manaburn examples">
+          <a href="instrument.html">Instrument proof</a>
+          <a href="../#kit">Manaburn Studio</a>
+        </nav>
+      </header>
+      <div class="mb-footer">
+        <a href="#top">Back to top</a>
+        <span class="mb-credit">By <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span>
+      </div>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="folio-night.webp">
+        <img class="mb-footer-art" src="folio.webp" width="1914" height="822" alt="" loading="lazy">
+      </picture>
     </footer>
   </div>
 </body>

@@ -796,6 +796,7 @@ const NAMES = { system: 'System', light: 'Light', dark: 'Dark' }
 const NEXT = { system: 'light', light: 'dark', dark: 'system' }
 let themeOrigin = null
 function reflectTheme({ preference, resolved: next }, origin) {
+  $('#folio-print').src = next === 'dark' ? 'examples/folio-night.webp' : 'examples/folio.webp'
   themeButton.setAttribute('aria-label', `Theme: ${NAMES[preference]}${preference === 'system' ? `, now ${NAMES[next]}` : ''}. Switch to ${NAMES[NEXT[preference]]}.`)
   themeButton.title = `Theme: ${NAMES[preference]}`
   $('use', themeButton).setAttribute('href', `#i-${preference}`)

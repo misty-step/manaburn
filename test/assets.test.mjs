@@ -143,21 +143,23 @@ test('all browser assets are self-contained and use no inline JS, style, handler
     if (!['.html', '.svg', '.css', '.js', '.mjs'].includes(ext)) continue
     const code = read(file)
     const withoutXmlNamespace = code.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')
-    // Only explicit verified <a href="https://..."> navigation links in dist/index.html may use https://;
-    // all subresources (src=, <link>, CSS url(), JS imports, package src/) remain 100% local.
+    // The standalone examples have one external destination, the studio credit.
+    // All subresources remain local.
     let externalScan = withoutXmlNamespace
-    if (file === 'dist/index.html') {
+    const destinations = file === 'dist/index.html' ? VERIFIED_EXTERNAL_LINKS
+      : /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
+    if (destinations) {
       const seenExternal = []
       externalScan = withoutXmlNamespace.replace(/<a\b([^>]*\bhref\s*=\s*["']https:\/\/[^"']+["'][^>]*)>/gi, (full, attrs) => {
         const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1] ?? ''
-        assert.ok(VERIFIED_EXTERNAL_LINKS.has(href), `unverified external anchor in ${file}: ${href}`)
+        assert.ok(destinations.has(href), `unverified external anchor in ${file}: ${href}`)
         assert.match(attrs, /\btarget\s*=\s*["']_blank["']/i, `external link must open safely in new tab: ${href}`)
         assert.match(attrs, /\brel\s*=\s*["']noopener noreferrer["']/i, `external link must carry rel="noopener noreferrer": ${href}`)
         assert.doesNotMatch(attrs, /\bdata-example\b/i, `external link must not simulate navigation with toast: ${href}`)
         seenExternal.push(href)
         return '<a data-verified-external>'
       })
-      assert.deepEqual([...new Set(seenExternal)].sort(), [...VERIFIED_EXTERNAL_LINKS].sort(), 'all verified outbound links must be present')
+      assert.deepEqual([...new Set(seenExternal)].sort(), [...destinations].sort(), 'all verified outbound links must be present')
     }
     assert.doesNotMatch(externalScan, /(?:\bhttps?:\/\/|(?:href|src)\s*=\s*["']\/\/)/i, file)
     assert.doesNotMatch(code, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setAttributeNS)\b|\beval\s*\(|new\s+Function\b/, file)

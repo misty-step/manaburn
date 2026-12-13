@@ -23,6 +23,7 @@ const themeBtn = document.getElementById('theme')
 const NAMES = { system: 'System', light: 'Light', dark: 'Dark' }
 const NEXT = { system: 'light', light: 'dark', dark: 'system' }
 function paintTheme({ preference, resolved }) {
+  document.querySelector('#footer source').media = resolved === 'dark' ? 'all' : 'not all'
   themeBtn.replaceChildren(createIcon(preference))
   themeBtn.setAttribute('aria-label', `Theme: ${NAMES[preference]}${preference === 'system' ? `, now ${NAMES[resolved]}` : ''}. Switch to ${NAMES[NEXT[preference]]}.`)
 }

@@ -2,6 +2,7 @@
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
+//   footers standalone illustrations, theme overrides, credit and return path
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
@@ -221,6 +222,39 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
+
+if (want('footers')) {
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    for (const id of ['folio', 'instrument']) {
+      const t = await tab(`footer-${id}-${w}`, { w, h, reduced: true })
+      await t.open('#kit/brand')
+      await t.ev(`document.querySelector('.brand-footers a[href="examples/${id}.html#footer"]').click()`)
+      const painted = (file) => waitFor(() => t.ev(`(() => {
+        const art = document.querySelector('#footer .mb-footer-art')
+        return art?.complete && art.naturalWidth > 0 && art.currentSrc.endsWith('/${file}.webp')
+      })()`), file)
+      await painted(id)
+      await t.ev('document.fonts.ready.then(() => true)')
+      const fits = await t.ev(`(() => {
+        const art = document.querySelector('#footer .mb-footer-art').getBoundingClientRect()
+        const credit = document.querySelector('#footer .mb-credit a')
+        return art.width === document.documentElement.clientWidth && art.bottom <= innerHeight + 2 &&
+          art.top > 0 && credit.href === 'https://mistystep.io/' && credit.offsetHeight >= 44
+      })()`)
+      check(`${id} ${w}px: the entire lower edge and credit are visible from Brand kit`, fits)
+      if (id === 'folio') {
+        await t.media(true, true)
+        await painted('folio-night')
+        await t.click('#theme')
+        await painted('folio')
+        check(`Folio ${w}px: Light overrides the system night print`, await t.ev("document.documentElement.dataset.mbTheme === 'light'"))
+      }
+      await t.ev("document.querySelector('#footer a[href=\"#top\"]').click()")
+      await waitFor(() => t.ev("location.hash === '#top' && scrollY === 0"), 'return to top')
+      await t.close()
+    }
+  }
+}
 
 if (want('controls')) {
   const t = await tab('controls', { w: 390, h: 844 })

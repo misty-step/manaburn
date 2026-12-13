@@ -70,6 +70,30 @@ Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content 
 
 Replace the example route with your product’s destination. Metadata and credit are optional. Keep the credit last, in muted text with a single studio link. The footer wraps to its own available width, keeps link targets at least 44 pixels tall and inherits theme, focus and sizing tokens. It needs no JavaScript.
 
+#### Illustrated public pages
+
+Consider what a visitor should remember after the last scroll. The [Folio](examples/folio.html#footer) example turns pages into river cliffs. [Instrument](examples/instrument.html#footer) takes the visitor out to a remote observatory. See both in the playground under Footers in the Brand kit. For a working tool, use just the compact row above when that serves the task.
+
+Original art can carry the idea elsewhere on the page, too. Try a paper texture under a reading sample, a landscape that establishes scale, or an atmospheric background that opens into the final scene. Keep the quiet regions aligned with text and controls. Compare a phone crop with the full composition before committing to an image.
+
+Place an illustrated footer outside the reading column. Keep links on a solid surface and let a product-owned print reach both edges. The package supplies layout and inherits your typography. It ships no artwork.
+
+```html
+<footer class="mb-footer-illustrated">
+  <header>
+    <h2 class="mb-display">Folio</h2>
+    <nav aria-label="Folio"><a href="/library">Library</a></nav>
+  </header>
+  <div class="mb-footer">
+    <a href="#top">Back to top</a>
+    <span class="mb-credit">By <a href="https://mistystep.io">Misty Step</a></span>
+  </div>
+  <img class="mb-footer-art" src="/valley.webp" width="1914" height="822" loading="lazy" alt="">
+</footer>
+```
+
+Supply real destinations, a return target and a local image with its intrinsic dimensions. For decorative prints keep the alt text empty. Set `--mb-footer-focus` to the subject’s position, such as `53% 90%`, and `--mb-footer-blend` to the depth of the fade from the page color. Folio uses a `picture` with a night edition that follows the theme button and the system. Inspect the last viewport on a phone and a large screen in both themes. Check the composition, focus order and links even with images disabled.
+
 ### Native interaction feedback
 
 Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` and before product styles. Add `mb-feedback` to a container to enable press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.

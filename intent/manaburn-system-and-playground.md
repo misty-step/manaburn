@@ -13,6 +13,9 @@ Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit
 
 ## Product footers and tuning on the go
 
+- Choose the ending that suits the page. Keep compact utility links on tools and an editorial close on the Spellbook article. For a public product page, let useful navigation open onto an original, expansive illustration. Keep the product recognizable through the final screen and the studio credit quiet.
+- I can find Footers in the Brand kit, see the two standalone products at the bottom of their actual pages, and follow their links. The reading and telemetry examples each have their own artwork, including a deliberate narrow crop. Their art belongs to the examples. Installing the package adds no image requests.
+
 - Let a product close on its own useful next step. Offer a reusable footer in the package and use it at the end of the Spellbook field guide. Keep the existing route to search prominent within the footer. A quiet text credit links to [Misty Step](https://mistystep.io) after product navigation, with no studio pitch.
 - I can jump between the page and its controls by keyboard without losing a shared design. Each tuning tab remembers its own place. On a short phone screen I can still reach the first and last controls and see the page respond.
 - Copy link leaves out the incoming URL query. Shared themes apply before the first paint. Package code and JSON reproduce the field I see even when the behavior follows the page. If the browser denies clipboard access, I can select the export by hand.
