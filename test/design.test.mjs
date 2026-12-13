@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import {
   ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, contrast, css, cssLines, decode, encode, exportJSON,
   fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, load, navigateHash, normalize, open, reduce, routeView, save, session, shown,
-  springFor, viewHash,
+  exportConsumerCode, exportDesign, springFor, viewHash,
 } from '../kit/design.mjs'
 import { FIELD_FORMS } from '../src/field.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
@@ -117,6 +117,18 @@ test('the applied and exported CSS carries exactly the changed settings', () => 
   assert.equal(json.field.texture, 'dots')
   assert.equal(json.field.lensReach, 2)
   assert.deepEqual(json.css, cssLines(variation))
+})
+
+test('standalone exports pin the visible field while links keep following the page', () => {
+  for (const [view, { form }] of Object.entries(VIEWS)) {
+    const portable = exportDesign(DEFAULTS, view)
+    const json = JSON.parse(exportJSON(portable))
+    assert.equal(json.field.form, form)
+    assert.equal(json.manaburn.form, form)
+    assert.ok(exportConsumerCode(portable).includes(`"form": "${form}"`))
+    assert.deepEqual(exportDesign(variation, view), variation)
+    assert.doesNotMatch(encode(DEFAULTS, view), /form=/)
+  }
 })
 
 test('accent text keeps 4.5:1 for presets and for any custom accent or canvas', () => {

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { getEventListeners } from 'node:events'
 import { test } from 'node:test'
 import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
 import { ACCENTS, DEFAULTS, IDENTITIES, css, exportConsumerCode, fieldFor, normalize, springFor } from '../src/design.mjs'
-import { DEFAULT_SPRING, FLOW_STATUSES, createFlowMachine, createSegmentState } from '../src/motion.mjs'
+import { DEFAULT_SPRING, FLOW_STATUSES, createFlowMachine, createSegmentState, createSwapper } from '../src/motion.mjs'
 import { ICON_NAMES, ICONS } from '../src/icons.mjs'
 import { PRODUCT_MARKS } from '../src/brand.mjs'
 
@@ -89,6 +90,52 @@ test('N-item segment spring tracks Day, Week, Month, handles mid-flight interrup
   assert.equal(red.left, 184)
   assert.equal(red.right, 0)
   assert.equal(red.velLeft, 0)
+})
+
+test('a zero-duration swap reveals its content immediately, even mid-animation', () => {
+  let started = 0
+  let cancelled = 0
+  const swap = createSwapper({
+    animate() {
+      started++
+      return { cancel: () => cancelled++ }
+    },
+  })
+  swap.play()
+  swap.play({ duration: 0 })
+  assert.equal(cancelled, 1)
+  assert.equal(started, 1)
+})
+
+test('a live reduction cancels only the current swap and releases the motion listener', (t) => {
+  const motion = new EventTarget()
+  const previous = globalThis.window
+  globalThis.window = { matchMedia: () => motion }
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous })
+  const listening = () => getEventListeners(motion, 'change').length
+  const animations = []
+  const swap = createSwapper({
+    animate(frames) {
+      const animation = { frames, cancelled: false, cancel() { this.cancelled = true } }
+      animations.push(animation)
+      return animation
+    },
+  })
+  swap.play()
+  swap.play()
+  assert.ok(animations[0].cancelled)
+  animations[0].oncancel()
+  assert.equal(listening(), 1, 'stale animation cancellation cannot detach its successor')
+  motion.matches = true
+  motion.dispatchEvent(new Event('change'))
+  assert.ok(animations[1].cancelled)
+  assert.equal(listening(), 0)
+  swap.play()
+  assert.ok(animations[2].frames.every((frame) => !frame.transform), 'new requests use only opacity')
+  motion.matches = false
+  swap.play()
+  animations[3].onfinish()
+  assert.equal(listening(), 0)
 })
 
 test('flow state machine supports waiting, cancellation, failure recovery, empty and ignores stale completions', () => {

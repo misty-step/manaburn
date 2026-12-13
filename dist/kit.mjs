@@ -6,7 +6,7 @@ import { ICON_NAMES, createIcon } from './src/icons.mjs'
 import { PRODUCT_MARKS, createCadenceMark, createFieldGlyph, createProductMark } from './src/brand.mjs'
 import {
   ACCENTS, DEFAULTS, FACES, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, VIEWS, accentText, changed, contrast, css, encode,
-  exportConsumerCode, exportJSON, fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, mix, navigateHash, open, reduce,
+  exportConsumerCode, exportDesign, exportJSON, fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, mix, navigateHash, open, reduce,
   routeView, save, shown, springFor, weightsFor,
 } from './design.mjs'
 import { SKILLS, highlight, search } from './skills.mjs'
@@ -38,7 +38,7 @@ async function copy(text) {
 let state = open(location.hash, storage)
 let theme = createTheme(state.theme === null ? window : linkThemeEnv(state.theme, window))
 let resolved = theme.resolved
-const shareHash = () => encode(state.edits, state.view, theme.preference)
+const shareURL = () => location.origin + location.pathname + encode(state.edits, state.view, theme.preference)
 let lastHash = location.hash
 function syncHash(push = false) {
   const next = hashFor(state, theme.preference)
@@ -98,6 +98,7 @@ const tabsBox = $('#tabs')
 const body = $('#kp-body')
 const tabButtons = {}
 const tabPanels = {}
+const tabScrolls = {}
 let activeTab = 'page'
 for (const [id, label] of TABS) {
   const button = el('button', 'kp-tab', label)
@@ -123,12 +124,15 @@ tabsBox.addEventListener('keydown', (event) => {
   showTab(ids[(next + ids.length) % ids.length], true)
 })
 function showTab(id, focus = false) {
+  const scroller = getComputedStyle(body).overflowY === 'visible' ? panel : body
+  tabScrolls[activeTab] = scroller.scrollTop
   activeTab = id
   for (const [tid, button] of Object.entries(tabButtons)) {
     button.setAttribute('aria-selected', String(tid === id))
     button.tabIndex = tid === id ? 0 : -1
     tabPanels[tid].hidden = tid !== id
   }
+  scroller.scrollTop = tabScrolls[id] ?? 0
   if (focus) tabButtons[id].focus()
 }
 
@@ -152,6 +156,8 @@ function resetButton(key, label) {
   button.append(icon('reset'))
   button.addEventListener('click', () => {
     dispatch({ type: 'reset', key })
+    const control = controls[key]
+    ;(control.input ?? control.radios.find((r) => r.checked))?.focus({ preventScroll: true })
     say(`${label} back to ${typeof DEFAULTS[key] === 'string' && SCHEMA[key].kind === 'color' ? DEFAULTS[key] : fmt(key, DEFAULTS[key])}.`)
   })
   return button
@@ -169,6 +175,7 @@ function rangeControl(key) {
   top.append(label, output, reset)
   const input = el('input')
   Object.assign(input, { type: 'range', id: `k-${key}`, name: key, min: rule.min, max: rule.max, step: rule.step })
+  input.setAttribute('aria-label', rule.label)
   input.addEventListener('input', () => dispatch({ type: 'edit', key, value: Number(input.value) }))
   const why = el('p', 'kc-why')
   why.hidden = true
@@ -181,6 +188,7 @@ function choiceControl(key, labels = SCHEMA[key].labels ?? {}) {
   const box = el('fieldset', 'kc')
   box.dataset.key = key
   const legend = el('legend', 'kc-top')
+  box.setAttribute('aria-label', rule.label)
   const reset = resetButton(key, rule.label)
   const output = el('output')
   legend.append(el('span', 'kc-label', rule.label.replace(/^(Display|Body|Metadata) /, '')), output, reset)
@@ -303,9 +311,9 @@ function applyIdentity(id, trigger) {
   pick.addEventListener('click', () => startPick())
   p.append(
     views,
-    el('h2', 'kp-sub', 'Original looks'), el('p', 'kp-hint', 'Recall the live pages exactly. Your edits stay one Undo away.'), looks,
-    el('h2', 'kp-sub', 'Product identities'), el('p', 'kp-hint', 'Two unmistakable looks from the same package — apply live here or open standalone.'), identitiesRow,
-    el('h2', 'kp-sub', 'Where does a change land?'), el('p', 'kp-hint', 'Hover or focus any control to trace what it changes on the page, or pick an element to jump to its controls.'), pick,
+    el('h2', 'kp-sub', 'Original looks'), looks,
+    el('h2', 'kp-sub', 'Product identities'), identitiesRow,
+    el('p', 'kp-hint', 'Hover or focus a control to see what it changes, or pick an element on the page.'), pick,
   )
 }
 // Color tab: 12 expressive accent presets + per-theme custom color controls.
@@ -337,7 +345,7 @@ const behaviorNote = el('p', 'kp-behavior-note')
 for (const [group, tab] of [['space', 'space'], ['buttons', 'buttons'], ['field', 'field']]) {
   const p = tabPanels[tab]
   if (group === 'field') {
-    p.append(el('p', 'kp-hint', 'Three living behaviors in one ordered halftone family. Page, theme and behavior stay independent.'))
+    p.append(el('p', 'kp-hint', 'Choose a behavior or let the page set it.'))
   }
   for (const key of keysIn(group)) {
     p.append(controlFor(key))
@@ -358,29 +366,40 @@ for (const [group, tab] of [['space', 'space'], ['buttons', 'buttons'], ['field'
 }
 // Share tab: link, CSS/JSON export, package-only consumer recipe & standalone proofs.
 const linkOut = el('input', 'kp-link-out')
-const exportBox = el('pre')
-const recipeBox = el('pre')
+const exportsByBox = new Map()
+function copyButton(label, box, disclosure) {
+  const button = el('button', 'kp-btn', `Copy ${label}`)
+  button.type = 'button'
+  button.addEventListener('click', async () => {
+    if (await copy(box.value)) {
+      say(`${label[0].toUpperCase() + label.slice(1)} copied.`)
+      return
+    }
+    if (disclosure) disclosure.open = true
+    box.focus()
+    box.select()
+    say('Clipboard blocked. Copy the selected text.')
+  })
+  return button
+}
+function exportRow(title, label, format) {
+  const row = el('div', 'kp-export')
+  const details = el('details')
+  const box = el('textarea')
+  Object.assign(box, { readOnly: true, spellcheck: false, rows: 8 })
+  box.setAttribute('aria-label', title)
+  exportsByBox.set(box, format)
+  details.append(el('summary', null, title), box)
+  row.append(details, copyButton(label, box, details))
+  return row
+}
 {
   const p = tabPanels.share
   Object.assign(linkOut, { type: 'text', readOnly: true })
   linkOut.setAttribute('aria-label', 'Share link')
-  const share = el('button', 'kp-btn is-primary', 'Copy link')
-  share.type = 'button'
+  const share = copyButton('link', linkOut)
+  share.classList.add('is-primary')
   share.id = 'share'
-  share.addEventListener('click', async () => {
-    const ok = await copy(linkOut.value)
-    say(ok ? 'Link copied. It carries the view, design and theme only.' : 'Copy blocked by the browser. The link is selected.')
-    if (!ok) linkOut.select()
-  })
-  const copyCss = el('button', 'kp-btn', 'Copy CSS')
-  copyCss.type = 'button'
-  copyCss.addEventListener('click', async () => say(await copy(css(state.edits)) ? 'CSS copied. Paste it after manaburn.css.' : 'Copy blocked. Select the CSS above.'))
-  const copyJson = el('button', 'kp-btn', 'Copy JSON')
-  copyJson.type = 'button'
-  copyJson.addEventListener('click', async () => say(await copy(exportJSON(state.edits)) ? 'JSON copied: settings, CSS, springs and field.' : 'Copy blocked by the browser.'))
-  const copyRecipe = el('button', 'kp-btn', 'Copy package code')
-  copyRecipe.type = 'button'
-  copyRecipe.addEventListener('click', async () => say(await copy(exportConsumerCode(state.edits)) ? 'Package recipe copied. Runs with zero playground code.' : 'Copy blocked. Select the recipe above.'))
   const resetAll = el('button', 'kp-btn', 'Reset everything')
   resetAll.type = 'button'
   resetAll.id = 'reset'
@@ -388,14 +407,6 @@ const recipeBox = el('pre')
     dispatch({ type: 'reset' })
     say('Everything back to the Manaburn defaults.', { undo: Boolean(state.undo) })
   })
-  const exportWrap = el('div', 'kc kp-export')
-  exportWrap.append(exportBox)
-  const recipeWrap = el('div', 'kc kp-export')
-  recipeWrap.append(recipeBox)
-  const shareRow = el('div', 'kp-row')
-  shareRow.append(share)
-  const exportRow = el('div', 'kp-row')
-  exportRow.append(copyCss, copyJson)
   const proofRow = el('div', 'kp-row')
   for (const [id, spec] of Object.entries(IDENTITIES)) {
     const a = el('a', 'kp-btn', `Open ${spec.label} proof`)
@@ -405,9 +416,12 @@ const recipeBox = el('pre')
     proofRow.append(a)
   }
   p.append(
-    el('h2', 'kp-sub', 'Share'), el('p', 'kp-hint', 'Opens this view, design and theme in a fresh browser. No form input or personal data.'), linkOut, shareRow,
-    el('h2', 'kp-sub', 'Export CSS & JSON'), el('p', 'kp-hint', 'Custom properties and tokens that reproduce these changes in any product using manaburn.css.'), exportWrap, exportRow,
-    el('h2', 'kp-sub', 'Reproduce outside Studio'), el('p', 'kp-hint', 'Use the package runtime directly without copying playground code.'), recipeWrap, copyRecipe, proofRow,
+    el('p', 'kp-hint', 'The link includes just this page, design and theme.'), linkOut, share,
+    el('h2', 'kp-sub', 'Use in a product'),
+    exportRow('Variables', 'CSS', css),
+    exportRow('Settings', 'JSON', exportJSON),
+    exportRow('Module', 'package code', exportConsumerCode),
+    el('h2', 'kp-sub', 'Standalone examples'), proofRow,
     el('h2', 'kp-sub', 'Start over'), resetAll,
   )
 }
@@ -469,14 +483,21 @@ function setPanel(openIt, focus = false) {
   float.hidden = openIt
   const toggle = $('#toggle')
   toggle.setAttribute('aria-expanded', String(openIt))
-  toggle.setAttribute('aria-label', openIt ? 'Hide controls' : 'Show controls')
+  toggle.setAttribute('aria-label', openIt ? 'Hide controls' : 'Show controls to tune this page')
   toggle.title = openIt ? 'Hide controls (focus on the page)' : 'Show controls'
+  $('use', toggle).setAttribute('href', openIt ? '#i-hide' : '#i-sliders')
   if (openIt) $('.kp-head').append(dock)
   else float.append(dock)
+  panel.inert = !openIt
   if (focus) toggle.focus()
   requestAnimationFrame(() => surface?.measureCalm(false))
 }
 $('#toggle').addEventListener('click', () => setPanel(!panelOpen, true))
+$('#skip-page').addEventListener('click', () => stage.focus())
+$('#skip-controls').addEventListener('click', () => {
+  if (!panelOpen) setPanel(true)
+  tabButtons[activeTab].focus()
+})
 
 // ---- Surface runtime from the package -----------------------------------------
 const apps = $$('[data-app]', stage)
@@ -532,7 +553,7 @@ const windowSegment = mountSegment($('#cx-seg'), {
       return box
     }))
     windowPanel.setAttribute('aria-labelledby', button.id)
-    windowSwapper.play({ direction: dir, duration: shown(state).timing || 180 })
+    windowSwapper.play({ direction: dir, duration: shown(state).timing })
   },
 })
 
@@ -704,9 +725,9 @@ function render(before) {
   compareButton.textContent = state.comparing ? 'Show edits' : 'Compare'
   compareButton.disabled = !state.comparing && changed(state.edits, state.start).length === 0
   compareButton.title = compareButton.disabled ? 'No edits yet to compare' : ''
-  linkOut.value = new URL(shareHash(), location.href).href
-  exportBox.textContent = css(state.edits)
-  recipeBox.textContent = exportConsumerCode(state.edits)
+  linkOut.value = shareURL()
+  const portable = exportDesign(state.edits, state.view)
+  for (const [box, format] of exportsByBox) box.value = format(portable)
 
   const sp = springFor(design)
   doorSegment.setSpring(sp)
@@ -742,6 +763,7 @@ function renderView(before) {
     for (const hook of viewLeaveHooks) hook(lastView)
     scrolls[lastView] = stage.scrollTop
   }
+  const leavingPage = stage.contains(document.activeElement)
   lastView = view
   stage.dataset.view = view
   for (const app of apps) app.hidden = !app.dataset.app.split(' ').includes(view)
@@ -757,7 +779,8 @@ function renderView(before) {
   }
   if (view === 'run') renderRun()
   stage.scrollTop = scrolls[view] ?? 0
-  if (before) panelSwappers.get(view)?.play({ direction: 0, duration: Math.max(140, shown(state).timing || 220) })
+  if (leavingPage && !stage.contains(document.activeElement)) stage.focus({ preventScroll: true })
+  if (before) panelSwappers.get(view)?.play({ direction: 0, duration: shown(state).timing })
   document.title = `${VIEWS[view].label} · ${VIEWS[view].product} — Manaburn kit`
 }
 for (const button of $$('.ms-seg button[data-go]', stage)) {
@@ -779,7 +802,7 @@ function reflectTheme({ preference, resolved: next }, origin) {
   const changedTheme = next !== resolved
   resolved = next
   syncHash()
-  linkOut.value = new URL(shareHash(), location.href).href
+  linkOut.value = shareURL()
   if (changedTheme) surface.setTheme(next, origin)
   return changedTheme
 }
@@ -880,7 +903,7 @@ function runSearch(q, browse = false, animate = true) {
       const openIt = button.getAttribute('aria-expanded') !== 'true'
       button.setAttribute('aria-expanded', String(openIt))
       detailBox.hidden = !openIt
-      if (openIt) detailSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+      if (openIt) detailSwapper.play({ direction: 0, duration: shown(state).timing })
       else detailSwapper.cancel()
       surface.measureCalm(false)
     })
@@ -894,7 +917,7 @@ function runSearch(q, browse = false, animate = true) {
   count.textContent = !trimmed ? `${SKILLS.length} skills in this selection`
     : found.length ? `${found.length} ${found.length === 1 ? 'skill matches' : 'skills match'} “${trimmed}”`
       : 'No matches'
-  if (animate) resultsSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+  if (animate) resultsSwapper.play({ direction: 0, duration: shown(state).timing })
   surface.measureCalm(false)
 }
 const reveal = () => (empty.hidden ? count : empty).scrollIntoView({ block: 'nearest', behavior: motion.matches ? 'instant' : 'smooth' })
@@ -974,7 +997,7 @@ function renderInbox(focusIndex, animate = false) {
   }))
   inboxEmpty.hidden = shownRuns.length > 0
   rowsBox.hidden = shownRuns.length === 0
-  if (animate) inboxSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+  if (animate) inboxSwapper.play({ direction: 0, duration: shown(state).timing })
   if (focusIndex != null) {
     const buttons = $$('.inbox-action:not(:disabled)', rowsBox)
     ;(buttons[Math.min(focusIndex, buttons.length - 1)] ?? (inboxEmpty.hidden ? $('input[name=inbox]:checked', inboxFilter) : $('#show-all'))).focus()
@@ -1333,7 +1356,7 @@ $('#s-revert').addEventListener('click', () => {
       row.append(back, el('span', 'mb-meta', meta))
       flowStage.append(notice, row)
     }
-    flowSwapper.play({ direction: 0, duration: shown(state).timing || 180 })
+    flowSwapper.play({ direction: 0, duration: shown(state).timing })
   }
 
   const flowMachine = createFlowMachine({ onChange: renderFlow })

@@ -36,6 +36,48 @@
   overflow-wrap: anywhere;
 }
 .mb-display em { color: var(--mb-accent); }
+
+/* Keep product links together. The optional credit yields space first. */
+.mb-footer {
+  container: mb-footer / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--mb-space-6);
+  margin-block-start: var(--mb-space-12);
+  padding-block: var(--mb-space-3);
+  border-block-start: var(--mb-hairline);
+  font-size: .875em;
+  overflow-wrap: anywhere;
+}
+.mb-footer > *, .mb-footer nav > * { min-inline-size: 0; max-inline-size: 100%; }
+.mb-footer nav, .mb-footer .mb-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--mb-space-4);
+}
+.mb-footer .mb-credit {
+  margin-inline-start: auto;
+  column-gap: .3em;
+  color: var(--mb-muted);
+  font-size: calc(.8125rem * var(--mb-type-scale) * var(--mb-body-scale));
+}
+.mb-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: max(44px, var(--mb-tap));
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .24em;
+}
+.mb-footer a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.mb-footer .mb-credit a:is(:hover, :focus-visible) { color: var(--mb-ink); }
+@container mb-footer (max-width: 28rem) {
+  .mb-footer > .mb-meta { flex-basis: 100%; }
+}
+
 .mb-title {
   margin: 0;
   font: var(--mb-display-weight) calc(clamp(1.875rem, 3vw, 2.5rem) * var(--mb-type-scale) * var(--mb-display-scale))/1.05 var(--mb-display);
@@ -83,6 +125,7 @@
   image-rendering: pixelated;
   opacity: 0;
 }
+.mb-field canvas.mb-downsample { image-rendering: auto; }
 .mb-field canvas.ready { opacity: var(--mb-field-intensity); }
 .mb-field:is([data-mb-texture='dots'], [data-mb-texture='hatch'], [data-mb-texture='off']) canvas { visibility: hidden; }
 
@@ -570,6 +613,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-dialog-body { padding-block-end: calc(var(--mb-space-6) + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mb-field-lens { transition: none; }
   .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
   .mb .mb-segment > button { transition: none; }
   .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active { transform: none; }

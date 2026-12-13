@@ -466,6 +466,10 @@ export function mountField(
     const cellDev = Math.max(1, Math.round(cellCss * dpr))
     // Round dots need an odd pixel grid per cell so every dot has a centered core; full-size cells stay one pixel.
     st.sub = st.tune.dot < 1 ? Math.min(5, Math.max(3, cellDev | 1)) : 1
+    // Nearest-neighbor reduction from a 3px cell to 2px skips its center,
+    // erasing every small dot. Filter only when shrinking the cell grid.
+    if (st.sub > cellDev) canvas.classList.add('mb-downsample')
+    else canvas.classList.remove('mb-downsample')
     const W = Math.ceil((cssW * dpr) / cellDev) * st.sub
     const H = Math.ceil((cssH * dpr) / cellDev) * st.sub
     if (!W || !H || !ok) return
@@ -858,6 +862,7 @@ export function mountField(
       motion.removeEventListener('change', onMotion)
       releaseResources()
       canvas.classList.remove('ready')
+      canvas.classList.remove('mb-downsample')
     },
   }
 }

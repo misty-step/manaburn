@@ -4,13 +4,13 @@
  */
 import {
   ACCENTS, DEFAULTS, FACES, FORMS, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, TEXTURES,
-  accentText, changed, coerce, contrast, css, cssLines, exportConsumerCode, exportJSON as exportPackageJSON,
+  accentText, changed, coerce, contrast, css, cssLines, exportConsumerCode, exportJSON,
   fieldFor as packageFieldFor, hex, keysIn, lensCss, luminance, mix, normalize, same, springFor, textAccent, weightsFor,
 } from './src/design.mjs'
 
 export {
   ACCENTS, DEFAULTS, FACES, FORMS, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, TEXTURES,
-  accentText, changed, coerce, contrast, css, cssLines, exportConsumerCode,
+  accentText, changed, coerce, contrast, css, cssLines, exportConsumerCode, exportJSON,
   hex, keysIn, lensCss, luminance, mix, normalize, same, springFor, textAccent, weightsFor,
 }
 
@@ -35,8 +35,11 @@ export const formFor = (design, view) => (design.form === 'auto' ? VIEWS[view]?.
 /** Field parameters for `mountField().tune()` on a playground view. */
 export const fieldFor = (design, view = DEFAULT_VIEW) => packageFieldFor(design, VIEWS[view]?.form ?? 'organic')
 
-/** Export JSON values for consumer adoption. */
-export const exportJSON = (design) => exportPackageJSON(design, VIEWS[DEFAULT_VIEW].form)
+// Standalone consumers have no view to resolve "Page". Keep the live link
+// adaptive while freezing the actual behavior in both portable exports.
+export function exportDesign(design, view) {
+  return { ...design, form: formFor(design, view) }
+}
 
 // ---- Links -------------------------------------------------------------------
 // v2: `#kit?v=2&view=advisory&theme=dark&form=currents&accentL=167048…`, only what

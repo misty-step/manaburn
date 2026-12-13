@@ -129,6 +129,7 @@ const VERIFIED_EXTERNAL_LINKS = new Set([
   'https://chrondle.app/',
   'https://linejam.mistystep.io/',
   'https://cantrip.mistystep.io/',
+  'https://mistystep.io',
   'https://mistystep.io/book',
   'https://mistystep.io/privacy',
   'https://mistystep.io/terms',
@@ -156,7 +157,7 @@ test('all browser assets are self-contained and use no inline JS, style, handler
         seenExternal.push(href)
         return '<a data-verified-external>'
       })
-      assert.deepEqual([...new Set(seenExternal)].sort(), [...VERIFIED_EXTERNAL_LINKS].sort(), 'all verified Studio outbound links must be present')
+      assert.deepEqual([...new Set(seenExternal)].sort(), [...VERIFIED_EXTERNAL_LINKS].sort(), 'all verified outbound links must be present')
     }
     assert.doesNotMatch(externalScan, /(?:\bhttps?:\/\/|(?:href|src)\s*=\s*["']\/\/)/i, file)
     assert.doesNotMatch(code, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setAttributeNS)\b|\beval\s*\(|new\s+Function\b/, file)

@@ -56,6 +56,20 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
 - [DESIGN.md](DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
 
+### Product footers
+
+Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content or at the end of an article. Use the existing `manaburn.css` and `primitives.css` imports. Give the navigation a distinct label and keep the next useful product action first. The Spellbook field guide at `/#kit/guide` uses this markup.
+
+```html
+<footer class="mb-footer">
+  <span class="mb-meta">Filed under Method</span>
+  <nav aria-label="More from Spellbook"><a href="#kit/spellbook">Search all skills</a></nav>
+  <span class="mb-credit">By <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span>
+</footer>
+```
+
+Replace the example route with your product’s destination. Metadata and credit are optional. Keep the credit last, in muted text with a single studio link. The footer wraps to its own available width, keeps link targets at least 44 pixels tall and inherits theme, focus and sizing tokens. It needs no JavaScript.
+
 ### Native interaction feedback
 
 Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` and before product styles. Add `mb-feedback` to a container to enable press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.

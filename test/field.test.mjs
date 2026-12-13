@@ -107,6 +107,14 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   assert.equal(uniforms.get('uE'), 0)
   assert.ok(uniforms.get('uSub') > 1, 'smaller default dots draw centered multi-pixel cells')
   assert.equal(canvas.width % uniforms.get('uSub'), 0)
+  field.tune({ cell: 2.5, dot: 0.65 })
+  step()
+  assert.ok(classes.has('mb-downsample'), 'Folio keeps the dot core when reducing 3px to 2px')
+  window.devicePixelRatio = 1.5
+  observer.resize()
+  step()
+  assert.ok(!classes.has('mb-downsample'), 'native 3px cells stay crisp')
+  window.devicePixelRatio = 1
   field.tune({ dot: 1 })
   step()
   assert.equal(uniforms.get('uSub'), 1, 'full-size dots keep one pixel per cell')

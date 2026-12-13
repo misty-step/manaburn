@@ -5,6 +5,25 @@ import { test } from 'node:test'
 import { createTheme, THEME_KEY } from '../src/theme.mjs'
 
 const boot = readFileSync(new URL('../src/theme-init.js', import.meta.url), 'utf8')
+const shareBoot = readFileSync(new URL('../kit/share-theme.js', import.meta.url), 'utf8')
+
+test('shared themes win over storage before the first stylesheet without persisting', () => {
+  const html = readFileSync(new URL('../kit/index.html', import.meta.url), 'utf8')
+  const at = html.indexOf('<script src="share-theme.js"></script>')
+  assert.ok(html.indexOf('src/theme-init.js') < at && at < html.indexOf('rel="stylesheet"'))
+  for (const [hash, expected] of [
+    ['#kit?v=2&theme=system', undefined], ['#kit?v=2&view=inbox&theme=dark', 'dark'],
+    ['#kit/guide?v=2&theme=dark', 'dark'], ['#kit/spellbook', 'light'], ['#other?theme=dark', 'light'],
+  ]) {
+    const { document, storage, root, meta } = browser({ saved: 'light' })
+    const context = { document, localStorage: storage, URLSearchParams, location: { hash } }
+    runInNewContext(boot, context)
+    runInNewContext(shareBoot, context)
+    assert.equal(root.dataset.mbTheme, expected, hash)
+    assert.equal(meta.content, expected ?? 'light dark')
+    assert.equal(storage.getItem(THEME_KEY), 'light')
+  }
+})
 
 function browser({ dark = false, saved, denied = false } = {}) {
   const data = new Map(saved == null ? [] : [[THEME_KEY, saved]])

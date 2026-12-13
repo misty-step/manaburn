@@ -11,6 +11,13 @@ Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit
 - Shape the field itself. Adjust the scale and spacing of the dots, distribution and speed of the moving forms, ink and accent balance, intensity and the quiet area around text. Vary lens and ripple strength and reach. Keep the simpler dots, hatch, still and off options. Each adjustment changes the rendered result. Hidden or unavailable options have a clear reason.
 - Compare with the starting point without losing edits or task state. Reset a setting, a group or the whole design. Share a link that reopens the chosen view and design in a fresh browser. Keep old links useful. Include no form input or personal data. Export reusable design values that reproduce the changes outside the kit.
 
+## Product footers and tuning on the go
+
+- Let a product close on its own useful next step. Offer a reusable footer in the package and use it at the end of the Spellbook field guide. Keep the existing route to search prominent within the footer. A quiet text credit links to [Misty Step](https://mistystep.io) after product navigation, with no studio pitch.
+- I can jump between the page and its controls by keyboard without losing a shared design. Each tuning tab remembers its own place. On a short phone screen I can still reach the first and last controls and see the page respond.
+- Copy link leaves out the incoming URL query. Shared themes apply before the first paint. Package code and JSON reproduce the field I see even when the behavior follows the page. If the browser denies clipboard access, I can select the export by hand.
+- Setting Transition to zero removes content transitions. Changing the system motion preference while a control moves settles it immediately.
+
 ## Boundaries
 
 Keep the zero-dependency Manaburn package, its tokens, self-hosted licensed faces, canonical marks, springs and original field. Keep the kit out of consumer runtime costs. Strict CSP, no third-party requests, live OS theme updates until overridden, no flash on reload, reduced motion, touch and keyboard throughout. No changes to consuming apps.

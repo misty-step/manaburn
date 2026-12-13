@@ -1,6 +1,7 @@
 // Real-browser behaviour check for the playground, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
@@ -160,6 +161,9 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
   await send('Runtime.enable')
   await send('Log.enable')
   await send('Page.enable')
+  // Chrome can create a background window for an isolated profile. Its
+  // requestAnimationFrame and the visibility-aware field would both be paused.
+  await send('Page.bringToFront')
   const t = {
     context: browserContextId,
     targetId,
@@ -187,6 +191,7 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
       await sleep(80)
     },
     async hash() {
+      await send('Page.bringToFront')
       await t.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
       await sleep(120)
       const { data } = await send('Page.captureScreenshot', { format: 'png' })
@@ -216,6 +221,92 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
+
+if (want('controls')) {
+  const t = await tab('controls', { w: 390, h: 844 })
+  await t.open('?source=private#kit?v=2&view=inbox&theme=dark&radius=6')
+  const share = await t.link()
+  await t.click('#tab-field')
+  await t.ev("document.getElementById('kp-body').scrollTop = 340")
+  await t.click('#tab-share')
+  const shared = await t.ev(`(() => {
+    const [css, settings, code] = document.querySelectorAll('.kp-export textarea')
+    return { top: document.getElementById('kp-body').scrollTop, form: JSON.parse(settings.value).field.form,
+      recipe: code.value.includes('"form": "currents"'), css: css.value.includes('--mb-card-radius: 6px') }
+  })()`)
+  check('Share starts at the link, strips the incoming query and exports the page field', shared.top === 0 &&
+    !share.includes('private') && !share.includes('form=') && shared.form === 'currents' && shared.recipe && shared.css, JSON.stringify(shared))
+  await t.click('#tab-field')
+  check('each tuning tab keeps its own position', await t.ev("document.getElementById('kp-body').scrollTop === 340"))
+  const skipped = await t.ev(`(() => {
+    const before = location.href
+    document.getElementById('skip-page').click()
+    const stage = document.activeElement.id
+    document.getElementById('skip-controls').click()
+    return stage === 'stage' && document.activeElement.id === 'tab-field' && before === location.href
+  })()`)
+  check('focus shortcuts preserve the complete shared route', skipped)
+  const dock = await t.ev(`(() => {
+    const toggle = document.getElementById('toggle')
+    const panel = document.getElementById('panel')
+    toggle.click()
+    const label = toggle.innerText.trim().toLowerCase()
+    const hidden = label === 'tune' && panel.inert && document.activeElement === toggle &&
+      toggle.getAttribute('aria-label').toLowerCase().includes(label)
+    document.getElementById('skip-controls').click()
+    return hidden && !panel.inert && document.activeElement.id === 'tab-field'
+  })()`)
+  check('hiding controls leaves focus on the named dock and Skip to controls restores the active tab', dock)
+
+  await t.go('guide')
+  const footer = await t.ev(`(() => {
+    const [search, credit] = document.querySelectorAll('.sb-guide .mb-footer a')
+    const sizes = [search, credit].map(a => a.getBoundingClientRect())
+    return search.hash === '#kit/spellbook' && credit.href === 'https://mistystep.io/' &&
+      credit.textContent === 'Misty Step' && sizes.every(r => r.width >= 44 && r.height >= 44) &&
+      getComputedStyle(credit).color !== getComputedStyle(search).color
+  })()`)
+  check('Spellbook closes with product navigation and a secondary studio credit, both touch sized', footer)
+  await t.size(667, 375)
+  const reachable = await t.ev(`(() => {
+    const target = document.querySelector('#tp-field .kp-group-reset')
+    target.scrollIntoView({ block: 'center' })
+    const r = target.getBoundingClientRect()
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === target
+  })()`)
+  check('the last Field control is reachable on a short landscape screen', reachable)
+  await t.size(1020, 800)
+  await t.open('#kit?v=2&theme=light&bodyFace=mono&bodySize=160&bodyTracking=40&size=60&margin=200&gap=200')
+  const fit = await t.ev(`(() => {
+    const stage = document.getElementById('stage')
+    const ink = document.querySelector('.ms-seg .mb-segment-ink')
+    const first = document.querySelector('.ms-seg button')
+    return stage.scrollWidth === stage.clientWidth && ink.offsetTop === first.offsetTop
+  })()`)
+  check('160% Mono with large gaps and margins fits a tablet and keeps both segment labels aligned', fit)
+  await t.set('timing', 0)
+  await t.go('components')
+  const instant = await t.ev(`(() => {
+    document.getElementById('cx-t3').click()
+    return document.querySelector('[data-view-panel=components]').getAnimations().length === 0 &&
+      document.getElementById('cx-p1').getAnimations().length === 0
+  })()`)
+  check('zero transition time shows the new page and its selected period immediately', instant)
+  await t.set('timing', 360)
+  const moving = await t.ev(`(() => {
+    document.getElementById('cx-t1').click()
+    document.querySelector('#cx-tabs button:nth-child(2)').click()
+    return document.getElementById('cx-p1').getAnimations().length > 0
+  })()`)
+  await t.media(false, true)
+  const settled = await t.ev(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const left = s => document.querySelector(s).getBoundingClientRect().left
+    const offset = left('#cx-tabs .mb-tabs-bar') - left('#cx-tabs button[aria-selected=true]')
+    resolve(Math.abs(offset) < 1 && document.getElementById('cx-p1').getAnimations().length === 0)
+  })))`)
+  check('live reduced motion settles the tab underline and active period transition', moving && settled)
+  await t.close()
+}
 
 // ---- render: every setting changes what is drawn --------------------------------
 // Reduced motion freezes the field on one frame, so any pixel change is the setting.
@@ -303,11 +394,15 @@ if (want('motion')) {
   await t.set('texture', 'dots')
   await t.set('lensReach', 250)
   await t.set('lens', 50)
+  const lensSettled = () => t.ev(`new Promise(resolve => requestAnimationFrame(() => {
+    const transitions = document.querySelector('.kit-lens').getAnimations().filter(a => a instanceof CSSTransition)
+    Promise.allSettled(transitions.map(a => a.finished)).then(() => resolve(true))
+  }))`)
   await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 420 })
-  await sleep(500)
+  await lensSettled()
   const lens = await t.ev(`(() => { const l = document.querySelector('.kit-lens'); const r = l.getBoundingClientRect(); return { w: Math.round(r.width), x: Math.round(r.left + r.width / 2), o: getComputedStyle(l).opacity } })()`)
   await t.set('intensity', 100)
-  await sleep(400)
+  await lensSettled()
   const lensFull = await t.ev(`getComputedStyle(document.querySelector('.kit-lens')).opacity`)
   check('lens follows the pointer at the tuned reach and strength', lens.w === 800 && Math.abs(lens.x - 900) < 40 && Math.abs(Number(lens.o) - 0.4) < 0.02 && Math.abs(Number(lensFull) - 0.5) < 0.02, JSON.stringify({ ...lens, oFull: lensFull }))
   await t.ev(`document.getElementById('reset').click()`)
@@ -358,6 +453,7 @@ if (want('motion')) {
   }
   check('all three living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === 3, JSON.stringify(bHashes))
   await bTab.close()
+  await t.send('Page.bringToFront')
 
   // Day / Week / Month spring selection glides and handles mid-flight interruption cleanly.
   await t.ev(`document.getElementById('reset').click()`)
@@ -1120,6 +1216,7 @@ if (want('fit')) {
       await waitFor(() => pt.ev(`document.readyState === 'complete' && document.querySelector('.mb-field canvas')?.classList.contains('ready')`), `${id} phone field`)
       await pt.send('Page.reload')
       await waitFor(() => pt.ev(`document.readyState === 'complete' && document.querySelector('.mb-field canvas')?.classList.contains('ready')`), `${id} phone reload`)
+      await pt.send('Page.bringToFront')
       await sleep(800)
       const geom = await pt.ev(`(() => {
         const hdr = document.querySelector('.proof-hdr').getBoundingClientRect()
@@ -1218,7 +1315,8 @@ if (want('contrast')) {
         await t.go(view)
         if (view === 'spellbook') await t.ev(`(() => { document.querySelector('#q').value = 'design'; document.querySelector('#search').requestSubmit() })()`)
         await t.send('Page.bringToFront')
-        await t.ev(`Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])`)
+        // pinFrame keeps the spring overlay paused indefinitely at its painted frame.
+        await t.ev(`Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])`)
         await sleep(150)
         const r = await t.ev(contrastScan)
         n += r.checked

@@ -430,6 +430,7 @@ export function mountSurface({
   let lensShown = false
 
   function lensOff() {
+    cancelSpringTask(paintLens)
     lensShown = false
     lensEl?.classList.remove('on')
   }
@@ -458,15 +459,24 @@ export function mountSurface({
     runSprings(paintLens)
   }
 
+  const ripples = new Set()
+  function stopRipples() {
+    for (const animation of ripples) animation.cancel()
+  }
   function cssRipple(x, y) {
     if (!fieldBox) return
     const ring = doc.createElement('span')
     ring.className = 'mb-field-ripple'
     fieldBox.append(ring)
-    ring.animate(
+    const animation = ring.animate(
       [{ transform: `translate(${x}px, ${y}px) scale(.1)`, opacity: 0.7 }, { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 0 }],
       { duration: 700, easing: EASE_OUT },
-    ).finished.then(() => ring.remove(), () => ring.remove())
+    )
+    ripples.add(animation)
+    animation.onfinish = animation.oncancel = () => {
+      ripples.delete(animation)
+      ring.remove()
+    }
   }
 
   const isOpenGround = openGround ?? ((target) => !target?.closest?.(DEFAULT_OPEN_IGNORE))
@@ -476,6 +486,8 @@ export function mountSurface({
     current = normalize(nextDesign)
     if (nextFallback) currentFallback = nextFallback
     sheet.replaceSync(css(current, selector) + lensCss(current, '.mb-field'))
+    if (!live2D(current) || !current.lens) lensOff()
+    if (!live2D(current) || !current.ripple) stopRipples()
     if (fieldBox) fieldBox.dataset.mbTexture = current.texture
     if (field) {
       const f = fieldFor(current, currentFallback)
@@ -485,7 +497,6 @@ export function mountSurface({
       field.pause(current.texture !== 'halftone')
       if (current.texture === 'off' || current.texture === 'still' || (current.lens === 0 && current.ripple === 0)) {
         field.leave()
-        lensOff()
       }
     }
     return current
@@ -515,7 +526,10 @@ export function mountSurface({
     lensOff()
   }
   const onUp = (e) => { if (e.pointerType !== 'mouse') leave() }
-  const onMotion = () => { lensOff() }
+  const onMotion = () => {
+    lensOff()
+    stopRipples()
+  }
 
   if (fieldBox) {
     win.addEventListener('pointermove', onMove, { passive: true })
@@ -545,7 +559,8 @@ export function mountSurface({
     springConfig: () => springFor(current),
     current: () => ({ ...current }),
     destroy() {
-      cancelSpringTask(paintLens)
+      lensOff()
+      stopRipples()
       lensPin?.clear()
       if (createdLens) lensEl?.remove()
       field?.destroy()

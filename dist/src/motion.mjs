@@ -171,6 +171,32 @@ export function createSegmentState(items = [], springCfg = DEFAULT_SPRING, initi
   return { select, resize, setSpring, step, inspect }
 }
 
+// Keep the spring's actual target even when an unmanaged control has no
+// selected DOM attribute or its panel is hidden during a preference change.
+function followSpring(state, motion, paint) {
+  const tick = (dt) => {
+    const frame = state.step(dt)
+    paint(frame)
+    return frame.settled
+  }
+  const render = (frame) => {
+    paint(frame)
+    if (frame.settled) cancelSpringTask(tick)
+    else runSprings(tick)
+  }
+  const onMotion = () => {
+    if (motion.matches) render(state.select(state.inspect().index, { snap: true }))
+  }
+  motion.addEventListener('change', onMotion)
+  return {
+    render,
+    destroy() {
+      cancelSpringTask(tick)
+      motion.removeEventListener('change', onMotion)
+    },
+  }
+}
+
 /**
  * Wire any `.mb-segment` (2, 3, or N buttons) with an interruptible 240Hz
  * spring selection capsule (`.mb-segment-ink`) that mirrors labels cleanly,
@@ -230,16 +256,9 @@ export function mountSegment(container, {
     return `inset(0 ${snap.right.toFixed(2)}px 0 ${snap.left.toFixed(2)}px round ${radius})`
   }
 
-  const paintStatic = () => {
-    const snap = state.inspect()
-    if (snap.trackWidth > 0) pin.set({ clipPath: clipFor(snap) })
-  }
-
-  const tick = (dt) => {
-    const snap = state.step(dt)
-    if (snap.trackWidth > 0) pin.set({ clipPath: clipFor(snap) })
-    return snap.settled
-  }
+  const follower = followSpring(state, motion, (frame) => {
+    if (frame.trackWidth > 0) pin.set({ clipPath: clipFor(frame) })
+  })
 
   function applyDomSelection(idx) {
     if (!manageSelection) return
@@ -259,15 +278,7 @@ export function mountSegment(container, {
     const boxes = measure()
     if (!boxes) return
     state.resize(boxes)
-    const target = readSelected()
-    if (snap || motion.matches) {
-      state.select(target, { snap: true })
-      paintStatic()
-      return
-    }
-    state.select(target)
-    paintStatic()
-    if (!state.inspect().settled) runSprings(tick)
+    follower.render(state.select(readSelected(), { snap: snap || motion.matches }))
   }
 
   function select(idx, { snap = false, focus = false, keyboard = false, silent = false } = {}) {
@@ -280,13 +291,10 @@ export function mountSegment(container, {
     }
     applyDomSelection(idx)
     const instant = snap || motion.matches || keyboard
-    state.select(idx, { snap: instant, reduced: motion.matches })
-    paintStatic()
+    follower.render(state.select(idx, { snap: instant }))
     if (motion.matches && !snap && typeof ink.animate === 'function') {
       fadeAnim?.cancel()
       fadeAnim = ink.animate([{ opacity: 0.78 }, { opacity: 1 }], { duration: 130, easing: 'ease-out' })
-    } else if (!instant && !state.inspect().settled) {
-      runSprings(tick)
     }
     if (focus) buttons[state.inspect().index]?.focus()
     if (!silent && typeof onSelect === 'function') {
@@ -318,8 +326,6 @@ export function mountSegment(container, {
 
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => sync(true)) : null
   ro?.observe(container)
-  const onMotion = () => sync(true)
-  motion.addEventListener('change', onMotion)
   sync(true)
 
   return {
@@ -331,11 +337,10 @@ export function mountSegment(container, {
     getIndex: () => state.inspect().index,
     inspect: () => state.inspect(),
     destroy() {
-      cancelSpringTask(tick)
+      follower.destroy()
       fadeAnim?.cancel()
       pin.clear()
       ro?.disconnect()
-      motion.removeEventListener('change', onMotion)
       if (manageSelection) {
         container.removeEventListener('click', onClick)
         container.removeEventListener('keydown', onKeyDown)
@@ -377,24 +382,17 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
   }
   const state = createSegmentState(updateBoxes() ?? items.map((_, i) => ({ left: i * 72, width: 72 })), initialSpring, readActive())
 
-  const paint = (snap) => {
+  const follower = followSpring(state, motion, (snap) => {
     const width = Math.max(0, snap.trackWidth - snap.left - snap.right)
     if (!snap.trackWidth) return
     const y = tops[snap.index] ?? Math.max(0, nav.clientHeight - 2)
     pin.set({ transform: `translate(${snap.left.toFixed(2)}px, ${y.toFixed(2)}px) scaleX(${(width / snap.trackWidth).toFixed(4)})` })
-  }
-  const tick = (dt) => {
-    const snap = state.step(dt)
-    paint(snap)
-    return snap.settled
-  }
+  })
   function sync(snap = false) {
     const boxes = updateBoxes()
     if (!boxes) return
     state.resize(boxes)
-    state.select(readActive(), { snap: snap || motion.matches })
-    paint(state.inspect())
-    if (!snap && !motion.matches && !state.inspect().settled) runSprings(tick)
+    follower.render(state.select(readActive(), { snap: snap || motion.matches }))
   }
   function select(idx, { snap = false } = {}) {
     items.forEach((n, i) => {
@@ -406,9 +404,7 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
       const total = boxes.reduce((m, b) => Math.max(m, b.left + b.width), 0)
       if (Math.abs(total - state.inspect().trackWidth) > 0.5) state.resize(boxes)
     }
-    state.select(idx, { snap: snap || motion.matches })
-    paint(state.inspect())
-    if (!snap && !motion.matches && !state.inspect().settled) runSprings(tick)
+    follower.render(state.select(idx, { snap: snap || motion.matches }))
     if (typeof onSelect === 'function') onSelect(idx, items[idx])
   }
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => sync(true)) : null
@@ -419,7 +415,7 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
     sync,
     setSpring: (cfg) => state.setSpring(cfg),
     destroy() {
-      cancelSpringTask(tick)
+      follower.destroy()
       pin.clear()
       ro?.disconnect()
       if (created) bar.remove()
@@ -434,25 +430,34 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
 export function createSwapper(node) {
   let active
   const motion = reducedMotion()
+  function cancel() {
+    motion.removeEventListener('change', cancel)
+    active?.cancel()
+    active = undefined
+  }
   return {
     play({ direction = 0, duration = 200 } = {}) {
-      if (!node || typeof node.animate !== 'function') return
-      active?.cancel()
+      cancel()
+      if (!node || typeof node.animate !== 'function' || duration <= 0) return
       const ms = Math.max(80, Math.min(360, Number(duration) || 200))
       if (motion.matches) {
         active = node.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: Math.min(140, ms), easing: 'ease-out' })
         return
       }
       const fromTransform = direction < 0 ? 'translateX(-10px)' : direction > 0 ? 'translateX(10px)' : 'translateY(6px)'
-      active = node.animate(
+      const animation = node.animate(
         [{ opacity: 0.45, transform: fromTransform }, { opacity: 1, transform: 'none' }],
         { duration: ms, easing: EASE_OUT },
       )
+      active = animation
+      motion.addEventListener('change', cancel)
+      animation.onfinish = animation.oncancel = () => {
+        if (active !== animation) return
+        motion.removeEventListener('change', cancel)
+        active = undefined
+      }
     },
-    cancel() {
-      active?.cancel()
-      active = undefined
-    },
+    cancel,
   }
 }
 

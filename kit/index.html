@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="src/theme-init.js"></script>
+  <script src="share-theme.js"></script>
   <title>Manaburn kit — Misty Step design system</title>
   <meta name="description" content="Tune Manaburn on Misty Step Studio and carry one design through real pages and components.">
   <link rel="icon" href="src/mark.svg" type="image/svg+xml">
@@ -16,7 +17,8 @@
   <script type="module" src="kit.mjs"></script>
 </head>
 <body>
-  <a class="kit-skip" href="#stage">Skip to page</a>
+  <button type="button" class="kit-skip" id="skip-page">Skip to page</button>
+  <button type="button" class="kit-skip" id="skip-controls">Skip to controls</button>
   <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
     <symbol id="i-system" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></symbol>
@@ -170,7 +172,11 @@
           <p>The same goes for scaffolding around the skill: wrappers that rename a tool, checklists that restate the intent, templates nobody fills in. Delete them and see what breaks. Usually nothing does, and the next reader has less to wade through.</p>
           <h2>Write for a reader in a hurry</h2>
           <p>The worker reading your skill is in the middle of a task. Put the decision first, the reasoning second and the references last. Use plain words for actions. Give every rule a reason short enough to remember, because a rule without a reason will be followed exactly where it does not apply and ignored exactly where it does.</p>
-          <p class="mb-meta sb-foot">Filed under Method · <a href="#kit/spellbook">Search all skills</a></p>
+          <footer class="mb-footer">
+            <span class="mb-meta">Filed under Method</span>
+            <nav aria-label="More from Spellbook"><a href="#kit/spellbook">Search all skills</a></nav>
+            <span class="mb-credit">By <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span>
+          </footer>
         </article>
       </div>
 
@@ -474,7 +480,7 @@
         <button class="kp-btn" type="button" id="compare" aria-pressed="false">Compare</button>
         <div class="kp-dock" id="dock">
           <button class="kp-icon" id="theme" type="button" aria-label="Theme: System. Switch to Light."><svg aria-hidden="true"><use href="#i-system"/></svg></button>
-          <button class="kp-icon" id="toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide controls"><svg aria-hidden="true"><use href="#i-hide"/></svg></button>
+          <button class="kp-icon" id="toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide controls"><svg aria-hidden="true"><use href="#i-hide"/></svg><span>Tune</span></button>
         </div>
       </div>
       <div class="kp-tabs" role="tablist" aria-label="What to tune" id="tabs"></div>
