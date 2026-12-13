@@ -221,7 +221,36 @@ const check = (name, ok, detail) => {
   results.push({ name, ok })
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
-const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
+const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+
+if (want('cover')) {
+  for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
+    for (const dark of [false, true]) {
+      const t = await tab(`cover-${w}-${dark}`, { w, h, dark, reduced: true })
+      await t.open('')
+      const visible = await t.ev(`(() => {
+        const cover = document.querySelector('.cover')
+        const image = getComputedStyle(cover, '::after').backgroundImage
+        const stage = document.querySelector('#stage')
+        const art = performance.getEntriesByType('resource').filter(r => r.name.includes('/rider-'))
+        return stage.dataset.view === 'cover' && stage.scrollHeight === stage.clientHeight &&
+          image.includes('rider-${dark ? 'night' : 'day'}.webp') && art.length === 1 &&
+          document.querySelector('.cover-header #toggle')?.getAttribute('aria-expanded') === 'false'
+      })()`)
+      await t.click('#toggle')
+      await t.set('radius', 6)
+      await t.click('#toggle')
+      await t.click('.cover a[href="#kit/components"]')
+      const components = await t.ev(`document.querySelector('#stage').dataset.view === 'components'`)
+      await t.ev('history.back()')
+      await sleep(350)
+      const returned = await t.ev(`document.querySelector('#stage').dataset.view === 'cover' &&
+        document.querySelector('#k-radius').value === '6' && !!document.querySelector('.cover-header #toggle')`)
+      check(`cover ${w}px ${dark ? 'Dark' : 'Light'}: one print, full fit, tune and return`, visible && components && returned, JSON.stringify({ visible, components, returned }))
+      await t.close()
+    }
+  }
+}
 
 if (want('footers')) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
@@ -1137,7 +1166,7 @@ if (want('fit')) {
     check(`fit 390px ${dark ? 'Dark' : 'Light'} Advisory large mono cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
     await adv.close()
   }
-  // Inner text ranges and interactive geometry across all 9 views at offered mono/tracking extremes (controls open and hidden, fresh and same-tab).
+  // Inner text ranges and interactive geometry across all views at offered mono/tracking extremes (controls open and hidden, fresh and same-tab).
   const innerRangeScan = `(() => {
     const stage = document.getElementById('stage')
     const sr = stage.getBoundingClientRect()
@@ -1179,7 +1208,7 @@ if (want('fit')) {
         const r = await m.ev(innerRangeScan)
         if (r.docOx > 0 || r.stageOx > 0 || r.badText.length || r.badEl.length) issues.push(`${view}: ${JSON.stringify(r)}`)
       }
-      check(`fit 390px ${mode} ${hide ? 'controls-hidden' : 'controls-open'} mono 160% + tracking across all 10 views: 0 inner clipping/overflow`, issues.length === 0, issues.slice(0, 4).join(' | '))
+      check(`fit 390px ${mode} ${hide ? 'controls-hidden' : 'controls-open'} mono 160% + tracking across all ${VIEWS.length} views: 0 inner clipping/overflow`, issues.length === 0, issues.slice(0, 4).join(' | '))
     }
     await m.close()
   }

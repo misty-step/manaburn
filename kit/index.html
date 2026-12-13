@@ -7,7 +7,7 @@
   <script src="src/theme-init.js"></script>
   <script src="share-theme.js"></script>
   <title>Manaburn kit — Misty Step design system</title>
-  <meta name="description" content="Tune Manaburn on Misty Step Studio and carry one design through real pages and components.">
+  <meta name="description" content="Shape a moving halftone field, tune type and color, and carry your design through working pages and components.">
   <link rel="icon" href="src/mark.svg" type="image/svg+xml">
   <link rel="preload" href="src/mark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="src/mark-dark.svg" as="image" type="image/svg+xml">
@@ -44,6 +44,24 @@
 
   <div class="kit" id="kit" data-panel="open">
     <main class="kit-stage mb" id="stage" tabindex="-1" aria-label="Page being tuned" data-view="studio">
+
+      <section class="cover" data-view-panel="cover" aria-label="Manaburn design system">
+        <header class="cover-header">
+          <span class="cover-label">
+            <img class="mb-mark-image mark-light" src="src/mark.svg" width="22" height="22" alt="">
+            <img class="mb-mark-image mark-dark" src="src/mark-dark.svg" width="22" height="22" alt="">
+            Design system
+          </span>
+        </header>
+        <div class="cover-type" data-calm>
+          <h1>Mana<wbr><em>burn</em></h1>
+          <nav aria-label="Explore Manaburn">
+            <a href="#kit/studio">Studio</a>
+            <a href="#kit/components">Components</a>
+            <a href="#kit/brand">Brand kit</a>
+          </nav>
+        </div>
+      </section>
 
       <!-- Misty Step: Studio and Advisory share one chrome and footer. -->
       <div class="ms" data-app="studio advisory">

@@ -149,3 +149,11 @@ test('head bootstrap resolves stored choice synchronously and ignores invalid or
   const env = browser({ denied: true })
   assert.doesNotThrow(() => runInNewContext(boot, env.window))
 })
+
+test('the matching cover paints before modules load without fetching art on product routes', () => {
+  for (const hash of ['', '#kit/cover', '#kit?v=2&view=cover&theme=dark', '#kit', '#kit/studio', '#kit?v=2&view=brand']) {
+    const { document, root } = browser()
+    runInNewContext(shareBoot, { document, URLSearchParams, location: { hash } })
+    assert.equal('coverBoot' in root.dataset, !hash || hash.includes('cover'), hash)
+  }
+})

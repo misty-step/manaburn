@@ -1169,3 +1169,100 @@ legend.kc-top + * { clear: both; }
   .app-nav a, .inbox-title, .ms-hdr::before, .brand-behavior-btn { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
   .kp-btn:active, .kp-icon:active, .kp-view:active, .kc-swatch:active::before, .ms-ship a:active, .ms-door:active, .ms-rung:active, .ms-mark:active, .brand-behavior-btn:active { transform: none; }
 }
+
+/* An open sky for the live field. The print grows down from the type,
+   keeping both rider and sun inside the phone crop. */
+:root[data-cover-boot] :is(.ms, .kit-panel),
+:root:not([data-cover-boot]) .kit-stage:not([data-view='cover']) .cover { display: none; }
+:root[data-cover-boot] .kit-stage,
+.kit[data-panel='hidden'] .kit-stage[data-view='cover'] { inset: 0; }
+#example-live { inset-block-start: 0; margin: 0; }
+body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
+  opacity: calc(.38 * var(--mb-field-intensity));
+  mask-image: linear-gradient(transparent 3rem, black 9rem);
+}
+.cover {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  min-block-size: 100cqb;
+  color: var(--mb-ink);
+}
+.cover::after {
+  content: '';
+  inline-size: 100%;
+  block-size: clamp(160px, 53cqb, 105cqi);
+  background: center 70% / cover no-repeat url('rider-day.webp');
+  mask-image: linear-gradient(transparent, black 26%);
+}
+:root[data-mb-theme='dark'] .cover::after { background-image: url('rider-night.webp'); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mb-theme='light']) .cover::after { background-image: url('rider-night.webp'); }
+}
+.cover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  inline-size: 100%;
+  padding: clamp(12px, 2.6cqb, 32px) min(4cqi, var(--mb-gutter)) 0;
+}
+.cover-label, .cover-header #toggle {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font: 500 .9375rem/1.2 var(--mb-sans);
+}
+.cover-header .kp-dock { background: var(--mb-surface); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--mb-line); }
+.cover-header #toggle { inline-size: auto; padding: 0 16px 0 10px; }
+.cover-header #toggle span { display: inline; }
+.cover-type {
+  align-self: center;
+  text-align: center;
+  max-inline-size: 94cqi;
+  padding-block: clamp(24px, 4cqb, 72px) 0;
+}
+.cover h1 {
+  margin: 0;
+  font: var(--mb-display-weight) calc(min(21cqi, 21cqb, 232px) * var(--k-display))/var(--mb-display-leading) var(--mb-display);
+  letter-spacing: calc(var(--mb-display-tracking) - .015em);
+}
+.cover em { color: var(--mb-accent); }
+@container stage (height < 540px) {
+  .cover::after {
+    block-size: max(145px, 46cqb);
+    background-position: center 65%;
+    mask-image: linear-gradient(transparent, black 14%);
+  }
+  .cover-type { padding-block-start: 12px; }
+  .cover .cover-type nav { margin-block-start: 8px; }
+}
+.cover nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: min(5cqi, 48px);
+  margin-block-start: clamp(18px, 3.3cqb, 48px);
+  font: 500 calc(clamp(15px, 1.3cqi, 20px) * var(--k-body))/1.3 var(--mb-sans);
+}
+.cover nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  justify-content: center;
+  text-decoration: none;
+}
+.cover nav a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .32em; }
+
+/* On a wide, shallow stage the title fits between the mark and controls.
+   Keep the sky above the sun and the ridge beneath the horse in the print. */
+@container stage (min-width: 720px) and (min-aspect-ratio: 19/10) {
+  .cover { grid-template-rows: auto 1fr; }
+  .cover-header, .cover-type { grid-area: 1 / 1; }
+  .cover-header { align-self: start; }
+  .cover-type { max-inline-size: calc(92cqi - 292px); padding-block-end: 2cqb; }
+  .cover::after { block-size: auto; min-block-size: 26.5cqi; }
+}

@@ -1,5 +1,7 @@
 # Tune Manaburn across real pages and components
 
+Open `/` on Manaburn’s own illustrated, playable cover. I can change its field, typography and theme in place, jump straight to components or explore a real product with my edits intact. The cover is a shareable view in the same playground. Its landscape belongs to the kit alone.
+
 Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit before deciding what to keep.
 
 ## What I can try

@@ -23,6 +23,7 @@ export const VIEWS = Object.freeze({
   run: { label: 'Run detail', product: 'Overmind', form: 'currents' },
   ledger: { label: 'Ledger', product: 'Overmind', form: 'currents' },
   settings: { label: 'Settings', product: 'Overmind', form: 'currents' },
+  cover: { label: 'Cover', product: 'Kit', form: 'organic' },
   components: { label: 'Components', product: 'Kit', form: 'organic' },
   brand: { label: 'Brand kit', product: 'Kit', form: 'organic' },
 })
@@ -92,8 +93,9 @@ export const isKitHash = (hash) => hash === '' || hash === '#' || /^#kit(?:[/?]|
 /** Canonical fragment route for a view in a personal session (`#kit` on Studio, `#kit/<view>` elsewhere). */
 export const viewHash = (view) => (Object.hasOwn(VIEWS, view) && view !== DEFAULT_VIEW ? `#kit/${view}` : '#kit')
 
-/** View name when `hash` is a pure native view route (`#kit/<view>` with no query payload). */
+/** View name when `hash` is the root or a native view route (`#kit/<view>` with no query payload). */
 export function routeView(hash) {
+  if (hash === '' || hash === '#') return 'cover'
   const match = /^#kit\/([a-z]+)$/.exec(hash ?? '')
   return match && Object.hasOwn(VIEWS, match[1]) ? match[1] : null
 }
@@ -211,6 +213,7 @@ export function open(hash, storage) {
   if (theme) return session(DEFAULTS, DEFAULTS, view ?? DEFAULT_VIEW, theme)
   const resumed = load(storage)
   if (view) return { ...resumed, view, theme: 'system' }
+  if (hash === '#kit' && resumed.view === 'cover') return { ...resumed, view: DEFAULT_VIEW }
   return resumed
 }
 
@@ -228,7 +231,7 @@ export function navigateHash(state, hash, storage) {
     const next = reduce(state, { type: 'view', view: pathView })
     return { state: next, swapTheme: false, changed: next !== state }
   }
-  if ((hash === '' || hash === '#' || hash === '#kit') && state.theme === null) {
+  if (hash === '#kit' && state.theme === null) {
     const next = reduce(state, { type: 'view', view: DEFAULT_VIEW })
     return { state: next, swapTheme: false, changed: next !== state }
   }

@@ -23,7 +23,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   const dist = join(root, 'dist')
   const files = list(dist)
   assert.ok(files.includes('index.html') && files.includes('404.html'))
-  for (const file of files) assert.match(file, /^(?:_headers|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
+  for (const file of files) assert.match(file, /^(?:_headers|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
   assert.ok(files.includes('examples/folio.html') && files.includes('examples/instrument.html'))
   for (const file of files.filter((f) => f.startsWith('examples/') && f.endsWith('.mjs'))) {
     const code = readFileSync(join(dist, file), 'utf8')

@@ -480,13 +480,15 @@ let panelOpen = true
 function setPanel(openIt, focus = false) {
   panelOpen = openIt
   kit.dataset.panel = openIt ? 'open' : 'hidden'
-  float.hidden = openIt
+  const onCover = state.view === 'cover'
+  float.hidden = openIt || onCover
   const toggle = $('#toggle')
   toggle.setAttribute('aria-expanded', String(openIt))
   toggle.setAttribute('aria-label', openIt ? 'Hide controls' : 'Show controls to tune this page')
   toggle.title = openIt ? 'Hide controls (focus on the page)' : 'Show controls'
   $('use', toggle).setAttribute('href', openIt ? '#i-hide' : '#i-sliders')
   if (openIt) $('.kp-head').append(dock)
+  else if (onCover) $('.cover-header').append(dock)
   else float.append(dock)
   panel.inert = !openIt
   if (focus) toggle.focus()
@@ -766,6 +768,7 @@ function renderView(before) {
   const leavingPage = stage.contains(document.activeElement)
   lastView = view
   stage.dataset.view = view
+  if (!panelOpen || (!before && view === 'cover')) setPanel(false)
   for (const app of apps) app.hidden = !app.dataset.app.split(' ').includes(view)
   for (const p of viewPanels) p.hidden = p.dataset.viewPanel !== view
   for (const nav of $$('.app-nav a[href], .ms-seg button[data-go]', stage)) {
@@ -1493,6 +1496,7 @@ motion.addEventListener('change', () => { render(state) })
 reflectTheme(theme)
 showTab('page')
 render(null)
+delete document.documentElement.dataset.coverBoot
 
 const faces = [
   '400 16px "IBM Plex Sans"', '500 16px "IBM Plex Sans"', '600 16px "IBM Plex Sans"',

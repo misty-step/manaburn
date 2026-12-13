@@ -50,7 +50,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 
 ## See and verify
 
-- `npm run preview` builds `dist/` and serves it on port 4173 with the strict CSP from `dist/_headers`. The site root is the playground at `/#kit`. It opens on Misty Step Studio at the live proportions. Tune one design and carry it through Advisory, Spellbook search and its field guide, the Overmind inbox, a run with evidence, the ledger, settings and every component. Compare with the starting point, reset a setting, a group or everything, copy a link that reopens the view and design (first-preview links still open), and export CSS or JSON.
+- `npm run preview` builds `dist/` and serves it on port 4173 with the strict CSP from `dist/_headers`. Open `/` for the illustrated Manaburn cover. Select **Tune** to change the live field, type and palette in place. **Page → Cover** returns to the print. Use `/#kit` for the original playground or `/#kit/studio` to go straight to Misty Step Studio. Tune one design and carry it through Advisory, Spellbook search and its field guide, the Overmind inbox, a run with evidence, the ledger, settings and every component. Compare with the starting point, reset a setting, a group or everything, copy a link that reopens the view and design (first-preview links still open), and export CSS or JSON.
 - `npm run build` regenerates `dist/`, the deployable static site (kit at the root, the package under `/src/`, `_headers` with the CSP and JavaScript type for `.mjs`). `npx wrangler deploy` from the repository root serves it through Workers static assets with the bespoke 404 (`wrangler.jsonc`). A test fails if `dist/` is stale.
 - `npm test` runs the dependency-free Node test suite.
 - `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
@@ -73,6 +73,8 @@ Replace the example route with your product’s destination. Metadata and credit
 #### Illustrated public pages
 
 Consider what a visitor should remember after the last scroll. The [Folio](examples/folio.html#footer) example turns pages into river cliffs. [Instrument](examples/instrument.html#footer) takes the visitor out to a remote observatory. See both in the playground under Footers in the Brand kit. For a working tool, use just the compact row above when that serves the task.
+
+On the [Manaburn cover](kit/index.html), the live halftone meets the grain of a woodblock landscape. We made the night scene by relighting the day print with Nano Banana 3 so the same rider, river and mountains stay in place. Only the active theme’s WebP loads. Keep the art local to its page and give each product its own subject.
 
 Original art can carry the idea elsewhere on the page, too. Try a paper texture under a reading sample, a landscape that establishes scale, or an atmospheric background that opens into the final scene. Keep the quiet regions aligned with text and controls. Compare a phone crop with the full composition before committing to an image.
 

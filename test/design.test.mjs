@@ -416,3 +416,21 @@ test('native #kit/<view> routes preserve design, theme scope and return cleanly 
   assert.equal(backPersonal.state.edits.accentL, '#167048')
   assert.equal(store.getItem(THEME_KEY), 'dark')
 })
+
+test('the illustrated root carries edits through the kit and preserves legacy Studio links', () => {
+  const storage = memory({})
+  const cover = open('', storage)
+  assert.equal(cover.view, 'cover')
+  assert.equal(hashFor(cover, 'system'), '#kit/cover')
+  const tuned = reduce(cover, { type: 'set', values: { form: 'currents' } })
+  save(storage, tuned)
+  assert.equal(open('#kit', storage).view, 'studio')
+  assert.equal(open('#kit', storage).edits.form, 'currents')
+  const link = encode(tuned.edits, tuned.view, 'dark')
+  const shared = open(link)
+  assert.equal(shared.theme, 'dark')
+  assert.equal(shared.view, 'cover')
+  const studio = navigateHash(shared, '#kit/studio', storage).state
+  assert.equal(studio.view, 'studio')
+  assert.deepEqual(navigateHash(studio, '', storage).state.edits, tuned.edits)
+})
