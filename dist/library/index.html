@@ -7,40 +7,43 @@
   <script src="../src/theme-init.js"></script>
   <title>Component and motion library · Manaburn</title>
   <meta name="description" content="Try Manaburn components, adjust how they behave, and compare transitions, springs and living halftones.">
-  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/feedback.css">
   <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="actions.css">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="motion.css">
   <script type="module" src="library.mjs"></script>
+  <link rel="stylesheet" href="../interaction.css">
 </head>
 <body class="mb-feedback">
   <a class="skip" href="#workspace">Skip to example</a>
   <header class="mast">
     <div class="page">
-      <a class="home" href="../"><img class="day" src="../src/mark.svg" width="25" height="25" alt=""><img class="night" src="../src/mark-dark.svg" width="25" height="25" alt="">Manaburn</a>
-      <span class="edition">Library</span>
-      <nav aria-label="Manaburn">
-        <a href="../#kit/components">Sandbox</a>
-        <a href="../atlas/">Visual atlas</a>
-        <a href="../press/">Print studies</a>
+      <a class="home" href="../"><img src="../src/manaburn.svg" width="31" height="31" alt="">Manaburn</a>
+      <div class="filter mb-segment" role="tablist" aria-label="Library">
+        <button id="all" role="tab" aria-selected="true" aria-controls="library-panel">Components</button>
+        <button id="motion" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">Motion</button>
+      </div>
+      <nav aria-label="Library tools">
+        <a id="mix" href="#mix">Mix <span id="total">0</span></a>
         <button id="notes">Notes <span id="count"></span></button>
         <button class="round" id="theme" aria-label="Theme"></button>
       </nav>
     </div>
   </header>
-  <div class="page layout">
+  <div class="page layout" id="library-panel" role="tabpanel" aria-labelledby="all">
     <aside id="shelf">
       <nav id="catalog" aria-label="Component index">
-        <div class="filter" role="group" aria-label="Show examples">
-          <button id="all" aria-pressed="true">Components</button>
-          <button id="motion" aria-pressed="false">Motion</button>
-        </div>
-        <input id="find" class="mb-input" type="search" aria-label="Search all examples" placeholder="Find an example" autocomplete="off">
+        <label class="finder"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+          <input id="find" class="mb-input" type="search" aria-label="Search all examples" placeholder="Find an example" autocomplete="off">
+        </label>
         <div id="entries"></div>
         <p id="empty" hidden>No matches. Try a shorter search.</p>
+        <div class="resources"><a href="../atlas/">Artwork</a><a href="../#kit/inbox">Page examples</a></div>
       </nav>
     </aside>
     <main id="workspace" tabindex="-1">
@@ -55,12 +58,14 @@
       </div>
       <h1 id="title" tabindex="-1"></h1>
       <p id="lede"></p>
+      <div id="board" hidden></div>
       <div class="workbench">
         <div class="specimen">
           <div class="mount">
             <div id="stage" role="region" aria-labelledby="title"></div>
             <div class="foot">
               <code id="symbol"></code>
+              <button id="pin" class="plain" aria-pressed="false">Add to mix</button>
               <button id="replay" class="plain">Replay</button>
             </div>
           </div>

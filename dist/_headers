@@ -34,11 +34,15 @@
   Content-Type: text/javascript; charset=utf-8
 /inbox.mjs
   Content-Type: text/javascript; charset=utf-8
+/interaction.mjs
+  Content-Type: text/javascript; charset=utf-8
 /kit.mjs
   Content-Type: text/javascript; charset=utf-8
 /ledger.mjs
   Content-Type: text/javascript; charset=utf-8
 /library/actions.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/brand.mjs
   Content-Type: text/javascript; charset=utf-8
 /library/components.mjs
   Content-Type: text/javascript; charset=utf-8

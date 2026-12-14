@@ -21,6 +21,7 @@
     "./brand.mjs": "./src/brand.mjs",
     "./theme.mjs": "./src/theme.mjs",
     "./theme-init.js": "./src/theme-init.js",
+    "./manaburn.svg": "./src/manaburn.svg",
     "./mark.svg": "./src/mark.svg",
     "./mark-dark.svg": "./src/mark-dark.svg",
     "./fonts/*": "./src/fonts/*"

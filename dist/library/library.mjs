@@ -1,11 +1,13 @@
 import '../atlas/appearance.mjs'
 import { createIcon } from '../src/icons.mjs'
+import { mountSegment } from '../src/motion.mjs'
+import { brandExamples } from './brand.mjs'
 import { actions } from './actions.mjs'
 import { components } from './components.mjs'
 import { motions } from './motion.mjs'
 
 const $ = id => document.getElementById(id)
-const examples = [...actions, ...components, ...motions]
+const examples = [...actions, ...components, ...brandExamples, ...motions]
 const byId = new Map(examples.map(item => [item.id, item]))
 const catalog = $('catalog')
 const sheet = $('index-sheet')
@@ -106,12 +108,86 @@ function review() {
 }
 $('notes').onclick = $('review-all').onclick = review
 notebook.onclose = () => URL.revokeObjectURL(downloadURL)
-$('link').onclick = () => copy(link(current,values))
+// A mix is a list of addresses. Session storage and shared links both go
+// through the same allowlist as a single example. Neither can write notes.
+const chosen = new Map()
+const mix = new Map()
+const mixKey = 'manaburn.library.mix.1'
+const board = $('board')
 
-function renderIndex(motionOnly = current.group === 'Motion') {
+function optionsFor(item, query) {
+  const params = new URLSearchParams(query)
+  return Object.fromEntries(item.controls.map(({key,options}) =>
+    [key,options.includes(params.get(key)) ? params.get(key) : options[0]]))
+}
+function readMix(query) {
+  mix.clear()
+  for (const [id,settings] of new URLSearchParams(query)) {
+    const item = byId.get(id)
+    if (!item) continue
+    const options = optionsFor(item,settings)
+    mix.set(id,options)
+    chosen.set(id,options)
+  }
+}
+try { readMix(sessionStorage.getItem(mixKey) || '') } catch {}
+
+function syncMix() {
+  const params = new URLSearchParams()
+  for (const [id,settings] of mix) params.set(id,address(byId.get(id),settings).split('?')[1] || '')
+  $('mix').href = '#mix' + (params.size ? '?' + params : '')
+  $('total').textContent = mix.size
+  $('pin').setAttribute('aria-pressed',String(mix.has(current.id)))
+  $('pin').textContent = mix.has(current.id) ? 'Remove from mix' : 'Add to mix'
+  try { sessionStorage.setItem(mixKey,params.toString()) } catch {}
+}
+$('pin').onclick = () => {
+  if (!mix.delete(current.id)) mix.set(current.id,values)
+  syncMix()
+  notice(mix.has(current.id) ? 'Added to mix' : 'Removed from mix')
+}
+$('link').onclick = () => copy(board.hidden ? link(current,values) : $('mix').href)
+
+function showMix() {
+  life?.abort()
+  life = new AbortController()
+  $('stage').replaceChildren()
+  $('title').textContent = 'Your mix'
+  document.title = 'Your mix · Manaburn library'
+  $('folio').textContent = mix.size + (mix.size === 1 ? ' example' : ' examples')
+  $('lede').textContent = mix.size
+    ? 'Select a name to edit its variations. Copy the link to share this mix without your notes.'
+    : 'Choose an example and select “Add to mix” to try it alongside others.'
+  for (const [id,settings] of mix) {
+    const item = byId.get(id)
+    const article = make('article','')
+    article.className = 'mount'
+    const row = make('div','')
+    row.className = 'foot'
+    const open = make('a',item.name)
+    open.href = address(item,settings)
+    const remove = make('button','Remove')
+    remove.className = 'plain'
+    remove.setAttribute('aria-label','Remove ' + item.name + ' from mix')
+    remove.onclick = () => {
+      mix.delete(id)
+      syncMix()
+      history.replaceState(null,'',$('mix').href)
+      route()
+      $('title').focus({preventScroll:true})
+    }
+    row.append(open,remove)
+    const stage = make('div','')
+    stage.className = 'mix-stage'
+    article.append(stage,row)
+    board.append(article)
+    item.mount(stage,settings,life.signal)
+  }
+}
+
+function renderIndex() {
   const term = $('find').value.trim().toLowerCase()
-  const isMotion = motionOnly
-  for (const b of [$('all'),$('motion')]) b.setAttribute('aria-pressed', String(!term && (b === $('motion')) === isMotion))
+  const isMotion = current.group === 'Motion'
   const entries = $('entries')
   entries.replaceChildren()
   labels.clear()
@@ -124,8 +200,8 @@ function renderIndex(motionOnly = current.group === 'Motion') {
       entries.append(make('h2',group))
     }
     const a = make('a',item.name)
-    a.href = '#' + item.id
-    if (current === item) a.setAttribute('aria-current','page')
+    a.href = address(item,chosen.get(item.id))
+    if (board.hidden && current === item) a.setAttribute('aria-current','page')
     a.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       sheet.close()
@@ -141,17 +217,15 @@ function renderIndex(motionOnly = current.group === 'Motion') {
 function select(item) {
   $('find').value = ''
   sheet.close()
-  if (current === item) renderIndex()
-  else location.hash = item.id
+  const hash = address(item,chosen.get(item.id))
+  if (location.hash === hash) renderIndex()
+  else location.hash = hash
 }
-function category(item) {
-  if (!sheet.open) return select(item)
-  $('find').value = ''
-  renderIndex(item.group === 'Motion')
-  $('entries').scrollTop = 0
-}
-$('all').onclick = () => category(actions[0])
-$('motion').onclick = () => category(motions[0])
+const sections = [actions[0],motions[0]]
+const switcher = mountSegment(document.querySelector('.filter'), {
+  manageSelection: true,
+  onSelect: index => select(sections[index]),
+})
 $('find').oninput = () => renderIndex()
 $('find').onkeydown = e => {
   if (e.key === 'Enter' && labels.size && !e.isComposing) {
@@ -190,7 +264,14 @@ function controls() {
     select.value = values[key]
     select.onchange = () => {
       values = {...values,[key]:select.value}
-      history.replaceState(null,'',address(current,values))
+      chosen.set(current.id,values)
+      if (mix.has(current.id)) {
+        mix.set(current.id,values)
+        syncMix()
+      }
+      const url = address(current,values)
+      history.replaceState(null,'',url)
+      if (labels.has(current.id)) labels.get(current.id).href = url
       mount()
     }
     row.append(select)
@@ -200,23 +281,58 @@ function controls() {
 function route() {
   const entering = !!current && (catalog.contains(document.activeElement) || document.activeElement === $('browse') || notebook.open)
   const [id,query] = location.hash.slice(1).split('?')
-  current = byId.get(id) ?? actions[0]
-  const params = new URLSearchParams(query)
-  values = Object.fromEntries(current.controls.map(({key,options}) =>
-    [key,options.includes(params.get(key)) ? params.get(key) : options[0]]))
+  clearTimeout(timer)
+  $('notice').textContent = ''
+  const previous = current
+  const mixing = id === 'mix'
+  if (mixing) readMix(query)
+  current = mixing ? (previous || actions[0]) : (byId.get(id) ?? actions[0])
+  const index = Number(current.group === 'Motion')
+  sections[index] = current
+  $('library-panel').setAttribute('aria-labelledby',index ? 'motion' : 'all')
+  if (!previous || index !== switcher.getIndex()) switcher.select(index,{silent:true,snap:!previous})
+  board.replaceChildren()
+  board.hidden = !mixing
+  document.querySelector('.workbench').hidden = mixing
+  $('prev').hidden = $('next').hidden = mixing
+  if (mixing) $('mix').setAttribute('aria-current','page')
+  else $('mix').removeAttribute('aria-current')
+  if (!mixing) {
+    values = optionsFor(current,query)
+    chosen.set(current.id,values)
+    if (mix.has(current.id)) mix.set(current.id,values)
+  }
+  syncMix()
+  renderIndex()
+  if (previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const direction = index ? 1 : -1
+    const targets = [$('title'),$('lede'),mixing ? board : document.querySelector('.workbench')]
+    if (previous.group !== current.group) targets.push($('entries'))
+    for (const el of targets) {
+      el.getAnimations().forEach(a => a.cancel())
+      el.animate([{opacity:.35,transform:'translateX(' + direction * 12 + 'px)'},{opacity:1,transform:'none'}],
+        {duration:230,easing:'cubic-bezier(.2,.7,.2,1)'})
+    }
+  }
+  if (mixing) {
+    showMix()
+    window.scrollTo(0,0)
+    $('title').focus({preventScroll:true})
+    return
+  }
   document.title = current.name + ' · Manaburn library'
   $('title').textContent = current.name
   $('lede').textContent = current.description
   $('symbol').textContent = current.source
   $('folio').textContent = current.group + '  /  ' + two(examples.indexOf(current)+1) + ' of ' + two(examples.length)
   $('thoughts').value = notes.get(current.id)?.body || ''
-  renderIndex()
   controls()
   mount()
   const a = labels.get(current.id)
   if (a && !narrow.matches) {
     const y = a.getBoundingClientRect()
-    if (y.bottom > innerHeight || y.top < 180) a.scrollIntoView({block:'center'})
+    const bounds = $('entries').getBoundingClientRect()
+    if (y.bottom > bounds.bottom || y.top < bounds.top) a.scrollIntoView({block:'center'})
   }
   window.scrollTo(0,0)
   if (entering) $('title').focus({preventScroll:true})

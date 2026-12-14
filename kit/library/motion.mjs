@@ -45,14 +45,15 @@ function selection(segment) {
   return (stage, { feel }, signal) => {
     const bar = node('div', segment ? 'mb-segment' : 'mb-tabs')
     bar.setAttribute('role', 'tablist')
-    bar.setAttribute('aria-label', 'Print sales')
+    bar.setAttribute('aria-label', segment ? 'Print sales by period' : 'Sales timeline')
+    const prefix = segment ? 'mo-' : 'mo-line-'
     const panel = node('div', 'mo-total')
-    panel.id = 'mo-report'
+    panel.id = prefix + 'report'
     panel.setAttribute('role', 'tabpanel')
     const choices = ['Day', 'Week', 'Month']
     const buttons = choices.map((label, i) => {
       const item = button(label, null, '')
-      item.id = 'mo-' + i
+      item.id = prefix + i
       item.setAttribute('role', 'tab')
       item.setAttribute('aria-controls', panel.id)
       return item

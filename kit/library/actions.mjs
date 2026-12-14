@@ -17,6 +17,7 @@ function pressDemo(stage, v) {
   group.dataset.shape = v.shape
   group.dataset.press = v.press
   const button = node('button', '', 'mb-pill' + (v.surface === 'Primary' ? '' : ' mb-pill-' + v.surface.toLowerCase()))
+  button.type = 'button'
   button.disabled = v.state === 'Disabled'
   const message = node('span', '', 'mb-meta')
   message.setAttribute('role', 'status')
@@ -25,54 +26,62 @@ function pressDemo(stage, v) {
   return { button, message }
 }
 
+// All four labels contribute to the same grid cell, even after the longest
+// label wraps. Only the active one participates in the accessible name.
 function button(stage, v, signal) {
   const { button, message } = pressDemo(stage, v)
-  const name = v.label === 'Long' ? 'Save every print in this collection' : 'Save print'
+  const labels = node('span', '', 'mb-action-labels')
+  const ready = node('span', v.label === 'Long' ? 'Save every print in this collection' : 'Save print')
+  if (v.label === 'With icon') ready.prepend(createIcon('plus'))
+  const saving = node('span', 'Saving')
+  const pulse = node('span', '', 'mb-pulse')
+  pulse.setAttribute('aria-hidden', 'true')
+  pulse.append(node('i'), node('i'), node('i'))
+  saving.prepend(pulse)
+  const retry = node('span', 'Try again')
+  const undo = node('span', 'Undo')
+  labels.append(ready, saving, retry, undo)
+  button.append(labels)
+  let active, timer
   let fails = v.result === 'Error'
-  function ready() {
-    button.replaceChildren(name)
-    if (v.label === 'With icon') button.prepend(createIcon('plus'))
-  }
-  ready()
-  button.onclick = () => {
-    if (button.getAttribute('aria-busy') === 'true') return
-    if (button.dataset.saved) {
-      delete button.dataset.saved
-      message.textContent = 'Removed from the collection'
-      ready()
-      return
-    }
-    const pulse = node('span', '', 'mb-pulse')
-    pulse.append(node('i'), node('i'), node('i'))
-    button.setAttribute('aria-busy','true')
-    button.setAttribute('aria-disabled','true')
-    button.replaceChildren(pulse, 'Saving')
-    message.textContent = ''
-    const timer = setTimeout(() => {
+  function show(next, text = '') {
+    active = next
+    for (const label of labels.children) label.setAttribute('aria-hidden', String(label !== next))
+    if (next === saving) {
+      button.setAttribute('aria-busy', 'true')
+      button.setAttribute('aria-disabled', 'true')
+    } else {
       button.removeAttribute('aria-busy')
       button.removeAttribute('aria-disabled')
+    }
+    message.textContent = text
+  }
+  show(ready)
+  button.onclick = () => {
+    if (active === saving) return
+    if (active === undo) return show(ready, 'Removed from the collection')
+    show(saving)
+    timer = setTimeout(() => {
       if (fails) {
         fails = false
-        button.textContent = 'Try again'
-        message.textContent = 'Couldn’t save. Try once more.'
+        show(retry, 'Couldn’t save. Try once more.')
       } else {
-        button.dataset.saved = 'yes'
-        button.textContent = 'Undo'
-        message.textContent = 'Saved to the collection'
+        show(undo, 'Saved to the collection')
       }
     }, 900)
-    signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
   }
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
 }
 
 function accordion(stage, v) {
   const group = node('div', '', 'mb-accordion')
+  if (v.reveal === 'Dither') group.dataset.reveal = 'dither'
   const sections = [
     ['Which paper do you use?', 'We print on uncoated mulberry paper. The fibres catch the ink unevenly, so each impression has a slightly different edge.'],
     ['How many prints are in the edition?', 'We pull thirty impressions by hand. Each carries a number in pencil beneath the image.'],
     [v.copy === 'Long' ? 'How can I keep the colours of my print from fading when I hang it at home?' : 'How do I hang the print?', 'Use a cotton mount. Give the print a little air behind the glass and a wall away from direct sun.'],
   ]
-  for (const [i,[title,copy]] of sections.entries()) {
+  for (const [i, [title, copy]] of sections.entries()) {
     const item = node('details')
     if (v.open === 'One at a time') item.name = 'library-print'
     item.open = !i && v.start === 'First open'
@@ -82,43 +91,48 @@ function accordion(stage, v) {
   stage.append(group)
 }
 
+function playback(stage, v) {
+  const { button, message } = pressDemo(stage, v)
+  button.classList.add('mb-icon')
+  const glyph = node('span', '', 'action-playback')
+  glyph.setAttribute('aria-hidden', 'true')
+  button.append(glyph)
+  function show(playing) {
+    const label = playing ? 'Pause' : 'Play'
+    button.toggleAttribute('data-playing', playing)
+    button.setAttribute('aria-label', label)
+    button.title = label
+    message.textContent = playing ? 'Playing' : 'Paused'
+  }
+  show(false)
+  button.onclick = () => show(!button.hasAttribute('data-playing'))
+}
+
+function toggle(stage, v) {
+  const { button, message } = pressDemo(stage, { ...v, surface: 'Secondary' })
+  const icon = node('span', '', 'action-pin')
+  icon.append(createIcon('plus'), createIcon('check'))
+  button.append(icon, 'Pin print')
+  button.setAttribute('aria-pressed', 'false')
+  button.onclick = () => {
+    const pinned = button.getAttribute('aria-pressed') !== 'true'
+    button.setAttribute('aria-pressed', String(pinned))
+    button.classList.toggle('mb-pill-secondary', !pinned)
+    message.textContent = pinned ? 'Pinned' : 'Unpinned'
+  }
+}
+
 export const actions = [
   { id: 'buttons', group: 'Actions', name: 'Buttons', source: '.mb-pill',
-    description: 'Press and hold to feel the depth. Save a print, watch the waiting state and undo the action.',
-    controls: [surface, shape, press, option('label','Label','With icon','Short','Long'),state,option('result','Result','Success','Error')], mount: button },
+    description: 'Hold to feel the press, then release to save a print. Try undoing the save or recovering from an error.',
+    controls: [surface, shape, press, option('label', 'Label', 'With icon', 'Short', 'Long'), state, option('result', 'Result', 'Success', 'Error')], mount: button },
   { id: 'accordions', group: 'Actions', name: 'Accordions', source: '.mb-accordion · details',
-    description: 'Open a second answer while the first is moving. Compare a single open panel with independent disclosures.',
-    controls: [option('open','Expansion','One at a time','Multiple'), option('start','Initial state','First open','Closed'),option('copy','Question','Short','Long')], mount: accordion },
+    description: 'Open an answer to see the ink resolve into type. Try reversing it mid‑reveal or opening several at once.',
+    controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Dither', 'Plain')], mount: accordion },
   { id: 'icon-buttons', group: 'Actions', name: 'Icon buttons', source: '.mb-icon',
-    description: 'Toggle playback with a single icon. The accessible name follows the next action.',
-    controls: [surface, shape, press, state],
-    mount(stage,v) {
-      const {button,message} = pressDemo(stage,v)
-      button.classList.add('mb-icon')
-      let playing = false
-      function update() {
-        const label = playing ? 'Pause' : 'Play'
-        button.replaceChildren(createIcon(label.toLowerCase()))
-        button.setAttribute('aria-label',label)
-        button.title = label
-        message.textContent = playing ? 'Playing' : 'Paused'
-      }
-      button.onclick = () => { playing = !playing; update() }
-      update()
-    } },
+    description: 'Watch the play symbol split into two pause bars. The button announces the next action.',
+    controls: [surface, shape, press, state], mount: playback },
   { id: 'toggle-buttons', group: 'Actions', name: 'Toggle buttons', source: 'button[aria-pressed]',
-    description: 'Pin a print to the top of a collection. The label stays constant as its selection changes.',
-    controls: [shape,press,state],
-    mount(stage,v) {
-      const {button,message} = pressDemo(stage,{...v,surface:'Secondary'})
-      button.textContent = 'Pin print'
-      button.setAttribute('aria-pressed','false')
-      button.onclick = () => {
-        const pinned = button.getAttribute('aria-pressed') !== 'true'
-        button.setAttribute('aria-pressed',String(pinned))
-        button.classList.toggle('mb-pill-secondary',!pinned)
-        button.replaceChildren(...(pinned ? [createIcon('check')] : []), 'Pin print')
-        message.textContent = pinned ? 'Pinned' : 'Unpinned'
-      }
-    } },
+    description: 'Pin a print to the top of a collection. The label stays in place as the selection changes.',
+    controls: [shape, press, state], mount: toggle },
 ]

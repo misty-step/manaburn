@@ -1,3 +1,4 @@
+import '../interaction.mjs'
 import { createTheme } from '../src/theme.mjs'
 import { createIcon } from '../src/icons.mjs'
 

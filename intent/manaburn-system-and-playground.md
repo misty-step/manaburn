@@ -1,16 +1,20 @@
 # Tune Manaburn across real pages and components
 
-Open `/` on Manaburn’s own illustrated, playable cover. I can change its field, typography and theme in place, jump straight to components or explore a real product with my edits intact. The cover is a shareable view in the same playground. Its landscape belongs to the kit alone.
+Open on Manaburn’s own mark, a single wordmark, and a short description of Misty Step’s design system. Lead with Components and Motion. Keep the rider and living field, and let the valley end the page with a quiet link to Misty Step. Light and dark should move through the entire print together. Keep detailed design controls in the full-page examples and preserve shared designs and the old kit routes.
 
 Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit before deciding what to keep.
 
 ## A visual reference library
 
-I want to choose a visual language for Manaburn across projects. Give me a gallery I can explore from the cover, with different ways of interpreting the same subject, product illustrations, details, textures and loops. Let me see the work large, compare directions, keep a shortlist, take assets or prompts with me, and try my own local references beside the studies. Explain how to make the next piece in the same family. Preserve the existing cover until I choose.
+I want to choose a visual language for Manaburn across projects. Give me a gallery I can explore from the cover, with different ways of interpreting the same subject, product illustrations, details, textures and loops. Let me see the work large, compare directions, keep a shortlist, take assets or prompts with me, and try my own local references beside the studies. Explain how to make the next piece in the same family.
 
 ## The public library
 
-At manaburn.mistystep.io I want a direct route from the cover into a detailed catalogue of the components and motion in Manaburn. Let me try each interaction, change it, replay it, send a link to an individual study and record what I would keep or change. Give buttons and accordions particular attention. Preserve the original integrated tuning playground and its links. Let the visual atlas and print studies sit alongside the working library.
+At manaburn.mistystep.io I want a direct route from the cover into a detailed catalogue of the components and motion in Manaburn. Let me try each interaction, change it, replay it, send a link to an individual study and record what I would keep or change. Give buttons and accordions particular attention. Preserve the original integrated tuning playground and its links. Group the atlas and print studies under artwork. Fold brand into the library, show the purpose of each glyph and let me search and take icons away. Keep speculative work separate from official studio marks and from demonstration products.
+
+The library should use the very controls it demonstrates. Let me remix several examples, switch between them without losing the settings, and use the result in my own product. Make the header, index, workspace and controls easy to tell apart. Give the index a scroll edge at the divider. Let the spring travel between Components and Motion.
+
+Keep the three-bar loading pulse, reserve space as labels change, and let icons transform between actions. Give links a response under the pointer and acknowledge activation immediately. The accordion should reverse smoothly and reveal its contents through fine, organic dots. Offer a plain version as well. Show a real scrolling header, a useful search, a clear select and a slider with a printed scale. Make an illustrated ending the starting point for public pages.
 
 The print studies need a middle ground. Keep a fine screen on the focal subject, around four pixels apart. Increase spacing and strength continuously out into open areas, with a bolder dither. Keep the train moving through Switchyard and remove its trailing plume.
 

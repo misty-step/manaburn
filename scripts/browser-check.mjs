@@ -252,9 +252,38 @@ if (want('library')) {
     await waitFor(() => t.ev("document.querySelector('#controls select')?.value === 'Multiple'"), 'shared settings')
     const restored = await t.ev("location.hash === '#accordions?open=Multiple' && document.querySelector('#thoughts').value === 'my private note'")
     check('library ' + w + 'px: individual and multiple panels, local note, shareable settings', single && both && restored)
+    await t.ev("document.querySelector('#pin').click()")
+    await t.click('#motion')
+    await waitFor(() => t.ev("location.hash === '#motion-press'"), 'motion switch')
+    await t.ev("document.querySelector('#pin').click()")
+    await t.click('#mix')
+    await waitFor(() => t.ev("document.querySelectorAll('#board article').length === 2"), 'live mix')
+    const mix = await t.ev(`location.hash === '#mix?accordions=open%3DMultiple&motion-press=' &&
+      !!document.querySelector('#board .mb-accordion') && !document.querySelector('#thoughts').getClientRects().length`)
+    await t.send('Page.reload')
+    await waitFor(() => t.ev("document.querySelectorAll('#board article').length === 2"), 'shared mix')
+    await t.click('#all')
+    await waitFor(() => t.ev("!!document.querySelector('#stage .mb-action-labels')"), 'back to buttons')
+    const stable = await t.ev(`(async () => {
+      const button = document.querySelector('#stage button')
+      const size = () => [button.offsetWidth,button.offsetHeight].join('x')
+      const ready = size()
+      button.click()
+      const saving = size()
+      await new Promise(resolve => setTimeout(resolve,1050))
+      return ready === saving && size() === ready &&
+        button.querySelector('[aria-hidden=false]').textContent === 'Undo'
+    })()`)
+    check('library ' + w + 'px: reload a mix without notes, switch libraries and keep button size', mix && stable)
+    await t.ev("location.hash = 'mix?tabs=&segment=&motion-underline=&motion-capsule='")
+    await waitFor(() => t.ev("document.querySelectorAll('#board article').length === 4"), 'tab mix')
+    check('library ' + w + 'px: each mixed tab addresses its own panel', await t.ev(`[...document.querySelectorAll('#board [role=tab]')].every(tab => {
+      const panel = document.getElementById(tab.getAttribute('aria-controls'))
+      return tab.closest('article').contains(panel) && document.getElementById(tab.id) === tab
+    })`))
     await t.ev("location.hash = 'motion-capsule?feel=Loose'")
     await waitFor(() => t.ev("!!document.querySelector('#stage .mb-segment')"), 'selection spring')
-    check('library ' + w + 'px: direct motion example fits', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#motion').getAttribute('aria-pressed') === 'true'"))
+    check('library ' + w + 'px: direct motion example fits', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#motion').getAttribute('aria-selected') === 'true'"))
     await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
     await waitFor(() => t.ev("document.querySelector('#save')?.disabled === false && !!document.querySelector('#modes button')"), 'cliff print')
     const sample = () => t.ev("document.querySelector('#print').toDataURL().slice(-2000)")
@@ -303,23 +332,24 @@ if (want('cover')) {
       await t.open('')
       const visible = await t.ev(`(() => {
         const cover = document.querySelector('.cover')
-        const image = getComputedStyle(cover, '::after').backgroundImage
+        const image = getComputedStyle(cover.querySelector('.valley'), '${dark ? '::after' : '::before'}').backgroundImage
         const stage = document.querySelector('#stage')
         const art = performance.getEntriesByType('resource').filter(r => r.name.includes('/rider-'))
         return stage.dataset.view === 'cover' && stage.scrollHeight === stage.clientHeight &&
           image.includes('rider-${dark ? 'night' : 'day'}.webp') && art.length === 1 &&
-          document.querySelector('.cover-header #toggle')?.getAttribute('aria-expanded') === 'false'
+          !document.querySelector('#toggle').getClientRects().length &&
+          cover.querySelectorAll('.entrance').length === 2
       })()`)
+      await t.click('.cover a[href="#kit/inbox"]')
+      const inbox = await t.ev(`document.querySelector('#stage').dataset.view === 'inbox'`)
       await t.click('#toggle')
       await t.set('radius', 6)
       await t.click('#toggle')
-      await t.click('.cover a[href="#kit/components"]')
-      const components = await t.ev(`document.querySelector('#stage').dataset.view === 'components'`)
       await t.ev('history.back()')
       await sleep(350)
       const returned = await t.ev(`document.querySelector('#stage').dataset.view === 'cover' &&
-        document.querySelector('#k-radius').value === '6' && !!document.querySelector('.cover-header #toggle')`)
-      check(`cover ${w}px ${dark ? 'Dark' : 'Light'}: one print, full fit, tune and return`, visible && components && returned, JSON.stringify({ visible, components, returned }))
+        document.querySelector('#k-radius').value === '6' && !document.querySelector('#toggle').getClientRects().length`)
+      check(`cover ${w}px ${dark ? 'Dark' : 'Light'}: one print, two entrances, example tools and return`, visible && inbox && returned, JSON.stringify({ visible, inbox, returned }))
       await t.close()
     }
   }

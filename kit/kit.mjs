@@ -1,3 +1,4 @@
+import './interaction.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
 import { createTheme } from '../src/theme.mjs'
 import { mountSurface } from '../src/design.mjs'
@@ -488,7 +489,6 @@ function setPanel(openIt, focus = false) {
   toggle.title = openIt ? 'Hide controls (focus on the page)' : 'Show controls'
   $('use', toggle).setAttribute('href', openIt ? '#i-hide' : '#i-sliders')
   if (openIt) $('.kp-head').append(dock)
-  else if (onCover) $('.cover-header').append(dock)
   else float.append(dock)
   panel.inert = !openIt
   if (focus) toggle.focus()
@@ -784,7 +784,7 @@ function renderView(before) {
   stage.scrollTop = scrolls[view] ?? 0
   if (leavingPage && !stage.contains(document.activeElement)) stage.focus({ preventScroll: true })
   if (before) panelSwappers.get(view)?.play({ direction: 0, duration: shown(state).timing })
-  document.title = `${VIEWS[view].label} · ${VIEWS[view].product} — Manaburn kit`
+  document.title = view === 'cover' ? 'Manaburn · Components and motion' : `${VIEWS[view].label} · ${VIEWS[view].product} — Manaburn kit`
 }
 for (const button of $$('.ms-seg button[data-go]', stage)) {
   button.addEventListener('click', () => { if (!picking) go(button.dataset.go, button) })
@@ -794,6 +794,33 @@ for (const button of $$('button[data-example]', stage)) {
 }
 
 // ---- Theme: one drawn icon cycles System, Light, Dark -----------------------------
+const valley = $('.valley')
+const modes = $$('.cover-light button')
+valley.dataset.sky = resolved
+function relight(next) {
+  if (state.view !== 'cover' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    valley.dataset.sky = next
+    return
+  }
+  if (valley.dataset.sky === next) return
+  // Keep the current print visible while the opposite exposure decodes.
+  const plate = new Image()
+  plate.src = next === 'dark' ? 'rider-night.webp' : 'rider-day.webp'
+  plate.decode().then(() => {
+    if (resolved !== next) return
+    valley.dataset.duplex = ''
+    valley.dataset.sky = next
+  }).catch(() => { if (resolved === next) valley.dataset.sky = next })
+}
+for (const button of modes) button.onclick = () => {
+  themeOrigin = center(button)
+  theme.set(button.dataset.mode)
+  themeOrigin = null
+}
+function showPreference() {
+  for (const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode === theme.preference))
+}
+showPreference()
 const themeButton = $('#theme')
 const NAMES = { system: 'System', light: 'Light', dark: 'Dark' }
 const NEXT = { system: 'light', light: 'dark', dark: 'system' }
@@ -803,6 +830,8 @@ function reflectTheme({ preference, resolved: next }, origin) {
   themeButton.setAttribute('aria-label', `Theme: ${NAMES[preference]}${preference === 'system' ? `, now ${NAMES[next]}` : ''}. Switch to ${NAMES[NEXT[preference]]}.`)
   themeButton.title = `Theme: ${NAMES[preference]}`
   $('use', themeButton).setAttribute('href', `#i-${preference}`)
+  showPreference()
+  relight(next)
   const changedTheme = next !== resolved
   resolved = next
   syncHash()

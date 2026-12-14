@@ -1,5 +1,5 @@
-import { createFieldGlyph, createProductMark, PRODUCT_MARKS } from '../src/brand.mjs'
-import { createIcon, ICON_NAMES } from '../src/icons.mjs'
+import { studies } from '../atlas/studies.mjs'
+import { createIcon } from '../src/icons.mjs'
 import { mountSegment, mountTabs } from '../src/motion.mjs'
 
 const make = (tag, attrs, ...children) => {
@@ -24,13 +24,16 @@ const form = specimen('Forms')
 const content = specimen('Content')
 const feedback = specimen('Feedback')
 const overlay = specimen('Overlays')
-const brand = specimen('Brand')
 const availability = choice('state', 'State', 'Enabled', 'Disabled')
 const length = choice('length', 'Label', 'Short', 'Long')
+const prints = studies.flatMap(medium => Object.entries(medium.plates)
+  .filter(([kind]) => kind !== 'motion')
+  .map(([kind, p]) => ({ slug: medium.id + '/' + kind, medium: medium.name, name: p.title, alt: p.alt })))
+const plate = slug => prints.find(p => p.slug === slug)
 const editions = [
-  { name: 'The crossing', medium: 'Woodblock', slug: 'woodblock/scene', alt: 'A red-cloaked walker crosses a bridge between pine-covered cliffs.', copies: 32 },
-  { name: 'Listening station', medium: 'Cyanotype', slug: 'cyanotype/product', alt: 'A wire dish points out over the ocean into the Milky Way.', copies: 18 },
-  { name: 'Switchyard', medium: 'Halftone', slug: 'halftone/product', alt: 'A vermilion train cuts across a mesh of black tracks.', copies: 24 },
+  { ...plate('woodblock/scene'), copies: 32 },
+  { ...plate('cyanotype/product'), copies: 18 },
+  { ...plate('halftone/product'), copies: 24 },
 ]
 const atlas = plate => '../atlas/#' + plate.slug
 const art = (slug, alt, cls = 'cp-art') =>
@@ -43,9 +46,10 @@ function selection(stage, signal, segmented, labels, values) {
     role: 'tablist', 'aria-label': segmented ? 'Print run' : 'Edition details',
     class: segmented ? 'mb-segment cp-segment' : 'mb-tabs cp-tabs',
   })
-  const panel = make('div', { id: 'cp-panel', role: 'tabpanel', class: 'cp-panel', tabindex: '0' })
+  const prefix = segmented ? 'cp-segment-' : 'cp-'
+  const panel = make('div', { id: prefix + 'panel', role: 'tabpanel', class: 'cp-panel', tabindex: '0' })
   const tabs = labels.map((label, i) => make('button', {
-    role: 'tab', type: 'button', id: 'cp-tab-' + i, 'aria-controls': panel.id,
+    role: 'tab', type: 'button', id: prefix + 'tab-' + i, 'aria-controls': panel.id,
   }, label))
   const show = index => {
     tabs.forEach((tab, i) => {
@@ -88,14 +92,108 @@ function options(type, labels, state) {
   return group
 }
 
-function footer(credit, tag = 'footer') {
-  const end = make(tag, { class: 'mb-footer cp-footer' },
-    make('nav', { 'aria-label': 'Print resources' },
-      link('Atlas', '../atlas/'), link('Field guide', '../atlas/guide.html')))
-  if (credit === 'Show') end.append(document.getElementById('credit').content.cloneNode(true))
-  return end
+const emblem = () => make('img', { width: 28, height: 28, alt: '', src: '../src/manaburn.svg' })
+
+function linkedPrints(stage, { length }) {
+  const views = [editions[0], plate('halftone/scene')]
+  const labels = length === 'Long' ? ['a woodblock print of the gorge', 'a two-ink halftone of the same crossing']
+    : ['woodblock', 'halftone']
+  const pictures = views.map(p => art(p.slug, p.alt))
+  const links = views.map((p, i) => {
+    const anchor = link(labels[i], atlas(p))
+    anchor.onfocus = anchor.onpointerenter = () => show(i)
+    return anchor
+  })
+  function show(i) {
+    pictures.forEach((image, n) => image.setAttribute('aria-hidden', String(n !== i)))
+  }
+  show(0)
+  stage.append(stack(box('cp-pair', ...pictures), make('p', { class: 'cp-prose' },
+    'Cross the bridge in ', links[0], ' or ', links[1], '.')))
 }
+
+function stickyHeader(stage, { position }) {
+  const header = make('header', { class: 'mb-chrome cp-chrome' },
+    link('Atlas', '../atlas/'), emblem(), link('Guide', '../atlas/guide.html'))
+  const preview = make('div', { class: 'cp-scroll', role: 'region', 'aria-label': 'Scrollable print journal', tabindex: 0 },
+    header, ...editions.map(p => make('article', {}, meta(p.medium), title(p.name), art(p.slug, p.alt))))
+  const sync = () => header.toggleAttribute('data-scrolled', preview.scrollTop > 1)
+  stage.append(preview)
+  if (position === 'Scrolled') preview.scrollTop = 36
+  preview.onscroll = sync
+  sync()
+}
+
 const credit = choice('credit', 'Studio credit', 'Show', 'Hide')
+const scenes = ['woodblock', 'gouache', 'cyanotype', 'halftone', 'silver', 'tapestry'].map(id => plate(id + '/ending'))
+function footer(stage, { credit, scene, layout }) {
+  const compact = layout === 'Compact'
+  const rail = make(compact ? 'footer' : 'div', { class: 'mb-footer cp-footer' })
+  if (credit === 'Show') rail.append(document.getElementById('credit').content.cloneNode(true))
+  if (compact) {
+    rail.prepend(make('nav', { 'aria-label': 'Print resources' },
+      link('Atlas', '../atlas/'), link('Field guide', '../atlas/guide.html')))
+    stage.append(rail)
+    return
+  }
+  const picture = scene ? scenes.find(p => p.name === scene) : plate('cyanotype/ending')
+  const identity = link(scene ? 'Visual atlas' : 'Manaburn', scene ? '../atlas/' : '../', 'cp-signature')
+  identity.prepend(emblem())
+  const paths = scene
+    ? [link('Field guide', '../atlas/guide.html'), link('Print studies', '../press/')]
+    : [link('Components', '#buttons'), link('Motion', '#motion-press')]
+  rail.prepend(link(picture.name, atlas(picture)))
+  stage.append(make('footer', { class: 'mb-footer-illustrated cp-ending', 'data-medium': picture.slug.split('/')[0] },
+    make('header', {}, identity, make('nav', { 'aria-label': 'Explore ' + identity.textContent }, ...paths)),
+    rail, art(picture.slug, picture.alt, 'mb-footer-art')))
+}
+
+function search(stage, { start }) {
+  const input = make('input', { class: 'mb-input', id: 'cp-query', type: 'search',
+    placeholder: 'Title, subject or medium', autocomplete: 'off', 'aria-controls': 'cp-results' })
+  const clear = button(createIcon('x'), 'cp-clear')
+  clear.setAttribute('aria-label', 'Clear search')
+  const results = make('ul', { class: 'cp-results', id: 'cp-results' })
+  const count = status()
+  input.value = { All: '', 'One match': 'Switchyard', 'No matches': 'mosaic' }[start]
+  function refresh() {
+    const query = input.value.trim().toLowerCase()
+    const matches = prints.filter(p => [p.name, p.medium, p.alt].join(' ').toLowerCase().includes(query))
+    count.textContent = matches.length === 1 ? '1 print' : matches.length + ' prints'
+    clear.hidden = !input.value
+    results.replaceChildren(...matches.map(p => {
+      const thumb = make('img', { loading: 'lazy', src: '../atlas/thumbs/' + p.slug.replace('/', '-') + '.webp', alt: '' })
+      const item = link('', atlas(p), 'cp-result')
+      item.append(thumb, box('cp-result-copy', p.name, meta(p.medium)))
+      return make('li', {}, item)
+    }))
+    if (!matches.length) results.append(make('li', { class: 'cp-no-results' }, 'No prints found. Try “fox” or “gouache”.'))
+    results.scrollTop = 0
+  }
+  input.oninput = refresh
+  clear.onclick = () => { input.value = ''; refresh(); input.focus() }
+  refresh()
+  stage.append(stack(line(make('label', { for: input.id }, 'Search prints'), count),
+    box('cp-search', createIcon('search'), input, clear), results))
+}
+
+// The dots are decorative. The native range owns drag, arrows and the accessible value.
+function range(stage, { step }) {
+  const slider = make('input', { id: 'cp-copies', type: 'range', min: '10', max: '100', value: '40', step })
+  const amount = make('output', { for: slider.id, class: 'mb-title' })
+  const first = Number(slider.min)
+  const points = Array.from({ length: Number(slider.max) - first + 1 }, () => make('i', {}))
+  const scale = make('div', { class: 'cp-scale', 'aria-hidden': 'true' }, ...points)
+  slider.oninput = () => {
+    amount.value = slider.value + ' copies'
+    slider.setAttribute('aria-valuetext', amount.value)
+    const count = slider.valueAsNumber - first
+    points.forEach((p, i) => p.toggleAttribute('data-printed', i <= count))
+  }
+  slider.oninput()
+  stage.append(stack(line(make('label', { for: slider.id }, 'Print run'), amount),
+    box('cp-range', scale, slider, box('cp-ticks', ...['10', '40', '70', '100'].map(meta)))))
+}
 
 export const components = [
   nav('tabs', 'Tabs', 'mountTabs', 'Move between sections with the arrow keys. Home and End jump to the edges.', [length],
@@ -106,26 +204,13 @@ export const components = [
     [choice('count', 'Choices', 'Three', 'Two')], (stage, v, signal) =>
       selection(stage, signal, true, ['Day', 'Week', 'Month'].slice(0, v.count === 'Three' ? 3 : 2),
         [['8 prints', '2 editions'], ['46 prints', '5 editions'], ['156 prints', '11 editions']])),
-  nav('links', 'Links', '.mb-feedback a', 'Follow a link to its actual destination. Tab through the text to inspect focus.', [length],
-    (stage, v) => stage.append(make('p', { class: 'cp-prose' }, 'Compare ',
-      link(v.length === 'Long' ? 'the woodblock print of a traveller on a bridge' : 'The crossing', atlas(editions[0])),
-      ' with ', link('Transit in halftone', '../atlas/#halftone/scene'), '.'))),
-  nav('chrome', 'Page header', '.mb-chrome', 'Compare the top of a page with the surface that appears on scroll.',
-    [choice('position', 'Position', 'Scrolled', 'Top')], (stage, v) => {
-      const header = make('header', { class: 'mb-chrome cp-chrome' }, link('Atlas', '../atlas/'),
-        createFieldGlyph('organic', { size: 26 }), link('Guide', '../atlas/guide.html'))
-      header.toggleAttribute('data-scrolled', v.position === 'Scrolled')
-      stage.append(header)
-    }),
-  nav('footer', 'Footer', '.mb-footer', 'Keep the next destinations together and let the credit wrap separately.', [credit],
-    (stage, v) => stage.append(footer(v.credit))),
-  nav('illustrated-footer', 'Illustrated footer', '.mb-footer-illustrated', 'Compare two closing scenes with navigation on clear paper.',
-    [choice('scene', 'Print', 'First snow', 'Poppy hill'), credit], (stage, v) => {
-      const slug = v.scene === 'First snow' ? 'woodblock/ending' : 'gouache/ending'
-      stage.append(make('footer', { class: 'mb-footer-illustrated cp-ending' },
-        make('header', {}, title(v.scene), link('View print', '../atlas/#' + slug)),
-        footer(v.credit, 'div'), art(slug, '', 'mb-footer-art')))
-    }),
+  nav('links', 'Links', '.mb-feedback a', 'Hover or focus a printing method to preview it. Follow the link to inspect the print.', [length], linkedPrints),
+  nav('chrome', 'Page header', '.mb-chrome', 'Scroll inside the journal. The header stays put and picks up a paper backing as the prints pass under it.',
+    [choice('position', 'Start', 'Scrolled', 'Top')], stickyHeader),
+  nav('footer', 'Footer', '.mb-footer', 'End a public page with the product and a painting. Compare the compact ending for a working tool.',
+    [choice('layout', 'Layout', 'Public', 'Compact'), credit], footer),
+  nav('illustrated-footer', 'Illustrated footer', '.mb-footer-illustrated', 'Choose a landscape for the atlas. Follow its title to the full print.',
+    [choice('scene', 'Print', ...scenes.map(p => p.name)), credit], footer),
 
   form('text-field', 'Text input', '.mb-input', 'Edit the address to clear an error or compare a locked field.',
     [choice('state', 'State', 'Empty', 'Filled', 'Error', 'Disabled')], (stage, v) => {
@@ -133,55 +218,37 @@ export const components = [
         placeholder: 'name@example.com', 'aria-describedby': 'cp-hint' })
       const message = status()
       message.id = 'cp-hint'
+      message.classList.add('cp-hint')
       input.value = v.state === 'Error' ? 'studio@' : v.state === 'Empty' ? '' : 'studio@example.com'
       input.disabled = v.state === 'Disabled'
       const check = () => {
         const invalid = !input.validity.valid
+        if (input.getAttribute('aria-invalid') === String(invalid)) return
         input.setAttribute('aria-invalid', String(invalid))
-        message.textContent = invalid ? 'Enter a complete email address.' : 'Address looks good.'
+        message.replaceChildren(createIcon(invalid ? 'alert' : 'check'),
+          invalid ? 'Enter a complete email address.' : 'Address looks good.')
       }
       message.textContent = input.disabled ? 'Set by the publisher.' : 'Used only for this preview.'
-      if (v.state === 'Error') check()
+      if (v.state === 'Error' || v.state === 'Filled') check()
       input.onblur = check
       input.oninput = check
       stage.append(stack(make('label', { class: 'mb-field-group' }, 'Email address', input), message))
     }),
-  form('search', 'Search', '.mb-input', 'Filter the print index by title or medium. Clear the query to see every match.',
-    [choice('start', 'Query', 'All', 'One match', 'No matches')], (stage, v) => {
-      const input = make('input', { class: 'mb-input', type: 'search', placeholder: 'Title or medium' })
-      const results = make('ul', { class: 'cp-list' })
-      const count = status()
-      input.value = { All: '', 'One match': 'wood', 'No matches': 'mosaic' }[v.start]
-      input.oninput = () => {
-        const matches = editions.filter(p => (p.name + ' ' + p.medium).toLowerCase().includes(input.value.trim().toLowerCase()))
-        count.textContent = matches.length === 1 ? '1 print' : matches.length + ' prints'
-        results.replaceChildren(...matches.map(p => make('li', {}, link(p.name, atlas(p)), meta(p.medium))))
-      }
-      input.oninput()
-      stage.append(stack(make('label', { class: 'mb-field-group' }, 'Search prints', input), count, results))
-    }),
+  form('search', 'Search', '.mb-input', 'Find a print in the atlas. Try “whale” for a subject or “woodblock” for a medium.',
+    [choice('start', 'Query', 'All', 'One match', 'No matches')], search),
   form('select', 'Select', '.mb-select', 'Choose a print and inspect the corresponding impression.', [availability], (stage, v) => {
     const select = make('select', { class: 'mb-select' }, ...editions.map(p => make('option', {}, p.name)))
     const preview = box('cp-preview')
     select.disabled = v.state === 'Disabled'
     select.onchange = () => {
       const p = editions[select.selectedIndex]
-      preview.replaceChildren(art(p.slug, p.alt), meta(p.medium))
+      preview.replaceChildren(art(p.slug, p.alt), line(meta(p.medium), link('View print', atlas(p))))
     }
     select.onchange()
     stage.append(stack(make('label', { class: 'mb-field-group' }, 'Edition', select), preview))
   }),
-  form('range', 'Range slider', 'input[type=range]', 'Drag to set the print run. Use the arrow keys for exact adjustments.',
-    [choice('step', 'Step', '1', '10')], (stage, v) => {
-      const slider = make('input', { id: 'cp-copies', type: 'range', min: '10', max: '100', value: '40', step: v.step })
-      const amount = make('output', { for: slider.id, class: 'mb-meta' })
-      slider.oninput = () => {
-        amount.value = slider.value + ' copies'
-        slider.setAttribute('aria-valuetext', amount.value)
-      }
-      slider.oninput()
-      stage.append(stack(line(make('label', { for: slider.id }, 'Print run'), amount), slider))
-    }),
+  form('range', 'Range slider', 'input[type=range]', 'Drag across the dots to set the print run. Use the arrow keys to move by the selected step.',
+    [choice('step', 'Step', '1', '10')], range),
   form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
     (stage, v) => stage.append(options('checkbox', ['Protective sleeve',
       v.length === 'Long' ? 'Certificate of authenticity with the artist’s signature and edition number' : 'Certificate', 'Gift note'], v.state))),
@@ -342,40 +409,5 @@ export const components = [
       }
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))
-    }),
-
-  brand('marks', 'Product marks', 'createProductMark', 'Compare the original three strokes with four related product identities.',
-    [choice('size', 'Size', '32', '20', '48')], (stage, v) => {
-      const size = Number(v.size)
-      const canonical = suffix => make('img', { class: suffix ? 'cp-night' : 'cp-day', alt: '', width: size, height: size, src: '../src/mark' + suffix + '.svg' })
-      const list = box('cp-marks', box('cp-mark', canonical(''), canonical('-dark'), 'Misty Step'))
-      for (const [id, mark] of Object.entries(PRODUCT_MARKS)) list.append(box('cp-mark', createProductMark(id, { size }), mark.label))
-      stage.append(list)
-    }),
-  brand('icons', 'Icons', 'createIcon', 'Choose a symbol to inspect its name and drawing at a larger size.',
-    [choice('size', 'Size', '16', '20', '24')], (stage, v) => {
-      const selected = make('div', { class: 'cp-mark', role: 'status' })
-      const grid = box('cp-icons')
-      for (const name of ICON_NAMES) {
-        const pick = button(createIcon(name, { size: Number(v.size) }), 'cp-icon')
-        pick.setAttribute('aria-label', name)
-        pick.title = name
-        pick.onclick = () => {
-          for (const child of grid.children) child.setAttribute('aria-pressed', String(child === pick))
-          selected.replaceChildren(createIcon(name, { size: 42 }), meta(name))
-        }
-        grid.append(pick)
-      }
-      grid.firstChild.click()
-      stage.append(stack(selected, grid))
-    }),
-  brand('field-glyphs', 'Field glyphs', 'createFieldGlyph', 'Inspect each five-by-five pattern at different dot sizes and shapes.',
-    [choice('shape', 'Shape', 'Round', 'Square'), choice('weight', 'Weight', 'Regular', 'Fine')], (stage, v) => {
-      const group = box('cp-marks')
-      for (const name of ['Organic', 'Currents', 'Caustics']) {
-        const glyph = createFieldGlyph(name.toLowerCase(), { size: 56, sharp: v.shape === 'Square', dot: v.weight === 'Fine' ? .56 : 1 })
-        group.append(box('cp-mark', glyph, name))
-      }
-      stage.append(group)
     }),
 ]

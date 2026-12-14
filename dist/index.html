@@ -6,15 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <script src="src/theme-init.js"></script>
   <script src="share-theme.js"></script>
-  <title>Manaburn kit — Misty Step design system</title>
+  <title>Manaburn · Components and motion</title>
   <meta name="description" content="Shape a moving halftone field, tune type and color, and carry your design through working pages and components.">
-  <link rel="icon" href="src/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="src/manaburn.svg" type="image/svg+xml">
   <link rel="preload" href="src/mark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="src/mark-dark.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="src/manaburn.css">
   <link rel="stylesheet" href="src/primitives.css">
   <link rel="stylesheet" href="kit.css">
   <script type="module" src="kit.mjs"></script>
+  <link rel="stylesheet" href="interaction.css">
 </head>
 <body>
   <button type="button" class="kit-skip" id="skip-page">Skip to page</button>
@@ -47,23 +48,36 @@
 
       <section class="cover" data-view-panel="cover" aria-label="Manaburn design system">
         <header class="cover-header">
-          <span class="cover-label">
-            <img class="mb-mark-image mark-light" src="src/mark.svg" width="22" height="22" alt="">
-            <img class="mb-mark-image mark-dark" src="src/mark-dark.svg" width="22" height="22" alt="">
-            Design system
-          </span>
+          <div class="cover-light" role="group" aria-label="Appearance">
+            <button data-mode="light" aria-label="Light" title="Light"><svg aria-hidden="true"><use href="#i-light"/></svg></button>
+            <button data-mode="system" aria-label="Use system appearance" title="Use system appearance"><svg aria-hidden="true"><use href="#i-system"/></svg></button>
+            <button data-mode="dark" aria-label="Dark" title="Dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></button>
+          </div>
         </header>
         <div class="cover-type" data-calm>
-          <h1>Mana<wbr><em>burn</em></h1>
-          <nav aria-label="Explore Manaburn">
-            <a href="library/">Component library</a>
-            <a href="atlas/">Visual atlas</a>
-            <a href="press/">Print studies</a>
-            <a href="#kit/components">Sandbox</a>
-            <a href="#kit/brand">Brand kit</a>
-            <a href="#kit/studio">Studio</a>
+          <h1><img src="src/manaburn.svg" width="88" height="88" alt="">Manaburn</h1>
+          <p>Misty Step’s design system for interfaces in motion.</p>
+          <nav aria-label="Manaburn library">
+            <a class="entrance" href="library/">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                <rect x="1" y="1" width="8" height="8" rx="2"/><circle cx="15" cy="5" r="4"/>
+                <rect x="1" y="11" width="8" height="8" rx="4"/><rect x="11" y="11" width="8" height="8" rx="2"/>
+              </svg>Components
+            </a>
+            <a class="entrance" href="library/#motion-press">
+              <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <path d="M2 9v2"/><path d="M6 5v10"/><path d="M10 2v16"/><path d="M14 6v8"/><path d="M18 9v2"/>
+              </svg>Motion
+            </a>
           </nav>
         </div>
+        <footer class="valley">
+          <nav aria-label="More from Manaburn">
+            <a href="atlas/">Artwork</a>
+            <a href="#kit/inbox">Page examples</a>
+            <a class="maker" href="https://mistystep.io" target="_blank" rel="noopener noreferrer">By Misty Step</a>
+          </nav>
+        </footer>
       </section>
 
       <!-- Misty Step: Studio and Advisory share one chrome and footer. -->
@@ -441,19 +455,19 @@
         <!-- Brand kit: one visual grammar across four scales + familiar drawn icons + consumer identities. -->
         <section class="app-page brand-page" data-calm data-view-panel="brand" aria-labelledby="brand-h" hidden>
           <header>
-            <h1 class="mb-title" id="brand-h">One grammar, <em>four scales</em></h1>
-            <p class="om-sub-lede">Three stepped strokes and an ordered halftone matrix produce the mark, signature glyph, small waiting cadence and whole living field — while routine reading and controls stay plain.</p>
+            <h1 class="mb-title" id="brand-h">Marks in context</h1>
+            <p class="om-sub-lede">Try the field and type settings on a full page. Visit the <a href="library/#marks">library</a> for individual marks, icons and field patterns.</p>
           </header>
 
           <section class="brand-sec" aria-labelledby="brand-marks-h">
-            <h2 id="brand-marks-h" class="cx-h">Canonical and companion marks</h2>
+            <h2 id="brand-marks-h" class="cx-h">Studio mark, concepts and examples</h2>
             <ul class="brand-marks" id="brand-marks">
               <li class="brand-mark-row">
                 <span class="brand-swatch">
                   <img class="mark-light" src="src/mark.svg" width="32" height="32" alt="Misty Step canonical mark">
                   <img class="mark-dark" src="src/mark-dark.svg" width="32" height="32" alt="Misty Step canonical mark">
                 </span>
-                <span class="brand-copy"><b>Misty Step</b><span>Canonical M2 · C1 bytes preserved unchanged.</span></span>
+                <span class="brand-copy"><b>Misty Step</b><span>The original studio signature.</span></span>
               </li>
             </ul>
           </section>
@@ -485,7 +499,7 @@
           </section>
 
           <section class="brand-sec" aria-labelledby="brand-id-h">
-            <h2 id="brand-id-h" class="cx-h">Two products from one package</h2>
+            <h2 id="brand-id-h" class="cx-h">Two example projects</h2>
             <p class="om-sub-lede">Apply either identity live here, or open its standalone proof built strictly from package imports with zero playground code.</p>
             <div class="brand-identities" id="brand-identities"></div>
           </section>

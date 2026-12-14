@@ -2,10 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { actions } from '../dist/library/actions.mjs'
 import { components } from '../dist/library/components.mjs'
+import { brandExamples } from '../dist/library/brand.mjs'
 import { motions } from '../dist/library/motion.mjs'
 
 test('each library example and variation has a stable, unambiguous link', () => {
-  const entries = [...actions, ...components, ...motions]
+  const entries = [...actions, ...components, ...brandExamples, ...motions]
   const ids = new Set()
   for (const item of entries) {
     assert.match(item.id, /^[a-z]+(?:-[a-z]+)*$/)
@@ -24,5 +25,5 @@ test('each library example and variation has a stable, unambiguous link', () => 
       }
     }
   }
-  for (const id of ['buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
+  for (const id of ['icons','field-glyphs','marks','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
 })

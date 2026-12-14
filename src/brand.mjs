@@ -1,9 +1,6 @@
 /**
- * Manaburn brand kit primitives: one visual grammar (three stepped oblique
- * strokes + ordered halftone quantization in ink, muted and accent tones)
- * scaled across product marks, field-echo glyphs and small waiting cadence
- * transitions. Canonical Misty Step marks (src/mark.svg, src/mark-dark.svg)
- * remain untouched.
+ * Companion mark studies, halftone glyphs and the Misty Step waiting cadence.
+ * The official studio artwork lives in mark.svg and mark-dark.svg.
  */
 const SVG_NS_ATTR = 'xmlns="http://www.w3.org/2000/svg"'
 const SVG_NS = SVG_NS_ATTR.slice(7, -1)
@@ -14,34 +11,29 @@ const svgEl = (doc, tag, attrs = {}) => {
   return node
 }
 
-/**
- * Companion product marks sharing the canonical 3-bar oblique angle and
- * ink / muted / accent tonal triad. Colors inherit CSS custom properties so
- * each product keeps family resemblance while adopting its own accent.
- */
+// Keep demonstration identities addressable by the original kit and shared links.
 export const PRODUCT_MARKS = Object.freeze({
   spellbook: Object.freeze({
     label: 'Spellbook',
-    summary: 'Stepped oblique leaves from the studio slant.',
+    summary: 'Concept · A spark rises from the fold of an open book.',
     shapes: [
-      ['polygon', { points: '4,24 9.5,8 14,8 8.5,24', fill: 'var(--mb-ink)' }],
-      ['polygon', { points: '12,26 17.5,6 22,6 16.5,26', fill: 'var(--mb-muted)' }],
-      ['polygon', { points: '20,22 24.5,10 28.5,10 24,22', fill: 'var(--mb-accent)' }],
+      ['path', { d: 'M2 9C7 9 12 12 15 17V28C11 25 7 23.5 2 23Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M30 9C25 9 20 12 17 17V28C21 25 25 23.5 30 23Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M16 1Q16.8 6.2 22 7Q16.8 7.8 16 13Q15.2 7.8 10 7Q15.2 6.2 16 1Z', fill: 'var(--mb-accent)' }],
     ],
   }),
   overmind: Object.freeze({
     label: 'Overmind',
-    summary: 'Three parallel signal strokes locking onto a focus dot.',
+    summary: 'Concept · Two paths orbit a single watchful eye.',
     shapes: [
-      ['polygon', { points: '3.5,24 7.5,12 11.8,12 7.8,24', fill: 'var(--mb-ink)' }],
-      ['polygon', { points: '10.8,24 16.2,7 20.6,7 15.2,24', fill: 'var(--mb-muted)' }],
-      ['polygon', { points: '18.2,24 22.2,12 26.5,12 22.5,24', fill: 'var(--mb-ink)' }],
-      ['circle', { cx: '25.8', cy: '7.8', r: '2.8', fill: 'var(--mb-accent)' }],
+      ['path', { d: 'M1 18C5 5 20 1 30 13C21 8 12 8 1 18Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M31 14C27 27 12 31 2 19C11 24 20 24 31 14Z', fill: 'var(--mb-ink)' }],
+      ['circle', { cx: '16', cy: '16', r: '4.5', fill: 'var(--mb-accent)' }],
     ],
   }),
   folio: Object.freeze({
     label: 'Folio',
-    summary: 'Softened editorial strokes paired with a botanical accent drop.',
+    summary: 'Demo · A reading journal with a botanical mark.',
     shapes: [
       ['rect', { x: '4.5', y: '6', width: '5', height: '20', rx: '2.5', fill: 'var(--mb-ink)' }],
       ['rect', { x: '12.5', y: '6', width: '5', height: '14', rx: '2.5', fill: 'var(--mb-muted)' }],
@@ -51,7 +43,7 @@ export const PRODUCT_MARKS = Object.freeze({
   }),
   instrument: Object.freeze({
     label: 'Instrument',
-    summary: 'Chamfered rectilinear cadence built on optical ridge lines.',
+    summary: 'Demo · A monitor with a signal above the last bar.',
     shapes: [
       ['rect', { x: '4', y: '14', width: '6', height: '12', fill: 'var(--mb-ink)' }],
       ['rect', { x: '13', y: '6', width: '6', height: '20', fill: 'var(--mb-muted)' }],
@@ -81,25 +73,25 @@ export function createProductMark(variant, { size = 32, className = 'mb-brand-ma
  */
 const FIELD_MATRICES = Object.freeze({
   organic: [
-    [0, 3, 1, 0, 0],
-    [3, 1, 2, 1, 0],
-    [1, 2, 2, 1, 3],
+    [0, 0, 0, 3, 0],
+    [0, 3, 0, 0, 0],
+    [3, 1, 2, 3, 0],
+    [1, 2, 2, 1, 0],
     [0, 1, 1, 3, 0],
-    [0, 0, 3, 0, 0],
   ],
   currents: [
-    [0, 3, 1, 2, 0],
-    [3, 1, 2, 1, 3],
-    [1, 2, 1, 3, 1],
-    [3, 1, 3, 1, 2],
-    [0, 2, 1, 3, 0],
+    [0, 0, 0, 3, 1],
+    [3, 0, 1, 2, 0],
+    [1, 2, 0, 0, 1],
+    [0, 0, 1, 2, 0],
+    [1, 2, 0, 0, 0],
   ],
   caustics: [
-    [2, 0, 3, 0, 1],
-    [0, 1, 2, 1, 0],
-    [3, 2, 0, 2, 3],
-    [0, 1, 2, 1, 0],
-    [1, 0, 3, 0, 2],
+    [3, 0, 2, 0, 3],
+    [0, 1, 0, 1, 0],
+    [2, 0, 0, 0, 2],
+    [0, 1, 0, 1, 0],
+    [3, 0, 2, 0, 3],
   ],
 })
 

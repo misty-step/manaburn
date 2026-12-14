@@ -543,9 +543,23 @@
   font: inherit;
   transition: box-shadow var(--mb-tint-time) var(--mb-ease-out);
 }
+.mb-select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 38px;
+  background-image: linear-gradient(45deg, transparent 49%, currentColor 51%),
+                    linear-gradient(135deg, currentColor 49%, transparent 51%);
+  background-size: 5px 5px;
+  background-position: right 19px center, right 14px center;
+  background-repeat: no-repeat;
+}
+.mb-select:enabled { cursor: pointer; }
+.mb-select:not([multiple]):not([size]):dir(rtl) { background-position: left 14px center, left 19px center; }
+@media (forced-colors: active) {
+  .mb-select:not([multiple]):not([size]) { appearance:auto; background-image:none; }
+}
 .mb-input:focus-visible, .mb-select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--mb-accent); }
 .mb-input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--mb-accent-text); }
-.mb-input:disabled, .mb-select:disabled { color: var(--mb-muted); background: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface)); cursor: not-allowed; }
+.mb-input:disabled, .mb-select:disabled { color: var(--mb-muted); background-color: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface)); cursor: not-allowed; }
 .mb-switch { position: relative; display: inline-flex; align-items: center; gap: var(--mb-space-3); min-block-size: var(--mb-tap); cursor: pointer; }
 .mb-switch input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mb-switch-track {
@@ -683,9 +697,27 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   transform: translateY(-2px) rotate(45deg);
 }
 .mb-accordion > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+/* The final gap belongs inside the measured answer. A collapsing bottom
+   margin otherwise appears only when the height transition ends. */
 .mb-accordion > details > :last-child:not(summary) { margin-block: 0 var(--mb-space-4); }
+.mb-accordion > details > p:last-child { margin-block-end: 0; padding-block-end: var(--mb-space-4); }
+.mb-accordion > details > summary:is(:hover, :focus-visible)::after { color: var(--mb-accent-text); }
 @media (prefers-reduced-motion: no-preference) {
   :where(.mb-feedback) .mb-accordion > details > summary::after {
-    transition: transform var(--mb-feedback-lift) var(--mb-feedback-ease);
+    transition: transform var(--mb-feedback-lift) var(--mb-feedback-ease), color var(--mb-feedback-tint);
   }
 }
+
+/* The widest label sets the footprint. Keep the active label in the same
+   grid cell as the alternatives so wrapped copy reserves its height too. */
+.mb-action-labels { display: grid; min-inline-size: 0; white-space: normal; }
+.mb-action-labels > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mb-space-2);
+  min-inline-size: 0;
+}
+.mb-action-labels > [aria-hidden=true] { visibility: hidden; opacity: 0; }
+.mb-action-labels > [aria-hidden=true] .mb-pulse i { animation: none; }
