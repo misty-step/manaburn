@@ -7,8 +7,8 @@ import { DEFAULT_SPRING, FLOW_STATUSES, createFlowMachine, createSegmentState, c
 import { ICON_NAMES, ICONS } from '../src/icons.mjs'
 import { PRODUCT_MARKS } from '../src/brand.mjs'
 
-test('all three living field behaviors are exported with distinct kinematics metadata', () => {
-  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics'])
+test('all living field behaviors are exported with distinct kinematics metadata', () => {
+  assert.deepEqual(Object.keys(FIELD_BEHAVIORS), FIELD_FORMS)
   const motions = new Set()
   const pointers = new Set()
   const pokes = new Set()
@@ -21,9 +21,9 @@ test('all three living field behaviors are exported with distinct kinematics met
     pointers.add(b.pointer)
     pokes.add(b.poke)
   }
-  assert.equal(motions.size, 3)
-  assert.equal(pointers.size, 3)
-  assert.equal(pokes.size, 3)
+  assert.equal(motions.size, FIELD_FORMS.length)
+  assert.equal(pointers.size, FIELD_FORMS.length)
+  assert.equal(pokes.size, FIELD_FORMS.length)
 })
 
 test('package ships 12 expressive accents and two distinct consumer identities', () => {

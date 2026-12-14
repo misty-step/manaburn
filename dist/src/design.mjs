@@ -390,7 +390,7 @@ const DEFAULT_OPEN_IGNORE = 'a, button, input, label, select, summary, textarea,
 /**
  * Mount a complete Manaburn surface using only the package:
  * - applies design custom properties via an adopted CSSStyleSheet (no inline attributes)
- * - mounts the WebGL2 living halftone field (3 behaviors)
+ * - mounts the WebGL2 living halftone field
  * - drives CSS-texture pointer lens & poke ripples for `dots` and `hatch`
  * - wires pointer, poke, leave, resize, and reduced-motion listeners cleanly
  */

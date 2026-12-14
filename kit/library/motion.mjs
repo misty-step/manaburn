@@ -1,6 +1,6 @@
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
-import { createCadenceMark } from '../src/brand.mjs'
-import { FIELD_FORMS, mountField } from '../src/field.mjs'
+import { createCadenceMark, createFieldGlyph } from '../src/brand.mjs'
+import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
 
 const control = (key, label, ...options) => ({ key, label, options })
 const study = (id, name, description, source, controls, mount) =>
@@ -97,13 +97,20 @@ function swap(stage, { pace, axis }, signal) {
   const caption = node('span', 'mb-meta')
   caption.setAttribute('role', 'status')
   const swapper = createSwapper(artwork)
+  const duration = { Standard: 560, Fast: 320, Slow: 900 }[pace]
+  const panels = slides.map(([id, title, alt]) => plate(id, alt))
   let i = 0
-  function move(step) {
-    i = (i + step + slides.length) % slides.length
-    const [id, title, alt] = slides[i]
-    artwork.replaceChildren(plate(id, alt))
-    caption.textContent = title
-    if (step) swapper.play({ duration: { Standard: 200, Fast: 100, Slow: 360 }[pace], direction: axis === 'Rise' ? 0 : step })
+  let request = 0
+  async function move(step) {
+    const turn = ++request
+    i = (i + step + panels.length) % panels.length
+    const next = panels[i]
+    if (step) {
+      try { await next.decode() } catch { /* Render the alt text if unavailable. */ }
+      if (signal.aborted || turn !== request) return
+    }
+    swapper.reveal(next, { duration, direction: axis === 'Rise' ? 0 : step })
+    caption.textContent = slides[i][1]
   }
   const actions = node('div', 'mo-row')
   actions.append(button('Previous', () => move(-1), 'mb-pill mb-pill-secondary'), button('Next', () => move(1)))
@@ -218,14 +225,16 @@ function toggle(stage, { pace }) {
   frame(stage, plate('cyanotype-ending', 'Two whales in deep blue water.'), caption, label).dataset.pace = pace
 }
 
-function field(stage, { form, effect }, signal) {
+function field(stage, { form, effect }, signal, select) {
   const box = button('', null, 'mb-field mo-field')
   box.setAttribute('aria-label', 'Send a ripple through the field')
   const canvas = node('canvas')
   box.append(canvas)
   const controls = node('div', 'mo-row')
   const note = node('span', 'mb-meta')
-  frame(stage, box, controls, note)
+  const picks = node('div', 'br-picks')
+  const cover = node('a', 'br-link')
+  frame(stage, box, picks, controls, note, cover)
   const system = matchMedia('(prefers-color-scheme: dark)')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const theme = () => document.documentElement.dataset.mbTheme || (system.matches ? 'dark' : 'light')
@@ -233,7 +242,7 @@ function field(stage, { form, effect }, signal) {
   field.setForm(form.toLowerCase())
   field.tune({ cell: 4, ripple: effect === 'Lens' ? 0 : 1, lens: effect === 'Ripple' ? 0 : 1 })
   if (!field.inspect().ok) {
-    box.disabled = true
+    box.disabled = picks.hidden = controls.hidden = cover.hidden = true
     note.textContent = 'Static dots. This browser has no WebGL 2.'
     signal.addEventListener('abort', field.destroy)
     return
@@ -252,11 +261,19 @@ function field(stage, { form, effect }, signal) {
   }
   if (effect === 'Lens') box.setAttribute('aria-label', 'Focus the field lens')
   box.onblur = field.leave
-  const change = button('Change form', () => {
-    const current = FIELD_FORMS.indexOf(field.inspect().targetForm)
-    field.setForm(FIELD_FORMS[(current + 1) % FIELD_FORMS.length], center())
+  function choose(id) {
+    field.setForm(id, center())
     announce()
-  }, 'mb-pill mb-pill-secondary')
+  }
+  for (const id of FIELD_FORMS) {
+    const { label } = FIELD_BEHAVIORS[id]
+    const pick = button(label, () => {
+      choose(id)
+      select?.('form', label)
+    }, 'br-pick')
+    pick.prepend(createFieldGlyph(id, { size: 30 }))
+    picks.append(pick)
+  }
   const invert = button('Invert', () => {
     field.setTheme(field.inspect().targetPalette === 'dark' ? 'light' : 'dark', center())
     announce()
@@ -265,14 +282,20 @@ function field(stage, { form, effect }, signal) {
     field.pause(!field.inspect().paused)
     announce()
   })
-  controls.append(change, invert, pause)
+  controls.append(invert, pause)
   note.setAttribute('role', 'status')
   function announce() {
     const { targetForm, targetPalette, paused } = field.inspect()
     pause.hidden = reduced.matches
     pause.textContent = paused ? 'Play' : 'Pause'
     box.disabled = paused || reduced.matches
-    note.textContent = targetForm + ' · ' + targetPalette + (reduced.matches ? ' · reduced motion' : '')
+    const label = FIELD_BEHAVIORS[targetForm].label
+    for (const [i, pick] of [...picks.children].entries()) {
+      pick.setAttribute('aria-pressed', String(targetForm === FIELD_FORMS[i]))
+    }
+    note.textContent = label + ' · ' + targetPalette + (reduced.matches ? ' · reduced motion' : '')
+    cover.textContent = 'Try ' + label + ' on the cover'
+    cover.href = '../#kit?v=2&view=cover&theme=' + targetPalette + '&form=' + targetForm
   }
   announce()
   const updateTheme = () => { field.setTheme(theme(), center()); announce() }
@@ -281,6 +304,7 @@ function field(stage, { form, effect }, signal) {
   system.addEventListener('change', updateTheme, { signal })
   reduced.addEventListener('change', announce, { signal })
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })
+  return { form: label => choose(label.toLowerCase()) }
 }
 
 export const motions = [
@@ -292,7 +316,7 @@ export const motions = [
     'motion.mjs · mountSegment', [spring], selection(true)),
   study('underline', 'Sliding underline', 'Choose another period before the underline settles to redirect it.',
     'motion.mjs · mountTabs', [spring], selection(false)),
-  study('swap', 'Panel transition', 'Step back and forth through the same crossing in three print processes.',
+  study('swap', 'Panel transition', 'Step through three prints of a crossing. Go back mid-wipe to reverse it. Try 320, 560 or 900 ms.',
     'motion.mjs · createSwapper', [timing, control('axis', 'Direction', 'Sideways', 'Rise')], swap),
   study('disclosure', 'Disclosure', 'Expand the print notes and close them halfway to reverse the reveal.',
     'feedback.css · details', [control('length', 'Content', 'Long', 'Short'), timing], disclose),
@@ -302,6 +326,6 @@ export const motions = [
     'primitives.css · mb-pulse, mb-progress, mb-skeleton', [loader], waiting),
   study('recovery', 'Wait and recovery', 'Start a search, interrupt it or follow the first error through a successful retry.',
     'motion.mjs · createFlowMachine', [control('result', 'First result', 'Error', 'Empty', 'Success'), loader], recovery),
-  study('field', 'Field and ripple', 'Move across the field, tap it, or interrupt a form change by inverting the palette.',
-    'field.mjs · mountField', [control('form', 'Initial form', 'Organic', 'Currents', 'Caustics'), control('effect', 'Response', 'Both', 'Lens', 'Ripple')], field),
+  study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the six fields responds differently.',
+    'field.mjs · mountField', [control('form', 'Form', ...FIELD_FORMS.map(id => FIELD_BEHAVIORS[id].label)), control('effect', 'Response', 'Both', 'Lens', 'Ripple')], field),
 ]

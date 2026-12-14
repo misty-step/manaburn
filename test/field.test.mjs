@@ -95,6 +95,16 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   field.setTheme('light')
   step()
   assert.deepEqual(uniforms.get('uBase'), [2, 0])
+  for (const [index, form] of FIELD_FORMS.entries()) {
+    field.setForm(form, [200, 30])
+    field.pointer(120, 180)
+    field.poke(120, 180)
+    step()
+    assert.deepEqual(uniforms.get('uBase'), [index, 0], form)
+    assert.equal(field.inspect().waves, 0)
+    assert.equal(field.inspect().ripples, 0)
+    assert.equal(pending.size, 0)
+  }
 
   // Restrained defaults reach the shader; colors default to the source.
   assert.deepEqual(uniforms.get('BG0').map((v) => Math.round(v * 255)), [0xEC, 0xE7, 0xDB])
@@ -138,7 +148,7 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   assert.equal(classes.has('ready'), false)
 })
 
-test('all three living field behaviors sweep, interrupt mid-wave, ramp energy on interaction and settle cleanly', (t) => {
+test('living fields sweep, interrupt mid-wave, ramp energy on interaction and settle cleanly', (t) => {
   const document = new EventTarget()
   document.hidden = false
   const motion = new EventTarget()
@@ -182,7 +192,7 @@ test('all three living field behaviors sweep, interrupt mid-wave, ramp energy on
   canvas.classList = { add: (v) => classes.add(v), contains: (v) => classes.has(v), remove: (v) => classes.delete(v) }
   const field = mountField({ clientWidth: 1280, clientHeight: 900 }, canvas, 'light')
   step()
-  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics'])
+  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics', 'dunes', 'orbits', 'cinders'])
   assert.equal(field.inspect().form, 'organic')
   assert.equal(field.inspect().energy, 0, 'resting energy starts at 0')
 
@@ -213,6 +223,21 @@ test('all three living field behaviors sweep, interrupt mid-wave, ramp energy on
   assert.equal(field.inspect().form, 'caustics')
   assert.deepEqual(uniforms.get('uBase'), [2, 0])
   assert.ok(field.inspect().energy < 0.05, `expected energy to relax toward rest, got ${field.inspect().energy}`)
+
+  // A palette change mid-sweep should keep the incoming form.
+  for (const form of ['dunes', 'orbits', 'cinders']) {
+    const index = FIELD_FORMS.indexOf(form)
+    field.setForm(form, [200, 200])
+    step(160)
+    assert.deepEqual(uniforms.get('uWT0'), [index, 0])
+    field.setTheme('dark', [100, 400])
+    step(160)
+    assert.deepEqual(uniforms.get('uWT1'), [index, 1])
+    step(1100)
+    assert.deepEqual(uniforms.get('uBase'), [index, 1])
+    assert.equal(field.inspect().form, form)
+    field.setTheme('light')
+  }
 
   // Unknown form names safely fall back to organic
   field.setForm('unknown-form')

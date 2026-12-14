@@ -224,15 +224,9 @@ legend.kc-top + * { clear: both; }
 .kc-reset:hover { color: var(--mb-ink); background: color-mix(in srgb, var(--mb-ink) 8%, transparent); }
 .kc-reset svg { inline-size: 14px; block-size: 14px; }
 .kc-reset[hidden] { display: none; }
-.kc input[type='range'] {
-  inline-size: 100%;
-  min-block-size: 44px;
-  margin: -10px 0 -12px;
-  accent-color: var(--mb-cta-bg);
-  cursor: pointer;
-}
+.kc .mb-range { margin: -10px 0 -12px; }
 .kc input:disabled, .kc label:has(input:disabled) { cursor: not-allowed; }
-.kc[data-off] .kc-top, .kc[data-off] input[type='range'] { opacity: .5; }
+.kc[data-off] .kc-top, .kc[data-off] .mb-range { opacity: .5; }
 .kc-why { margin: 0; color: var(--mb-muted); font-size: .75rem; line-height: 1.35; }
 .kc-why[hidden] { display: none; }
 .kc-color { display: flex; align-items: center; gap: 10px; }
@@ -918,7 +912,7 @@ legend.kc-top + * { clear: both; }
 
 /* Fields used by settings, ledger and components. */
 .k-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mb-space-2); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.k-field > label:not(.k-check, .k-switch), .k-field > span, .k-field > legend { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; font-size: .9375em; overflow-wrap: anywhere; }
+.k-field > label:not(.k-check, .k-switch), .k-field > span:not(.mb-range), .k-field > legend { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; font-size: .9375em; overflow-wrap: anywhere; }
 .k-field > legend { padding: 0; margin-block-end: var(--mb-space-1); }
 .k-field input:not([type='range'], [type='checkbox'], [type='radio']), .k-field select {
   inline-size: 100%;
@@ -1218,20 +1212,8 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   padding: clamp(50px, 6cqb, 92px) 0 4px;
   max-inline-size: 96cqi;
 }
-.cover h1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  font: 400 min(20.5cqi, 18.8cqb, 210px)/1 var(--mb-display);
-  letter-spacing: -.038em;
-}
-.cover h1 img {
-  inline-size: .86em;
-  block-size: .86em;
-  margin-inline: -.04em .09em;
-  transform: translateY(.03em);
-}
+.cover h1 { margin:0; }
+.cover h1 img { flex:none; }
 .cover-type p {
   margin: clamp(12px,2cqb,30px) auto 0;
   font: 400 clamp(17px, 1.55cqi, 26px)/1.4 var(--mb-sans);

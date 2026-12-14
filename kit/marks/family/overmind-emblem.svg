@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#2b65bf">
+  <path id="arc" d="M3 32A29 29 0 0 1 44.7 5.9L33 17.6C21 17 12 21 3 32Z"/>
+  <use href="#arc" transform="rotate(90 32 32)"/>
+  <use href="#arc" transform="rotate(180 32 32)"/>
+  <use href="#arc" transform="rotate(270 32 32)"/>
+  <circle cx="32" cy="32" r="8"/>
+</svg>

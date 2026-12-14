@@ -247,14 +247,18 @@ sheet.onclose = () => {
 narrow.onchange = () => sheet.close()
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close()
 
+let liveControls
 function mount() {
   life?.abort()
   life = new AbortController()
   const stage = $('stage')
   stage.replaceChildren()
-  current.mount(stage,values,life.signal)
+  liveControls = current.mount(stage,values,life.signal,(key,value) => {
+    $('control-' + key).value = value
+    change(key,value,true)
+  })
 }
-function change(key,value) {
+function change(key,value,fromStage = false) {
   values = {...values,[key]:value}
   chosen.set(current.id,values)
   if (mix.has(current.id)) {
@@ -264,6 +268,8 @@ function change(key,value) {
   const url = address(current,values)
   history.replaceState(null,'',url)
   if (labels.has(current.id)) labels.get(current.id).href = url
+  if (fromStage) return
+  if (liveControls?.[key]) return liveControls[key](value)
   if (key === 'settle') {
     $('stage').querySelector('.mb-accordion').dataset.settle = value
     return
@@ -281,6 +287,7 @@ function controls() {
     }
     const row = make('label',label)
     const select = document.createElement('select')
+    select.id = 'control-' + key
     select.className = 'mb-select'
     for (const option of options) select.add(new Option(option,option))
     select.value = values[key]

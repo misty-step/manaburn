@@ -181,77 +181,9 @@
 .cp-range output { font: 500 .875rem var(--mb-mono); white-space: nowrap; }
 #controls .cp-range { padding-block-start: 14px; border-bottom: var(--mb-hairline); }
 #controls .cp-range label { min-height: 0; padding: 0; border: 0; }
-.cp-track {
-  --diameter: 18px;
-  --paper: var(--mb-surface);
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: calc(var(--diameter) / 2) 1fr calc(var(--diameter) / 2);
-  align-items: center;
-}
-#controls .cp-track { --paper: var(--mb-canvas); }
-.cp-track progress, .cp-track::before {
-  grid-area: 1 / 2;
-  inline-size: 100%;
-  pointer-events: none;
-}
-.cp-track progress {
-  appearance: none;
-  border: 0;
-  block-size: 2px;
-  background: color-mix(in srgb, var(--mb-ink) 32%, transparent);
-}
-.cp-track progress::-webkit-progress-bar { background: transparent; }
-.cp-track progress::-webkit-progress-value { background: var(--mb-ink); }
-.cp-track progress::-moz-progress-bar { background: var(--mb-ink); }
-.cp-track::before {
-  content: '';
-  block-size: 4px;
-  background: radial-gradient(circle, var(--mb-muted) 1.5px, transparent 2px) left center / 12.5% 100%;
-}
-.cp-track input {
-  grid-area: 1 / 1 / 2 / -1;
-  margin: 0;
-  min-block-size: var(--mb-tap);
-  min-inline-size: 0;
-  inline-size: 100%;
-  cursor: pointer;
-}
+.cp-range .mb-range { grid-column: 1 / -1; }
+#controls .mb-range { --mb-range-paper: var(--mb-canvas); }
 .cp-range:has(:disabled) { color: var(--mb-muted); }
-.cp-track input:disabled { cursor: not-allowed; }
-@media (forced-colors: none) {
-  .cp-track input {
-    appearance: none;
-    background: transparent;
-    --dot: var(--mb-accent-text);
-    --halo: 0 0 0 0 transparent;
-  }
-  .cp-track input:disabled { --dot: var(--mb-muted); }
-  .cp-track input:enabled:is(:hover,:focus-visible,:active) {
-    --halo: 0 0 0 4px color-mix(in srgb, var(--dot) 12%, transparent);
-  }
-  .cp-track input::-webkit-slider-thumb {
-    appearance: none;
-    inline-size: var(--diameter);
-    block-size: var(--diameter);
-    border-radius: 50%;
-    border: 2px solid var(--paper);
-    background: var(--dot);
-    box-shadow: var(--halo);
-  }
-  .cp-track input::-moz-range-thumb {
-    box-sizing: border-box;
-    inline-size: var(--diameter);
-    block-size: var(--diameter);
-    border-radius: 50%;
-    border: 2px solid var(--paper);
-    background: var(--dot);
-    box-shadow: var(--halo);
-  }
-}
-@media (forced-colors: active) {
-  .cp-track progress, .cp-track::before { visibility: hidden; }
-}
 
 .cp-card {
   display: block;

@@ -26,7 +26,9 @@
 }
 .mo-study .mb-tabs { justify-content: center; }
 .mo-total { display: grid; gap: var(--mb-space-1); }
-.mo-slide { inline-size: 100%; }
+.mo-study:has(.mo-slide) { inline-size: min(100%, 36rem); }
+.mo-slide { display: grid; inline-size: 100%; overflow: hidden; }
+.mo-slide .mo-art { grid-area: 1 / 1; }
 .mo-art { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .mo-study .mo-print {
   inline-size: min(100%, 17rem);
@@ -81,11 +83,17 @@
 .mo-skeleton { display: grid; gap: var(--mb-space-2); }
 .mo-skeleton > :last-child { inline-size: 72%; }
 .mo-study .mo-paused > * { animation-play-state: paused; }
+.mo-study:has(.mo-field) { container: field / inline-size; inline-size: 100%; }
+.mo-study .br-picks { inline-size: 100%; }
+.mo-study .br-pick { font-size: .84rem; gap: .4rem; }
+@container field (min-width: 30rem) {
+  .mo-study .br-picks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 .mo-study .mo-field {
   position: relative;
   display: block;
   inline-size: 100%;
-  block-size: 13rem;
+  block-size: clamp(13rem, 53cqi, 22rem);
   padding: 0;
   border: 0;
   border-radius: var(--mb-card-radius);

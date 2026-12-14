@@ -249,10 +249,10 @@ export default test<Act, State, { field: typeof fieldHost }>({
   }),
   choices(): Choice<Act>[] {
     return [
-      choice<Act>({ op: 'setForm', form: 'organic', origin: true }, 3),
-      choice<Act>({ op: 'setForm', form: 'currents', origin: true }, 3),
-      choice<Act>({ op: 'setForm', form: 'caustics', origin: true }, 3),
-      choice<Act>({ op: 'setForm', form: 'currents', origin: false }, 1),
+      ...FIELD_FORMS.flatMap(form => [
+        choice<Act>({ op: 'setForm', form, origin: true }, 3),
+        choice<Act>({ op: 'setForm', form, origin: false }, 1),
+      ]),
       choice<Act>({ op: 'setTheme', theme: 'dark', origin: true }, 2),
       choice<Act>({ op: 'setTheme', theme: 'light', origin: true }, 2),
       choice<Act>({ op: 'tune', cell: 2.5, dot: 0.65, count: 8, speed: 1.4, balance: 0.4 }, 1),
@@ -297,7 +297,7 @@ export default test<Act, State, { field: typeof fieldHost }>({
   },
   check(w) {
     const s = w.snapshots.field
-    expect(FIELD_FORMS.length, 'three-living-fields').toEqual(3)
+    expect(FIELD_FORMS[s.formIndex], 'form-matches-shader-index').toEqual(s.form)
     assert(FIELD_FORMS.includes(s.form as (typeof FIELD_FORMS)[number]), 'valid-form', `unexpected form ${s.form}`)
     assert(FIELD_FORMS.includes(s.targetForm as (typeof FIELD_FORMS)[number]), 'valid-target-form', `unexpected targetForm ${s.targetForm}`)
     assert(s.palette === 'light' || s.palette === 'dark', 'valid-palette', `unexpected palette ${s.palette}`)

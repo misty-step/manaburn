@@ -477,6 +477,60 @@
   45% { transform: skewX(-16deg) scaleY(1); opacity: 1; }
 }
 
+/* Native range with the same three strokes as the waiting mark. */
+.mb-range {
+  --mb-grip: 24px;
+  display: grid;
+  align-items: center;
+}
+.mb-range > input {
+  grid-area: 1 / 1;
+  margin: 0;
+  min-block-size: var(--mb-tap);
+  min-inline-size: 0;
+  inline-size: 100%;
+  cursor: pointer;
+}
+.mb-range > input:disabled { cursor: not-allowed; }
+.mb-range-rail { display: none; }
+@media (forced-colors: none) {
+  .mb-range > input[data-cadence] { appearance: none; background: transparent; }
+  .mb-range > input[data-cadence]::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--mb-grip);
+    block-size: var(--mb-grip);
+  }
+  .mb-range > input[data-cadence]::-moz-range-thumb {
+    inline-size: var(--mb-grip);
+    block-size: var(--mb-grip);
+    background: transparent;
+    border: 0;
+  }
+  /* The ends of a native range are inset by half its thumb width. */
+  .mb-range > input[data-cadence] + .mb-range-rail {
+    display: block;
+    grid-area: 1 / 1;
+    margin-inline: calc(var(--mb-grip) / 2);
+    block-size: 2px;
+    background: color-mix(in srgb, currentColor 28%, transparent);
+    pointer-events: none;
+  }
+  .mb-range-fill { display: block; position: relative; block-size: 100%; background: currentColor; }
+  .mb-range-fill .mb-pulse {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    inset-inline-end: calc(var(--mb-grip) / -2);
+    inline-size: var(--mb-grip);
+    justify-content: center;
+    background: var(--mb-range-paper, var(--mb-surface));
+  }
+  .mb-range > input:disabled + .mb-range-rail .mb-pulse i { background: currentColor; }
+  .mb-range > input:enabled:is(:hover,:focus-visible,:active) + .mb-range-rail .mb-pulse { color: var(--mb-accent-text); }
+  .mb-range-fill .mb-pulse i { transform: skewX(-16deg); opacity: 1; }
+  .mb-range > input:not(:active,[data-stepping]) + .mb-range-rail .mb-pulse i { animation: none; }
+}
+
 /* Compositor-friendly progress bar with stepped halftone leading edge. */
 .mb-progress {
   position: relative;

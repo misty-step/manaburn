@@ -137,6 +137,15 @@ export function session(start = DEFAULTS, edits = start, view = DEFAULT_VIEW, th
 }
 export const shown = (state) => (state.comparing ? state.start : state.edits)
 
+// A saved product is still the visitor's design. Its face, accent and paper
+// never rebrand the front cover. Explicit field links can audition a backdrop.
+export function surfaceDesign(state) {
+  if (state.view !== 'cover') return shown(state)
+  if (state.theme === null) return DEFAULTS
+  const design = shown(state)
+  return { ...DEFAULTS, ...Object.fromEntries(keysIn('field').map(key => [key, design[key]])) }
+}
+
 export function reduce(state, action) {
   switch (action.type) {
     case 'edit': {

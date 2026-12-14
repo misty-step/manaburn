@@ -1,6 +1,7 @@
 import { studies } from '../atlas/studies.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountSegment, mountTabs } from '../src/motion.mjs'
+import { mountRange } from '../src/range.mjs'
 
 const make = (tag, attrs, ...children) => {
   const node = document.createElement(tag)
@@ -177,21 +178,21 @@ function search(stage, { start }) {
     box('cp-search', createIcon('search'), input, clear), results))
 }
 
-// The native input owns focus, touch, keys and announcements. The progress
-// line only paints the distance from the first stop to the thumb's centre.
+// The native input owns focus, touch, keys and announcements. Paint its
+// value directly so the three strokes never lag behind the finger.
 export function rangeControl({ id, label, min, max, step, value, unit, disabled }, onChange) {
   const input = make('input', { id, type: 'range', min, max, step, value })
   const amount = make('output', { for: id, 'aria-live': 'off' })
-  const ink = make('progress', { 'aria-hidden': 'true', max: max - min })
+  const track = box('mb-range', input)
+  mountRange(input)
   input.disabled = !!disabled
   input.oninput = () => {
     amount.value = input.value + ' ' + unit
     input.setAttribute('aria-valuetext', amount.value)
-    ink.value = input.valueAsNumber - min
   }
   input.oninput()
   if (onChange) input.onchange = () => onChange(input.value)
-  return box('cp-range', make('label', { for: id }, label), amount, box('cp-track', ink, input))
+  return box('cp-range', make('label', { for: id }, label), amount, track)
 }
 
 function range(stage, { step }) {
@@ -252,7 +253,7 @@ export const components = [
     select.onchange()
     stage.append(stack(make('label', { class: 'mb-field-group' }, 'Edition', select), preview))
   }),
-  form('range', 'Range slider', 'input[type=range]', 'Set the print run by dragging the thumb or pressing the arrow keys.',
+  form('range', 'Range slider', 'mountRange', 'Set the print run by dragging the thumb or pressing the arrow keys.',
     [choice('step', 'Step', '1', '10')], range),
   form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
     (stage, v) => stage.append(options('checkbox', ['Protective sleeve',

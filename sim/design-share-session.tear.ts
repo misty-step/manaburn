@@ -352,9 +352,7 @@ export default test<Act, State, { session: typeof sessionHost }>({
   }),
   choices(): Choice<Act>[] {
     return [
-      choice<Act>({ op: 'edit', key: 'form', value: 'organic' }, 2),
-      choice<Act>({ op: 'edit', key: 'form', value: 'currents' }, 2),
-      choice<Act>({ op: 'edit', key: 'form', value: 'caustics' }, 2),
+      ...FIELD_FORMS.map(value => choice<Act>({ op: 'edit', key: 'form', value }, 2)),
       choice<Act>({ op: 'edit', key: 'form', value: 'auto' }, 1),
       choice<Act>({ op: 'edit', key: 'button', value: 0 }, 2),
       choice<Act>({ op: 'edit', key: 'button', value: 25 }, 1),
@@ -535,7 +533,7 @@ export default test<Act, State, { session: typeof sessionHost }>({
       expect(s.themeResolved, 'explicit-theme-ignores-os').toEqual(s.themePref)
     }
 
-    // 8. Shipped font weights & surviving three living fields invariants
+    // 8. Shipped font weights and field choices
     for (const role of ['display', 'body', 'meta'] as const) {
       const face = String(s.edits[`${role}Face`]) as keyof typeof FACES
       const weight = Number(s.edits[`${role}Weight`])
@@ -545,5 +543,6 @@ export default test<Act, State, { session: typeof sessionHost }>({
     assert(allowedForms.includes(String(s.edits.form)), 'edits-form-surviving-only', String(s.edits.form))
     const resolvedForm = fieldFor(s.edits, s.view).form
     assert(FIELD_FORMS.includes(resolvedForm as (typeof FIELD_FORMS)[number]), 'resolved-field-form-surviving-only', `${s.view}:${resolvedForm}`)
+    if (s.edits.form !== 'auto') expect(resolvedForm, 'explicit-field-follows-design').toEqual(s.edits.form)
   },
 })

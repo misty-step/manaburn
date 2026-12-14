@@ -332,6 +332,41 @@ if (want('library')) {
     })()`))
     await t.ev("location.hash = 'accordions?reveal=Plain'")
     await waitFor(() => t.ev("!!document.querySelector('#control-settle')?.disabled"), 'plain disclosure')
+    await t.ev("location.hash = 'range'")
+    await waitFor(() => t.ev("!!document.querySelector('#cp-copies')"), 'print run')
+    await t.ev("document.querySelector('#cp-copies').focus()")
+    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
+    check('library ' + w + 'px: native End key aligns the grip with the final stop', await t.ev(`(() => {
+      const rail = document.querySelector('.mb-range-rail')
+      const grip = rail.querySelector('.mb-pulse').getBoundingClientRect()
+      return document.querySelector('#cp-copies').value === '100' &&
+        Math.abs(grip.left + grip.width / 2 - rail.getBoundingClientRect().right) < 1 &&
+        getComputedStyle(rail.querySelector('i')).animationName === 'none'
+    })()`))
+    await t.ev("location.hash = 'motion-swap?pace=Slow'")
+    await waitFor(() => t.ev("!!document.querySelector('.mo-slide img')?.naturalWidth"), 'panel print')
+    await t.ev("document.querySelector('.mo-row button:last-child').click()")
+    await waitFor(() => t.ev("!!document.querySelector('.mo-slide img[src*=cyanotype]')"), 'second print')
+    check('library ' + w + 'px: reduced motion switches the whole print immediately',
+      await t.ev("document.querySelector('.mo-slide').childElementCount === 1 && !document.querySelector('.mo-slide img').getAnimations().length"))
+    await t.media(w === 390, false)
+    const reversal = await t.ev(`(async () => {
+      const panel = document.querySelector('.mo-slide')
+      const [back, next] = document.querySelectorAll('.mo-row button')
+      const tick = () => new Promise(r => requestAnimationFrame(r))
+      next.click()
+      for (let i = 0; i < 120 && !panel.querySelector('img[src*=halftone]'); i++) await tick()
+      const animation = panel.lastChild.getAnimations()[0]
+      animation.currentTime = 360
+      const moving = panel.children.length === 2 && panel.firstChild.inert && animation.effect.getTiming().duration === 900
+      back.click()
+      await animation.finished
+      await tick()
+      await tick()
+      return moving && panel.children.length === 1 && !panel.firstChild.inert && panel.firstChild.src.includes('cyanotype')
+    })()`)
+    check('library ' + w + 'px: two painted layers reverse to a single interactive print', reversal)
+    await t.media(w === 390, true)
     await t.ev("location.hash = 'identity?mark=Pass&type=Cut'")
     await waitFor(() => t.ev("!!document.querySelector('.br-lockup[data-face=Cut]')"), 'identity')
     check('library ' + w + 'px: compare marks while keeping lettering fixed', await t.ev(`
@@ -339,6 +374,25 @@ if (want('library')) {
       document.querySelector('.br-choices [aria-current]').textContent === 'Pass' &&
       document.querySelector('.br-offer a').href.endsWith('?mark=Pass&type=Cut') &&
       document.documentElement.scrollWidth <= innerWidth`))
+    await t.ev("location.hash = 'family?product=Spellbook&mark=Emblem'")
+    await waitFor(() => t.ev("!!document.querySelector('.fm-study[data-product=Spellbook]')"), 'product identities')
+    check('library ' + w + 'px: the proposed mark appears in context and downloads independently', await t.ev(`
+      document.querySelector('.fm-name img').src.endsWith('/spellbook-emblem.svg') &&
+      document.querySelector('.fm-caption a[download]').download === 'spellbook-emblem.svg' &&
+      document.documentElement.scrollWidth <= innerWidth`))
+    await t.ev("location.hash = 'motion-field?form=Dunes'")
+    await waitFor(() => t.ev("!!document.querySelector('.mo-study .br-pick')"), 'field picks')
+    check('library ' + w + 'px: field picks tune a single canvas and update the shared link', await t.ev(`(() => {
+      const canvas = document.querySelector('.mo-field canvas')
+      const picks = document.querySelectorAll('.mo-study .br-pick')
+      picks[4].click()
+      const select = document.querySelector('#control-form')
+      if (select.value !== 'Orbits' || location.hash !== '#motion-field?form=Orbits') return false
+      select.value = 'Cinders'
+      select.dispatchEvent(new Event('change'))
+      return canvas.isConnected && picks[5].getAttribute('aria-pressed') === 'true' &&
+        document.querySelector('.mo-study a').hash.endsWith('form=cinders')
+    })()`))
     await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
     await waitFor(() => t.ev("document.querySelector('#save')?.disabled === false && !!document.querySelector('#modes button')"), 'cliff print')
     const sample = () => t.ev("document.querySelector('#print').toDataURL().slice(-2000)")
@@ -388,6 +442,34 @@ if (want('atlas')) {
 }
 
 if (want('cover')) {
+  for (const dark of [false, true]) {
+    const t = await tab('saved-instrument-' + dark, { w: 990, h: 1595, dark, reduced: true })
+    await t.open('#kit/inbox')
+    await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) => {
+      localStorage.setItem('manaburn.kit', JSON.stringify({v:2,view:'cover',edits:IDENTITIES.instrument.values}))
+    })`)
+    await t.send('Page.navigate', { url: 'about:blank' })
+    await t.open('#kit/cover')
+    const fit = await t.ev(`document.fonts.ready.then(() => {
+      const name = document.querySelector('.cover h1 span')
+      const range = new Range()
+      range.selectNodeContents(name)
+      const { left, right } = name.parentNode.getBoundingClientRect()
+      return range.getClientRects().length === 1 && left >= 0 && right <= innerWidth &&
+        /Instrument Serif/.test(getComputedStyle(name).fontFamily)
+    })`)
+    for (const sel of ['.entrance', '.entrance + .entrance']) {
+      const { x, y } = await t.ev(`document.querySelector('${sel}').getBoundingClientRect().toJSON()`)
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + 30, y: y + 25 })
+      await waitFor(() => t.ev(`getComputedStyle(document.querySelector('${sel}')).boxShadow.includes('${dark ? '232, 91, 58' : '210, 63, 30'}')`), 'vermilion hover on ' + sel)
+    }
+    await t.click('.cover a[href="#kit/inbox"]')
+    const restored = await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) =>
+      getComputedStyle(document.querySelector('#stage')).getPropertyValue('--mb-accent').toLowerCase().includes(
+        IDENTITIES.instrument.values['${dark ? 'accentD' : 'accentL'}'].toLowerCase()))`)
+    check('990px saved Instrument: Book fits, both hovers are vermilion and Inbox retains cobalt', fit && restored, JSON.stringify({ fit, restored, dark }))
+    await t.close()
+  }
   for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
     for (const dark of [false, true]) {
       const t = await tab(`cover-${w}-${dark}`, { w, h, dark, reduced: true })
@@ -670,8 +752,8 @@ if (want('motion')) {
   const poked = await t.hash()
   check('poking the field visibly disturbs the halftone', poked !== f)
 
-  // All 3 living field behaviors render distinct static compositions under reduced motion,
-  // and selector/brand controls expose only organic, currents, and caustics.
+  // Each selectable field needs a matching glyph and its own still composition.
+  const forms = ['organic', 'currents', 'caustics', 'dunes', 'orbits', 'cinders']
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
   const roster = await bTab.ev(`({
@@ -679,16 +761,16 @@ if (want('motion')) {
     brandBtns: [...document.querySelectorAll('#brand-behaviors button[data-behavior]')].map((b) => b.dataset.behavior),
     decorativeArrows: [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).map((el) => el.textContent.trim()),
   })`)
-  check('field roster is trimmed to organic/currents/caustics with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', 'organic', 'currents', 'caustics']) && JSON.stringify(roster.brandBtns) === JSON.stringify(['organic', 'currents', 'caustics']) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
+  check('field roster matches the six glyphs with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
   await bTab.click('#toggle')
   await sleep(250)
   const bHashes = {}
-  for (const form of ['organic', 'currents', 'caustics']) {
+  for (const form of forms) {
     await bTab.set('form', form)
     await sleep(140)
     bHashes[form] = await bTab.hash()
   }
-  check('all three living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === 3, JSON.stringify(bHashes))
+  check('all six living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
   await bTab.close()
   await t.send('Page.bringToFront')
 

@@ -2,6 +2,7 @@ import './interaction.mjs'
 import { previewCover } from './identity.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
 import { createTheme } from '../src/theme.mjs'
+import { mountRange } from '../src/range.mjs'
 import { mountSurface } from '../src/design.mjs'
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
 import { ICON_NAMES, createIcon } from '../src/icons.mjs'
@@ -9,7 +10,7 @@ import { PRODUCT_MARKS, createCadenceMark, createFieldGlyph, createProductMark }
 import {
   ACCENTS, DEFAULTS, FACES, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, VIEWS, accentText, changed, contrast, css, encode,
   exportConsumerCode, exportDesign, exportJSON, fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, mix, navigateHash, open, reduce,
-  routeView, save, shown, springFor, weightsFor,
+  routeView, save, shown, springFor, surfaceDesign, weightsFor,
 } from './design.mjs'
 import { SKILLS, highlight, search } from './skills.mjs'
 import { STATUS, counts, detail, inbox, reduceInbox, visible } from './inbox.mjs'
@@ -181,8 +182,10 @@ function rangeControl(key) {
   input.addEventListener('input', () => dispatch({ type: 'edit', key, value: Number(input.value) }))
   const why = el('p', 'kc-why')
   why.hidden = true
-  box.append(top, input, why)
-  controls[key] = { box, input, output, reset, why }
+  const track = el('div', 'mb-range')
+  track.append(input)
+  box.append(top, track, why)
+  controls[key] = { box, input, output, reset, why, range: mountRange(input) }
   return box
 }
 function choiceControl(key, labels = SCHEMA[key].labels ?? {}) {
@@ -515,7 +518,7 @@ const calmBox = () => {
 }
 const openGround = (target) => !target?.closest?.('a, button, input, label, select, summary, textarea, table, .kit-panel, .kit-float, .app-top, .ms-hdr, .ms-ship, .ms-door, .ms-rung, .om-form, .brand-id-card, .cx-flow-stage')
 const surface = mountSurface({
-  design: shown(state),
+  design: surfaceDesign(state),
   selector: '.kit-stage, .mb-field',
   fieldBox,
   canvas: $('canvas', fieldBox),
@@ -675,6 +678,7 @@ function render(before) {
     const reason = why(key, design)
     if (c.input && SCHEMA[key].kind === 'range') {
       c.input.value = v
+      c.range.sync()
       c.input.disabled = Boolean(reason)
       c.input.setAttribute('aria-valuetext', fmt(key, v))
     }
@@ -738,7 +742,7 @@ function render(before) {
   cxTabs.setSpring(sp)
 
   renderView(before)
-  surface.apply(design, { fallbackForm: VIEWS[state.view]?.form ?? 'organic', origin: goOrigin })
+  surface.apply(surfaceDesign(state), { fallbackForm: VIEWS[state.view]?.form ?? 'organic', origin: goOrigin })
   renderBrandDynamic(design)
   const snapDoor = !before || before.view === state.view || !['studio', 'advisory'].includes(state.view)
   doorSegment.select(state.view === 'advisory' ? 1 : 0, { snap: snapDoor, silent: true })
@@ -769,7 +773,7 @@ function renderView(before) {
   const leavingPage = stage.contains(document.activeElement)
   lastView = view
   stage.dataset.view = view
-  if (!panelOpen || (!before && view === 'cover')) setPanel(false)
+  if (!panelOpen || view === 'cover') setPanel(false)
   for (const app of apps) app.hidden = !app.dataset.app.split(' ').includes(view)
   for (const p of viewPanels) p.hidden = p.dataset.viewPanel !== view
   for (const nav of $$('.app-nav a[href], .ms-seg button[data-go]', stage)) {
@@ -1177,6 +1181,7 @@ renderLedger()
 
 // ---- Overmind settings (interruptible save) ---------------------------------------------------
 const form = $('#settings')
+const parallelRange = mountRange(form.elements.parallel)
 const modelSelect = $('#s-model')
 for (const [id, label] of Object.entries(MODELS)) modelSelect.append(Object.assign(el('option', null, label), { value: id }))
 let tried = false
@@ -1201,6 +1206,7 @@ function fillForm(v) {
   f.email.value = v.email
   f.model.value = v.model
   f.parallel.value = v.parallel
+  parallelRange.sync()
   f.policy.value = v.policy
   for (const k of ['notifyFailed', 'notifyReview', 'notifyPassed', 'archive']) f[k].checked = v[k]
   $('#s-parallel-out').textContent = String(v.parallel)
@@ -1312,6 +1318,7 @@ $('#s-revert').addEventListener('click', () => {
     toggle.textContent = on ? 'Pinned' : 'Pin'
   })
   const range = $('#cx-range')
+  mountRange(range)
   range.addEventListener('input', () => { $('#cx-range-out').textContent = `$${range.value}` })
 
   // Interactive Waiting / Failure / Recovery / Empty / Returning stage

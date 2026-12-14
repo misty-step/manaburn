@@ -27,7 +27,7 @@ test('each library example and variation has a stable, unambiguous link', () => 
       }
     }
   }
-  for (const id of ['icons','field-glyphs','marks','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
+  for (const id of ['icons','field-glyphs','marks','family','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
 })
 
 test('each cover mark has a file and a lettering treatment in the library', () => {
@@ -38,4 +38,16 @@ test('each cover mark has a file and a lettering treatment in the library', () =
     assert.ok(faces.includes(pairing(mark)), mark)
   }
   assert.ok(existsSync(new URL('../dist/marks/cut.svg', import.meta.url)))
+})
+
+test('product studies keep the kit mark and both downloadable proposals for each product', () => {
+  const { controls: [products, marks] } = brandExamples.find(e => e.id === 'family')
+  assert.deepEqual(products.options, ['Studio', 'Spellbook', 'Overmind'])
+  assert.deepEqual(marks.options, ['Kit', 'Emblem', 'Monogram'])
+  for (const product of products.options) {
+    for (const mark of marks.options.slice(1)) {
+      const file = (product + '-' + mark).toLowerCase() + '.svg'
+      assert.ok(existsSync(new URL('../dist/marks/family/' + file, import.meta.url)), file)
+    }
+  }
 })

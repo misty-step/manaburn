@@ -1,12 +1,12 @@
-# Promote verified Manaburn package to master and trim to three living fields
+# Promote verified Manaburn package to master and preserve the original living fields
 
-Phaedrus approved the verified Manaburn Studio (`native-e869814b@4661ce8b4c31df566d098d988c1219524fcea282`) and locked the field roster, restraint philosophy, and upstream-first package contract so all five Misty Step flagship products can consume `@misty-step/manaburn`.
+Phaedrus approved the verified Manaburn Studio (`native-e869814b@4661ce8b4c31df566d098d988c1219524fcea282`) and established the initial field roster, restraint philosophy and upstream-first package contract so all five Misty Step flagship products can consume `@misty-step/manaburn`.
 
 ## Outcome
 - **Promote `native-e869814b@4661ce8b4` onto `master`:** Land the verified zero-dependency `@misty-step/manaburn` package, native-navigation `/#kit` studio, and standalone package-only identity proofs onto the default branch.
 - **Keep the three winning living fields (`organic`, `currents`, `caustics`) and remove `lattice` and `contours`:**
   - Delete `lattice` and `contours` from the package exports, studio selector, tests (`test/field.test.mjs`), simulations (`sim/*.tear.ts`), and docs.
-  - Remap **Advisory** (currently paired with `contours`) and **`examples/instrument.html`** (currently `Instrument · Lattice`) cleanly onto the three surviving fields (`organic`, `currents`, or `caustics`) so every proof and preset works with zero dangling references.
+  - Remap **Advisory** (currently paired with `contours`) and **`examples/instrument.html`** (currently `Instrument · Lattice`) cleanly onto the original fields (`organic`, `currents`, or `caustics`) so every proof and preset works with zero dangling references.
   - Tune default field motion and dot size with less-is-more restraint (calmer default speed, smaller default dots, subtle resting energy that ramps up on interaction or dial adjustment).
 - **Plain button craft:** Remove decorative arrow icons and glyphs (`#i-arrow` SVG icons, `→`, `↗`) from buttons and interactive links across `kit/` and standalone examples, relying on clear labels and typography instead.
 - **Upstream-first package contract:** Document clearly in `DESIGN.md` and `README.md` that `@misty-step/manaburn` is the shared Misty Step house design system (for Scry, Spellbook, MistyStep, Overmind, and Cantrip) and that any shared visual, motion, or component refinement must land directly in `misty-step/manaburn` first and be consumed downstream rather than patched ad hoc inside consuming apps.

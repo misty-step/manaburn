@@ -48,6 +48,8 @@
   Content-Type: text/javascript; charset=utf-8
 /library/components.mjs
   Content-Type: text/javascript; charset=utf-8
+/library/family.mjs
+  Content-Type: text/javascript; charset=utf-8
 /library/library.mjs
   Content-Type: text/javascript; charset=utf-8
 /library/motion.mjs
@@ -73,6 +75,8 @@
 /src/icons.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/motion.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/range.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
   Content-Type: text/javascript; charset=utf-8

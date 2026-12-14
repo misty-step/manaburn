@@ -2,11 +2,14 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
 
 /**
  * The Manaburn living halftone field: one WebGL2 full-screen pass,
- * ordered-dithered through an 8×8 Bayer matrix, with three genuinely distinct
+ * ordered-dithered through an 8×8 Bayer matrix, with distinct
  * physical behaviors that share one archival print family resemblance:
  *   0. organic  — original Studio drifting metaballs, lens swell & circular ripples
  *   1. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
  *   2. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
+ *   3. dunes    — rolling crests, lifted sand & traveling gusts
+ *   4. orbits   — tilted paths, passing satellites & a local orbit on tap
+ *   5. cinders  — updrafts of ash, crosswind & ballistic sparks
  *
  * Palette (paper or slate) and behavior are independent: any change sweeps a
  * dithered seam from the control that triggered it and can be interrupted mid-sweep.
@@ -16,7 +19,7 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
  * motion. Without WebGL2 the CSS halftone shows through.
  */
 
-export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics'])
+export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics', 'dunes', 'orbits', 'cinders'])
 export const FIELD_TEXTURES = Object.freeze(['halftone', 'still', 'dots', 'hatch', 'off'])
 
 export const FIELD_BEHAVIORS = Object.freeze({
@@ -47,6 +50,33 @@ export const FIELD_BEHAVIORS = Object.freeze({
     poke: 'Faceted shock-front scatter and re-heal',
     summary: 'Luminous optical caustic ridges that gather toward the pointer and fracture then re-coalesce on poke.',
   }),
+  dunes: Object.freeze({
+    id: 'dunes',
+    index: 3,
+    label: 'Dunes',
+    motion: 'Rolling sand ridges in parallax',
+    pointer: 'Sand lifts beneath the pointer',
+    poke: 'A gust travels along the ridges',
+    summary: 'Near ridges drift past distant ones. Lift a crest or tap to send a gust through the sand.',
+  }),
+  orbits: Object.freeze({
+    id: 'orbits',
+    index: 4,
+    label: 'Orbits',
+    motion: 'Satellites on tilted paths',
+    pointer: 'Paths bend toward the pointer',
+    poke: 'A satellite spirals out from the tap',
+    summary: 'Points of light travel on tilted paths. Bend a path or tap to send a satellite into orbit.',
+  }),
+  cinders: Object.freeze({
+    id: 'cinders',
+    index: 5,
+    label: 'Cinders',
+    motion: 'Sparks rise through layers of ash',
+    pointer: 'A crosswind bends the trails',
+    poke: 'A spray of sparks rises and falls',
+    summary: 'Sparks leave fine trails of ash. Brush them aside or tap to throw a fresh spray into the air.',
+  }),
 })
 
 const FORM_INDEX = Object.fromEntries(FIELD_FORMS.map((name, index) => [name, index]))
@@ -55,8 +85,7 @@ const formIndexOf = (name) => (Object.hasOwn(FORM_INDEX, name) ? FORM_INDEX[name
 const VS = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
 
-// Three living halftone behaviors unified through one 8x8 Bayer ordered dither pass:
-// Organic (0), Currents (1), and Caustics (2).
+// Each form returns ink and accent coverage for the same 8×8 ordered screen.
 const FS = `#version 300 es
 precision highp float;precision highp int;
 out vec4 o;
@@ -163,11 +192,98 @@ vec2 caustics(vec2 p,float t){
  float ac=clamp(glint*.72,0.,1.);
  return vec2(v,ac);}
 
+// 3: Dunes. Each nearer slope cuts a clean paper edge into the one behind it.
+vec2 dunes(vec2 p,float t){
+ vec2 dp=(p-uPtr)/uLensR;
+ float lift=min(uPres,1.7)*exp(-dot(dp,dp)*24.);
+ float gust=0.;
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 d=(p-R.xy)/uRipR;
+  d.x=abs(d.x)-.48*R.z;
+  gust+=uRipS*exp(-R.z*1.55-95.*d.x*d.x-22.*d.y*d.y);}
+ p.y-=.095*lift+.11*gust;
+ float grain=vn(p*vec2(11.,24.)-vec2(.18*t,0.))-.5;
+ vec2 ink=vec2(0.);
+ for(int i=0;i<10;i++){float j=float(i);if(j>=uCount)break;
+  float depth=(j+.5)/uCount;
+  float x=p.x-(.024+.061*depth)*t;
+  float arc=(4.6+1.3*sin(j*4.))*x+j*2.41;
+  float crest=.94-.87*depth+(.07+.05*depth)*sin(arc)+.032*sin(10.*x+j*1.67);
+  float below=crest-p.y+.012*grain;
+  float shade=1.-smoothstep(0.,.16+.08*depth,below);
+  float sun=smoothstep(-.25,.72,cos(arc));
+  float rim=1.-smoothstep(.003,.026,abs(below));
+  vec2 slope=vec2(shade*(.81-.48*sun+.27*grain),rim*sun*.85+gust*shade*.6);
+  ink=mix(ink,slope,smoothstep(-.008,.005,below));}
+ return ink+vec2(0.,.16*gust);}
+
+// 4: Orbits. Measure the paths in frame units but keep the moons circular
+// in screen space. Each orbit precesses gently about the same focus.
+vec2 orbits(vec2 p,float t){
+ vec2 dp=p-uPtr;
+ float pull=min(uPres,1.6)*exp(-dot(dp,dp)*17./(uLensR*uLensR));
+ vec2 q=p+.72*pull*dp-vec2(uAsp*.5,.5);
+ vec2 axes=vec2(.54*uAsp,.36);
+ float hub=length(q);
+ vec2 ink=vec2(.35*(1.-smoothstep(.04,.1,hub)),1.-smoothstep(.03,.055,hub));
+ for(int i=0;i<10;i++){float j=float(i);if(j>=uCount)break;
+  float radius=.13+.93*(j+.5)/uCount;
+  float tilt=.22+.24*sin(j*1.17+.13*t);
+  vec2 local=vec2(q.x,q.y-tilt*q.x/uAsp);
+  vec2 path=local/axes;
+  float line=abs(length(path)-radius);
+  float phase=2.4*j+t*(.88-.53*radius);
+  vec2 heading=vec2(cos(phase),sin(phase));
+  float moon=length(local-heading*axes*radius);
+  float light=max(0.,dot(path,heading)/radius);
+  ink.x+=.55*(1.-smoothstep(.007,.045,line))+.23*(1.-smoothstep(0.,.10,moon));
+  ink.y+=.94*(1.-smoothstep(.019,.041,moon))+.46*smoothstep(.72,1.,light)*(1.-smoothstep(.01,.09,line));}
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 d=(p-R.xy)/uRipR;
+  float angle=6.*R.z,radius=.035+.20*R.z;
+  float head=length(d-radius*vec2(cos(angle),sin(angle)));
+  float fade=uRipS*(1.-smoothstep(.3,2.3,R.z));
+  ink+=fade*vec2(.55*(1.-smoothstep(0.,.04,abs(length(d)-radius))),1.-smoothstep(.022,.075,head));}
+ return min(ink,vec2(1.));}
+
+// 5: Cinders. Stagger height and updraft speed by column. Each head and taper
+// fit inside one cell, so each layer needs just one spark sample per point.
+vec2 ash(vec2 p,float t,float scale){
+ vec2 q=vec2(p.x-.17*p.y+.028*sin(p.y*6.-t*.53),p.y)*scale;
+ vec2 column=h22(vec2(floor(q.x),scale));
+ q.y+=column.x-t*(.32+.34*column.y);
+ vec2 seed=h22(floor(q)+scale);
+ vec2 d=fract(q)-vec2(.22+.56*seed.x,.6+.21*seed.y);
+ d.x+=d.y*(.34-seed.x*.65)*d.y;
+ float heat=smoothstep(.04,.72,seed.y);
+ float taper=smoothstep(-.56,0.,d.y)*(1.-smoothstep(0.,.08,d.y));
+ float trail=taper*(1.-smoothstep(.008,.065+.06*taper,abs(d.x)));
+ float head=1.-smoothstep(.02,.13,length(d));
+ return (.28+.72*heat)*vec2(trail,head+.36*trail);}
+vec2 cinders(vec2 p,float t){
+ vec2 dp=(p-uPtr)/uLensR;
+ float wind=min(uPres,1.6)*exp(-dot(dp,dp)*18.);
+ vec2 q=p-wind*vec2(.12+.13*uVel.x,.045+.06*uVel.y);
+ float scale=1.65+.34*uCount;
+ vec2 ink=ash(q,t,scale)+.68*ash(q+vec2(2.,0.),t*.81,scale*1.79);
+ for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
+  vec2 d=(p-R.xy)/uRipR;
+  float age=R.z;
+  for(int k=-2;k<=2;k++){
+   float j=float(k);
+   vec2 v=vec2(j*.135,.69-.077*j*j+.1*sin(j*4.));
+   float spark=length(d-age*(v-vec2(0.,.39*age)));
+   ink.y+=uRipS*(1.-smoothstep(.009,.047,spark))*(1.-smoothstep(.4,1.7,age));}}
+ return min(ink,vec2(1.));}
+
 vec2 evalForm(int id,vec2 p,float t,float rp,out float isSec){
  isSec=id==2?1.:0.;
  if(id==0)return organic(p,t,rp);
  if(id==1)return currents(p,t);
- return caustics(p,t);}
+ if(id==2)return caustics(p,t);
+ if(id==3)return dunes(p,t);
+ if(id==4)return orbits(p,t);
+ return cinders(p,t);}
 
 void main(){
  vec2 cell=floor(gl_FragCoord.xy/uSub);vec2 loc=fract(gl_FragCoord.xy/uSub)-.5;
@@ -258,7 +374,7 @@ export function mountField(
   let reduce = motion.matches
   const initialPal = theme === 'dark' ? 1 : 0
   const st = {
-    // form: 0 organic, 1 currents, 2 caustics;
+    // form indexes FIELD_FORMS in its public order.
     // pal: 0 paper, 1 slate. The form follows the palette (light->organic, dark->caustics) until setForm().
     form: defaultFormForPalette(initialPal),
     pal: initialPal,

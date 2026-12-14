@@ -1,4 +1,5 @@
 import { createIcon } from '../src/icons.mjs'
+import { createCadenceMark } from '../src/brand.mjs'
 
 const option = (key, label, ...options) => ({ key, label, options })
 const shape = option('shape', 'Shape', 'Pill', 'Rounded', 'Square')
@@ -34,10 +35,7 @@ function button(stage, v, signal) {
   const ready = node('span', v.label === 'Long' ? 'Save every print in this collection' : 'Save print')
   if (v.label === 'With icon') ready.prepend(createIcon('plus'))
   const saving = node('span', 'Saving')
-  const pulse = node('span', '', 'mb-pulse')
-  pulse.setAttribute('aria-hidden', 'true')
-  pulse.append(node('i'), node('i'), node('i'))
-  saving.prepend(pulse)
+  saving.prepend(createCadenceMark())
   const retry = node('span', 'Try again')
   const undo = node('span', 'Undo')
   labels.append(ready, saving, retry, undo)
@@ -84,14 +82,14 @@ const settle = { key: 'settle', label: 'Ink settling time', options: times, rang
 let timings
 function accordion(stage, v) {
   const group = node('div', '', 'mb-accordion')
-  if (v.reveal === 'Dither') {
+  if (v.reveal !== 'Plain') {
     if (!timings) {
       timings = new CSSStyleSheet()
       timings.replaceSync(times.map(ms =>
         '.mb-accordion[data-settle="' + ms + '"] { --mb-reveal-time: ' + ms + 'ms; }').join('\n'))
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, timings]
     }
-    group.dataset.reveal = 'dither'
+    group.dataset.reveal = v.reveal === 'Dither' ? 'dither' : 'reading'
     group.dataset.settle = v.settle
   }
   const sections = [
@@ -103,7 +101,9 @@ function accordion(stage, v) {
     const item = node('details')
     if (v.open === 'One at a time') item.name = 'library-print'
     item.open = !i && v.start === 'First open'
-    item.append(node('summary', title), node('p', copy))
+    const answer = node('p')
+    answer.append(v.reveal === 'Reading order' ? node('span', copy, 'mb-reading') : copy)
+    item.append(node('summary', title), answer)
     group.append(item)
   }
   stage.append(group)
@@ -145,8 +145,8 @@ export const actions = [
     description: 'Hold to feel the press, then release to save a print. Try undoing the save or recovering from an error.',
     controls: [surface, shape, press, option('label', 'Label', 'With icon', 'Short', 'Long'), state, option('result', 'Result', 'Success', 'Error')], mount: button },
   { id: 'accordions', group: 'Actions', name: 'Accordions', source: '.mb-accordion · details',
-    description: 'Open an answer to see the ink resolve into type. Try reversing it mid‑reveal or opening several at once.',
-    controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Dither', 'Plain'), settle], mount: accordion },
+    description: 'Open an answer to see ink settle along each line. Compare the whole answer at once or change the settling time.',
+    controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Reading order', 'Dither', 'Plain'), settle], mount: accordion },
   { id: 'icon-buttons', group: 'Actions', name: 'Icon buttons', source: '.mb-icon',
     description: 'Watch the play symbol split into two pause bars. The button announces the next action.',
     controls: [surface, shape, press, state], mount: playback },

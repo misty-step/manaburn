@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import {
   ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, contrast, css, cssLines, decode, encode, exportJSON,
   fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, load, navigateHash, normalize, open, reduce, routeView, save, session, shown,
-  exportConsumerCode, exportDesign, springFor, viewHash,
+  exportConsumerCode, exportDesign, springFor, surfaceDesign, viewHash,
 } from '../kit/design.mjs'
 import { FIELD_FORMS } from '../src/field.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
@@ -433,4 +433,21 @@ test('the illustrated root carries edits through the kit and preserves legacy St
   const studio = navigateHash(shared, '#kit/studio', storage).state
   assert.equal(studio.view, 'studio')
   assert.deepEqual(navigateHash(studio, '', storage).state.edits, tuned.edits)
+})
+
+test('the cover keeps Ridge and paper without overwriting a saved or shared product design', () => {
+  const storage = memory({})
+  const edits = normalize({ ...variation, displayFace:'mono', accentL:'#0B63B8', form:'currents' })
+  save(storage, session(DEFAULTS, edits, 'inbox'))
+  for (const hash of ['', '#kit/cover', encode(edits,'cover','dark')]) {
+    const cover = open(hash, storage)
+    const look = surfaceDesign(cover)
+    assert.equal(look.displayFace, DEFAULTS.displayFace)
+    assert.equal(look.accentL, DEFAULTS.accentL)
+    assert.equal(look.canvasL, DEFAULTS.canvasL)
+    assert.equal(look.form, cover.theme === null ? DEFAULTS.form : 'currents')
+    const inbox = navigateHash(cover, '#kit/inbox', storage).state
+    assert.deepEqual(surfaceDesign(inbox), edits)
+    assert.deepEqual(load(storage).edits, edits)
+  }
 })

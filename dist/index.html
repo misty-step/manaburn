@@ -55,7 +55,7 @@
         </header>
         <div class="cover-type">
           <span class="clear-paper" data-calm aria-hidden="true"></span>
-          <h1><img src="src/manaburn.svg" width="88" height="88" alt="">Manaburn</h1>
+          <h1 class="imprint" data-face="Book"><img src="src/manaburn.svg" width="88" height="88" alt=""><span>Manaburn</span></h1>
           <p>Misty Step’s design system for interfaces in motion.</p>
           <nav aria-label="Manaburn library">
             <a class="entrance" href="library/">
@@ -316,7 +316,7 @@
             </div>
             <div class="k-field" data-field="parallel">
               <label for="s-parallel">Parallel runs <output class="mb-meta" for="s-parallel" id="s-parallel-out"></output></label>
-              <input id="s-parallel" name="parallel" type="range" min="1" max="12" step="1" aria-describedby="s-parallel-msg">
+              <span class="mb-range"><input id="s-parallel" name="parallel" type="range" min="1" max="12" step="1" aria-describedby="s-parallel-msg"></span>
               <p class="k-msg" id="s-parallel-msg"></p>
             </div>
             <fieldset class="k-field" data-field="policy">
@@ -413,7 +413,7 @@
               <label class="k-field"><span>Select</span><select><option>Opus 5.5</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select></label>
             </section>
             <section class="cx-sec" aria-labelledby="cx-ch"><h2 id="cx-ch" class="cx-h">Sliders, checkboxes, radios, switches</h2>
-              <label class="k-field"><span>Budget <output class="mb-meta" id="cx-range-out">$40</output></span><input type="range" id="cx-range" min="0" max="100" value="40"></label>
+              <label class="k-field"><span>Budget <output class="mb-meta" id="cx-range-out">$40</output></span><span class="mb-range"><input type="range" id="cx-range" min="0" max="100" value="40"></span></label>
               <label class="k-check"><input type="checkbox" checked><span>Checked</span></label>
               <label class="k-check"><input type="checkbox"><span>Unchecked</span></label>
               <label class="k-check"><input type="checkbox" disabled><span>Disabled</span></label>
@@ -461,6 +461,7 @@
 
           <section class="brand-sec" aria-labelledby="brand-marks-h">
             <h2 id="brand-marks-h" class="cx-h">Studio mark, concepts and examples</h2>
+            <p class="om-sub-lede"><a href="library/#family">Try three product identities</a> with different marks and lettering.</p>
             <ul class="brand-marks" id="brand-marks">
               <li class="brand-mark-row">
                 <span class="brand-swatch">
