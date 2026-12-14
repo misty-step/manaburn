@@ -1,4 +1,4 @@
-import { FIELD_BEHAVIORS, FIELD_FORMS, FIELD_TEXTURES, mountField } from './field.mjs'
+import { fieldName, FIELD_BEHAVIORS, FIELD_FORMS, FIELD_TEXTURES, mountField } from './field.mjs'
 import { EASE_OUT, pinFrame } from './motion.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring, tuneSpring } from './springs.mjs'
 
@@ -195,6 +195,7 @@ const nearest = (list, n) => list.reduce((best, v) => (Math.abs(v - n) < Math.ab
 
 /** Coerce one value, or undefined when invalid for `key`. */
 export function coerce(key, value) {
+  if (key === 'form') value = fieldName(value)
   const rule = Object.hasOwn(SCHEMA, key) ? SCHEMA[key] : undefined
   if (!rule) return undefined
   if (rule.kind === 'color') return hex(value)

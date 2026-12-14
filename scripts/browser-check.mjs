@@ -338,10 +338,10 @@ if (want('library')) {
     for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
     check('library ' + w + 'px: native End key aligns the grip with the final stop', await t.ev(`(() => {
       const rail = document.querySelector('.mb-range-rail')
-      const grip = rail.querySelector('.mb-pulse').getBoundingClientRect()
+      const grip = rail.querySelector('.mb-range-thumb').getBoundingClientRect()
       return document.querySelector('#cp-copies').value === '100' &&
         Math.abs(grip.left + grip.width / 2 - rail.getBoundingClientRect().right) < 1 &&
-        getComputedStyle(rail.querySelector('i')).animationName === 'none'
+        getComputedStyle(rail, '::before').backgroundImage.includes('repeating-linear-gradient')
     })()`))
     await t.ev("location.hash = 'motion-swap?pace=Slow'")
     await waitFor(() => t.ev("!!document.querySelector('.mo-slide img')?.naturalWidth"), 'panel print')
@@ -374,20 +374,33 @@ if (want('library')) {
       document.querySelector('.br-choices [aria-current]').textContent === 'Pass' &&
       document.querySelector('.br-offer a').href.endsWith('?mark=Pass&type=Cut') &&
       document.documentElement.scrollWidth <= innerWidth`))
+    await t.ev("location.hash = 'identity-kit?ink=Jade'")
+    await waitFor(() => t.ev("!!document.querySelector('#proof-name')"), 'identity kit')
+    check('library ' + w + 'px: the local name survives lettering changes and stays out of the link', await t.ev(`(() => {
+      const input = document.querySelector('#proof-name')
+      input.value = 'Frond'
+      input.dispatchEvent(new Event('input'))
+      const type = document.querySelector('#control-type')
+      type.value = 'Sans'
+      type.dispatchEvent(new Event('change'))
+      return document.querySelector('.fm-name').textContent === 'Frond' &&
+        document.querySelector('.fm-header').textContent === 'Frond' &&
+        location.hash === '#identity-kit?type=Sans&ink=Jade'
+    })()`))
     await t.ev("location.hash = 'family?product=Spellbook&mark=Emblem'")
     await waitFor(() => t.ev("!!document.querySelector('.fm-study[data-product=Spellbook]')"), 'product identities')
     check('library ' + w + 'px: the proposed mark appears in context and downloads independently', await t.ev(`
       document.querySelector('.fm-name img').src.endsWith('/spellbook-emblem.svg') &&
       document.querySelector('.fm-caption a[download]').download === 'spellbook-emblem.svg' &&
       document.documentElement.scrollWidth <= innerWidth`))
-    await t.ev("location.hash = 'motion-field?form=Dunes'")
+    await t.ev("location.hash = 'motion-field?form=Flock'")
     await waitFor(() => t.ev("!!document.querySelector('.mo-study .br-pick')"), 'field picks')
     check('library ' + w + 'px: field picks tune a single canvas and update the shared link', await t.ev(`(() => {
       const canvas = document.querySelector('.mo-field canvas')
       const picks = document.querySelectorAll('.mo-study .br-pick')
       picks[4].click()
       const select = document.querySelector('#control-form')
-      if (select.value !== 'Orbits' || location.hash !== '#motion-field?form=Orbits') return false
+      if (select.value !== 'Bloom' || location.hash !== '#motion-field?form=Bloom') return false
       select.value = 'Cinders'
       select.dispatchEvent(new Event('change'))
       return canvas.isConnected && picks[5].getAttribute('aria-pressed') === 'true' &&
@@ -753,7 +766,7 @@ if (want('motion')) {
   check('poking the field visibly disturbs the halftone', poked !== f)
 
   // Each selectable field needs a matching glyph and its own still composition.
-  const forms = ['organic', 'currents', 'caustics', 'dunes', 'orbits', 'cinders']
+  const forms = ['organic', 'currents', 'caustics', 'flock', 'bloom', 'cinders']
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
   const roster = await bTab.ev(`({

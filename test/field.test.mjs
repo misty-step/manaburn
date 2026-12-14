@@ -192,7 +192,7 @@ test('living fields sweep, interrupt mid-wave, ramp energy on interaction and se
   canvas.classList = { add: (v) => classes.add(v), contains: (v) => classes.has(v), remove: (v) => classes.delete(v) }
   const field = mountField({ clientWidth: 1280, clientHeight: 900 }, canvas, 'light')
   step()
-  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics', 'dunes', 'orbits', 'cinders'])
+  assert.deepEqual(FIELD_FORMS, ['organic', 'currents', 'caustics', 'flock', 'bloom', 'cinders'])
   assert.equal(field.inspect().form, 'organic')
   assert.equal(field.inspect().energy, 0, 'resting energy starts at 0')
 
@@ -225,7 +225,7 @@ test('living fields sweep, interrupt mid-wave, ramp energy on interaction and se
   assert.ok(field.inspect().energy < 0.05, `expected energy to relax toward rest, got ${field.inspect().energy}`)
 
   // A palette change mid-sweep should keep the incoming form.
-  for (const form of ['dunes', 'orbits', 'cinders']) {
+  for (const form of ['flock', 'bloom', 'cinders']) {
     const index = FIELD_FORMS.indexOf(form)
     field.setForm(form, [200, 200])
     step(160)

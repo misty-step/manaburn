@@ -1,5 +1,4 @@
 import { pinFrame } from './motion.mjs'
-import { createCadenceMark } from './brand.mjs'
 
 /**
  * Enhance a native horizontal range inside .mb-range. The input remains the
@@ -9,7 +8,9 @@ export function mountRange(input) {
   const doc = input.ownerDocument
   const fill = doc.createElement('span')
   fill.className = 'mb-range-fill'
-  fill.append(createCadenceMark({ doc }))
+  const thumb = doc.createElement('span')
+  thumb.className = 'mb-range-thumb'
+  fill.append(thumb)
   const rail = doc.createElement('span')
   rail.className = 'mb-range-rail'
   rail.setAttribute('aria-hidden', 'true')
@@ -27,23 +28,16 @@ export function mountRange(input) {
     painted = part
     ink.set({ width: (100 * part) + '%' })
   }
-  function rest() { delete input.dataset.stepping }
-  input.addEventListener('keydown', event => {
-    if (/^(Arrow(Left|Right|Down|Up)|Page(Up|Down)|Home|End)$/.test(event.key)) input.dataset.stepping = ''
-  }, options)
-  input.addEventListener('blur', rest, options)
-  input.addEventListener('keyup', rest, options)
   input.addEventListener('input', sync, options)
   input.form?.addEventListener('reset', () => queueMicrotask(sync), options)
-  if (fill.animate) input.dataset.cadence = ''
+  if (fill.animate) input.dataset.mbRange = ''
   sync()
   return {
     sync,
     destroy() {
       life.abort()
       ink.clear()
-      rest()
-      delete input.dataset.cadence
+      delete input.dataset.mbRange
       rail.remove()
     },
   }

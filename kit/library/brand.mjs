@@ -1,4 +1,4 @@
-import { family } from './family.mjs'
+import { family, proof } from './family.mjs'
 import { marks as directions, faces, pairing, markURL, imprint } from '../identity.mjs'
 import { createProductMark, createFieldGlyph, PRODUCT_MARKS } from '../src/brand.mjs'
 import { createIcon, ICON_NAMES } from '../src/icons.mjs'
@@ -74,7 +74,7 @@ function marks(stage, { size }) {
     node('div', 'mb-meta', 'Manaburn and its studio'), logos,
     link('Compare Manaburn wordmarks','#identity'),
     node('div', 'mb-meta br-rule', 'Concepts for review'), studies,
-    link('Compare marks in use','#family')))
+    link('Try your own identity','#identity-kit')))
 }
 
 const aliases = {
@@ -180,8 +180,8 @@ const descriptions = {
   organic: 'Pools of ink gather, overlap and spread into rings.',
   currents: 'Parallel streams part around the pointer and spiral into eddies.',
   caustics: 'Thin ridges meet at bright points, like light under water.',
-  dunes: 'Long crests of sand fold over one another in the wind.',
-  orbits: 'Tilted rings converge around a single bright point.',
+  flock: 'Swifts pass in loose formation across a low sun.',
+  bloom: 'Fine folds fan out from the centre of each flower.',
   cinders: 'Sparks drift upward in columns of fine ash.',
 }
 
@@ -231,6 +231,7 @@ export const brandExamples = [
   { id: 'marks', group: 'Brand', name: 'Product marks', source: 'manaburn.svg · createProductMark',
     description: 'Compare the Manaburn emblem with Misty Step’s studio mark. Check the two proposed identities at the same size.',
     controls: [option('size', 'Size', '32', '20', '48', '64')], mount: marks },
+  proof,
   family,
   { id: 'icons', group: 'Brand', name: 'Icons', source: 'createIcon',
     description: 'Search Manaburn’s ' + ICON_NAMES.length + ' original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.',

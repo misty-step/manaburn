@@ -117,6 +117,10 @@ const board = $('board')
 
 function optionsFor(item, query) {
   const params = new URLSearchParams(query)
+  if (item.id === 'motion-field') {
+    if (params.get('form') === 'Dunes') params.set('form','Flock')
+    if (params.get('form') === 'Orbits') params.set('form','Bloom')
+  }
   return Object.fromEntries(item.controls.map(({key,options}) =>
     [key,options.includes(params.get(key)) ? params.get(key) : options[0]]))
 }

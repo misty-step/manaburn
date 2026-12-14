@@ -179,11 +179,12 @@ function search(stage, { start }) {
 }
 
 // The native input owns focus, touch, keys and announcements. Paint its
-// value directly so the three strokes never lag behind the finger.
-export function rangeControl({ id, label, min, max, step, value, unit, disabled }, onChange) {
+// value directly so the tick fill stays aligned with the native thumb.
+export function rangeControl({ id, label, min, max, step, value, unit, disabled, track: pattern }, onChange) {
   const input = make('input', { id, type: 'range', min, max, step, value })
   const amount = make('output', { for: id, 'aria-live': 'off' })
   const track = box('mb-range', input)
+  if (pattern === 'Plain') track.dataset.track = 'plain'
   mountRange(input)
   input.disabled = !!disabled
   input.oninput = () => {
@@ -195,9 +196,9 @@ export function rangeControl({ id, label, min, max, step, value, unit, disabled 
   return box('cp-range', make('label', { for: id }, label), amount, track)
 }
 
-function range(stage, { step }) {
+function range(stage, { step, track }) {
   stage.append(stack(rangeControl({
-    id: 'cp-copies', label: 'Print run', min: 10, max: 100, step, value: 40, unit: 'copies',
+    id: 'cp-copies', track, label: 'Print run', min: 10, max: 100, step, value: 40, unit: 'copies',
   })))
 }
 
@@ -254,7 +255,7 @@ export const components = [
     stage.append(stack(make('label', { class: 'mb-field-group' }, 'Edition', select), preview))
   }),
   form('range', 'Range slider', 'mountRange', 'Set the print run by dragging the thumb or pressing the arrow keys.',
-    [choice('step', 'Step', '1', '10')], range),
+    [choice('step', 'Step', '1', '10'), choice('track', 'Track', 'Ticks', 'Plain')], range),
   form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
     (stage, v) => stage.append(options('checkbox', ['Protective sleeve',
       v.length === 'Long' ? 'Certificate of authenticity with the artist’s signature and edition number' : 'Certificate', 'Gift note'], v.state))),

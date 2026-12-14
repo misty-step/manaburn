@@ -477,7 +477,7 @@
   45% { transform: skewX(-16deg) scaleY(1); opacity: 1; }
 }
 
-/* Native range with the same three strokes as the waiting mark. */
+/* Decorative ticks follow the value. The native input owns the stops. */
 .mb-range {
   --mb-grip: 24px;
   display: grid;
@@ -494,41 +494,49 @@
 .mb-range > input:disabled { cursor: not-allowed; }
 .mb-range-rail { display: none; }
 @media (forced-colors: none) {
-  .mb-range > input[data-cadence] { appearance: none; background: transparent; }
-  .mb-range > input[data-cadence]::-webkit-slider-thumb {
+  .mb-range > input[data-mb-range] { appearance: none; background: transparent; }
+  .mb-range > input[data-mb-range]::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--mb-grip);
     block-size: var(--mb-grip);
   }
-  .mb-range > input[data-cadence]::-moz-range-thumb {
+  .mb-range > input[data-mb-range]::-moz-range-thumb {
     inline-size: var(--mb-grip);
     block-size: var(--mb-grip);
     background: transparent;
     border: 0;
   }
   /* The ends of a native range are inset by half its thumb width. */
-  .mb-range > input[data-cadence] + .mb-range-rail {
+  .mb-range > input[data-mb-range] + .mb-range-rail {
     display: block;
     grid-area: 1 / 1;
     margin-inline: calc(var(--mb-grip) / 2);
-    block-size: 2px;
-    background: color-mix(in srgb, currentColor 28%, transparent);
+    position: relative;
+    block-size: 10px;
     pointer-events: none;
+    --mb-range-pattern: repeating-linear-gradient(106deg, transparent 0 2px, currentColor 2px 4px, transparent 4px 7px);
   }
-  .mb-range-fill { display: block; position: relative; block-size: 100%; background: currentColor; }
-  .mb-range-fill .mb-pulse {
+  .mb-range-rail::before, .mb-range-fill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--mb-range-pattern);
+  }
+  .mb-range-rail::before { opacity: .25; }
+  .mb-range-fill { display: block; position: relative; block-size: 100%; }
+  .mb-range-thumb {
     position: absolute;
     top: 50%;
     translate: 0 -50%;
-    inset-inline-end: calc(var(--mb-grip) / -2);
-    inline-size: var(--mb-grip);
-    justify-content: center;
-    background: var(--mb-range-paper, var(--mb-surface));
+    inset-inline-end: -8px;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 2px var(--mb-range-paper, var(--mb-surface));
   }
-  .mb-range > input:disabled + .mb-range-rail .mb-pulse i { background: currentColor; }
-  .mb-range > input:enabled:is(:hover,:focus-visible,:active) + .mb-range-rail .mb-pulse { color: var(--mb-accent-text); }
-  .mb-range-fill .mb-pulse i { transform: skewX(-16deg); opacity: 1; }
-  .mb-range > input:not(:active,[data-stepping]) + .mb-range-rail .mb-pulse i { animation: none; }
+  .mb-range[data-track=plain] .mb-range-rail { block-size: 2px; --mb-range-pattern: linear-gradient(currentColor, currentColor); }
+  .mb-range > input:enabled:is(:hover,:focus-visible,:active) + .mb-range-rail .mb-range-thumb { color: var(--mb-accent-text); }
 }
 
 /* Compositor-friendly progress bar with stepped halftone leading edge. */

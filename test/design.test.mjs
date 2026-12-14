@@ -451,3 +451,11 @@ test('the cover keeps Ridge and paper without overwriting a saved or shared prod
     assert.deepEqual(load(storage).edits, edits)
   }
 })
+
+test('retired field links still open a living field and keep the other controls', () => {
+  for (const [old, form] of [['dunes', 'flock'], ['orbits', 'bloom']]) {
+    const { design } = decode('#kit?v=2&form=' + old + '&cell=8')
+    assert.equal(design.form, form)
+    assert.equal(design.cell, 8)
+  }
+})

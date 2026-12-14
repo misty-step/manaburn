@@ -240,7 +240,7 @@ function field(stage, { form, effect }, signal, select) {
   const theme = () => document.documentElement.dataset.mbTheme || (system.matches ? 'dark' : 'light')
   const field = mountField(box, canvas, theme())
   field.setForm(form.toLowerCase())
-  field.tune({ cell: 4, ripple: effect === 'Lens' ? 0 : 1, lens: effect === 'Ripple' ? 0 : 1 })
+  field.tune({ cell: 3, ripple: effect === 'Lens' ? 0 : 1, lens: effect === 'Ripple' ? 0 : 1 })
   if (!field.inspect().ok) {
     box.disabled = picks.hidden = controls.hidden = cover.hidden = true
     note.textContent = 'Static dots. This browser has no WebGL 2.'
