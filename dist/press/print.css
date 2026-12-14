@@ -44,6 +44,22 @@ p{font-size:clamp(16px,1.28vw,20px);text-wrap:pretty;margin-bottom:1em;line-heig
 .segment button{border-radius:28px;flex:1;min-height:44px}
 .segment [aria-pressed=true],.primary,#notice{background:var(--ink);color:var(--paper)}
 .primary:hover{color:var(--paper);opacity:.87}
+#palette{display:grid;grid-template-columns:1fr repeat(4,44px);align-items:center;font-size:15px;margin-top:6px}
+#palette input{appearance:none;cursor:pointer;margin:0;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#palette input::before{
+  content:"";display:block;width:21px;height:21px;border-radius:50%;background:var(--pigment);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 24%,transparent);
+}
+#palette [value=source]{--pigment:linear-gradient(120deg,#2838a2 33%,#ebc679 33% 66%,#c4331c 66%)}
+#palette [value=indigo]{--pigment:#2838a2}
+#palette [value=vermilion]{--pigment:#c4331c}
+#palette [value=carbon]{--pigment:#191a20}
+#palette input:checked::before{outline:2px solid var(--ink);outline-offset:4px}
+#palette input:hover::before{outline:2px solid var(--red);outline-offset:4px}
+#palette input:focus-visible{outline-offset:-2px}
+@media(forced-colors:active){#palette input{appearance:auto}#palette input::before{display:none}}
+#ink #palette+.line{margin-top:0}
+#print.local{object-fit:contain;max-height:76vh}
 .adjustment{margin-top:7px;gap:14px;font-size:15px}
 input[type=range]{min-height:44px;min-width:0;cursor:pointer;flex:1;margin:0}
 output{font-size:13px}

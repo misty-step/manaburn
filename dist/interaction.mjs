@@ -16,3 +16,17 @@ document.addEventListener('click', event => {
   timer = setTimeout(release, link.target === '_blank' || link.href.startsWith(location.href.split('#')[0] + '#') ? 240 : 1600)
 })
 window.addEventListener('pageshow',release)
+
+// Both cover links use the same document. Warm it only on intent.
+// Native links still handle new tabs, back/forward and keyboard navigation.
+function prepareLibrary() {
+  if (navigator.connection?.saveData || document.head.querySelector('link[rel=prefetch]')) return
+  const hint = document.createElement('link')
+  hint.rel = 'prefetch'
+  hint.href = 'library/'
+  document.head.append(hint)
+}
+for (const link of document.querySelectorAll('.cover .entrance')) {
+  link.addEventListener('pointerenter',prepareLibrary,{once:true})
+  link.addEventListener('focus',prepareLibrary,{once:true})
+}

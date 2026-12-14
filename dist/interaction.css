@@ -13,8 +13,10 @@
 .mb :is(.resources a,.cp-link,#mix,#board .foot a):is(:hover,[data-opening]) { color:var(--mb-accent-text); }
 .mb a[data-opening] { filter:contrast(1.2); }
 @media (prefers-reduced-motion:no-preference) {
+  @keyframes settle-page { from { opacity: .45; translate:0 4px; } }
+  #library-panel:has(#title:not(:empty)) { animation: settle-page .2s var(--mb-ease-out); }
   @keyframes enter-page { from { opacity: .55; } }
-  .mb :is(.layout, .cover-type, .mast + main) { animation: enter-page .22s var(--mb-ease-out); }
+  .mb :is(.cover-type, .mast + main) { animation: enter-page .22s var(--mb-ease-out); }
   .mb :is(.valley nav a,.resources a,.cp-link,#mix,#board .foot a) {
     transition:background-size .26s var(--mb-ease-out),color .18s;
   }

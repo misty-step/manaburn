@@ -78,7 +78,7 @@
       opacity: 0;
       transition: block-size var(--mb-feedback-lift) var(--mb-feedback-ease),
         opacity var(--mb-feedback-press), content-visibility var(--mb-feedback-lift) allow-discrete,
-        --mb-reveal-dot var(--mb-feedback-lift) ease-in-out;
+        --mb-reveal-dot var(--_mb-settle, var(--mb-feedback-lift)) cubic-bezier(.2,.28,.72,.84);
     }
     :where(.mb-feedback) details[open]::details-content {
       block-size: auto;
@@ -93,6 +93,8 @@
         mask-position: 0 0, 2px 1px;
       }
       :where(.mb-feedback) .mb-accordion[data-reveal=dither] > details[open]::details-content {
+        /* Only the opening screen lingers. Layout and closing keep their own pace. */
+        --_mb-settle: var(--mb-reveal-time, 420ms);
         --mb-reveal-dot: 3.1px;
       }
     }

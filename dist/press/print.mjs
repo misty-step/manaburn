@@ -16,8 +16,10 @@ let active,
   mode,
   pixels,
   proof,
-  renderVersion = 0
+  renderVersion = 0,
+  fileVersion = 0
 let paired = false,
+  local,
   noticeTimeout,
   train,
   ticket = 0,
@@ -27,6 +29,22 @@ let inView = false,
   lastFrame
 const playhead = $('time')
 const index = () => plates.indexOf(active)
+const swatches = [...$('palette').querySelectorAll('input')]
+const ink = () => swatches.find(input => input.checked).value
+function useInk(value) {
+  const input = swatches.find(input => input.value === value) || swatches[0]
+  input.checked = true
+  $('pigment').textContent = input.title
+}
+function rememberInk() {
+  if (paired || local) return
+  const params = new URLSearchParams()
+  if (ink() !== 'source' && (mode === 'Screen' || mode === 'Dither')) {
+    params.set('ink', ink())
+    if (mode === 'Dither') params.set('mode', 'dither')
+  }
+  history.replaceState(null, '', '#' + active.id + (params.size ? '?' + params : ''))
+}
 
 function showNotice(text) {
   const root = document.querySelector('dialog[open]') || document.body
@@ -87,34 +105,44 @@ reduced.onchange = () => {
 }
 document.addEventListener('visibilitychange', sync)
 
+function sheet(data) {
+  const canvas = document.createElement('canvas')
+  canvas.width = data.width
+  canvas.height = data.height
+  canvas.getContext('2d').putImageData(data, 0, 0)
+  return canvas
+}
+// Cache both endpoints. Dragging the ink slider only composites canvases,
+// including on a large local image. Neither endpoint reintroduces source hues.
 function prepare() {
-  const data = original.createImageData(w, h)
-  screen(pixels, data.data, active, {
+  const data = original.createImageData(print.width, print.height)
+  const tint = ink() === 'source' ? null : original.createImageData(print.width, print.height)
+  screen(local ? local.pixels : pixels, data.data, local || active, {
     mode,
+    ink: ink(),
+    tint: tint?.data,
     adaptive: $('adaptive').checked,
     fine: +$('fine').value,
     coarse: +$('scale').value,
   })
-  const sheet = document.createElement('canvas')
-  sheet.width = w
-  sheet.height = h
-  sheet.getContext('2d').putImageData(data, 0, 0)
-  proof = sheet
+  proof = { tint: tint && sheet(tint), dots: sheet(data) }
 }
 function paint() {
+  if (paired) return
   if (mode === 'Motion') {
     paintTrain()
     return
   }
-  if (!pixels) {
+  if (!pixels && !local) {
     g.clearRect(0, 0, w, h)
     return
   }
-  g.drawImage(source, 0, 0)
-  if (mode === 'Original') return
+  const plate = local ? $('mine') : source
+  if (mode === 'Original') return g.drawImage(plate, 0, 0)
   if (!proof) prepare()
+  g.drawImage(proof.tint || plate, 0, 0)
   g.globalAlpha = +$('strength').value / 100
-  g.drawImage(proof, 0, 0)
+  g.drawImage(proof.dots, 0, 0)
   g.globalAlpha = 1
 }
 $('strength').oninput = () => {
@@ -122,11 +150,12 @@ $('strength').oninput = () => {
   paint()
 }
 let pending
-function controls() {
+function controls(coarse) {
   const adaptive = $('adaptive').checked
   $('detail').hidden = !adaptive
   $('scale-label').textContent = adaptive ? 'Space' : 'Spacing'
   $('scale').min = adaptive ? 6 : 3
+  if (coarse !== undefined) $('scale').value = coarse
   $('fine-size').textContent = $('fine').value + ' px'
   $('size').textContent = $('scale').value + ' px'
   $('amount').textContent = $('strength').value + '%'
@@ -136,6 +165,12 @@ function adjust() {
   proof = null
   cancelAnimationFrame(pending)
   pending = requestAnimationFrame(paint)
+}
+$('palette').onchange = event => {
+  useInk(event.target.value)
+  describePrint()
+  rememberInk()
+  adjust()
 }
 $('scale').oninput = $('fine').oninput = $('adaptive').onchange = adjust
 function buttons(parent, names, callback) {
@@ -151,35 +186,52 @@ function buttons(parent, names, callback) {
 function press(parent, name) {
   for (const button of $(parent).children) button.setAttribute('aria-pressed', button.textContent === name)
 }
+function modes(motion) {
+  const names = ['Original', 'Screen', 'Dither']
+  if (motion) names.push('Motion')
+  buttons('modes', names, name => {
+    setMode(name)
+    rememberInk()
+  })
+}
+function describePrint() {
+  const animate = mode === 'Motion'
+  const single = ink() !== 'source' && (mode === 'Screen' || mode === 'Dither')
+  print.setAttribute(
+    'aria-label',
+    animate
+      ? 'A vermilion train follows a curving track across a black and cream junction.'
+      : (local ? 'Selected local image.' : active.alt) + ' ' + (single ? $('pigment').textContent + ' ' : '') + mode + ' print.',
+  )
+  $('note').textContent = paired
+    ? active.question
+    : local
+      ? 'The center holds the finest detail. Your file stays on this device.'
+      : single && active.mask === 'rail' ? 'Find the train by the gap between the rails. Switch back to full color to see the same route in red.'
+      : single && active.mask === 'fog' ? 'Keep the eaves sharp enough to count. Let the far ridge dissolve into the paper.'
+      : active.mask === 'rail' && !animate
+        ? 'One red line carries the eye across a tangle of black tracks. Try Motion to see the same idea drawn in code.'
+        : active.note
+}
 function setMode(value) {
   if (mode !== value) proof = null
   mode = value
   const animate = mode === 'Motion'
   $('movie').hidden = paired || !animate
   $('ink').hidden = paired || animate || value === 'Original'
-  $('origin').textContent = paired
-    ? 'Private comparison'
-    : animate
-      ? 'Canvas drawing · 8 s'
-      : mode === 'Original'
-        ? 'Nano Banana 3 · Original'
-        : 'Nano Banana 3 · ' + mode
-  print.setAttribute(
-    'aria-label',
-    animate
-      ? 'A vermilion train follows a curving track across a black and cream junction.'
-      : active.alt + ' ' + mode + ' print.',
-  )
-  $('save').disabled = !paired && !animate && !pixels
+  const medium = local ? 'Your image' : 'Nano Banana 3'
+  $('origin').textContent = paired ? 'Private comparison' : animate ? 'Canvas drawing · 8 s' : medium + ' · ' + mode
+  describePrint()
+  $('process').hidden = !paired
+  $('copy').hidden = !!local || paired
+  $('read').hidden = !!local
+  $('save').disabled = !paired && !local && !animate && !pixels
   $('save').textContent = paired ? 'Choose another' : animate ? 'Save frame' : 'Save print'
-  $('local').textContent = paired ? 'Close comparison' : 'Compare your result'
-  $('note').textContent = paired
-    ? active.question
-    : active.mask === 'rail'
-      ? animate
-        ? active.note
-        : 'One red line carries the eye across a tangle of black tracks. Try Motion to see the same idea drawn in code.'
-      : active.note
+  $('local').textContent = paired ? 'Close comparison' : local ? 'Back to comparison' : 'Compare your result'
+  $('title').textContent = local ? 'Your image' : active.title
+  $('meta').textContent = local ? 'Local print' :
+    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + '   ·   ' + active.medium
+  print.classList.toggle('local', !!local)
   document.body.classList.toggle('pair', paired)
   print.hidden = paired
   $('pair').hidden = !paired
@@ -199,25 +251,28 @@ function selectVariant(value) {
   press('choices', value)
 }
 async function selectPlate() {
-  const p = plates.find(s => s.id === location.hash.slice(1)) || plates[0]
+  const [id, options] = location.hash.slice(1).split('?')
+  const params = new URLSearchParams(options)
+  const p = plates.find(s => s.id === id) || plates[0]
+  fileVersion++
   const serial = ++renderVersion
   active = p
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
   paired = false
+  local = null
+  print.width = w
+  print.height = h
+  useInk(params.get('ink'))
   pixels = null
   proof = null
   time = 4000
   $('mine').width = 0
-  $('title').textContent = p.title
-  $('meta').textContent =
-    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + '   ·   ' + p.medium
   document.title = p.title + ' · Manaburn print studies'
   press('strip', p.name)
   $('adaptive').checked = true
   $('fine').value = 4
-  $('scale').value = p.spacing
   $('strength').value = p.ink
-  controls()
+  controls(p.spacing)
   $('source').alt = p.alt
   $('aim').textContent = p.question
   $('heading').textContent = p.title
@@ -226,8 +281,9 @@ async function selectPlate() {
   selectVariant(p.match ? 'Same text' : 'New direction')
   const motion = p.mask === 'rail'
   playing = motion && !reduced.matches
-  buttons('modes', motion ? ['Original', 'Motion'] : ['Original', 'Screen', 'Dither'], setMode)
-  setMode(motion ? 'Motion' : p.mask === 'weave' || p.mask === 'stars' || p.mask === 'wake' ? 'Dither' : 'Screen')
+  modes(motion)
+  const start = motion ? 'Motion' : ['weave', 'stars', 'wake'].includes(p.mask) ? 'Dither' : 'Screen'
+  setMode(ink() === 'source' ? start : params.get('mode') === 'dither' ? 'Dither' : 'Screen')
   const image = new Image()
   image.src = p.art
   try {
@@ -346,14 +402,56 @@ $('save').onclick = () => {
     $('file').click()
     return
   }
-  const name = active.id + '-' + mode.toLowerCase() + '.png'
+  if (!proof && (mode === 'Screen' || mode === 'Dither')) paint()
+  const color = ink() === 'source' || mode === 'Original' || mode === 'Motion' ? '' : '-' + ink()
+  const name = (local ? 'my-print' : active.id) + '-' + mode.toLowerCase() + color + '.png'
   print.toBlob(blob => download(blob, name))
 }
+// The comparison canvas is an untouched local plate. Switching back restores
+// the study and its controls without decoding the image again or sharing it.
+$('process').onclick = () => {
+  fileVersion++
+  const mine = $('mine')
+  local = {
+    pixels: mine.getContext('2d').getImageData(0, 0, mine.width, mine.height),
+    focus: [0.5, 0.5, 0.14],
+    mode, ink: ink(), strength: $('strength').value, fine: $('fine').value,
+    coarse: $('scale').value, adaptive: $('adaptive').checked,
+  }
+  paired = false
+  proof = null
+  print.width = mine.width
+  print.height = mine.height
+  if (ink() === 'source') useInk('indigo')
+  modes(false)
+  setMode(mode === 'Screen' ? mode : 'Dither')
+  $('modes').querySelector('[aria-pressed=true]').focus({ preventScroll: true })
+  window.scrollTo(0, 0)
+}
 $('local').onclick = () => {
+  if (local) {
+    paired = true
+    proof = null
+    print.width = w
+    print.height = h
+    useInk(local.ink)
+    $('strength').value = local.strength
+    $('fine').value = local.fine
+    $('adaptive').checked = local.adaptive
+    controls(local.coarse)
+    mode = local.mode
+    local = null
+    modes(active.mask === 'rail')
+    setMode(mode)
+    $('process').focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+    return
+  }
   if (!paired) {
     $('file').click()
     return
   }
+  fileVersion++
   paired = false
   $('mine').width = 0
   setMode(mode)
@@ -361,25 +459,28 @@ $('local').onclick = () => {
 }
 $('file').onchange = async e => {
   const file = e.target.files[0]
-  const version = renderVersion
   if (!file) return
+  const version = ++fileVersion
   e.target.value = ''
   try {
     const image = await createImageBitmap(file)
-    if (version === renderVersion) {
+    if (version === fileVersion) {
       $('source').src = active.art
       const c = $('mine'),
         scale = Math.min(1, 2400 / Math.max(image.width, image.height))
       c.width = Math.max(1, image.width * scale)
       c.height = Math.max(1, image.height * scale)
-      c.getContext('2d').drawImage(image, 0, 0, c.width, c.height)
+      const context = c.getContext('2d', { willReadFrequently: true })
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, c.width, c.height)
+      context.drawImage(image, 0, 0, c.width, c.height)
       paired = true
       setMode(mode)
       window.scrollTo(0, 0)
     }
     image.close()
   } catch {
-    showNotice('Choose a PNG, JPEG, WebP or AVIF image.')
+    if (version === fileVersion) showNotice('Choose a PNG, JPEG, WebP or AVIF image.')
   }
 }
 selectPlate()

@@ -1,11 +1,25 @@
 body { margin: 0; }
+/* Paint the home link first. Avoid a false selection or an empty example
+   while the library modules are crossing a slow connection. */
+body:has(#title:empty) :is(.mast .filter,.mast nav,#library-panel) { visibility:hidden; }
+body:has(#title:empty) .mast::after {
+  content:""; position:absolute; inset: auto 0 -1px; height:2px;
+  background:var(--mb-accent-text); transform-origin:left; scale:.2 1;
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(#title:empty) .mast::after { animation: load-library 2s .15s ease-out both; }
+  @keyframes load-library { from { scale:0 1; } to { scale:.93 1; } }
+}
 .page { width: min(100%, 1710px); margin-inline: auto; }
 .skip { position: fixed; top: -10rem; left: 10px; z-index: 5; padding: 14px; background: var(--mb-surface); }
 .skip:focus { top: 8px; }
 .mast { background: var(--mb-surface); border-bottom: var(--mb-hairline); position: sticky; top: 0; z-index: 4; }
 .mast nav,.home,.bar,.paging,.foot,.settings,.verdict,.verdict div,.sheet header { display: flex; align-items: center; }
-.mast .page { min-height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; padding-inline: clamp(22px,3vw,48px); }
-.filter.mb-segment { --mb-seg-width: 118px; background: var(--mb-canvas); }
+.mast .page { min-height: 76px; display: grid; align-items:center; grid-template-columns: 1fr auto 1fr; padding-inline: clamp(22px,3vw,48px); }
+@media (pointer:coarse) {
+  .mast .filter.mb-segment { --mb-tap:44px; }
+}
+.filter.mb-segment { --mb-seg-width: 111px; --mb-tap: 38px; background: var(--mb-canvas); }
 .mast :is(.home,nav) { width: fit-content; }
 #mix[aria-current],#pin[aria-pressed=true] { color: var(--mb-accent-text); }
 #total { font: 500 .8125rem/1 var(--mb-mono); border-radius: 30px; background: var(--mb-canvas); padding: 5px 7px; }
@@ -55,16 +69,15 @@ body { margin: 0; }
 #entries h2 { margin: 23px 10px 7px; color: var(--mb-muted); }
 #entries a { display: flex; padding: 8px 10px; align-items: center; min-height: 44px; font-size: 16px; line-height: 1.25; border-radius: 7px; }
 #entries a:focus-visible { outline-offset: -2px; }
-#entries a[aria-current] { font-weight: 500; background: var(--mb-surface); color: var(--mb-accent-text); box-shadow: 0 1px 3px #12080015, inset 3px 0 var(--mb-accent); padding-inline-start:16px; }
-#entries a:not([aria-current]):hover { padding-inline-start: 16px; background-color: color-mix(in srgb,var(--mb-surface) 65%,transparent); }
+#entries a[aria-current] { font-weight: 500; background: var(--mb-surface); color: var(--mb-accent-text); box-shadow: 0 1px 3px #1208000c; }
+#entries a:not([aria-current]):hover { background-color: color-mix(in srgb,var(--mb-surface) 65%,transparent); }
 #entries a:active { background-color: var(--mb-surface); }
 @media (prefers-reduced-motion:no-preference) {
-  #entries a { transition: padding .18s var(--mb-ease-out), color .16s, background-color .16s; }
+  #entries a { transition: color .16s, background-color .16s; }
   .mb :is(.mast nav button,.bar button,.plain,.verdict button) { transition: color .16s, background-color .16s, transform .18s var(--mb-ease-out); }
   .mb :is(.mast nav button,.bar button,.plain,.verdict button):active { transform:scale(.94); }
   .round:hover { background-color:var(--mb-surface); }
-  .home img { transition:transform .32s var(--mb-ease-out); }
-  .home:hover img { transform:translateY(-2px) rotate(-9deg); }
+  .home { transition:color .2s; }
 }
 .noted::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--mb-accent); margin-left: auto; }
 #workspace { min-width: 0; padding: 24px clamp(28px,4vw,74px) 54px; scroll-margin-top: 80px; }
@@ -125,7 +138,7 @@ body { margin: 0; }
   .mast { position:static; }
   .mast .page { grid-template-columns: 1fr auto; padding: 8px 0 14px; row-gap: 10px; }
   .mast nav { grid-column:2; grid-row:1; gap:12px; }
-  .filter.mb-segment { grid-column:1/-1; justify-self:center; --mb-seg-width: min(42vw,162px); }
+  .filter.mb-segment { grid-column:1/-1; justify-self:center; --mb-seg-width: min(40vw,132px); --mb-tap: 44px; }
   #workspace { padding:16px 0 50px; scroll-margin-top:0; }
   .home { font-size: 26px; gap: 5px; }
   #shelf,#folio { display:none; }

@@ -1,6 +1,8 @@
 // Real-browser behaviour check for the playground, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   loading  enter Motion over a cold, throttled connection and check visual stability
+//   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   footers standalone illustrations, theme overrides, credit and return path
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
@@ -223,6 +225,39 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
 
+if (want('loading')) {
+  for (const w of [390,1440]) {
+    const t = await tab('loading-' + w, { w, h: 844 })
+    await t.open('')
+    await t.send('Network.enable')
+    await t.send('Network.setCacheDisabled', { cacheDisabled: true })
+    await t.send('Network.emulateNetworkConditions', {
+      offline: false, latency: 105, downloadThroughput: 390000, uploadThroughput: 120000,
+    })
+    // Include shifts immediately after the click. A user waiting for navigation
+    // can see these even if they are excluded from the usual CLS calculation.
+    await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.shifts = []
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) shifts.push(e.value)
+      }).observe({type:'layout-shift',buffered:true})
+    ` })
+    await t.click('.entrance:last-child')
+    await waitFor(() => t.ev("!!document.querySelector('#stage .mo-study')"), 'cold motion example')
+    await t.ev('document.fonts.ready.then(() => true)')
+    await sleep(700)
+    const stats = await t.ev(`({
+      shift: shifts.reduce((sum, v) => sum + v, 0),
+      current: document.querySelector('#motion').getAttribute('aria-selected'),
+      state: getComputedStyle(document.querySelector('#stage')).visibility,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    })`)
+    check('loading ' + w + 'px: Motion settles without a visible jump',
+      stats.shift < .05 && stats.current === 'true' && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+    await t.close()
+  }
+}
+
 if (want('library')) {
   for (const w of [390, 1440]) {
     const t = await tab('library-' + w, { w, h: 900, dark: w === 390, reduced: true })
@@ -247,18 +282,24 @@ if (want('library')) {
       note.dispatchEvent(new Event('input'))
     })()`)
     await t.click('#stage details:nth-child(2) summary')
+    const ink = await t.ev(`(() => {
+      const range = document.querySelector('#control-settle')
+      range.value = '660'
+      for (const event of ['input','change']) range.dispatchEvent(new Event(event))
+      return getComputedStyle(document.querySelector('#stage .mb-accordion')).getPropertyValue('--mb-reveal-time').trim()
+    })()`)
     const both = await open() === 2
     await t.send('Page.reload')
     await waitFor(() => t.ev("document.querySelector('#controls select')?.value === 'Multiple'"), 'shared settings')
-    const restored = await t.ev("location.hash === '#accordions?open=Multiple' && document.querySelector('#thoughts').value === 'my private note'")
-    check('library ' + w + 'px: individual and multiple panels, local note, shareable settings', single && both && restored)
+    const restored = await t.ev("location.hash === '#accordions?open=Multiple&settle=660' && document.querySelector('#control-settle').value === '660' && document.querySelector('#thoughts').value === 'my private note'")
+    check('library ' + w + 'px: individual and multiple panels, local note, shareable settings', single && both && restored && ink === '660ms')
     await t.ev("document.querySelector('#pin').click()")
     await t.click('#motion')
     await waitFor(() => t.ev("location.hash === '#motion-press'"), 'motion switch')
     await t.ev("document.querySelector('#pin').click()")
     await t.click('#mix')
     await waitFor(() => t.ev("document.querySelectorAll('#board article').length === 2"), 'live mix')
-    const mix = await t.ev(`location.hash === '#mix?accordions=open%3DMultiple&motion-press=' &&
+    const mix = await t.ev(`location.hash === '#mix?accordions=open%3DMultiple%26settle%3D660&motion-press=' &&
       !!document.querySelector('#board .mb-accordion') && !document.querySelector('#thoughts').getClientRects().length`)
     await t.send('Page.reload')
     await waitFor(() => t.ev("document.querySelectorAll('#board article').length === 2"), 'shared mix')
@@ -284,6 +325,20 @@ if (want('library')) {
     await t.ev("location.hash = 'motion-capsule?feel=Loose'")
     await waitFor(() => t.ev("!!document.querySelector('#stage .mb-segment')"), 'selection spring')
     check('library ' + w + 'px: direct motion example fits', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#motion').getAttribute('aria-selected') === 'true'"))
+    check('library ' + w + 'px: compact category switch, clear of the mast edges', await t.ev(`(() => {
+      const segment = document.querySelector('.filter').getBoundingClientRect()
+      const mast = document.querySelector('.mast').getBoundingClientRect()
+      return segment.height <= 54 && segment.top - mast.top >= 8 && mast.bottom - segment.bottom >= 8
+    })()`))
+    await t.ev("location.hash = 'accordions?reveal=Plain'")
+    await waitFor(() => t.ev("!!document.querySelector('#control-settle')?.disabled"), 'plain disclosure')
+    await t.ev("location.hash = 'identity?mark=Pass&type=Cut'")
+    await waitFor(() => t.ev("!!document.querySelector('.br-lockup[data-face=Cut]')"), 'identity')
+    check('library ' + w + 'px: compare marks while keeping lettering fixed', await t.ev(`
+      document.querySelectorAll('.br-choices a').length === 7 &&
+      document.querySelector('.br-choices [aria-current]').textContent === 'Pass' &&
+      document.querySelector('.br-offer a').href.endsWith('?mark=Pass&type=Cut') &&
+      document.documentElement.scrollWidth <= innerWidth`))
     await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
     await waitFor(() => t.ev("document.querySelector('#save')?.disabled === false && !!document.querySelector('#modes button')"), 'cliff print')
     const sample = () => t.ev("document.querySelector('#print').toDataURL().slice(-2000)")
@@ -292,6 +347,13 @@ if (want('library')) {
     await sleep(400)
     const even = await sample()
     check('press ' + w + 'px: adaptive spacing changes the print, subject defaults to 4 px', fine !== even && await t.ev("document.querySelector('#fine').value === '4' && document.documentElement.scrollWidth <= innerWidth"))
+    await t.ev("document.querySelector('#palette input[value=indigo]').click()")
+    await waitFor(() => t.ev("location.hash.endsWith('ink=indigo')"), 'indigo ink')
+    const beforeReload = await t.ev('performance.timeOrigin')
+    await t.send('Page.reload')
+    await waitFor(() => t.ev(`performance.timeOrigin !== ${beforeReload} && document.querySelector('#save')?.disabled === false`), 'ink reload')
+    check('press ' + w + 'px: a single ink survives reload and changes the plate',
+      await t.ev("document.querySelector('#palette input:checked').value === 'indigo'") && fine !== await sample())
     await t.ev("location.hash = 'halftone-product'")
     await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Switchyard'"), 'Switchyard')
     check('press ' + w + 'px: reduced motion starts paused', await t.ev("document.querySelector('#play').textContent === 'Play'"))
@@ -340,6 +402,15 @@ if (want('cover')) {
           !document.querySelector('#toggle').getClientRects().length &&
           cover.querySelectorAll('.entrance').length === 2
       })()`)
+      const cycle = await t.ev(`(() => {
+        const button = document.querySelector('.cover-light')
+        const icon = () => button.querySelector('use').getAttribute('href')
+        const start = icon()
+        const states = new Set()
+        for (let i = 0; i < 3; i++) { states.add(icon()); button.click() }
+        return states.size === 3 && icon() === start && button.getAttribute('aria-label').includes('Switch to')
+      })()`)
+      check('cover ' + w + 'px: one control cycles through all preferences', cycle)
       await t.click('.cover a[href="#kit/inbox"]')
       const inbox = await t.ev(`document.querySelector('#stage').dataset.view === 'inbox'`)
       await t.click('#toggle')

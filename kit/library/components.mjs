@@ -177,22 +177,27 @@ function search(stage, { start }) {
     box('cp-search', createIcon('search'), input, clear), results))
 }
 
-// The dots are decorative. The native range owns drag, arrows and the accessible value.
-function range(stage, { step }) {
-  const slider = make('input', { id: 'cp-copies', type: 'range', min: '10', max: '100', value: '40', step })
-  const amount = make('output', { for: slider.id, class: 'mb-title' })
-  const first = Number(slider.min)
-  const points = Array.from({ length: Number(slider.max) - first + 1 }, () => make('i', {}))
-  const scale = make('div', { class: 'cp-scale', 'aria-hidden': 'true' }, ...points)
-  slider.oninput = () => {
-    amount.value = slider.value + ' copies'
-    slider.setAttribute('aria-valuetext', amount.value)
-    const count = slider.valueAsNumber - first
-    points.forEach((p, i) => p.toggleAttribute('data-printed', i <= count))
+// The native input owns focus, touch, keys and announcements. The progress
+// line only paints the distance from the first stop to the thumb's centre.
+export function rangeControl({ id, label, min, max, step, value, unit, disabled }, onChange) {
+  const input = make('input', { id, type: 'range', min, max, step, value })
+  const amount = make('output', { for: id, 'aria-live': 'off' })
+  const ink = make('progress', { 'aria-hidden': 'true', max: max - min })
+  input.disabled = !!disabled
+  input.oninput = () => {
+    amount.value = input.value + ' ' + unit
+    input.setAttribute('aria-valuetext', amount.value)
+    ink.value = input.valueAsNumber - min
   }
-  slider.oninput()
-  stage.append(stack(line(make('label', { for: slider.id }, 'Print run'), amount),
-    box('cp-range', scale, slider, box('cp-ticks', ...['10', '40', '70', '100'].map(meta)))))
+  input.oninput()
+  if (onChange) input.onchange = () => onChange(input.value)
+  return box('cp-range', make('label', { for: id }, label), amount, box('cp-track', ink, input))
+}
+
+function range(stage, { step }) {
+  stage.append(stack(rangeControl({
+    id: 'cp-copies', label: 'Print run', min: 10, max: 100, step, value: 40, unit: 'copies',
+  })))
 }
 
 export const components = [
@@ -247,7 +252,7 @@ export const components = [
     select.onchange()
     stage.append(stack(make('label', { class: 'mb-field-group' }, 'Edition', select), preview))
   }),
-  form('range', 'Range slider', 'input[type=range]', 'Drag across the dots to set the print run. Use the arrow keys to move by the selected step.',
+  form('range', 'Range slider', 'input[type=range]', 'Set the print run by dragging the thumb or pressing the arrow keys.',
     [choice('step', 'Step', '1', '10')], range),
   form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
     (stage, v) => stage.append(options('checkbox', ['Protective sleeve',

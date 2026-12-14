@@ -1172,6 +1172,7 @@ legend.kc-top + * { clear: both; }
 
 /* An open sky for the live field. The print grows down from the type,
    keeping both rider and sun inside the phone crop. */
+:root[data-mark-boot] .cover h1 { visibility:hidden; }
 :root[data-cover-boot] :is(.ms, .kit-panel),
 :root:not([data-cover-boot]) .kit-stage:not([data-view='cover']) .cover { display: none; }
 :root[data-cover-boot] .kit-stage,
@@ -1194,28 +1195,23 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   z-index: 1;
 }
 .cover-light {
-  display: flex;
-  padding: 3px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--mb-surface) 86%, transparent);
-  box-shadow: inset 0 0 0 1px var(--mb-line);
-}
-.cover-light button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: none;
+  inline-size: 46px;
+  block-size: 46px;
   padding: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: none;
-  color: var(--mb-muted);
+  border: var(--mb-hairline);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
 }
-.cover-light svg { inline-size: 18px; block-size: 18px; }
-.cover-light button[aria-pressed=false]:hover { color: var(--mb-ink); }
-.cover-light [aria-pressed=true] { color: var(--mb-cta-fg); background: var(--mb-cta-bg); }
+.cover-light svg { inline-size: 19px; block-size: 19px; }
+.cover-light:hover { color: var(--mb-accent-text); }
+/* The field measures this invisible edge, independent of the text layout. */
+.clear-paper { position: absolute; inset: 0 max((100% - 99cqi)/2,-4cqi,-56px) -10px; pointer-events: none; }
 .cover-type {
+  position: relative;
   align-self: center;
   justify-self: center;
   text-align: center;
@@ -1233,7 +1229,7 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
 .cover h1 img {
   inline-size: .86em;
   block-size: .86em;
-  margin-inline: -.12em .055em;
+  margin-inline: -.04em .09em;
   transform: translateY(.03em);
 }
 .cover-type p {
@@ -1317,16 +1313,19 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
 .valley a:focus-visible { outline-color: #fffaf1; }
 @media(prefers-reduced-motion:no-preference) {
   .valley[data-duplex]::after { transition: opacity 840ms cubic-bezier(.22,.7,.25,1); }
-  .cover, .cover-light, .cover-light button { transition: color 320ms, background-color 320ms, transform 240ms var(--mb-ease-out); }
-  .cover-light button:active { transform: scale(.9); }
-  .cover-light button:hover svg { rotate: 18deg; }
-  .cover-light svg, .entrance svg { transition: rotate 440ms var(--mb-ease-out); }
+  .cover, .cover-light { transition: color 320ms, background-color 320ms, transform 240ms var(--mb-ease-out); }
+  .cover-light:active { transform: scale(.9); }
+  .cover-light:hover svg { scale: 1.09; }
+  .cover-light svg { transition: scale 220ms var(--mb-ease-out); }
+  .entrance svg { transition: rotate 440ms var(--mb-ease-out); }
   .entrance { transition: background-color 280ms,color 280ms,box-shadow 170ms,transform 230ms var(--mb-ease-out); }
   .entrance:is(:hover,:focus-visible) { transform: translateY(-3px); }
   .entrance:first-child:is(:hover,:focus-visible) svg { rotate: 90deg; }
   .entrance:last-child:is(:hover,:focus-visible) path { animation: sound 720ms ease-in-out 2; }
   .entrance path:nth-child(2n) { animation-delay: -240ms !important; }
   .entrance path:nth-child(3) { animation-delay: -420ms !important; }
+  .cover .entrance[data-opening] svg { animation: mark-arrival 750ms ease-in-out infinite alternate; }
+  @keyframes mark-arrival { 50% { opacity:.42; } }
   .cover .entrance:is(:active,[data-opening]) { transform: translateY(2px) scale(.98); box-shadow: none; }
 }
 @keyframes sound { 50% { transform: scaleY(.35); } }
@@ -1340,12 +1339,58 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   .valley nav a { font-size: clamp(13px,3.7cqi,15px); }
   .valley::before, .valley::after { background-position: 47% 70%; }
 }
-@container stage (height < 580px) and (width >= 670px) {
+@container stage (height < 580px) and (width >= 568px) {
   .cover-type { padding-block-start: 10px; }
-  .cover-type p { margin-block-start: 4px; font-size: 16px; }
+  .cover-type p { max-inline-size:none; margin-block-start: 4px; font-size: 16px; }
   .cover-type nav { margin-block-start: 10px; }
   .cover .entrance { min-block-size: 44px; }
-  .valley { min-block-size: 170px; }
+  .valley { min-block-size: min(170px, 49cqb); }
   .valley nav { padding-block-end: 4px; }
   .valley::before, .valley::after { background-position: center 68%; mask-image: linear-gradient(transparent,black 14%); }
+}
+
+@container stage (height >= 580px) {
+  .cover:has(.mark-picker) .cover-type { padding-block-start:clamp(80px,7.6cqb,94px); }
+}
+/* Comparison controls only appear on explicit cover studies. */
+.mark-picker {
+  position:absolute;
+  inset:clamp(10px,2.6cqb,34px) auto auto min(4cqi,52px);
+  z-index:1;
+  display:flex;
+  align-items:center;
+  border:var(--mb-hairline);
+  border-radius:50px;
+  background:var(--mb-surface);
+  font:500 14px/1 var(--mb-sans);
+}
+.mark-picker :is(button,a) {
+  display:grid;
+  place-items:center;
+  min-inline-size:44px;
+  min-block-size:44px;
+  background:none;
+  border:0;
+  border-radius:40px;
+  cursor:pointer;
+  padding:0;
+  font:inherit;
+  color:inherit;
+}
+.mark-picker a { min-inline-size:54px; text-underline-offset:3px; }
+.mark-picker button::after {
+  content:'';
+  inline-size:8px;
+  block-size:8px;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  rotate:-45deg;
+}
+.mark-picker button:first-child::after { rotate:135deg; }
+.mark-picker :is(button,a):hover { color:var(--mb-accent-text); }
+.cover h1.imprint { font-size:min(19.5cqi,18.5cqb,208px); }
+.cover h1.imprint[data-face=Capitals] { font-size:min(17.7cqi,17.6cqb,200px); }
+@container stage (height < 580px) and (width >= 568px) {
+  .mark-picker { inset-inline-start:10px; }
+  .cover:has(.mark-picker) h1.imprint { font-size:min(calc((100cqi - 344px)/5),16cqb); }
 }

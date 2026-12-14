@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="src/primitives.css">
   <link rel="stylesheet" href="kit.css">
   <script type="module" src="kit.mjs"></script>
+  <link rel="stylesheet" href="identity.css">
   <link rel="stylesheet" href="interaction.css">
 </head>
 <body>
@@ -48,13 +49,12 @@
 
       <section class="cover" data-view-panel="cover" aria-label="Manaburn design system">
         <header class="cover-header">
-          <div class="cover-light" role="group" aria-label="Appearance">
-            <button data-mode="light" aria-label="Light" title="Light"><svg aria-hidden="true"><use href="#i-light"/></svg></button>
-            <button data-mode="system" aria-label="Use system appearance" title="Use system appearance"><svg aria-hidden="true"><use href="#i-system"/></svg></button>
-            <button data-mode="dark" aria-label="Dark" title="Dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></button>
-          </div>
+          <button type="button" class="cover-light" aria-label="Change appearance">
+            <svg aria-hidden="true"><use href="#i-system"/></svg>
+          </button>
         </header>
-        <div class="cover-type" data-calm>
+        <div class="cover-type">
+          <span class="clear-paper" data-calm aria-hidden="true"></span>
           <h1><img src="src/manaburn.svg" width="88" height="88" alt="">Manaburn</h1>
           <p>Misty Step’s design system for interfaces in motion.</p>
           <nav aria-label="Manaburn library">

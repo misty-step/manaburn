@@ -14,14 +14,14 @@ export const plates = [
     focus: [0.5, 0.5, 0.115],
     spacing: 10,
     ink: 66,
-    alt: 'A red train on a diagonal across black railway lines.',
+    alt: 'A train cuts diagonally across a tangle of railway lines.',
   },
   {
     id: 'woodblock-product',
     title: 'The cliff library',
     name: 'The library',
     medium: 'Woodblock',
-    note: 'Cut the shelves in fine lines. Print the mist in dots. The red staircase needs to hold its shape even from across the room.',
+    note: 'Cut the shelves in fine lines. Print the mist in dots. The staircase needs to hold its shape even from across the room.',
     question: 'Does the staircase lead your eye all the way to one lit window?',
     prompt:
       'A library built into the sheer right face of a mountain. Seen across a ravine, one vermilion stair climbs five tiers of dark wooden shelves to a single lamp. A loose page escapes into the pale valley at left. Japanese woodblock print on unbleached mulberry paper, indigo key lines, bottle-green pine boughs. The cuts in the far ridge taper off into a screen of tiny round blue-black dots where the mist erases the mountain. The foreground woodwork stays sharply carved. Great depth, wide empty sky',
@@ -29,7 +29,7 @@ export const plates = [
     focus: [0.704, 0.48, 0.14],
     spacing: 12,
     ink: 73,
-    alt: 'A flight of red stairs connects a library in a cliff to a lamp above a valley.',
+    alt: 'A flight of stairs connects a library in a cliff to a lamp above a valley.',
   },
   {
     id: 'cyanotype-product',
@@ -44,7 +44,7 @@ export const plates = [
     focus: [0.725, 0.5, 0.116],
     spacing: 11,
     ink: 86,
-    alt: 'White lines trace a radio telescope under an arc of stars on blue paper.',
+    alt: 'Fine lines trace a radio telescope under an arc of stars.',
   },
   {
     id: 'gouache-product',
@@ -74,7 +74,7 @@ export const plates = [
     focus: [0.62, 0.5, 0.174],
     spacing: 9,
     ink: 52,
-    alt: 'A white hound watches over an immense gold key among flowers.',
+    alt: 'A pale hound watches over an immense key among flowers.',
   },
   {
     id: 'silver-scene',
@@ -104,7 +104,7 @@ export const plates = [
     focus: [0.58, 0.42, 0.065],
     spacing: 10,
     ink: 63,
-    alt: 'A lantern glows above a long curving wake in blue-green water.',
+    alt: 'A lantern glows above a long curving wake in dark water.',
   },
   {
     id: 'halftone-scene',
@@ -119,7 +119,7 @@ export const plates = [
     focus: [0.5, 0.405, 0.045],
     spacing: 10,
     ink: 74,
-    alt: 'A black figure crosses a narrow bridge above a gorge in front of a red sun.',
+    alt: 'A tiny figure crosses a narrow bridge above a gorge in front of the sun.',
   },
 ]
 

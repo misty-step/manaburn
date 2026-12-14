@@ -32,6 +32,8 @@
   Content-Type: text/javascript; charset=utf-8
 /examples/instrument.mjs
   Content-Type: text/javascript; charset=utf-8
+/identity.mjs
+  Content-Type: text/javascript; charset=utf-8
 /inbox.mjs
   Content-Type: text/javascript; charset=utf-8
 /interaction.mjs

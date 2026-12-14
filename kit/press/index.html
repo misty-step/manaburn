@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="../src/manaburn.css" />
     <link rel="stylesheet" href="print.css" />
     <script type="module" src="print.mjs"></script>
-    <link rel="stylesheet" href="../interaction.css">
-</head>
+    <link rel="stylesheet" href="../interaction.css" />
+  </head>
   <body>
     <header>
       <div class="page">
@@ -40,7 +40,7 @@
               <canvas id="mine" role="img" aria-label="Selected local image"></canvas>
             </figure>
           </div>
-          <div id="under"><span id="origin"></span><button id="save">Save frame</button></div>
+          <div id="under"><span id="origin"></span><button id="save" disabled>Save frame</button></div>
         </div>
         <section class="notes">
           <div class="line">
@@ -70,6 +70,13 @@
             /><output for="time" id="seconds" aria-live="off"></output>
           </div>
           <div id="ink" hidden>
+            <div id="palette" role="radiogroup" aria-label="Print colors">
+              <span id="pigment">Full color</span>
+              <input type="radio" name="palette" value="source" aria-label="Full color" title="Full color" checked />
+              <input type="radio" name="palette" value="indigo" aria-label="Indigo" title="Indigo" />
+              <input type="radio" name="palette" value="vermilion" aria-label="Vermilion" title="Vermilion" />
+              <input type="radio" name="palette" value="carbon" aria-label="Carbon" title="Carbon" />
+            </div>
             <div class="line adjustment">
               <label for="strength">Ink</label
               ><input id="strength" type="range" min="0" max="100" value="74" /><output id="amount" for="strength"
@@ -92,6 +99,7 @@
             <label id="mask"><input type="checkbox" id="adaptive" checked /> Adaptive spacing and ink</label>
           </div>
           <div id="cta">
+            <button class="primary" id="process" hidden>Print your image</button>
             <button class="primary" id="copy">Copy Midjourney prompt</button>
             <div class="line">
               <button class="text" id="read">Read prompt</button
@@ -115,13 +123,17 @@
           <p>
             Then give <a href="#halftone-product">the train</a> or <a href="#tapestry-product">the hound</a> more
             room to surprise you. Use <strong>Compare your result</strong> to see the two prints together. The file
-            stays on this device.
+            stays on this device. Select <strong>Print your image</strong> to work on it at its own proportions.
           </p>
           <p>
             Try <strong>Screen</strong> to change the size of dots and <strong>Dither</strong> to choose where the
             ink lands using Manaburn’s ordered pattern. Adjust the spacing over the subject and the open space
             independently. Switch off adaptive spacing for a uniform print. All measurements refer to the exported
             image.
+          </p>
+          <p>
+            Choose indigo, vermilion or carbon to print in a single ink. Let the brightest parts disappear into
+            the paper. Return to the striped circle for full color.
           </p>
         </div>
       </section>

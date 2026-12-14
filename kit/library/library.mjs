@@ -3,7 +3,7 @@ import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
 import { brandExamples } from './brand.mjs'
 import { actions } from './actions.mjs'
-import { components } from './components.mjs'
+import { components, rangeControl } from './components.mjs'
 import { motions } from './motion.mjs'
 
 const $ = id => document.getElementById(id)
@@ -254,31 +254,43 @@ function mount() {
   stage.replaceChildren()
   current.mount(stage,values,life.signal)
 }
+function change(key,value) {
+  values = {...values,[key]:value}
+  chosen.set(current.id,values)
+  if (mix.has(current.id)) {
+    mix.set(current.id,values)
+    syncMix()
+  }
+  const url = address(current,values)
+  history.replaceState(null,'',url)
+  if (labels.has(current.id)) labels.get(current.id).href = url
+  if (key === 'settle') {
+    $('stage').querySelector('.mb-accordion').dataset.settle = value
+    return
+  }
+  if (key === 'reveal') $('control-settle').disabled = value === 'Plain'
+  mount()
+}
 function controls() {
   $('inspector').hidden = !current.controls.length
-  $('controls').replaceChildren(...current.controls.map(({key,label,options}) => {
+  $('controls').replaceChildren(...current.controls.map(({key,label,options,range}) => {
+    if (range) {
+      const row = rangeControl({id:'control-' + key,label,...range,value:values[key]},value => change(key,value))
+      row.querySelector('input').disabled = values.reveal === 'Plain'
+      return row
+    }
     const row = make('label',label)
     const select = document.createElement('select')
     select.className = 'mb-select'
     for (const option of options) select.add(new Option(option,option))
     select.value = values[key]
-    select.onchange = () => {
-      values = {...values,[key]:select.value}
-      chosen.set(current.id,values)
-      if (mix.has(current.id)) {
-        mix.set(current.id,values)
-        syncMix()
-      }
-      const url = address(current,values)
-      history.replaceState(null,'',url)
-      if (labels.has(current.id)) labels.get(current.id).href = url
-      mount()
-    }
+    select.onchange = () => change(key,select.value)
     row.append(select)
     return row
   }))
 }
 function route() {
+  const picking = document.activeElement.closest('.br-choices')
   const entering = !!current && (catalog.contains(document.activeElement) || document.activeElement === $('browse') || notebook.open)
   const [id,query] = location.hash.slice(1).split('?')
   clearTimeout(timer)
@@ -304,7 +316,7 @@ function route() {
   }
   syncMix()
   renderIndex()
-  if (previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (previous && previous !== current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const direction = index ? 1 : -1
     const targets = [$('title'),$('lede'),mixing ? board : document.querySelector('.workbench')]
     if (previous.group !== current.group) targets.push($('entries'))
@@ -334,7 +346,8 @@ function route() {
     const bounds = $('entries').getBoundingClientRect()
     if (y.bottom > bounds.bottom || y.top < bounds.top) a.scrollIntoView({block:'center'})
   }
-  window.scrollTo(0,0)
+  if (!picking) window.scrollTo(0,0)
+  if (picking) $('stage').querySelector('.br-choices [aria-current]')?.focus({preventScroll:true})
   if (entering) $('title').focus({preventScroll:true})
 }
 function page(delta) {

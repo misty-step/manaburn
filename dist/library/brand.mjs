@@ -1,3 +1,4 @@
+import { marks as directions, faces, pairing, markURL, imprint } from '../identity.mjs'
 import { createProductMark, createFieldGlyph, PRODUCT_MARKS } from '../src/brand.mjs'
 import { createIcon, ICON_NAMES } from '../src/icons.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
@@ -14,6 +15,42 @@ function link(text, href) {
   const a = node('a', 'br-link', text)
   a.href = href
   return a
+}
+
+function identity(stage, { mark, type }) {
+  const face = type === 'Paired' ? pairing(mark) : type
+  const title = group('br-lockup')
+  const small = group('br-small')
+  imprint(title,mark,face)
+  imprint(small,mark,face)
+  const icon = node('img')
+  icon.src = markURL(mark)
+  icon.alt = mark + ' at favicon size'
+  icon.width = icon.height = 16
+  const specimens = group('br-sizes',small,icon)
+  const collection = node('nav','br-choices')
+  collection.setAttribute('aria-label','Manaburn marks')
+  for (const name of directions) {
+    const option = link(name,'#identity?mark=' + name + (type === 'Paired' ? '' : '&type=' + type))
+    const img = node('img')
+    img.src = markURL(name)
+    img.width = img.height = 34
+    img.alt = ''
+    option.prepend(img)
+    if (name === mark) option.setAttribute('aria-current','true')
+    collection.append(option)
+  }
+  const cover = link('Try on the cover','../?mark=' + mark + (type === 'Paired' ? '' : '&type=' + type))
+  const download = link('Mark SVG',markURL(mark))
+  download.download = 'manaburn-' + mark.toLowerCase() + '.svg'
+  const files = group('br-offer',cover,download)
+  if (face === 'Cut') {
+    const letters = link('Wordmark SVG','../marks/cut.svg')
+    letters.download = 'manaburn-cut.svg'
+    files.append(letters)
+  }
+  const work = group('br-identity',collection,title,specimens,files)
+  stage.append(work)
 }
 
 function marks(stage, { size }) {
@@ -34,6 +71,7 @@ function marks(stage, { size }) {
   }
   stage.append(group('br-study',
     node('div', 'mb-meta', 'Manaburn and its studio'), logos,
+    link('Compare Manaburn wordmarks','#identity'),
     node('div', 'mb-meta br-rule', 'Concepts for review'), studies))
 }
 
@@ -182,6 +220,9 @@ function glyphs(stage, { shape, weight }, signal) {
 }
 
 export const brandExamples = [
+  { id: 'identity', group: 'Brand', name: 'Manaburn identity', source: 'Mark studies',
+    description: 'Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.',
+    controls: [option('mark','Mark',...directions),option('type','Lettering','Paired',...faces)], mount: identity },
   { id: 'marks', group: 'Brand', name: 'Product marks', source: 'manaburn.svg · createProductMark',
     description: 'Compare the Manaburn emblem with Misty Step’s studio mark. Check the two proposed identities at the same size.',
     controls: [option('size', 'Size', '32', '20', '48', '64')], mount: marks },

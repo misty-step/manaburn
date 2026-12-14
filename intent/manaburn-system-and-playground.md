@@ -1,6 +1,6 @@
 # Tune Manaburn across real pages and components
 
-Open on Manaburn’s own mark, a single wordmark, and a short description of Misty Step’s design system. Lead with Components and Motion. Keep the rider and living field, and let the valley end the page with a quiet link to Misty Step. Light and dark should move through the entire print together. Keep detailed design controls in the full-page examples and preserve shared designs and the old kit routes.
+Open on Manaburn’s own mark, a single wordmark, and a short description of Misty Step’s design system. Lead with Components and Motion. Keep the rider and living field, and let the valley end the page with a quiet link to Misty Step. Leave clear paper around the emblem as the field moves. Cycle System, Light and Dark with one icon and move the entire print between exposures. Let me compare different marks and wordmarks on this same cover, in a small header and at icon size before choosing one. Keep detailed design controls in the full-page examples and preserve shared designs and the old kit routes.
 
 Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit before deciding what to keep.
 
@@ -12,11 +12,11 @@ I want to choose a visual language for Manaburn across projects. Give me a galle
 
 At manaburn.mistystep.io I want a direct route from the cover into a detailed catalogue of the components and motion in Manaburn. Let me try each interaction, change it, replay it, send a link to an individual study and record what I would keep or change. Give buttons and accordions particular attention. Preserve the original integrated tuning playground and its links. Group the atlas and print studies under artwork. Fold brand into the library, show the purpose of each glyph and let me search and take icons away. Keep speculative work separate from official studio marks and from demonstration products.
 
-The library should use the very controls it demonstrates. Let me remix several examples, switch between them without losing the settings, and use the result in my own product. Make the header, index, workspace and controls easy to tell apart. Give the index a scroll edge at the divider. Let the spring travel between Components and Motion.
+The library should use the very controls it demonstrates. Let me remix several examples, switch between them without losing the settings, and use the result in my own product. Make the header, index, workspace and controls easy to tell apart. Give the index a scroll edge at the divider. Let the spring travel between Components and Motion in a compact, centered switch. Keep the logo still. Use a single quiet selection treatment in the index. From the cover, acknowledge a click straight away and bring in the chosen example as a whole.
 
-Keep the three-bar loading pulse, reserve space as labels change, and let icons transform between actions. Give links a response under the pointer and acknowledge activation immediately. The accordion should reverse smoothly and reveal its contents through fine, organic dots. Offer a plain version as well. Show a real scrolling header, a useful search, a clear select and a slider with a printed scale. Make an illustrated ending the starting point for public pages.
+Keep the three-bar loading pulse, reserve space as labels change, and let icons transform between actions. Give links a response under the pointer and acknowledge activation immediately. The accordion should reverse smoothly and reveal its contents through fine, organic dots. Give the ink a longer, adjustable settling time. Let me share that timing and choose a plain reveal. Show a real scrolling header, a useful search, a clear select and a simple slider whose small marks stay on a single line. Make an illustrated ending the starting point for public pages.
 
-The print studies need a middle ground. Keep a fine screen on the focal subject, around four pixels apart. Increase spacing and strength continuously out into open areas, with a bolder dither. Keep the train moving through Switchyard and remove its trailing plume.
+The print studies need a middle ground. Keep a fine screen on the focal subject, around four pixels apart. Increase spacing and strength continuously out into open areas, with a bolder dither. Keep the train moving through Switchyard and remove its trailing plume. Let one ink describe the whole subject, disappearing into clear paper where the image is bright. Compare the treatment with the existing screen on the same print.
 
 ## What I can try
 

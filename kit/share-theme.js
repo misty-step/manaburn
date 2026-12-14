@@ -6,6 +6,7 @@
   const params = new URLSearchParams(route?.[2])
   // Paint the print immediately while the playground modules load.
   if (!location.hash || (route && (params.get('view') ?? route[1]) === 'cover')) root.dataset.coverBoot = ''
+  if (new URLSearchParams(location.search).has('mark')) root.dataset.markBoot = ''
   const mode = params.get('theme')
   if (params.get('v') !== '2' || !['system', 'light', 'dark'].includes(mode)) return
   if (mode === 'system') delete root.dataset.mbTheme

@@ -8,6 +8,24 @@
   <title>Component and motion library · Manaburn</title>
   <meta name="description" content="Try Manaburn components, adjust how they behave, and compare transitions, springs and living halftones.">
   <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-sans-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-sans-latin-500-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-mono-latin-500-normal.woff2" crossorigin>
+  <link rel="modulepreload" href="actions.mjs">
+  <link rel="modulepreload" href="components.mjs">
+  <link rel="modulepreload" href="brand.mjs">
+  <link rel="modulepreload" href="../identity.mjs">
+  <link rel="modulepreload" href="motion.mjs">
+  <link rel="modulepreload" href="../atlas/studies.mjs">
+  <link rel="modulepreload" href="../atlas/appearance.mjs">
+  <link rel="modulepreload" href="../src/springs.mjs">
+  <link rel="modulepreload" href="../src/motion.mjs">
+  <link rel="modulepreload" href="../src/theme.mjs">
+  <link rel="modulepreload" href="../src/icons.mjs">
+  <link rel="modulepreload" href="../src/field.mjs">
+  <link rel="modulepreload" href="../src/brand.mjs">
+  <link rel="modulepreload" href="../interaction.mjs">
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/feedback.css">
@@ -16,8 +34,9 @@
   <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="motion.css">
-  <script type="module" src="library.mjs"></script>
+  <link rel="stylesheet" href="../identity.css">
   <link rel="stylesheet" href="../interaction.css">
+  <script type="module" src="library.mjs"></script>
 </head>
 <body class="mb-feedback">
   <a class="skip" href="#workspace">Skip to example</a>

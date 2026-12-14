@@ -73,9 +73,27 @@ function button(stage, v, signal) {
   signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
 }
 
+const range = { min: 160, max: 900, step: 20, unit: 'ms' }
+const times = ['420']
+for (let t = range.min; t <= range.max; t += range.step) {
+  if (String(t) !== times[0]) times.push(String(t))
+}
+const settle = { key: 'settle', label: 'Ink settling time', options: times, range }
+
+// Build once from the same finite set of values that shared links accept.
+let timings
 function accordion(stage, v) {
   const group = node('div', '', 'mb-accordion')
-  if (v.reveal === 'Dither') group.dataset.reveal = 'dither'
+  if (v.reveal === 'Dither') {
+    if (!timings) {
+      timings = new CSSStyleSheet()
+      timings.replaceSync(times.map(ms =>
+        '.mb-accordion[data-settle="' + ms + '"] { --mb-reveal-time: ' + ms + 'ms; }').join('\n'))
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, timings]
+    }
+    group.dataset.reveal = 'dither'
+    group.dataset.settle = v.settle
+  }
   const sections = [
     ['Which paper do you use?', 'We print on uncoated mulberry paper. The fibres catch the ink unevenly, so each impression has a slightly different edge.'],
     ['How many prints are in the edition?', 'We pull thirty impressions by hand. Each carries a number in pencil beneath the image.'],
@@ -128,7 +146,7 @@ export const actions = [
     controls: [surface, shape, press, option('label', 'Label', 'With icon', 'Short', 'Long'), state, option('result', 'Result', 'Success', 'Error')], mount: button },
   { id: 'accordions', group: 'Actions', name: 'Accordions', source: '.mb-accordion · details',
     description: 'Open an answer to see the ink resolve into type. Try reversing it mid‑reveal or opening several at once.',
-    controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Dither', 'Plain')], mount: accordion },
+    controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Dither', 'Plain'), settle], mount: accordion },
   { id: 'icon-buttons', group: 'Actions', name: 'Icon buttons', source: '.mb-icon',
     description: 'Watch the play symbol split into two pause bars. The button announces the next action.',
     controls: [surface, shape, press, state], mount: playback },

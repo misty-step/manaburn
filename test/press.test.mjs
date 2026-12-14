@@ -65,3 +65,34 @@ for (const mode of ['Dither', 'Screen']) {
     assert.ok(Math.abs(contrast(144) - contrast(0)) < 5)
   })
 }
+
+for (const mode of ['Screen', 'Dither']) {
+  test(mode + ' in one ink leaves the highlights clear and closes the shadows', () => {
+    const width = 32, height = 32
+    const data = new Uint8ClampedArray(width * height * 4)
+    const output = new Uint8ClampedArray(data.length)
+    const tint = new Uint8ClampedArray(data.length)
+    const render = ink => {
+      screen({ data, width, height }, output, plates[2], { mode, ink, tint, adaptive: false, coarse: 4 })
+    }
+    const pigments = { indigo: [40, 56, 162], vermilion: [196, 51, 28], carbon: [25, 26, 32] }
+    for (const [ink, rgb] of Object.entries(pigments)) {
+      for (let i = 0; i < data.length; i += 4) data.set(i % 8 ? [0, 0, 0, 255] : [255, 249, 234, 255], i)
+      render(ink)
+      for (let i = 0; i < output.length; i += 4) {
+        const expected = i % 8 ? rgb : [253, 250, 242]
+        assert.deepEqual(Array.from(output.slice(i, i + 4)), [...expected, 255])
+      }
+      // A strongly colored source can only contribute its tone to a single ink.
+      for (let i = 0; i < data.length; i += 4) data.set([245, 64, 135, 255], i)
+      render(ink)
+      assert.ok(new Set(output.filter((v, i) => i % 4 === 0)).size > 1)
+      for (let i = 0; i < output.length; i += 4) {
+        const tone = (253 - output[i]) / (253 - rgb[0])
+        assert.ok(Math.abs(output[i + 1] - (250 + tone * (rgb[1] - 250))) < 3)
+        assert.ok(Math.abs(output[i + 2] - (242 + tone * (rgb[2] - 242))) < 3)
+      }
+      assert.equal(new Set(tint.filter((v, i) => i % 4 === 0)).size, 1)
+    }
+  })
+}

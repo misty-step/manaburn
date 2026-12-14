@@ -29,7 +29,7 @@
 .mo-slide { inline-size: 100%; }
 .mo-art { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .mo-study .mo-print {
-  max-inline-size: min(100%, 17rem);
+  inline-size: min(100%, 17rem);
   padding: 0 0 var(--mb-space-3);
   overflow: hidden;
   color: inherit;

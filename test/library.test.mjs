@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { marks, faces, pairing, markURL } from '../dist/identity.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { actions } from '../dist/library/actions.mjs'
@@ -26,4 +28,14 @@ test('each library example and variation has a stable, unambiguous link', () => 
     }
   }
   for (const id of ['icons','field-glyphs','marks','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
+})
+
+test('each cover mark has a file and a lettering treatment in the library', () => {
+  const example = brandExamples.find(e => e.id === 'identity')
+  assert.deepEqual(example.controls.map(c => c.options), [marks, ['Paired', ...faces]])
+  for (const mark of marks) {
+    assert.ok(existsSync(new URL(markURL(mark))), mark)
+    assert.ok(faces.includes(pairing(mark)), mark)
+  }
+  assert.ok(existsSync(new URL('../dist/marks/cut.svg', import.meta.url)))
 })

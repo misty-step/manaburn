@@ -1,4 +1,5 @@
 import './interaction.mjs'
+import { previewCover } from './identity.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS } from './src/field.mjs'
 import { createTheme } from './src/theme.mjs'
 import { mountSurface } from './src/design.mjs'
@@ -795,7 +796,7 @@ for (const button of $$('button[data-example]', stage)) {
 
 // ---- Theme: one drawn icon cycles System, Light, Dark -----------------------------
 const valley = $('.valley')
-const modes = $$('.cover-light button')
+const coverLight = $('.cover-light')
 valley.dataset.sky = resolved
 function relight(next) {
   if (state.view !== 'cover' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -812,15 +813,6 @@ function relight(next) {
     valley.dataset.sky = next
   }).catch(() => { if (resolved === next) valley.dataset.sky = next })
 }
-for (const button of modes) button.onclick = () => {
-  themeOrigin = center(button)
-  theme.set(button.dataset.mode)
-  themeOrigin = null
-}
-function showPreference() {
-  for (const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode === theme.preference))
-}
-showPreference()
 const themeButton = $('#theme')
 const NAMES = { system: 'System', light: 'Light', dark: 'Dark' }
 const NEXT = { system: 'light', light: 'dark', dark: 'system' }
@@ -830,7 +822,9 @@ function reflectTheme({ preference, resolved: next }, origin) {
   themeButton.setAttribute('aria-label', `Theme: ${NAMES[preference]}${preference === 'system' ? `, now ${NAMES[next]}` : ''}. Switch to ${NAMES[NEXT[preference]]}.`)
   themeButton.title = `Theme: ${NAMES[preference]}`
   $('use', themeButton).setAttribute('href', `#i-${preference}`)
-  showPreference()
+  coverLight.setAttribute('aria-label',themeButton.getAttribute('aria-label'))
+  coverLight.title = 'Switch to ' + NAMES[NEXT[preference]]
+  $('use', coverLight).setAttribute('href', '#i-' + preference)
   relight(next)
   const changedTheme = next !== resolved
   resolved = next
@@ -846,9 +840,14 @@ function swapTheme(mode) {
   theme = createTheme(mode === null ? window : linkThemeEnv(mode, window))
   theme.subscribe(onTheme)
 }
-themeButton.addEventListener('click', () => {
-  themeOrigin = center(themeButton)
+for (const button of [themeButton,coverLight]) button.addEventListener('click', () => {
+  themeOrigin = center(button)
   theme.set(NEXT[theme.preference])
+  if (!motion.matches) {
+    const glyph = $('svg',button)
+    glyph.getAnimations().forEach(a => a.cancel())
+    glyph.animate([{opacity:.24,scale:.64},{opacity:1,scale:1}],{duration:240,easing:'ease-out'})
+  }
   themeOrigin = null
 })
 function onRouteChange() {
@@ -1525,6 +1524,8 @@ motion.addEventListener('change', () => { render(state) })
 reflectTheme(theme)
 showTab('page')
 render(null)
+previewCover(() => surface.measureCalm(true))
+delete document.documentElement.dataset.markBoot
 delete document.documentElement.dataset.coverBoot
 
 const faces = [
