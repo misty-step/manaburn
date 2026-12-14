@@ -1,6 +1,7 @@
 import './appearance.mjs'
 import { studies, subjects } from './studies.mjs'
 import { player } from './player.mjs'
+import { plates } from '../press/plates.mjs'
 
 const $ = (s, parent = document) => parent.querySelector(s)
 const all = (s, parent = document) => [...parent.querySelectorAll(s)]
@@ -263,6 +264,10 @@ function populate(slot,s) {
 
 function render() {
   document.title = left.name + ' · ' + subjects[kind] + ' · Manaburn'
+  const plate = plates.find(p => p.id === left.id + '-' + kind)
+  const pressLink = $('.tools a[href^="../press/"]')
+  pressLink.href = '../press/' + (plate ? '#' + plate.id : '')
+  pressLink.textContent = plate ? (plate.mask === 'rail' ? 'Play Switchyard' : 'Try this print') : 'Print studies'
   $('#stage').dataset.kind = kind
   $('#stage').classList.toggle('pair',!!right)
   $('#compare').setAttribute('aria-pressed',String(!!right))

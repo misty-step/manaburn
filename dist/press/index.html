@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="../src/theme-init.js"></script>
+    <title>Print studies · Manaburn</title>
+    <link rel="icon" href="../src/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../src/manaburn.css" />
+    <link rel="stylesheet" href="print.css" />
+    <script type="module" src="print.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="page">
+        <a href="../" class="brand" aria-label="Manaburn home"
+          ><img class="day" src="../src/mark.svg" width="25" alt="" /><img
+            class="night"
+            src="../src/mark-dark.svg"
+            width="25"
+            alt=""
+          />Manaburn</a
+        >
+        <span class="rubric">Print studies</span>
+        <nav aria-label="Manaburn">
+          <a href="../library/">Library</a><a href="../atlas/">Atlas</a>
+          <button class="text" id="all"><span>Midjourney&nbsp;</span>Prompts</button>
+          <button id="theme" aria-label="Switch theme"></button>
+        </nav>
+      </div>
+    </header>
+    <main class="page">
+      <section class="spread" aria-labelledby="title">
+        <div class="left">
+          <canvas id="print" width="1344" height="756" role="img" aria-label="Switchyard"></canvas>
+          <div id="pair" hidden>
+            <figure>
+              <figcaption>Nano Banana 3</figcaption>
+              <img id="source" alt="" />
+            </figure>
+            <figure>
+              <figcaption>Your image</figcaption>
+              <canvas id="mine" role="img" aria-label="Selected local image"></canvas>
+            </figure>
+          </div>
+          <div id="under"><span id="origin"></span><button id="save">Save frame</button></div>
+        </div>
+        <section class="notes">
+          <div class="line">
+            <span class="small" id="meta"></span>
+            <div class="arrows">
+              <button aria-label="Previous study" id="prev">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
+              </button>
+              <button aria-label="Next study" id="next">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
+              </button>
+            </div>
+          </div>
+          <h1 id="title" aria-live="polite"></h1>
+          <p id="note"></p>
+          <div class="segment" id="modes" role="group" aria-label="Print treatment"></div>
+          <div class="line adjustment" id="movie">
+            <button id="play">Pause</button
+            ><input
+              type="range"
+              min="0"
+              max="8000"
+              value="4000"
+              step="1"
+              aria-label="Position in eight second loop"
+              id="time"
+            /><output for="time" id="seconds" aria-live="off"></output>
+          </div>
+          <div id="ink" hidden>
+            <div class="line adjustment">
+              <label for="strength">Ink</label
+              ><input id="strength" type="range" min="0" max="100" value="74" /><output id="amount" for="strength"
+                >74%</output
+              >
+            </div>
+            <div class="line adjustment" id="detail">
+              <label for="fine">Subject</label><input id="fine" type="range" min="2" max="6" value="4" /><output
+                id="fine-size"
+                for="fine"
+                >4 px</output
+              >
+            </div>
+            <div class="line adjustment">
+              <label for="scale" id="scale-label">Space</label
+              ><input id="scale" type="range" min="6" max="16" value="11" /><output id="size" for="scale"
+                >11 px</output
+              >
+            </div>
+            <label id="mask"><input type="checkbox" id="adaptive" checked /> Adaptive spacing and ink</label>
+          </div>
+          <div id="cta">
+            <button class="primary" id="copy">Copy Midjourney prompt</button>
+            <div class="line">
+              <button class="text" id="read">Read prompt</button
+              ><button class="text" id="local">Compare your result</button>
+            </div>
+            <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+          </div>
+        </section>
+      </section>
+      <nav id="strip" aria-label="Print studies"></nav>
+      <section class="about">
+        <div>
+          <span class="small">A comparison in two passes</span>
+          <h2>What holds <em>together?</em></h2>
+        </div>
+        <div>
+          <p>
+            Try <a href="#halftone-scene">the bridge</a> first. Paste its original prompt into Midjourney. Keep the
+            proportions and framing. Look at the whole batch. Can you find the walker in each thumbnail?
+          </p>
+          <p>
+            Then give <a href="#halftone-product">the train</a> or <a href="#tapestry-product">the hound</a> more
+            room to surprise you. Use <strong>Compare your result</strong> to see the two prints together. The file
+            stays on this device.
+          </p>
+          <p>
+            Try <strong>Screen</strong> to change the size of dots and <strong>Dither</strong> to choose where the
+            ink lands using Manaburn’s ordered pattern. Adjust the spacing over the subject and the open space
+            independently. Switch off adaptive spacing for a uniform print. All measurements refer to the exported
+            image.
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="heading" id="dialog">
+      <div class="line"><span class="small">Midjourney</span><button id="close">Close</button></div>
+      <h2 id="heading"></h2>
+      <p id="aim"></p>
+      <div class="segment" id="choices" role="group" aria-label="Prompt variation"></div>
+      <textarea
+        id="brief"
+        readonly
+        aria-label="Prompt to paste into Midjourney"
+        rows="8"
+        spellcheck="false"
+      ></textarea>
+      <button id="copyDialog" class="primary">Copy prompt</button>
+      <p id="why"></p>
+      <button class="text" id="all-dialog">All Midjourney prompts</button>
+    </dialog>
+    <dialog aria-labelledby="all-title" id="prompts">
+      <div class="line"><span class="small">Midjourney</span><button id="dismiss">Close</button></div>
+      <h2 id="all-title">Print prompts</h2>
+      <p>Start with Transit to compare the same brief. Try Switchyard or The keeper for a new interpretation.</p>
+      <button class="primary" id="download">Download prompts</button>
+      <div id="list"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

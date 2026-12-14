@@ -1263,10 +1263,12 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   .cover { grid-template-rows: auto 1fr; }
   .cover-header, .cover-type { grid-area: 1 / 1; }
   .cover-header { align-self: start; }
-  .cover-type { max-inline-size: calc(92cqi - 292px); padding-block-end: 2cqb; }
+  .cover-type { padding-block-end: 2cqb; }
+  .cover h1 { font-size: calc(min(12cqi, 21cqb, 232px) * var(--k-display)); }
+  .cover nav { column-gap: min(3cqi, 48px); }
   .cover::after { block-size: auto; min-block-size: 26.5cqi; }
 }
 
-@container stage (width < 480px) {
-  .cover nav { column-gap: 3cqi; font-size: calc(clamp(14px, 4cqi, 16px) * var(--k-body)); }
+@container stage (width < 760px) {
+  .cover nav { display: grid; grid-template-columns: repeat(3, auto); column-gap: 3.2cqi; font-size: min(5cqi, calc(clamp(14px, 3.85cqi, 16px) * var(--k-body))); }
 }

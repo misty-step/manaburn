@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../src/theme-init.js"></script>
+  <title>Component and motion library · Manaburn</title>
+  <meta name="description" content="Try Manaburn components, adjust how they behave, and compare transitions, springs and living halftones.">
+  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="../src/feedback.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="motion.css">
+  <script type="module" src="library.mjs"></script>
+</head>
+<body class="mb-feedback">
+  <a class="skip" href="#workspace">Skip to example</a>
+  <header class="mast">
+    <div class="page">
+      <a class="home" href="../"><img class="day" src="../src/mark.svg" width="25" height="25" alt=""><img class="night" src="../src/mark-dark.svg" width="25" height="25" alt="">Manaburn</a>
+      <span class="edition">Library</span>
+      <nav aria-label="Manaburn">
+        <a href="../#kit/components">Sandbox</a>
+        <a href="../atlas/">Visual atlas</a>
+        <a href="../press/">Print studies</a>
+        <button id="notes">Notes <span id="count"></span></button>
+        <button class="round" id="theme" aria-label="Theme"></button>
+      </nav>
+    </div>
+  </header>
+  <div class="page layout">
+    <aside id="shelf">
+      <nav id="catalog" aria-label="Component index">
+        <div class="filter" role="group" aria-label="Show examples">
+          <button id="all" aria-pressed="true">Components</button>
+          <button id="motion" aria-pressed="false">Motion</button>
+        </div>
+        <input id="find" class="mb-input" type="search" aria-label="Search all examples" placeholder="Find an example" autocomplete="off">
+        <div id="entries"></div>
+        <p id="empty" hidden>No matches. Try a shorter search.</p>
+      </nav>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <div class="bar">
+        <button id="browse" class="plain" aria-haspopup="dialog">Browse library</button>
+        <span id="folio" class="label"></span>
+        <div class="paging">
+          <button id="link" class="plain">Copy link</button>
+          <button id="prev" aria-label="Previous example" class="round"></button>
+          <button id="next" aria-label="Next example" class="round"></button>
+        </div>
+      </div>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="lede"></p>
+      <div class="workbench">
+        <div class="specimen">
+          <div class="mount">
+            <div id="stage" role="region" aria-labelledby="title"></div>
+            <div class="foot">
+              <code id="symbol"></code>
+              <button id="replay" class="plain">Replay</button>
+            </div>
+          </div>
+        </div>
+        <section id="inspector" aria-label="Example settings">
+          <div class="settings"><h2>Variations</h2><button class="plain" id="reset">Reset</button></div>
+          <div id="controls"></div>
+        </section>
+        <section id="review" aria-label="Feedback on this example">
+          <div class="verdict">
+            <h2>Your take</h2>
+            <div role="group" aria-label="Preference">
+              <button>Keep</button><button>Refine</button><button>Drop</button>
+            </div>
+          </div>
+          <textarea class="mb-input" id="thoughts" rows="2" maxlength="4000" aria-label="Notes for this example" placeholder="What works? What would you change?"></textarea>
+          <div class="foot"><span id="privacy">Saved on this device only</span><button class="plain" id="review-all">Review notes</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog class="sheet" id="index-sheet" aria-labelledby="index-heading">
+    <header><h2 id="index-heading">Library</h2><button class="plain" data-close>Close</button></header>
+  </dialog>
+  <dialog class="sheet" id="notebook" aria-labelledby="review-heading">
+    <header><h2 id="review-heading">Your notes</h2><button class="plain" data-close>Close</button></header>
+    <div id="records"></div>
+    <button id="copy" class="mb-pill">Copy all notes</button>
+    <a id="download" class="mb-pill mb-pill-secondary" download="manaburn-notes.md">Download</a>
+    <textarea aria-label="Select to copy" id="manual" class="mb-input" hidden readonly></textarea>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <template id="credit"><span class="mb-credit">By <a class="cp-link" href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span></template>
+  <noscript>This playground uses JavaScript for the interactive examples.</noscript>
+</body>
+</html>

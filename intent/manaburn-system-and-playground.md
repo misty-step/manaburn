@@ -8,6 +8,12 @@ Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit
 
 I want to choose a visual language for Manaburn across projects. Give me a gallery I can explore from the cover, with different ways of interpreting the same subject, product illustrations, details, textures and loops. Let me see the work large, compare directions, keep a shortlist, take assets or prompts with me, and try my own local references beside the studies. Explain how to make the next piece in the same family. Preserve the existing cover until I choose.
 
+## The public library
+
+At manaburn.mistystep.io I want a direct route from the cover into a detailed catalogue of the components and motion in Manaburn. Let me try each interaction, change it, replay it, send a link to an individual study and record what I would keep or change. Give buttons and accordions particular attention. Preserve the original integrated tuning playground and its links. Let the visual atlas and print studies sit alongside the working library.
+
+The print studies need a middle ground. Keep a fine screen on the focal subject, around four pixels apart. Increase spacing and strength continuously out into open areas, with a bolder dither. Keep the train moving through Switchyard and remove its trailing plume.
+
 ## What I can try
 
 - Recreate the live Studio and Advisory pages at their actual proportions. Both have a reference setting for the original look. Page, background style and System/Light/Dark are independent. I can use Studio’s moving halftone in Dark, apply it to an inbox, or put Advisory’s contour field behind Studio without changing the layout. Follow DESIGN.md.

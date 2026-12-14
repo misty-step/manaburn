@@ -143,11 +143,11 @@ test('all browser assets are self-contained and use no inline JS, style, handler
     if (!['.html', '.svg', '.css', '.js', '.mjs'].includes(ext)) continue
     const code = read(file)
     const withoutXmlNamespace = code.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')
-    // The standalone examples have one external destination, the studio credit.
+    // The standalone examples and library have one external destination, the studio credit.
     // All subresources remain local.
     let externalScan = withoutXmlNamespace
     const destinations = file === 'dist/index.html' ? VERIFIED_EXTERNAL_LINKS
-      : /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
+      : file === 'dist/library/index.html' || /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
     if (destinations) {
       const seenExternal = []
       externalScan = withoutXmlNamespace.replace(/<a\b([^>]*\bhref\s*=\s*["']https:\/\/[^"']+["'][^>]*)>/gi, (full, attrs) => {

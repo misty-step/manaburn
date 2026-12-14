@@ -63,6 +63,12 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 4. **Tactile craft & ergonomics:** High-contrast ink-pill primary CTAs (`#1B1A16` / `#F3EFE5` light; `#ECE8DE` / `#0E1115` dark), softly rounded surfaces (`12px–16px` cards, `9999px` pills), `1px` hairline dividers, plain action labels with zero decorative arrow icons or glyphs (`→`, `↗`) on buttons and interactive links, `>= 44px` tap targets on mobile, `0px` horizontal overflow at `390px`, and `prefers-reduced-motion` honored cleanly on the interactive halftone dot field.
 5. **Less-is-more living field restraint:** Three winning ordered-dither living behaviors (`organic`, `currents`, `caustics`) default to smaller round dots (`70%`), calmer drift speed (`60%`), and subtle resting energy (`80%` intensity, quieter resting density) that wakes up smoothly on pointer interaction, pokes, or dial adjustment.
 
+## Library and print studies
+
+The illustrated cover opens directly onto a browsable public library. Put the actual component or motion in the middle of the page. Give it room for changes in size and state. Keep the index close and the selected example addressable on its own. A reviewer should be able to keep private notes against individual examples and take them away as one file.
+
+Use the halftone to connect different media. In the print studies, preserve the detail of the subject with a fine, lighter screen, transitioning to larger, stronger marks in the surrounding space. Leave the original print available to compare. In Switchyard let the train follow the rails cleanly. The moving carriages supply the action.
+
 ## Art direction under study
 
 Explore the relationship between the living field and the material that carries an image. Try the scale of a tiny witness in a vast world, the structure of a single wing and the marks left by the printing surface. Test motion as a change in the subject itself. The gallery should give different media equal room to argue their case. Keep the original cover and separate the studies from the consumer package.

@@ -1,0 +1,242 @@
+import '../atlas/appearance.mjs'
+import { createIcon } from '../src/icons.mjs'
+import { actions } from './actions.mjs'
+import { components } from './components.mjs'
+import { motions } from './motion.mjs'
+
+const $ = id => document.getElementById(id)
+const examples = [...actions, ...components, ...motions]
+const byId = new Map(examples.map(item => [item.id, item]))
+const catalog = $('catalog')
+const sheet = $('index-sheet')
+const notebook = $('notebook')
+const votes = [...document.querySelectorAll('.verdict button')]
+const narrow = matchMedia('(max-width: 820px)')
+const labels = new Map()
+const two = n => String(n).padStart(2, '0')
+let current, values, life, timer, downloadURL
+
+function make(tag, text) {
+  const el = document.createElement(tag)
+  el.textContent = text
+  return el
+}
+function notice(text) {
+  const el = $('notice')
+  ;(notebook.open ? notebook : document.body).append(el)
+  el.textContent = text
+  clearTimeout(timer)
+  timer = setTimeout(() => el.textContent = '', 2300)
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    notice('Copied')
+  } catch {
+    if (!notebook.open) return window.prompt('Copy this example link', text)
+    const box = $('manual')
+    box.hidden = false
+    box.value = text
+    box.select()
+  }
+}
+
+// Each address contains only the selected example and its enumerated options.
+function address(item, settings = {}) {
+  const params = new URLSearchParams()
+  for (const {key,options} of item.controls) {
+    const i = options.indexOf(settings[key])
+    if (i > 0) params.set(key,options[i])
+  }
+  return '#' + item.id + (params.size ? '?' + params : '')
+}
+function link(item, settings) {
+  return location.origin + location.pathname + address(item,settings)
+}
+
+const key = 'manaburn.library.notes.1'
+const notes = new Map()
+let persistent = true
+try {
+  const data = JSON.parse(localStorage.getItem(key) || '{}')
+  for (const [id, entry] of Object.entries(data)) {
+    if (byId.has(id) && typeof entry?.body === 'string' && typeof entry.vote === 'string') notes.set(id,entry)
+  }
+} catch { persistent = false }
+
+function mark() {
+  $('count').textContent = notes.size || ''
+  $('privacy').textContent = persistent ? 'Saved on this device only' : 'Kept in this tab only. Copy before leaving.'
+  for (const [id,a] of labels) a.classList.toggle('noted',notes.has(id))
+  for (const b of votes) b.setAttribute('aria-pressed',String(notes.get(current.id)?.vote === b.textContent))
+}
+function record(vote = notes.get(current.id)?.vote || '') {
+  const body = $('thoughts').value
+  if (body.trim() || vote) notes.set(current.id,{body,vote,settings:values})
+  else notes.delete(current.id)
+  try { localStorage.setItem(key,JSON.stringify(Object.fromEntries(notes))) }
+  catch { persistent = false }
+  mark()
+}
+for (const b of votes) b.onclick = () => record(b.getAttribute('aria-pressed') === 'true' ? '' : b.textContent)
+$('thoughts').oninput = () => record()
+function review() {
+  const records = $('records')
+  records.replaceChildren()
+  $('manual').hidden = true
+  const output = []
+  if (!notes.size) records.append(make('p','Choose Keep, Refine or Drop, or write a note on any example. Your notes stay in this browser until you copy or download them.'))
+  for (const [id,{vote,body,settings}] of notes) {
+    const item = byId.get(id)
+    const row = make('article','')
+    const a = make('a',item.name)
+    a.href = address(item,settings)
+    a.onclick = () => notebook.close()
+    const url = link(item,settings)
+    row.append(a,make('span',vote),make('p',body))
+    records.append(row)
+    output.push('## ' + item.name + (vote ? ' · ' + vote : '') + '\n' + url + '\n\n' + body)
+  }
+  const text = output.join('\n\n')
+  $('copy').hidden = $('download').hidden = !notes.size
+  $('copy').onclick = () => copy(text)
+  downloadURL = URL.createObjectURL(new Blob([text],{type:'text/markdown'}))
+  $('download').href = downloadURL
+  notebook.showModal()
+}
+$('notes').onclick = $('review-all').onclick = review
+notebook.onclose = () => URL.revokeObjectURL(downloadURL)
+$('link').onclick = () => copy(link(current,values))
+
+function renderIndex(motionOnly = current.group === 'Motion') {
+  const term = $('find').value.trim().toLowerCase()
+  const isMotion = motionOnly
+  for (const b of [$('all'),$('motion')]) b.setAttribute('aria-pressed', String(!term && (b === $('motion')) === isMotion))
+  const entries = $('entries')
+  entries.replaceChildren()
+  labels.clear()
+  let group
+  for (const item of examples) {
+    if (term ? ![item.name,item.group,item.source,item.description].join(' ').toLowerCase().includes(term)
+      : (item.group === 'Motion') !== isMotion) continue
+    if (group !== item.group) {
+      group = item.group
+      entries.append(make('h2',group))
+    }
+    const a = make('a',item.name)
+    a.href = '#' + item.id
+    if (current === item) a.setAttribute('aria-current','page')
+    a.onclick = e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      sheet.close()
+      $('find').value = ''
+      if (a.hash === location.hash) route()
+    }
+    labels.set(item.id,a)
+    entries.append(a)
+  }
+  $('empty').hidden = !!labels.size
+  mark()
+}
+function select(item) {
+  $('find').value = ''
+  sheet.close()
+  if (current === item) renderIndex()
+  else location.hash = item.id
+}
+function category(item) {
+  if (!sheet.open) return select(item)
+  $('find').value = ''
+  renderIndex(item.group === 'Motion')
+  $('entries').scrollTop = 0
+}
+$('all').onclick = () => category(actions[0])
+$('motion').onclick = () => category(motions[0])
+$('find').oninput = () => renderIndex()
+$('find').onkeydown = e => {
+  if (e.key === 'Enter' && labels.size && !e.isComposing) {
+    e.preventDefault()
+    labels.values().next().value.click()
+  }
+}
+$('browse').onclick = () => {
+  sheet.append(catalog)
+  sheet.showModal()
+  if (!matchMedia('(pointer: coarse)').matches) $('find').focus()
+}
+sheet.onclose = () => {
+  if (sheet.open) return
+  $('shelf').append(catalog)
+  $('find').value = ''
+  renderIndex()
+}
+narrow.onchange = () => sheet.close()
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close()
+
+function mount() {
+  life?.abort()
+  life = new AbortController()
+  const stage = $('stage')
+  stage.replaceChildren()
+  current.mount(stage,values,life.signal)
+}
+function controls() {
+  $('inspector').hidden = !current.controls.length
+  $('controls').replaceChildren(...current.controls.map(({key,label,options}) => {
+    const row = make('label',label)
+    const select = document.createElement('select')
+    select.className = 'mb-select'
+    for (const option of options) select.add(new Option(option,option))
+    select.value = values[key]
+    select.onchange = () => {
+      values = {...values,[key]:select.value}
+      history.replaceState(null,'',address(current,values))
+      mount()
+    }
+    row.append(select)
+    return row
+  }))
+}
+function route() {
+  const entering = !!current && (catalog.contains(document.activeElement) || document.activeElement === $('browse') || notebook.open)
+  const [id,query] = location.hash.slice(1).split('?')
+  current = byId.get(id) ?? actions[0]
+  const params = new URLSearchParams(query)
+  values = Object.fromEntries(current.controls.map(({key,options}) =>
+    [key,options.includes(params.get(key)) ? params.get(key) : options[0]]))
+  document.title = current.name + ' · Manaburn library'
+  $('title').textContent = current.name
+  $('lede').textContent = current.description
+  $('symbol').textContent = current.source
+  $('folio').textContent = current.group + '  /  ' + two(examples.indexOf(current)+1) + ' of ' + two(examples.length)
+  $('thoughts').value = notes.get(current.id)?.body || ''
+  renderIndex()
+  controls()
+  mount()
+  const a = labels.get(current.id)
+  if (a && !narrow.matches) {
+    const y = a.getBoundingClientRect()
+    if (y.bottom > innerHeight || y.top < 180) a.scrollIntoView({block:'center'})
+  }
+  window.scrollTo(0,0)
+  if (entering) $('title').focus({preventScroll:true})
+}
+function page(delta) {
+  select(examples[(examples.indexOf(current)+delta+examples.length)%examples.length])
+}
+$('prev').append(createIcon('back'))
+$('next').append(createIcon('back'))
+$('prev').onclick = () => page(-1)
+$('next').onclick = () => page(1)
+$('replay').onclick = mount
+$('reset').onclick = () => {
+  history.replaceState(null,'',address(current))
+  route()
+}
+document.querySelector('.skip').onclick = event => {
+  event.preventDefault()
+  $('workspace').focus()
+  $('workspace').scrollIntoView()
+}
+window.addEventListener('hashchange', route)
+route()

@@ -38,6 +38,22 @@
   Content-Type: text/javascript; charset=utf-8
 /ledger.mjs
   Content-Type: text/javascript; charset=utf-8
+/library/actions.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/components.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/library.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/motion.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/plates.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/print.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/screen.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/switchyard.mjs
+  Content-Type: text/javascript; charset=utf-8
 /settings.mjs
   Content-Type: text/javascript; charset=utf-8
 /skills.mjs

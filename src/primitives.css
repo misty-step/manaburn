@@ -656,3 +656,36 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-progress[data-indeterminate] > span { animation: none; transform: scaleX(.5); opacity: .75; }
   .mb-skeleton { animation: none; opacity: .65; }
 }
+
+/* Opt in on a group of native details. Shared names make opening exclusive. */
+.mb-accordion { inline-size: 100%; border-block-start: var(--mb-hairline); }
+.mb-accordion > details { border-block-end: var(--mb-hairline); }
+.mb-accordion > details > summary {
+  display: flex;
+  gap: var(--mb-space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--mb-tap);
+  padding-block: var(--mb-space-3);
+  list-style: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mb-accordion > details > summary::-webkit-details-marker { display: none; }
+.mb-accordion > details > summary::after {
+  content: '';
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline: 4px;
+  border-inline-end: 1.5px solid;
+  border-block-end: 1.5px solid;
+  transform: translateY(-2px) rotate(45deg);
+}
+.mb-accordion > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.mb-accordion > details > :last-child:not(summary) { margin-block: 0 var(--mb-space-4); }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.mb-feedback) .mb-accordion > details > summary::after {
+    transition: transform var(--mb-feedback-lift) var(--mb-feedback-ease);
+  }
+}

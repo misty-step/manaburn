@@ -48,6 +48,27 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
 - **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides 24+ crisp 16 px familiar stroke icons for routine controls.
 
+## Component and motion library
+
+Open [Manaburn](https://manaburn.mistystep.io/) and choose **Component library**. On a phone, use **Browse library**. Try [buttons](https://manaburn.mistystep.io/library/#buttons?result=Error), [accordions](https://manaburn.mistystep.io/library/#accordions), or the [selection spring](https://manaburn.mistystep.io/library/#motion-capsule?feel=Loose). Replay restarts an example with the selected variations. Reset restores its defaults.
+
+**Copy link** includes the example and its settings. **Keep**, **Refine**, **Drop** and the text field save one private note per example in this browser. Open **Notes** to revisit the recorded variations, copy all feedback or download Markdown. Notes remain local. The sandbox at `/#kit/components` still tunes a design across entire product pages.
+
+For an accordion, load the tokens, primitives and optional feedback styles. Native `details` and `summary` handle keyboard input. Set a shared name unique to the group for one open answer at a time. Omit the name for independent panels.
+
+```html
+<div class="mb mb-feedback">
+  <div class="mb-accordion">
+    <details name="edition" open><summary>Which paper?</summary><p>Mulberry.</p></details>
+    <details name="edition"><summary>How many prints?</summary><p>Thirty.</p></details>
+  </div>
+</div>
+```
+
+## Print studies
+
+Try [The cliff library](https://manaburn.mistystep.io/press/#woodblock-product) in Screen and Dither. Each print has a chosen focal point. Subject and Space set the fine and coarse spacing in exported pixels. Ink adjusts how strongly the dots print. Switch off adaptive spacing for a uniform comparison. Download a PNG, read a Midjourney prompt or compare a local result without uploading it. [Switchyard](https://manaburn.mistystep.io/press/#halftone-product) has an eight-second loop with a scrubber and starts paused for reduced motion.
+
 ## Visual atlas
 
 Run `npm run preview` and open [the atlas](http://localhost:4173/atlas/). Pick a subject, then move across the seven media with the arrow keys or thumbnails. Try [woodblock beside halftone](http://localhost:4173/atlas/#woodblock/scene/halftone), bookmark a study, copy the comparison link or bring in a local image. Bookmarks stay in your browser. Local images stay on the device and are excluded from links.
@@ -59,7 +80,7 @@ The [studies](kit/atlas/studies.mjs) are explorations. Copy only the art you cho
 ## See and verify
 
 - `npm run preview` builds `dist/` and serves it on port 4173 with the strict CSP from `dist/_headers`. Open `/` for the illustrated Manaburn cover. Select **Tune** to change the live field, type and palette in place. **Page → Cover** returns to the print. Use `/#kit` for the original playground or `/#kit/studio` to go straight to Misty Step Studio. Tune one design and carry it through Advisory, Spellbook search and its field guide, the Overmind inbox, a run with evidence, the ledger, settings and every component. Compare with the starting point, reset a setting, a group or everything, copy a link that reopens the view and design (first-preview links still open), and export CSS or JSON.
-- `npm run build` regenerates `dist/`, the deployable static site (kit at the root, the package under `/src/`, `_headers` with the CSP and JavaScript type for `.mjs`). `npx wrangler deploy` from the repository root serves it through Workers static assets with the bespoke 404 (`wrangler.jsonc`). A test fails if `dist/` is stale.
+- `npm run build` regenerates `dist/`, the deployable static site (kit at the root, the package under `/src/`, `_headers` with the CSP and JavaScript type for `.mjs`). `npx wrangler deploy` from the repository root serves it at `manaburn.mistystep.io` on the `manaburn-site` Worker with the bespoke 404 (`wrangler.jsonc`). A test fails if `dist/` is stale.
 - `npm test` runs the dependency-free Node test suite.
 - `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
 - [DESIGN.md](DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.

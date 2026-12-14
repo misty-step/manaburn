@@ -223,6 +223,53 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
 
+if (want('library')) {
+  for (const w of [390, 1440]) {
+    const t = await tab('library-' + w, { w, h: 900, dark: w === 390, reduced: true })
+    await t.send('Page.navigate', { url: url + 'library/' })
+    const ready = () => waitFor(() => t.ev("!!document.querySelector('#stage button')"), 'library button')
+    await ready()
+    if (w === 390) {
+      await t.click('#browse')
+      await t.ev("const find = document.querySelector('#find'); find.value='accordion'; find.dispatchEvent(new Event('input')); find.focus()")
+      for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    } else await t.click('#entries a[href="#accordions"]')
+    await waitFor(() => t.ev("!!document.querySelector('#stage details[open]') && !document.querySelector('dialog[open]')"), 'accordion')
+    await t.click('#stage details:nth-child(2) summary')
+    const open = () => t.ev("document.querySelectorAll('#stage details[open]').length")
+    const single = await open() === 1
+    await t.ev(`(() => {
+      const select = document.querySelector('#controls select')
+      select.value = 'Multiple'
+      select.dispatchEvent(new Event('change'))
+      const note = document.querySelector('#thoughts')
+      note.value = 'my private note'
+      note.dispatchEvent(new Event('input'))
+    })()`)
+    await t.click('#stage details:nth-child(2) summary')
+    const both = await open() === 2
+    await t.send('Page.reload')
+    await waitFor(() => t.ev("document.querySelector('#controls select')?.value === 'Multiple'"), 'shared settings')
+    const restored = await t.ev("location.hash === '#accordions?open=Multiple' && document.querySelector('#thoughts').value === 'my private note'")
+    check('library ' + w + 'px: individual and multiple panels, local note, shareable settings', single && both && restored)
+    await t.ev("location.hash = 'motion-capsule?feel=Loose'")
+    await waitFor(() => t.ev("!!document.querySelector('#stage .mb-segment')"), 'selection spring')
+    check('library ' + w + 'px: direct motion example fits', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#motion').getAttribute('aria-pressed') === 'true'"))
+    await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
+    await waitFor(() => t.ev("document.querySelector('#save')?.disabled === false && !!document.querySelector('#modes button')"), 'cliff print')
+    const sample = () => t.ev("document.querySelector('#print').toDataURL().slice(-2000)")
+    const fine = await sample()
+    await t.ev("document.querySelector('#adaptive').click()")
+    await sleep(400)
+    const even = await sample()
+    check('press ' + w + 'px: adaptive spacing changes the print, subject defaults to 4 px', fine !== even && await t.ev("document.querySelector('#fine').value === '4' && document.documentElement.scrollWidth <= innerWidth"))
+    await t.ev("location.hash = 'halftone-product'")
+    await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Switchyard'"), 'Switchyard')
+    check('press ' + w + 'px: reduced motion starts paused', await t.ev("document.querySelector('#play').textContent === 'Play'"))
+    await t.close()
+  }
+}
+
 if (want('atlas')) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const t = await tab('atlas-' + w, { w, h, dark: w === 390, reduced: true })

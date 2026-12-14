@@ -198,3 +198,5 @@ html:has(dialog[open]) { overflow: hidden; }
   .ferry a { min-height: 44px; }
   .guide .mast nav a { width: auto; padding: 0 12px; }
 }
+.tools { flex-wrap: wrap; column-gap: 10px; }
+.tools > a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -23,7 +23,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   const dist = join(root, 'dist')
   const files = list(dist)
   assert.ok(files.includes('index.html') && files.includes('404.html'))
-  for (const file of files) assert.match(file, /^(?:_headers|atlas\/(?:(?:index|guide)\.html|atlas\.css|(?:atlas|studies|player|guide|appearance)\.mjs|motion\/[a-z]+\.mjs|(?:art|thumbs)\/[a-z]+-[a-z]+\.webp)|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
+  for (const file of files) assert.match(file, /^(?:_headers|library\/(?:index\.html|(?:library|components|motion)\.(?:mjs|css)|actions\.mjs)|press\/(?:index\.html|print\.css|(?:plates|print|screen|switchyard)\.mjs)|atlas\/(?:(?:index|guide)\.html|atlas\.css|(?:atlas|studies|player|guide|appearance)\.mjs|motion\/[a-z]+\.mjs|(?:art|thumbs)\/[a-z]+-[a-z]+\.webp)|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
   assert.ok(files.includes('examples/folio.html') && files.includes('examples/instrument.html'))
   for (const file of files.filter((f) => f.startsWith('examples/') && f.endsWith('.mjs'))) {
     const code = readFileSync(join(dist, file), 'utf8')
@@ -41,6 +41,11 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   }
   // `npx wrangler deploy` serves exactly this directory, with the bespoke 404.
   const wrangler = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''))
+  assert.deepEqual(wrangler.routes, [{ pattern: 'manaburn.mistystep.io', custom_domain: true }])
+  for (const entry of ['library/', 'press/', 'atlas/']) {
+    assert.ok(files.includes(entry + 'index.html'))
+    assert.ok(readFileSync(join(dist, 'index.html'), 'utf8').includes('href="' + entry + '"'))
+  }
   assert.deepEqual(wrangler.assets, { directory: './dist', not_found_handling: '404-page' })
   const index = readFileSync(join(dist, 'index.html'), 'utf8')
   assert.ok(index.includes('id="kit"'), 'the site root reaches the playground at /#kit')
