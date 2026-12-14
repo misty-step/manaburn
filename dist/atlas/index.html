@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../src/theme-init.js"></script>
+  <title>Visual atlas · Manaburn</title>
+  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="atlas.css">
+  <script type="module" src="atlas.mjs"></script>
+</head>
+<body>
+  <svg class="mb-sr" aria-hidden="true" focusable="false">
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap">
+      <a class="home" href="../" aria-label="Manaburn playground"><img src="../src/mark.svg" alt="" width="25" height="25" class="day"><img src="../src/mark-dark.svg" alt="" width="25" height="25" class="night">Manaburn</a>
+      <span class="edition">Visual atlas</span>
+      <nav aria-label="Atlas tools">
+        <button id="compare" aria-pressed="false" aria-label="Compare" title="Compare"><svg aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></button>
+        <button id="saved" aria-label="Saved" title="Saved"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Saved</span><small id="count" hidden></small></button>
+        <a href="guide.html" aria-label="Field guide" title="Field guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Field guide</span></a>
+        <button id="theme" aria-label="Theme"></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="bar">
+      <nav id="subjects" aria-label="Subject"></nav>
+      <div class="stepper"><span class="folio"></span><button data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <div id="stage">
+      <article id="primary"></article>
+      <article id="secondary" hidden></article>
+    </div>
+    <section class="rail" aria-label="Choose a medium">
+      <div id="strip"></div>
+    </section>
+    <div class="tools">
+      <button id="upload">Compare your image</button>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+      <button id="link">Copy link</button>
+    </div>
+    <section id="wall" aria-labelledby="all"><h2 id="all">All studies</h2></section>
+  </main>
+  <footer class="wrap mb-footer"><a href="../">Manaburn playground</a><a href="guide.html">Read the field guide</a><a href="#top">Back to top</a></footer>
+  <template id="study">
+    <div class="frame">
+      <div class="work"></div>
+      <button class="expand" aria-label="View full size"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+    </div>
+    <div class="caption">
+      <div class="label"></div>
+      <h1></h1>
+      <select hidden></select>
+      <p class="description"></p>
+      <div class="inks" aria-label="Ink palette"></div>
+      <div class="actions">
+        <a class="download" download><svg aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></a>
+        <button class="save" aria-label="Save study" title="Save study"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+        <button class="recipe">View prompt</button>
+      </div>
+      <small class="credit"></small>
+    </div>
+  </template>
+  <dialog id="inspector" aria-labelledby="inspector-title">
+    <header><h2 id="inspector-title">Saved</h2><button data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="content"></div>
+    <div class="notice" role="status"></div>
+  </dialog>
+  <dialog id="full" aria-label="Full size study">
+    <div id="full-art"></div>
+    <div class="full-caption"><span></span><button data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button><button data-dismiss aria-label="Close full size"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  </dialog>
+  <div class="notice" role="status"></div>
+</body>
+</html>

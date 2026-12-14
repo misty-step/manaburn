@@ -2,6 +2,30 @@
   Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+/atlas/appearance.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/atlas.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/guide.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/cyanotype.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/gouache.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/halftone.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/paper.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/silver.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/tapestry.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/woodblock.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/player.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/studies.mjs
+  Content-Type: text/javascript; charset=utf-8
 /design.mjs
   Content-Type: text/javascript; charset=utf-8
 /examples/folio.mjs

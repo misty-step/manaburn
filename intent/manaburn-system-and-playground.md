@@ -4,6 +4,10 @@ Open `/` on Manaburn’s own illustrated, playable cover. I can change its field
 
 Open `/#kit` on Misty Step Studio, tune a design and use it across the whole kit before deciding what to keep.
 
+## A visual reference library
+
+I want to choose a visual language for Manaburn across projects. Give me a gallery I can explore from the cover, with different ways of interpreting the same subject, product illustrations, details, textures and loops. Let me see the work large, compare directions, keep a shortlist, take assets or prompts with me, and try my own local references beside the studies. Explain how to make the next piece in the same family. Preserve the existing cover until I choose.
+
 ## What I can try
 
 - Recreate the live Studio and Advisory pages at their actual proportions. Both have a reference setting for the original look. Page, background style and System/Light/Dark are independent. I can use Studio’s moving halftone in Dark, apply it to an inbox, or put Advisory’s contour field behind Studio without changing the layout. Follow DESIGN.md.

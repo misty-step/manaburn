@@ -63,6 +63,12 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 4. **Tactile craft & ergonomics:** High-contrast ink-pill primary CTAs (`#1B1A16` / `#F3EFE5` light; `#ECE8DE` / `#0E1115` dark), softly rounded surfaces (`12px–16px` cards, `9999px` pills), `1px` hairline dividers, plain action labels with zero decorative arrow icons or glyphs (`→`, `↗`) on buttons and interactive links, `>= 44px` tap targets on mobile, `0px` horizontal overflow at `390px`, and `prefers-reduced-motion` honored cleanly on the interactive halftone dot field.
 5. **Less-is-more living field restraint:** Three winning ordered-dither living behaviors (`organic`, `currents`, `caustics`) default to smaller round dots (`70%`), calmer drift speed (`60%`), and subtle resting energy (`80%` intensity, quieter resting density) that wakes up smoothly on pointer interaction, pokes, or dial adjustment.
 
+## Art direction under study
+
+Explore the relationship between the living field and the material that carries an image. Try the scale of a tiny witness in a vast world, the structure of a single wing and the marks left by the printing surface. Test motion as a change in the subject itself. The gallery should give different media equal room to argue their case. Keep the original cover and separate the studies from the consumer package.
+
+A starting point to try in the [visual atlas](kit/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
+
 ## Playground
 
 At the root, give Manaburn the scale of a printed book cover. Set the title and working controls in open sky above an expansive print of a lone rider crossing a river valley. The moving halftone and the printed grain should meet on the same paper. Let the last screen belong to the landscape. Keep the rider legible in a narrow crop and relight the scene for slate. Keep the image local to this view. The component library and product pages should remain one action away.

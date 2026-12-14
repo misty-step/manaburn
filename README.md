@@ -48,6 +48,14 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
 - **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides 24+ crisp 16 px familiar stroke icons for routine controls.
 
+## Visual atlas
+
+Run `npm run preview` and open [the atlas](http://localhost:4173/atlas/). Pick a subject, then move across the seven media with the arrow keys or thumbnails. Try [woodblock beside halftone](http://localhost:4173/atlas/#woodblock/scene/halftone), bookmark a study, copy the comparison link or bring in a local image. Bookmarks stay in your browser. Local images stay on the device and are excluded from links.
+
+[The field guide](http://localhost:4173/atlas/guide.html) shows how to take a subject from a product, choose a print process and compose for a phone. Use **View prompt** for a still, click an ink to copy its hex value or download a WebP. For motion, download the independent Canvas module and call `draw(ctx, phase)` in a saved 1200 × 675 drawing space. Run one cycle over eight seconds. Provide pause and a still frame at phase 0.25 for reduced motion. See [the player](kit/atlas/player.mjs) for visibility and cleanup.
+
+The [studies](kit/atlas/studies.mjs) are explorations. Copy only the art you choose into your product. The gallery, artwork and prompts stay out of the npm package.
+
 ## See and verify
 
 - `npm run preview` builds `dist/` and serves it on port 4173 with the strict CSP from `dist/_headers`. Open `/` for the illustrated Manaburn cover. Select **Tune** to change the live field, type and palette in place. **Page → Cover** returns to the print. Use `/#kit` for the original playground or `/#kit/studio` to go straight to Misty Step Studio. Tune one design and carry it through Advisory, Spellbook search and its field guide, the Overmind inbox, a run with evidence, the ledger, settings and every component. Compare with the starting point, reset a setting, a group or everything, copy a link that reopens the view and design (first-preview links still open), and export CSS or JSON.

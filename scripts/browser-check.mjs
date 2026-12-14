@@ -223,6 +223,32 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
 
+if (want('atlas')) {
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const t = await tab('atlas-' + w, { w, h, dark: w === 390, reduced: true })
+    await t.send('Page.navigate', { url: url + 'atlas/' })
+    const ready = () => waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#strip button')"), 'the visual atlas')
+    await ready()
+    await t.click('#primary .save')
+    await t.click('#compare')
+    await waitFor(() => t.ev("!!document.querySelector('#secondary img')"), 'comparison')
+    const pair = await t.ev("location.hash === '#woodblock/scene/cyanotype' && document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    await t.send('Page.reload')
+    await ready()
+    const restored = await t.ev("document.querySelector('#primary .save').getAttribute('aria-pressed') === 'true' && !document.querySelector('#secondary').hidden")
+    check(`atlas ${w}px: compare link, saved study and fit survive reload`, pair && restored)
+    await t.click('#compare')
+    await t.click('[data-kind=motion]')
+    await waitFor(() => t.ev("document.querySelector('.transport button')?.textContent === 'Play'"), 'motion controls')
+    const stopped = await t.ev("document.querySelector('.transport input').value")
+    await t.click('.transport button')
+    await waitFor(() => t.ev("document.querySelector('.transport input').value !== '2000'"), 'manual play')
+    await t.click('.transport button')
+    check(`atlas ${w}px: reduced motion starts paused and allows play and pause`, stopped === '2000' && await t.ev("document.querySelector('.transport button').textContent === 'Play'"))
+    await t.close()
+  }
+}
+
 if (want('cover')) {
   for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
     for (const dark of [false, true]) {

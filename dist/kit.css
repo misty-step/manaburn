@@ -1266,3 +1266,7 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   .cover-type { max-inline-size: calc(92cqi - 292px); padding-block-end: 2cqb; }
   .cover::after { block-size: auto; min-block-size: 26.5cqi; }
 }
+
+@container stage (width < 480px) {
+  .cover nav { column-gap: 3cqi; font-size: calc(clamp(14px, 4cqi, 16px) * var(--k-body)); }
+}
