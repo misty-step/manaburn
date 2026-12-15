@@ -120,6 +120,10 @@ Keep Manaburn’s type hierarchy, surface contrast, focus, feedback and reduced 
 
 ## Product footer
 
+For public products, default to an image made for the page. Generate a wide original with Nano Banana 3 or the studio’s current image model. Choose a subject and a viewpoint that belong to the product. Leave type and navigation out of the artwork. Art-direct the still first, then dither it in the product’s own inks. Test the narrow crop and both themes at their delivery sizes. Preserve a quiet area for the links.
+
+Add motion or pointer response only when the static print already works. Let the still carry the full composition for reduced motion and touch. Keep long-running effects pausable. Ship an optimized local asset with intrinsic dimensions and a meaningful fallback when the image is informative.
+
 Use a compact row for utilities and an editorial ending inside the article measure. For a public page, consider the last viewport alongside the first. Leave room below the links for an illustration that could only belong to this product. The text stays on a calm plane and the art reaches the bottom and both edges. Keep the focus visible and the navigation usable even when the image fails.
 
 The Brand kit’s Footers section links to the finished standalone examples. Folio’s reading landscape follows a small sail between cliffs of paper. Instrument ends with a radio telescope under a cobalt sky. The anchor at the end of each page is `#footer`. Use a full-width `.mb-footer-illustrated` with a product heading and navigation, a quiet `.mb-footer` row for the return link and studio credit, and a decorative `.mb-footer-art` image. Each product owns its framing, palette and artwork. Keep the body’s halftone clear of the print.

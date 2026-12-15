@@ -104,6 +104,8 @@ The [studies](kit/atlas/studies.mjs) are explorations. Copy only the art you cho
 
 ### Product footers
 
+For an illustrated ending, start with a wide, original image generated for the product. The studio default is Nano Banana 3 or its current successor. Keep the subject legible in a phone crop. Apply a dither treatment using the product palette, proof the still in light and dark, then layer motion or interaction over it if useful. Keep navigation live in HTML and respect reduced motion. Export the finished print locally so the page needs no image service at runtime.
+
 Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content or at the end of an article. Use the existing `manaburn.css` and `primitives.css` imports. Give the navigation a distinct label and keep the next useful product action first. The Spellbook field guide at `/#kit/guide` uses this markup.
 
 ```html

@@ -33,6 +33,8 @@ The print studies need a middle ground. Keep a fine screen on the focal subject,
 
 ## Product footers and tuning on the go
 
+- For public products, start with a commissioned or generated image that belongs to the product. Use Nano Banana 3 by default, or the current image model chosen by the studio. Apply a dither treatment in the product’s palette and check the still at phone and desktop widths before adding optional motion or pointer effects.
+
 - Choose the ending that suits the page. Keep compact utility links on tools and an editorial close on the Spellbook article. For a public product page, let useful navigation open onto an original, expansive illustration. Keep the product recognizable through the final screen and the studio credit quiet.
 - I can find Footers in the Brand kit, see the two standalone products at the bottom of their actual pages, and follow their links. The reading and telemetry examples each have their own artwork, including a deliberate narrow crop. Their art belongs to the examples. Installing the package adds no image requests.
 
