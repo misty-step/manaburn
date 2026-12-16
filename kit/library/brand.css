@@ -96,6 +96,24 @@
   border-radius: 8px;
   overflow: hidden;
 }
+.br-plate {
+  position: relative;
+  aspect-ratio: 1.56;
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+}
+.br-plate canvas { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; touch-action: pan-y; }
+.br-plate::before, .br-plate::after {
+  content: '';
+  position: absolute;
+  inline-size: 15px;
+  block-size: 15px;
+  border: solid var(--mb-accent);
+  pointer-events: none;
+}
+.br-plate::before { border-width: 1px 0 0 1px; inset: 12px auto auto 12px; }
+.br-plate::after { border-width: 0 1px 1px 0; inset: auto 12px 12px auto; }
+.br-print-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .br-caption { margin: 0; font-size: .975rem; text-wrap: pretty; }
 .br-caption + .br-link { margin-block-start: -12px; }
 @container brand (width < 28rem) {

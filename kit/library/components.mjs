@@ -208,7 +208,7 @@ function capsule(stage, v, signal) {
   const trigger = button('Resources')
   trigger.classList.add('cp-capsule-trigger')
   const menu = make('nav', { class: 'mb-capsule cp-capsule', id: 'cp-capsule', 'aria-label': 'Resources' },
-    link('Brand Portal', '../portal/', ''), link('Artwork atlas', '../atlas/', ''), link('Page examples', '../#kit/inbox', ''),
+    link('Imagery and print', '#print', ''), link('Artwork atlas', '../atlas/', ''), link('Page examples', '../#kit/inbox', ''),
     make('button', { type: 'button', class: 'mb-pill', 'data-mb-close': '' }, 'Close'))
   const layer = mountCapsule(trigger, menu)
   signal.addEventListener('abort', () => layer.destroy(), { once: true })

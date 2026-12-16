@@ -9,6 +9,7 @@
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
+//   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
@@ -226,29 +227,29 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
 
-if (want('portal')) {
+// The retired Brand Portal redirects into the library's print study, and the
+// panel swapper never paints two panels at once.
+if (want('print')) {
   for (const w of [390,1440]) for (const dark of [false,true]) {
-    const name = 'portal ' + w + (dark ? ' Dark' : ' Light')
+    const name = 'print ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark, reduced: true })
-    await t.send('Page.navigate', { url: url+'portal/#imagery' })
-    const bitmap = () => t.ev("document.querySelector('canvas').toDataURL()")
+    await t.send('Page.navigate', { url: url+'portal/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage canvas')"), 'the print study')
+    check(name+' redirects /portal/ into the library print study',
+      await t.ev("location.pathname === '/library/' && location.hash === '#print' && document.querySelector('#title').textContent === 'Imagery and print'"))
+    const bitmap = () => t.ev("document.querySelector('#stage canvas').toDataURL()")
     await waitFor(() => t.ev(`(() => {
-      const c = document.querySelector('canvas')
-      return c.width === c.clientWidth && c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i) => i%4 === 3 && v > 0)
+      const c = document.querySelector('#stage canvas')
+      // Read only once mountPrint owns the context (it sets the label first).
+      return c.hasAttribute('aria-label') && c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i) => i%4 === 3 && v > 0)
     })()`), 'a printed subject')
-    const select = (id,value) => t.ev(`(() => {
-      const input = document.getElementById('${id}')
+    const select = (key,value) => t.ev(`(() => {
+      const input = document.getElementById('control-${key}')
       input.value = '${value}'
       input.dispatchEvent(new Event('change'))
     })()`)
-    const key = async (key, modifiers = 0) => {
-      for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key, modifiers,
-        windowsVirtualKeyCode: { Escape:27, Tab:9, End:35 }[key] })
-    }
-    check(name+' opens on the requested paper with navigation in reach',
-      await t.ev(`scrollY === 0 && getComputedStyle(document.documentElement).backgroundColor === '${dark ? 'rgb(14, 17, 21)' : 'rgb(236, 231, 219)'}'`))
     const prints = new Set()
-    for (const process of ['am','fm','bayer','atkinson','particles']) {
+    for (const process of ['AM halftone','FM stipple','Bayer dither','Atkinson dither','Particles']) {
       await select('process',process)
       const data = await bitmap()
       if (data.length > 2000) prints.add(data)
@@ -256,14 +257,14 @@ if (want('portal')) {
     check(name+' paints five distinct processes', prints.size === 5)
     const still = await bitmap()
     await sleep(120)
-    check(name+' reduced motion holds the print', await bitmap() === still)
-    await select('force','none')
+    check(name+' reduced motion holds the print', await bitmap() === still && await t.ev("document.querySelector('.br-print-tools .mb-pill-secondary').hidden"))
+    await select('force','None')
     await t.media(dark,false)
-    await waitFor(() => t.ev("!document.querySelector('#pause').disabled"), 'motion to resume')
-    await select('subject','bridge')
-    await waitFor(() => t.ev("document.querySelector('#plate').textContent.includes('Crossing')"), 'second subject')
+    await waitFor(() => t.ev("!document.querySelector('.br-print-tools .mb-pill-secondary').hidden"), 'motion to resume')
+    await select('subject','Crossing')
+    await waitFor(() => t.ev("document.querySelector('#stage canvas').getAttribute('aria-label').includes('bridge')"), 'second subject')
     const inFlight = await t.ev(`new Promise(resolve => {
-      const canvas = document.querySelector('canvas')
+      const canvas = document.querySelector('#stage canvas')
       const first = canvas.toDataURL()
       requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
         resolve(canvas.toDataURL() !== first)
@@ -271,53 +272,29 @@ if (want('portal')) {
     })`)
     check(name+' particles travel to the new subject without ambient forces', inFlight)
     await t.media(dark,true)
-    await waitFor(() => t.ev("document.querySelector('#pause').disabled"), 'live preference')
+    await waitFor(() => t.ev("document.querySelector('.br-print-tools .mb-pill-secondary').hidden"), 'live preference')
     const end = await bitmap()
     await sleep(180)
     check(name+' live motion change settles on the second subject', end !== still && end === await bitmap())
-    await t.click('#index')
-    await key('Tab',8)
-    check(name+' drawer wraps focus', await t.ev("document.activeElement === document.querySelector('#drawer a:last-child')"))
-    await key('Escape')
-    await waitFor(() => t.ev("!document.querySelector('#drawer').open"), 'drawer dismissal')
-    check(name+' restores focus', await t.ev("document.activeElement.id === 'index'"))
-    await t.click('#tools')
-    check(name+' expands resources', await t.ev("document.querySelector('#links').matches(':popover-open')"))
-    await key('Escape')
-    const overflow = [], covered = []
-    for (const id of ['logo','color','type','voice','applications','product','imagery']) {
-      await t.ev(`location.hash = '${id}'`)
-      await waitFor(() => t.ev(`!document.getElementById('${id}').hidden`), id+' chapter')
-      if (await t.ev('document.documentElement.scrollWidth > innerWidth')) overflow.push(id)
-      if (await t.ev(`[...document.querySelectorAll('footer a')].some(link => {
-        const r = link.getBoundingClientRect()
-        return r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.right-4, r.top+r.height/2) !== link
-      })`)) covered.push(id)
-      if (id === 'product') {
-        await t.ev("document.querySelector('#queue').focus()")
-        await key('End')
-        check(name+' moves pill and content by keyboard', await t.ev("document.activeElement.id === 'sent' && document.querySelector('#job-title').textContent === 'Field notes'"))
-        await select('density','compact')
-        check(name+' nests at the concentric radius without a second frame', await t.ev(`(() => {
-          const panel = getComputedStyle(document.querySelector('#panel'))
-          const child = getComputedStyle(document.querySelector('#job'))
-          return panel.gap === '16px' && panel.padding === panel.gap && child.borderWidth === '0px' && child.borderRadius === '20px' && child.backgroundColor !== panel.backgroundColor
-        })()`))
-      }
-    }
-    check(name+' leaves footer downloads clear of the floating control', !covered.length, covered.join(', '))
-    check(name+' fits every chapter', !overflow.length, overflow.join(', '))
+    check(name+' keeps the URL on the chosen variations', await t.ev("location.hash === '#print?process=Particles&force=None&subject=Crossing'"), await t.ev('location.hash'))
+    check(name+' fits the viewport', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+    // Rapid Next presses over the swap: at most one panel is ever in the frame.
     await t.media(dark,false)
-    await t.ev("location.hash = 'logo'")
-    await waitFor(() => t.ev("!document.querySelector('#logo').hidden"), 'animated logo chapter')
-    await t.ev("location.hash = 'type'")
-    await waitFor(() => t.ev("!document.querySelector('#type').hidden"), 'interrupted route')
-    await waitFor(() => t.ev("!document.querySelector('.mb-route')"), 'route to settle')
-    check(name+' keeps the final destination after interruption', await t.ev("document.querySelector('article:not([hidden])').id === 'type' && !document.querySelector('.mb-route')"))
-    await t.send('Page.navigate', { url: url+'portal/#brand' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !document.querySelector('#logo').hidden"), 'the brand address')
-    check(name+' opens #brand on chapter one', await t.ev(`document.querySelectorAll('article:not([hidden])').length === 1
-      && document.querySelector('#chapters [aria-current=page]').hash === '#logo' && document.documentElement.scrollWidth <= innerWidth`))
+    await t.send('Page.navigate', { url: url+'library/#motion-swap?pace=Slow' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mo-slide img')"), 'the swap')
+    const stacked = await t.ev(`new Promise(done => {
+      const slide = document.querySelector('.mo-slide')
+      const next = [...document.querySelectorAll('#stage button')].find(b => b.textContent === 'Next')
+      let max = 0, presses = 0
+      const t0 = performance.now()
+      const timer = setInterval(() => { next.click(); if (++presses === 6) clearInterval(timer) }, 60)
+      ;(function frame() {
+        max = Math.max(max, slide.childElementCount)
+        if (performance.now() - t0 < 1400) requestAnimationFrame(frame)
+        else done(max)
+      })()
+    })`)
+    check(name+' rapid panel swaps never stack two panels', stacked === 1, 'max ' + stacked)
     await t.close()
   }
 }
@@ -377,6 +354,15 @@ if (want('navigation')) {
     await t.click('#stage .cp-line:last-child .mb-pill-secondary')
     await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent === ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'previous edition')
     check(name+' route shell travels both ways and settles', await fits())
+    const overlap = await t.ev(`new Promise(done => {
+      document.querySelector('#stage .cp-line:last-child .mb-pill:last-child').click()
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const timing = part => document.getAnimations().find(a => a.effect?.pseudoElement === '::view-transition-' + part + '(mb-page)')?.effect.getComputedTiming()
+        const old = timing('old'), next = timing('new')
+        done(old && next ? next.delay - old.endTime : 'none')
+      }))
+    })`)
+    check(name+' route pages never cross-fade: the new page waits for the old', overlap === 'none' || overlap >= 0, String(overlap))
     await t.close()
   }
   // Classic scrollbars take a gutter from the viewport; no frame of a route
@@ -395,12 +381,12 @@ if (want('navigation')) {
     const name = 'navigation 390 ' + (mobile ? 'overlay' : 'classic') + ' scrollbars'
     const t = await tab(name, { w: 390, h: 844, dark: true })
     await t.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile })
-    await t.send('Page.navigate', { url: url+'portal/#imagery' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('canvas')"), 'portal')
+    await t.send('Page.navigate', { url: url+'library/#print' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage canvas')"), 'print study')
     await sleep(400)
-    const portal = []
-    for (const hash of ['brand', 'product', 'imagery', 'applications']) portal.push(await sample(t, `location.hash = '${hash}'`))
-    check(name+': portal chapter transitions never overflow', portal.every(v => v <= 0), portal.join(','))
+    const examples = []
+    for (const hash of ['motion-swap', 'print', 'motion-field', 'identity']) examples.push(await sample(t, `location.hash = '${hash}'`))
+    check(name+': library example changes never overflow', examples.every(v => v <= 0), examples.join(','))
     await t.send('Page.navigate', { url: url+'library/?route#route' })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cp-route')"), 'route specimen')
     await sleep(300)
@@ -536,22 +522,23 @@ if (want('library')) {
     check('library ' + w + 'px: reduced motion switches the whole print immediately',
       await t.ev("document.querySelector('.mo-slide').childElementCount === 1 && !document.querySelector('.mo-slide img').getAnimations().length"))
     await t.media(w === 390, false)
-    const reversal = await t.ev(`(async () => {
+    const interrupted = await t.ev(`(async () => {
       const panel = document.querySelector('.mo-slide')
       const [back, next] = document.querySelectorAll('.mo-row button')
       const tick = () => new Promise(r => requestAnimationFrame(r))
       next.click()
       for (let i = 0; i < 120 && !panel.querySelector('img[src*=halftone]'); i++) await tick()
-      const animation = panel.lastChild.getAnimations()[0]
-      animation.currentTime = 360
-      const moving = panel.children.length === 2 && panel.firstChild.inert && animation.effect.getTiming().duration === 900
+      const animation = panel.firstChild.getAnimations()[0]
+      const frames = animation.effect.getKeyframes()
+      const settling = panel.children.length === 1 && animation.effect.getTiming().duration === 560 &&
+        Number(frames[0].opacity) === 0 && !frames.some(f => /scale|inset/.test(String(f.transform) + String(f.clipPath)))
       back.click()
-      await animation.finished
+      for (let i = 0; i < 120 && !panel.querySelector('img[src*=cyanotype]'); i++) await tick()
+      await panel.firstChild.getAnimations()[0]?.finished
       await tick()
-      await tick()
-      return moving && panel.children.length === 1 && !panel.firstChild.inert && panel.firstChild.src.includes('cyanotype')
+      return settling && animation.playState === 'idle' && panel.children.length === 1 && !panel.firstChild.inert && panel.firstChild.src.includes('cyanotype')
     })()`)
-    check('library ' + w + 'px: two painted layers reverse to a single interactive print', reversal)
+    check('library ' + w + 'px: one print settles at a time and a press interrupts it', interrupted)
     await t.media(w === 390, true)
     await t.ev("location.hash = 'identity?mark=Pass&type=Cut'")
     await waitFor(() => t.ev("!!document.querySelector('.br-lockup[data-face=Cut]')"), 'identity')

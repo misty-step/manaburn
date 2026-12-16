@@ -181,7 +181,6 @@ cancelBtn.addEventListener('click', () => {
   flow.cancel('Probe cancelled mid-flight.')
 })
 
-window.addEventListener('scroll', () => surface.measureCalm(true), { passive: true })
 
 document.fonts?.ready.then(() => {
   seg.sync(true)

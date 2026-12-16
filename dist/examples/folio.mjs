@@ -176,7 +176,6 @@ emptyBtn.addEventListener('click', () => {
   swapper.play({ direction: 0, duration: identity.values.timing })
 })
 
-window.addEventListener('scroll', () => surface.measureCalm(true), { passive: true })
 
 document.fonts?.ready.then(() => {
   seg.sync(true)

@@ -424,73 +424,47 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
 }
 
 /**
- * Interruptible WAAPI content swapper. Cancels any in-flight transition cleanly
- * before starting the next; falls back to a calm opacity settle under reduced motion.
+ * Interruptible WAAPI content swapper. Only one panel is ever painted: reveal()
+ * unmounts the outgoing panel before the incoming one settles in with opacity
+ * and a short directional shift. A new call cancels any settle in flight.
+ * Reduced motion swaps at once (reveal) or uses a calm opacity settle (play).
  */
 export function createSwapper(node) {
-  let active, layers
+  let active
   const motion = reducedMotion()
   function cancel() {
     motion.removeEventListener('change', cancel)
     active?.cancel()
     active = undefined
-    if (layers) {
-      layers.outgoing.remove()
-      layers.outgoing.inert = false
-      layers = undefined
+  }
+  function settle(target, frames, options) {
+    const animation = target.animate(frames, options)
+    active = animation
+    motion.addEventListener('change', cancel)
+    animation.onfinish = animation.oncancel = () => {
+      if (active !== animation) return
+      motion.removeEventListener('change', cancel)
+      active = undefined
     }
   }
+  const shift = (direction, px) => direction < 0 ? 'translateX(-' + px + 'px)' : direction > 0 ? 'translateX(' + px + 'px)' : 'translateY(' + Math.round(px * 0.6) + 'px)'
   return {
-    // Stack two panels in the same grid cell. Keep the first painted under
-    // the moving edge, including while a quick backstep reverses that edge.
-    reveal(next, { direction = 1, duration = 560 } = {}) {
-      if (layers?.incoming === next) return
-      if (layers?.outgoing === next && duration > 0 && !motion.matches) {
-        layers = { incoming: next, outgoing: layers.incoming }
-        layers.outgoing.inert = true
-        next.inert = false
-        active.reverse()
-        return
-      }
+    // Replace the panel, then settle the newcomer in. Passing the panel that
+    // is already settling in lets it finish; any other panel interrupts it.
+    reveal(next, { direction = 1, duration = 320 } = {}) {
+      if (node.firstElementChild === next && node.childElementCount === 1) return
       cancel()
-      const previous = node.firstElementChild
-      if (previous === next) return
-      if (!previous || !next.animate || motion.matches || !(duration > 0)) {
-        node.replaceChildren(next)
-        return
-      }
-      layers = { incoming: next, outgoing: previous }
-      previous.inert = true
-      node.append(next)
-      const clip = direction < 0 ? '0 0 0 100%' : direction > 0 ? '0 100% 0 0' : '100% 0 0 0'
-      const animation = next.animate([
-        { clipPath: 'inset(' + clip + ')', transform: 'scale(1.065)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' },
-      ], { duration, easing: 'cubic-bezier(.45, 0, .17, 1)', fill: 'both' })
-      active = animation
-      motion.addEventListener('change', cancel)
-      animation.onfinish = animation.oncancel = () => { if (active === animation) cancel() }
+      node.replaceChildren(next)
+      if (typeof next.animate !== 'function' || motion.matches || !(duration > 0)) return
+      const ms = Math.max(80, Math.min(600, Number(duration) || 320))
+      settle(next, [{ opacity: 0, transform: shift(direction, 12) }, { opacity: 1, transform: 'none' }], { duration: ms, easing: EASE_OUT })
     },
     play({ direction = 0, duration = 200 } = {}) {
       cancel()
       if (!node || typeof node.animate !== 'function' || duration <= 0) return
       const ms = Math.max(80, Math.min(360, Number(duration) || 200))
-      if (motion.matches) {
-        active = node.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: Math.min(140, ms), easing: 'ease-out' })
-        return
-      }
-      const fromTransform = direction < 0 ? 'translateX(-10px)' : direction > 0 ? 'translateX(10px)' : 'translateY(6px)'
-      const animation = node.animate(
-        [{ opacity: 0.45, transform: fromTransform }, { opacity: 1, transform: 'none' }],
-        { duration: ms, easing: EASE_OUT },
-      )
-      active = animation
-      motion.addEventListener('change', cancel)
-      animation.onfinish = animation.oncancel = () => {
-        if (active !== animation) return
-        motion.removeEventListener('change', cancel)
-        active = undefined
-      }
+      if (motion.matches) settle(node, [{ opacity: 0.65 }, { opacity: 1 }], { duration: Math.min(140, ms), easing: 'ease-out' })
+      else settle(node, [{ opacity: 0.45, transform: shift(direction, 10) }, { opacity: 1, transform: 'none' }], { duration: ms, easing: EASE_OUT })
     },
     cancel,
   }

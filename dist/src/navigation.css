@@ -54,8 +54,11 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   :root:has(.mb-route)::view-transition { pointer-events: none; }
   :root:has(.mb-route) { --mb-travel: 32px; }
   :root:has(.mb-route-back) { --mb-travel: -32px; }
-  ::view-transition-old(mb-page) { animation: mb-depart 180ms ease-in both; }
-  ::view-transition-new(mb-page) { animation: mb-arrive 370ms linear(0, .55 22%, .91 45%, 1.025 72%, 1) both; }
+  /* Stagger, never cross-fade: the old page is gone before the new one shows,
+     so two transparent layers of text never stack over a field. */
+  ::view-transition-old(mb-page) { animation: mb-depart 140ms ease-in both; }
+  ::view-transition-new(mb-page) { animation: mb-arrive 300ms 140ms linear(0, .55 22%, .91 45%, 1.025 72%, 1) both; }
+  ::view-transition-group(mb-page) { animation-duration: 440ms; }
 }
 @keyframes mb-expand { from { opacity: .4; clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 104px) round 24px); }
   to { opacity: 1; clip-path: inset(0 round 32px); } }

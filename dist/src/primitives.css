@@ -162,6 +162,24 @@
 .mb-field canvas.ready { opacity: var(--mb-field-intensity); }
 .mb-field:is([data-mb-texture='dots'], [data-mb-texture='hatch'], [data-mb-texture='off']) canvas { visibility: hidden; }
 
+/* Quiet surface for copy over any field texture, WebGL or not: canvas paper
+   that feathers out inside the element's own box, so it never reaches past it
+   to cover neighbouring copy or widen the page. Pad the element by at least
+   --mb-calm-feather (the design's Quiet area) to keep its text on solid paper. */
+:where(.mb-calm) { position: relative; isolation: isolate; }
+.mb-calm::before {
+  --mb-feather: var(--mb-calm-feather, 16px);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--mb-canvas);
+  mask: linear-gradient(90deg, #0000, #000 var(--mb-feather) calc(100% - var(--mb-feather)), #0000),
+    linear-gradient(#0000, #000 var(--mb-feather) calc(100% - var(--mb-feather)), #0000);
+  mask-composite: intersect;
+}
+
 /* Package-owned pointer lens and poke ripple for the CSS textures (dots / hatch). */
 .mb-field-lens, .mb-field-ripple {
   position: absolute;

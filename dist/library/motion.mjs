@@ -97,7 +97,7 @@ function swap(stage, { pace, axis }, signal) {
   const caption = node('span', 'mb-meta')
   caption.setAttribute('role', 'status')
   const swapper = createSwapper(artwork)
-  const duration = { Standard: 560, Fast: 320, Slow: 900 }[pace]
+  const duration = { Standard: 320, Fast: 200, Slow: 560 }[pace]
   const panels = slides.map(([id, title, alt]) => plate(id, alt))
   let i = 0
   let request = 0
@@ -316,7 +316,7 @@ export const motions = [
     'motion.mjs · mountSegment', [spring], selection(true)),
   study('underline', 'Sliding underline', 'Choose another period before the underline settles to redirect it.',
     'motion.mjs · mountTabs', [spring], selection(false)),
-  study('swap', 'Panel transition', 'Step through three prints of a crossing. Go back mid-wipe to reverse it. Try 320, 560 or 900 ms.',
+  study('swap', 'Panel transition', 'Step through three prints of a crossing. Only one is ever on screen. Press Next twice quickly to interrupt the settle. Try 200, 320 or 560 ms.',
     'motion.mjs · createSwapper', [timing, control('axis', 'Direction', 'Sideways', 'Rise')], swap),
   study('disclosure', 'Disclosure', 'Expand the print notes and close them halfway to reverse the reveal.',
     'feedback.css · details', [control('length', 'Content', 'Long', 'Short'), timing], disclose),

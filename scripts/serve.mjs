@@ -1,4 +1,5 @@
-// Serve dist/ exactly as a static host would, with the headers from its _headers.
+// Serve dist/ exactly as a static host would, with the headers from its _headers
+// and the redirects from its _redirects.
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
@@ -27,6 +28,9 @@ for (const line of (await readFile(resolve(out, '_headers'), 'utf8')).split('\n'
     rules.at(-1).headers[name] = value.join(':').trim()
   }
 }
+const redirects = (await readFile(resolve(out, '_redirects'), 'utf8').catch(() => '')).split('\n')
+  .map((line) => line.trim().split(/\s+/)).filter(([from, to]) => from?.startsWith('/') && to)
+const redirectFor = (pathname) => redirects.find(([from]) => from === pathname || (from.endsWith('/*') && pathname.startsWith(from.slice(0, -1))))
 const headersFor = (pathname) => Object.assign({}, ...rules
   .filter(({ path }) => path === pathname || (path.endsWith('/*') && pathname.startsWith(path.slice(0, -1))))
   .map(({ headers }) => headers))
@@ -53,6 +57,11 @@ createServer(async (req, res) => {
   let pathname = '/'
   try {
     pathname = decodeURIComponent(new URL(req.url, 'http://preview.invalid').pathname)
+    const redirect = redirectFor(pathname)
+    if (redirect) {
+      res.writeHead(Number(redirect[2] ?? 302), { Location: redirect[1], ...headersFor(pathname) }).end()
+      return
+    }
     const file = resolve(out, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname))
     if (!file.startsWith(out + sep) || !types[extname(file)] || file.endsWith(`${sep}_headers`)) throw new Error('Not found')
     if (!(await stat(file)).isFile()) throw new Error('Not found')

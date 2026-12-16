@@ -230,3 +230,58 @@ test('package exports familiar drawn icons and companion brand marks', () => {
     assert.ok(PRODUCT_MARKS[mark].shapes.length >= 3)
   }
 })
+
+// A container stand-in: replaceChildren keeps exactly the panels it is given.
+function stage() {
+  return {
+    children: [],
+    get firstElementChild() { return this.children[0] ?? null },
+    get childElementCount() { return this.children.length },
+    replaceChildren(...nodes) { this.children = nodes },
+  }
+}
+function panel(log) {
+  return {
+    animate(frames, options) {
+      const animation = { frames, options, cancelled: false, cancel() { this.cancelled = true; this.oncancel?.() } }
+      log.push(animation)
+      return animation
+    },
+  }
+}
+
+test('reveal unmounts the outgoing panel before the incoming one settles in', () => {
+  const log = []
+  const box = stage()
+  const swap = createSwapper(box)
+  const [a, b, c] = [panel(log), panel(log), panel(log)]
+  swap.reveal(a, { duration: 0 })
+  assert.deepEqual(box.children, [a])
+  assert.equal(log.length, 0, 'a zero duration swaps at once')
+  swap.reveal(b, { direction: 1, duration: 320 })
+  assert.deepEqual(box.children, [b], 'only the incoming panel is painted')
+  assert.deepEqual(log[0].frames, [{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }])
+  assert.ok(log[0].frames.every((frame) => !/scale|clip/.test(JSON.stringify(frame))), 'no curtain or zoom')
+  swap.reveal(b)
+  assert.equal(log.length, 1, 'revealing the settling panel lets it finish')
+  swap.reveal(c, { direction: -1 })
+  assert.ok(log[0].cancelled, 'a new reveal interrupts the settle')
+  assert.deepEqual(box.children, [c])
+  assert.equal(log[1].frames[0].transform, 'translateX(-12px)')
+  swap.reveal(a, { direction: 0 })
+  assert.equal(log[2].frames[0].transform, 'translateY(7px)')
+})
+
+test('reveal swaps immediately under reduced motion', (t) => {
+  const previous = globalThis.window
+  globalThis.window = { matchMedia: () => Object.assign(new EventTarget(), { matches: true }) }
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous })
+  const log = []
+  const box = stage()
+  const swap = createSwapper(box)
+  const [a, b] = [panel(log), panel(log)]
+  swap.reveal(a)
+  swap.reveal(b)
+  assert.deepEqual(box.children, [b])
+  assert.equal(log.length, 0)
+})

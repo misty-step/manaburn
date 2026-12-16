@@ -5,6 +5,7 @@ import { FIELD_DEFAULTS, FIELD_FORMS, mountField } from '../src/field.mjs'
 test('reduced motion draws a static field, snaps appearance and cleans up its frame loop', (t) => {
   const document = new EventTarget()
   document.hidden = false
+  document.querySelectorAll = () => []
   const motion = new EventTarget()
   motion.matches = true
   const window = {
@@ -151,6 +152,7 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
 test('living fields sweep, interrupt mid-wave, ramp energy on interaction and settle cleanly', (t) => {
   const document = new EventTarget()
   document.hidden = false
+  document.querySelectorAll = () => []
   const motion = new EventTarget()
   motion.matches = false
   const window = { devicePixelRatio: 1, matchMedia: () => motion }
@@ -250,6 +252,7 @@ test('living fields sweep, interrupt mid-wave, ramp energy on interaction and se
 test('phone calm clearing bounds padding so living field remains visible above and below hero copy', (t) => {
   const document = new EventTarget()
   document.hidden = false
+  document.querySelectorAll = () => []
   const motion = new EventTarget()
   motion.matches = true
   const window = { devicePixelRatio: 1, matchMedia: () => motion }
@@ -285,7 +288,7 @@ test('phone calm clearing bounds padding so living field remains visible above a
   const canvas = new EventTarget()
   canvas.getContext = () => gl
   canvas.classList = { add() {}, contains: () => true, remove() {} }
-  const heroBox = { getBoundingClientRect: () => ({ left: 22, right: 368, top: 225, bottom: 485 }) }
+  const heroBox = { isConnected: true, closest: () => null, getBoundingClientRect: () => ({ left: 22, right: 368, top: 225, bottom: 485, width: 346, height: 260 }) }
   const field = mountField({ clientWidth: 390, clientHeight: 844 }, canvas, 'light', () => heroBox)
   field.tune({ calm: 24 })
   step()
@@ -295,4 +298,70 @@ test('phone calm clearing bounds padding so living field remains visible above a
   assert.ok(calm[1] > 0.35, `expected open field below hero copy, got ${calm[1]}`)
   assert.ok(calm[3] < 0.76, `expected open field band above hero copy, got ${calm[3]}`)
   field.destroy()
+})
+
+test('the quiet zone unions visible calm elements, skips hidden, inert and empty ones and follows the live target', (t) => {
+  const document = new EventTarget()
+  document.hidden = false
+  let fontsReady
+  document.fonts = { ready: new Promise((resolve) => { fontsReady = resolve }) }
+  const calm = []
+  document.querySelectorAll = (selector) => { assert.equal(selector, '[data-calm]'); return calm }
+  const motion = new EventTarget()
+  motion.matches = true
+  const window = { devicePixelRatio: 1, matchMedia: () => motion }
+  // Calm elements are the only observed nodes with a rectangle; the box has none.
+  const watched = new Set()
+  class ResizeObserver {
+    observe(el) { if (el.getBoundingClientRect) watched.add(el) }
+    unobserve(el) { watched.delete(el) }
+    disconnect() { watched.clear() }
+  }
+  const frames = []
+  for (const [key, value] of Object.entries({ document, window, ResizeObserver, requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame() {} })) {
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => delete globalThis[key])
+  }
+  const uniforms = new Map()
+  const gl = new Proxy({
+    getShaderParameter: () => true,
+    getProgramParameter: () => true,
+    getUniformLocation: (_, name) => name,
+    uniform4fv: (name, v) => uniforms.set(name, [...v]),
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  const canvas = new EventTarget()
+  canvas.getContext = () => gl
+  canvas.classList = { add() {}, contains: () => true, remove() {} }
+  const el = (left, top, right, bottom, { hidden = false, inert = false } = {}) => ({
+    isConnected: true,
+    closest: (selector) => (selector.includes('hidden') && hidden) || (selector.includes('inert') && inert) ? {} : null,
+    getBoundingClientRect: () => ({ left, top, right, bottom, width: right - left, height: bottom - top }),
+  })
+  const left = el(100, 100, 300, 200)
+  const right = el(500, 150, 700, 400)
+  calm.push(left, right, el(0, 0, 1000, 800, { hidden: true }), el(0, 0, 1000, 800, { inert: true }), el(50, 50, 50, 900))
+  const field = mountField({ clientWidth: 1000, clientHeight: 800 }, canvas, 'light')
+  field.tune({ calm: 0 })
+  field.measureCalm(true)
+  const zone = () => field.inspect().calm
+  const [x0, y0, x1, y1] = zone()
+  assert.ok(x0 < x1 && y0 < y1, 'two visible elements clear one rectangle')
+  assert.deepEqual([...watched], [left, right], 'only visible calm elements are observed')
+  // The first panel leaves; the rectangle shrinks to the survivor and the observer rebinds.
+  calm.splice(0, 1)
+  field.measureCalm(true)
+  const [nx0] = zone()
+  assert.ok(nx0 > x0, 'the union follows the remaining element')
+  assert.deepEqual([...watched], [right])
+  // Scrolling and late fonts recalibrate without a caller.
+  right.getBoundingClientRect = () => ({ left: 500, top: 50, right: 700, bottom: 300, width: 200, height: 250 })
+  document.dispatchEvent(new Event('scroll'))
+  assert.notEqual(zone()[1], y0)
+  calm.length = 0
+  fontsReady()
+  return Promise.resolve().then(() => {
+    assert.deepEqual(zone(), [-2, -2, -2, -2], 'no visible calm element clears nothing')
+    field.destroy()
+    assert.equal(watched.size, 0)
+  })
 })

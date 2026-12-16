@@ -3,6 +3,8 @@ import { marks as directions, faces, pairing, markURL, imprint } from '../identi
 import { createProductMark, createFieldGlyph, PRODUCT_MARKS } from '../src/brand.mjs'
 import { createIcon, ICON_NAMES } from '../src/icons.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
+import { mountPrint } from '../src/print.mjs'
+import brand from '../brand/brand.json' with { type: 'json' }
 
 const option = (key, label, ...options) => ({ key, label, options })
 function node(tag, className = '', ...children) {
@@ -224,6 +226,85 @@ function glyphs(stage, { shape, weight }, signal) {
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })
 }
 
+// The house print settings from brand.json, applied to two plates of the atlas.
+const studio = brand.$extensions['io.mistystep.manaburn'].canvas
+const processes = {
+  'AM halftone': ['am', 'Dots grow as the ink deepens.'],
+  'FM stipple': ['fm', 'Every dot is the same size. Darker areas gather more of them.'],
+  'Bayer dither': ['bayer', 'A repeating four-by-four pattern turns shades into solid squares.'],
+  'Atkinson dither': ['atkinson', 'Each square passes part of its error to six neighbours. Watch the edges sharpen.'],
+  Particles: ['particles', 'Change the subject to send every particle to a new place.'],
+}
+const forces = { 'Studio blend': studio.forces, Ripples: { ripple: 2 }, 'Curl flow': { ripple: 0, curl: 1 },
+  'Pointer lens': { ripple: 0, lens: 2 }, None: { ripple: 0 } }
+const subjects = {
+  Moth: ['halftone-specimen', 'A moth with patterned wings'],
+  Crossing: ['woodblock-scene', 'A walker crossing a high mountain bridge'],
+}
+
+// Sample a plate as ink depth from 0 (paper) to 1 (solid).
+async function toneOf(file) {
+  const image = new Image()
+  image.src = '../atlas/art/' + file + '.webp'
+  await image.decode()
+  const source = document.createElement('canvas')
+  const w = source.width = 960, h = source.height = 616
+  const context = source.getContext('2d')
+  const scale = Math.max(w / image.width, h / image.height)
+  context.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2, image.width * scale, image.height * scale)
+  const pixels = context.getImageData(0, 0, w, h).data
+  return (x, y) => {
+    const i = (Math.round(x * (w - 1)) + w * Math.round(y * (h - 1))) * 4
+    return (220 - (.21 * pixels[i] + .72 * pixels[i + 1] + .07 * pixels[i + 2])) / 195
+  }
+}
+
+function imagery(stage, values, signal) {
+  const canvas = node('canvas')
+  canvas.setAttribute('role', 'img')
+  const plate = group('br-plate', canvas)
+  const caption = node('p', 'br-caption')
+  caption.setAttribute('role', 'status')
+  const pause = node('button', 'mb-pill mb-pill-secondary', 'Pause')
+  const poke = node('button', 'mb-pill mb-pill-ghost', 'Ripple')
+  stage.append(group('br-study', plate, caption, group('br-print-tools', pause, poke)))
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let print, paused = false, request = 0
+  let { process, force, subject } = values
+  function sync() {
+    const still = reduced.matches || paused || force === 'None'
+    caption.textContent = processes[process][1] + (reduced.matches ? ' Reduced motion holds the print still.' : still ? '' : ' Touch the print.')
+    pause.hidden = reduced.matches
+    pause.textContent = paused ? 'Play' : 'Pause'
+    poke.hidden = reduced.matches || !forces[force].ripple
+    poke.disabled = paused
+  }
+  async function load() {
+    const ticket = ++request
+    const [file, alt] = subjects[subject]
+    const tone = await toneOf(file).catch(() => null)
+    if (signal.aborted || ticket !== request || !tone) return
+    canvas.setAttribute('aria-label', alt)
+    if (print) print.setTone(tone)
+    else print = mountPrint(canvas, { ...studio, tone, process: processes[process][0], forces: forces[force], paused })
+  }
+  pause.onclick = () => { paused = !paused; print?.pause(paused); sync() }
+  poke.onclick = () => print?.poke(.4, .43)
+  const refresh = () => print?.refresh()
+  const theme = new MutationObserver(refresh)
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh, { signal })
+  reduced.addEventListener('change', sync, { signal })
+  signal.addEventListener('abort', () => { request++; theme.disconnect(); print?.destroy() })
+  sync()
+  load()
+  return {
+    process(value) { process = value; print?.setProcess(processes[value][0]); sync() },
+    force(value) { force = value; print?.setForces(forces[value]); print?.poke(); sync() },
+    subject(value) { subject = value; load() },
+  }
+}
+
 export const brandExamples = [
   { id: 'identity', group: 'Brand', name: 'Manaburn identity', source: 'Mark studies',
     description: 'Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.',
@@ -236,6 +317,10 @@ export const brandExamples = [
   { id: 'icons', group: 'Brand', name: 'Icons', source: 'createIcon',
     description: 'Search Manaburn’s ' + ICON_NAMES.length + ' original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.',
     controls: [option('size', 'Size', '16', '20', '24', '32')], mount: icons },
+  { id: 'print', group: 'Brand', name: 'Imagery and print', source: 'print.mjs · mountPrint',
+    description: 'Print an atlas plate as halftone, stipple, dither or particles. Move across it or tap it to push the ink around.',
+    controls: [option('process', 'Process', ...Object.keys(processes)), option('force', 'Response', ...Object.keys(forces)),
+      option('subject', 'Subject', ...Object.keys(subjects))], mount: imagery },
   { id: 'field-glyphs', group: 'Brand', name: 'Field glyphs', source: 'createFieldGlyph · mountField',
     description: 'Each five-by-five symbol stands for a different pattern in the moving halftone. Pick one to see the field it represents.',
     controls: [option('shape', 'Shape', 'Round', 'Square'), option('weight', 'Weight', 'Regular', 'Fine')], mount: glyphs },

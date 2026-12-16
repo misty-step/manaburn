@@ -300,6 +300,7 @@ export function cssLines(design) {
   if (diff.has('intensity')) add('field-intensity', d.intensity / 100)
   if (diff.has('cell')) add('field-cell', `${d.cell * 4}px`)
   if (diff.has('dot')) add('field-dot', d.dot / 100)
+  if (diff.has('calm')) add('calm-feather', `${d.calm}px`)
   return lines
 }
 

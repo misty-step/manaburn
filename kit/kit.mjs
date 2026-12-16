@@ -441,9 +441,9 @@ function why(key, d) {
   if (state.comparing) return 'Comparing: showing the starting point. Show edits to tune.'
   if (SCHEMA[key].group === 'field' && key !== 'texture') {
     if (d.texture === 'off') return 'The background is off.'
-    const halftoneOnly = ['form', 'count', 'speed', 'balance', 'calm']
-    if ((d.texture === 'dots' || d.texture === 'hatch') && halftoneOnly.includes(key)) return key === 'calm' ? 'Only the halftone keeps a quiet area around text.' : 'Only the halftone field has living behaviors.'
-    if (!webgl && ['form', 'count', 'speed', 'balance', 'calm', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'This browser has no WebGL2, so the halftone is a still pattern.'
+    const halftoneOnly = ['form', 'count', 'speed', 'balance']
+    if ((d.texture === 'dots' || d.texture === 'hatch') && halftoneOnly.includes(key)) return 'Only the halftone field has living behaviors.'
+    if (!webgl && ['form', 'count', 'speed', 'balance', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'This browser has no WebGL2, so the halftone is a still pattern.'
     if (d.texture === 'still' && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Still holds one frame and ignores the pointer.'
     if (motion.matches && ['speed', 'lens', 'lensReach', 'ripple', 'rippleReach'].includes(key)) return 'Reduced motion is on, so the field holds still.'
     if (key === 'lensReach' && d.lens === 0) return 'Lens strength is 0.'

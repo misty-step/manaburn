@@ -361,13 +361,15 @@ export const FIELD_DEFAULTS = Object.freeze({
 
 /**
  * Mount the field on `canvas` inside the fixed `box`. `calmBox` returns the
- * element whose rectangle the field keeps clear.
+ * element (or a list of elements) whose rectangle the field keeps clear; by
+ * default every `[data-calm]` element. Hidden, inert and zero-area elements are
+ * ignored, and several visible ones clear their union.
  */
 export function mountField(
   box,
   canvas,
   theme,
-  calmBox = () => null,
+  calmBox = () => document.querySelectorAll('[data-calm]'),
 ) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reduce = motion.matches
@@ -610,15 +612,42 @@ export function mountField(
     measureCalm(true)
   }
 
+  // The visible calm elements and the union of their rectangles.
+  function resolveCalm() {
+    const found = calmBox()
+    const list = !found ? [] : typeof found[Symbol.iterator] === 'function' ? [...found] : [found]
+    const els = []
+    let r = null
+    for (const el of list) {
+      if (!el?.isConnected || el.closest('[hidden], [inert]')) continue
+      const b = el.getBoundingClientRect()
+      if (!(b.width > 0 && b.height > 0)) continue
+      els.push(el)
+      r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top), right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) } : b
+    }
+    return { els, r }
+  }
+  // Follow whichever elements are calm now: a panel that hides or resizes
+  // reports here, which re-resolves and rebinds to its successor.
+  let calmEls = []
+  const calmObserver = new ResizeObserver(() => measureCalm(false))
+  function bindCalm(els) {
+    if (els.length === calmEls.length && els.every((el, i) => el === calmEls[i])) return
+    for (const el of calmEls) if (!els.includes(el)) calmObserver.unobserve(el)
+    for (const el of els) if (!calmEls.includes(el)) calmObserver.observe(el)
+    calmEls = els
+  }
+
   function measureCalm(snap = true) {
-    const el = calmBox()
+    if (!alive) return
+    const { els, r } = resolveCalm()
+    bindCalm(els)
     if (!st.H) return
-    if (!el) {
+    if (!r) {
       st.calm = st.calmT = [-2, -2, -2, -2]
       kick()
       return
     }
-    const r = el.getBoundingClientRect()
     const pad = st.tune.calm
     const padX = st.cssW < 640 ? Math.min(pad, 10) : pad
     const padY = st.cssW < 640 ? Math.min(pad, 12) : pad
@@ -873,6 +902,7 @@ export function mountField(
     resize()
   }
   const observer = new ResizeObserver(resize)
+  const onScroll = () => measureCalm(true)
   const onMotion = ({ matches }) => {
     reduce = matches
     if (reduce) {
@@ -895,6 +925,8 @@ export function mountField(
     document.addEventListener('visibilitychange', onVisibility)
     motion.addEventListener('change', onMotion)
     observer.observe(box)
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true })
+    document.fonts?.ready.then(() => measureCalm(true))
     resize()
   }
 
@@ -964,6 +996,7 @@ export function mountField(
         height: st.H,
         sub: st.sub,
         tune: { ...st.tune },
+        calm: st.calmT.slice(),
       }
     },
     destroy() {
@@ -971,6 +1004,9 @@ export function mountField(
       if (raf) cancelAnimationFrame(raf)
       raf = 0
       observer.disconnect()
+      calmObserver.disconnect()
+      calmEls = []
+      document.removeEventListener('scroll', onScroll, { capture: true })
       canvas.removeEventListener('webglcontextlost', onLost)
       canvas.removeEventListener('webglcontextrestored', onRestored)
       document.removeEventListener('visibilitychange', onVisibility)
