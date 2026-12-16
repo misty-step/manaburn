@@ -14,6 +14,8 @@
     "./feedback.css": "./src/feedback.css",
     "./tokens.json": "./src/tokens.json",
     "./design.mjs": "./src/design.mjs",
+    "./surfaces.mjs": "./src/surfaces.mjs",
+    "./print.mjs": "./src/print.mjs",
     "./field.mjs": "./src/field.mjs",
     "./springs.mjs": "./src/springs.mjs",
     "./range.mjs": "./src/range.mjs",

@@ -76,9 +76,13 @@
   Content-Type: text/javascript; charset=utf-8
 /src/motion.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/print.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/range.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/surfaces.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/theme.mjs
   Content-Type: text/javascript; charset=utf-8
