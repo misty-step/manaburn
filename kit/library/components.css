@@ -38,6 +38,16 @@
 .mb .cp-segment > button, .cp-segment .mb-segment-ink > span { padding-inline: 6px; }
 .cp-tabs.mb-tabs { gap: 0 var(--mb-space-3); }
 .cp-panel { margin-block-start: var(--mb-space-2); }
+/* The library capsule grows from its own trigger rather than the page corner. */
+.cp-capsule-trigger { anchor-name: --cp-capsule; }
+/* While open the pill has become the menu, so its source footprint stays empty. */
+.cp-capsule-trigger[aria-expanded='true'] { visibility: hidden; }
+.mb-capsule.cp-capsule {
+  position-anchor: --cp-capsule;
+  inset: auto anchor(right) anchor(bottom) auto;
+  margin: 0;
+  position-try-fallbacks: flip-block;
+}
 .cp-pair { display: grid; }
 .cp-pair img { grid-area: 1 / 1; }
 .cp-pair img[aria-hidden='true'] { opacity: 0; }

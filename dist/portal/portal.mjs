@@ -18,7 +18,9 @@ mountCapsule($('#tools'), $('#links'))
 
 let current, print, color = 'accent'
 function route() {
-  const next = chapters.find(item => item.id === location.hash.slice(1)) || $('#imagery')
+  // #brand addresses the portal as a whole, so it opens on chapter one.
+  const hash = location.hash.slice(1)
+  const next = chapters.find(item => item.id === hash) || (hash === 'brand' ? chapters[0] : $('#imagery'))
   function render() {
     current = next
     for (const [i, item] of chapters.entries()) {

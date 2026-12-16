@@ -27,7 +27,7 @@ test('each library example and variation has a stable, unambiguous link', () => 
       }
     }
   }
-  for (const id of ['icons','field-glyphs','marks','family','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery']) assert.ok(ids.has(id), id)
+  for (const id of ['icons','field-glyphs','marks','family','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery','segment','capsule','drawer','route']) assert.ok(ids.has(id), id)
 })
 
 test('each cover mark has a file and a lettering treatment in the library', () => {

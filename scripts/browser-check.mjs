@@ -8,6 +8,7 @@
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
+//   navigation library specimens for the pill bar, capsule, drawer and route shell
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
@@ -313,6 +314,62 @@ if (want('portal')) {
     await waitFor(() => t.ev("!document.querySelector('#type').hidden"), 'interrupted route')
     await waitFor(() => t.ev("!document.querySelector('.mb-route')"), 'route to settle')
     check(name+' keeps the final destination after interruption', await t.ev("document.querySelector('article:not([hidden])').id === 'type' && !document.querySelector('.mb-route')"))
+    await t.send('Page.navigate', { url: url+'portal/#brand' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !document.querySelector('#logo').hidden"), 'the brand address')
+    check(name+' opens #brand on chapter one', await t.ev(`document.querySelectorAll('article:not([hidden])').length === 1
+      && document.querySelector('#chapters [aria-current=page]').hash === '#logo' && document.documentElement.scrollWidth <= innerWidth`))
+    await t.close()
+  }
+}
+
+// The library catalogues every navigation primitive as a working specimen.
+if (want('navigation')) {
+  for (const w of [390,1440]) for (const dark of [false,true]) {
+    const name = 'navigation ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
+    const show = async id => {
+      // A fresh document per specimen keeps each layer's lifecycle independent.
+      await t.send('Page.navigate', { url: url+'library/?' + id + '#' + id })
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('#stage button')`), id)
+      await sleep(150)
+    }
+    const escape = async () => { for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Escape', windowsVirtualKeyCode: 27 }) }
+    const fits = () => t.ev('document.documentElement.scrollWidth <= innerWidth')
+    await show('segment')
+    check(name+' lists the four primitives under Navigation', await t.ev(`(() => {
+      const text = (document.querySelector('#entries')?.textContent ?? '') + (document.querySelector('#index-sheet')?.textContent ?? '')
+      return ['Pill bar','Capsule menu','Drawer index','Route shell'].every(n => text.includes(n))
+    })()`))
+    await t.click('#stage button[role=tab]:last-of-type')
+    await sleep(400)
+    check(name+' pill bar moves the selection', await t.ev("document.querySelector('#stage button[role=tab]:last-of-type').getAttribute('aria-selected') === 'true'"))
+    await show('capsule')
+    await t.click('.cp-capsule-trigger')
+    await waitFor(() => t.ev("document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule open')
+    await sleep(400)
+    check(name+' capsule expands beside its trigger and stays on screen', await t.ev(`(() => {
+      const m = document.querySelector('#cp-capsule').getBoundingClientRect(), b = document.querySelector('.cp-capsule-trigger').getBoundingClientRect()
+      return m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight && Math.abs(m.right - b.right) < 2
+        && document.querySelector('.cp-capsule-trigger').getAttribute('aria-expanded') === 'true'
+    })()`) && await fits())
+    await escape()
+    await waitFor(() => t.ev("!document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule dismissal')
+    await show('drawer')
+    await t.click('#stage .mb-pill')
+    await waitFor(() => t.ev("document.querySelector('#cp-drawer').open"), 'drawer open')
+    check(name+' drawer lists real navigation examples', await t.ev("[...document.querySelectorAll('#cp-drawer nav a')].map(a => a.hash).includes('#route')"))
+    await escape()
+    await waitFor(() => t.ev("!document.querySelector('#cp-drawer').open"), 'drawer dismissal')
+    check(name+' drawer returns focus to its button', await t.ev("document.activeElement === document.querySelector('#stage .mb-pill')"))
+    await show('route')
+    await waitFor(() => t.ev("[...document.querySelectorAll('#stage img')].every(img => img.complete)"), 'edition print')
+    await t.ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+    const first = await t.ev("document.querySelector('.cp-route .mb-title').textContent")
+    await t.click('#stage .cp-line:last-child .mb-pill:last-child')
+    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent !== ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'next edition')
+    await t.click('#stage .cp-line:last-child .mb-pill-secondary')
+    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent === ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'previous edition')
+    check(name+' route shell travels both ways and settles', await fits())
     await t.close()
   }
 }

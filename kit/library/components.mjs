@@ -1,6 +1,7 @@
 import { studies } from '../atlas/studies.mjs'
 import { createIcon } from '../src/icons.mjs'
-import { mountSegment, mountTabs } from '../src/motion.mjs'
+import { mountTabs } from '../src/motion.mjs'
+import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src/navigation.mjs'
 import { mountRange } from '../src/range.mjs'
 
 const make = (tag, attrs, ...children) => {
@@ -65,7 +66,7 @@ function selection(stage, signal, segmented, labels, values) {
   show(0)
   stage.append(stack(row, panel))
   const controller = segmented
-    ? mountSegment(row, { manageSelection: true, onSelect: show })
+    ? mountPillBar(row, show)
     : mountTabs(row, { onSelect: show })
   signal.addEventListener('abort', () => controller.destroy(), { once: true })
   if (!segmented) tabs.forEach((tab, i) => {
@@ -202,15 +203,63 @@ function range(stage, { step, track }) {
   })))
 }
 
+// Floating and modal navigation layers from navigation.mjs, each with real destinations.
+function capsule(stage, v, signal) {
+  const trigger = button('Resources')
+  trigger.classList.add('cp-capsule-trigger')
+  const menu = make('nav', { class: 'mb-capsule cp-capsule', id: 'cp-capsule', 'aria-label': 'Resources' },
+    link('Brand Portal', '../portal/', ''), link('Artwork atlas', '../atlas/', ''), link('Page examples', '../#kit/inbox', ''),
+    make('button', { type: 'button', class: 'mb-pill', 'data-mb-close': '' }, 'Close'))
+  const layer = mountCapsule(trigger, menu)
+  signal.addEventListener('abort', () => layer.destroy(), { once: true })
+  stage.append(stack(line(meta('Optional destinations'), trigger), menu))
+}
+function drawer(stage, v, signal) {
+  const trigger = button('Index')
+  const dialog = make('dialog', { class: 'mb-drawer', id: 'cp-drawer', 'aria-label': 'Navigation examples' },
+    make('button', { type: 'button', class: 'mb-pill', 'data-mb-close': '' }, 'Close'),
+    make('nav', { 'aria-label': 'Navigation examples' },
+      ...components.filter(item => item.group === 'Navigation').map(item => link(item.name, '#' + item.id, ''))))
+  const layer = mountDrawer(trigger, dialog)
+  signal.addEventListener('abort', () => layer.destroy(), { once: true })
+  stage.append(stack(line(meta(components.filter(item => item.group === 'Navigation').length + ' examples'), trigger), dialog))
+}
+function routeShell(stage, v, signal) {
+  const panel = box('cp-preview cp-route')
+  const shell = mountRouteShell(panel)
+  const back = button('Previous', 'mb-pill mb-pill-secondary')
+  const next = button('Next')
+  let index = 0
+  const render = () => {
+    const p = editions[index]
+    panel.replaceChildren(art(p.slug, p.alt), line(title(p.name), meta(p.medium + ' · ' + (index + 1) + ' of ' + editions.length)))
+  }
+  const go = step => {
+    index = (index + step + editions.length) % editions.length
+    shell.show(render, step)
+  }
+  back.onclick = () => go(-1)
+  next.onclick = () => go(1)
+  render()
+  signal.addEventListener('abort', () => shell.destroy(), { once: true })
+  stage.append(stack(panel, line(back, next)))
+}
+
 export const components = [
   nav('tabs', 'Tabs', 'mountTabs', 'Move between sections with the arrow keys. Home and End jump to the edges.', [length],
     (stage, v, signal) => selection(stage, signal, false,
       ['Edition', 'Paper', v.length === 'Long' ? 'Collection history' : 'History'],
       [['Lantern wake', '18 signed prints'], ['Mulberry', 'Handmade · 85 g/m²'], ['First impression', 'Numbered in pencil']])),
-  nav('segment', 'Segmented control', 'mountSegment', 'Switch the reporting period while the ink is still moving.',
+  nav('segment', 'Pill bar', 'mountPillBar · .mb-segment', 'Switch the reporting period. The pill bounces to each choice and reverses while it is still moving.',
     [choice('count', 'Choices', 'Three', 'Two')], (stage, v, signal) =>
       selection(stage, signal, true, ['Day', 'Week', 'Month'].slice(0, v.count === 'Three' ? 3 : 2),
         [['8 prints', '2 editions'], ['46 prints', '5 editions'], ['156 prints', '11 editions']])),
+  nav('capsule', 'Capsule menu', 'mountCapsule · nav.mb-capsule', 'Open Resources. The pill expands into a menu of destinations. Click outside or press Escape to fold it away.',
+    [], capsule),
+  nav('drawer', 'Drawer index', 'mountDrawer · dialog.mb-drawer', 'Open the index. A serif drawer slides in from the edge. Tab stays inside and Escape returns focus to the button.',
+    [], drawer),
+  nav('route', 'Route shell', 'mountRouteShell', 'Step through the editions. The reading surface departs one way and the next arrives from the other. Reduced motion swaps at once.',
+    [], routeShell),
   nav('links', 'Links', '.mb-feedback a', 'Hover or focus a printing method to preview it. Follow the link to inspect the print.', [length], linkedPrints),
   nav('chrome', 'Page header', '.mb-chrome', 'Scroll inside the journal. The header stays put and picks up a paper backing as the prints pass under it.',
     [choice('position', 'Start', 'Scrolled', 'Top')], stickyHeader),
