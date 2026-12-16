@@ -19,6 +19,8 @@
     "./field.mjs": "./src/field.mjs",
     "./springs.mjs": "./src/springs.mjs",
     "./range.mjs": "./src/range.mjs",
+    "./navigation.mjs": "./src/navigation.mjs",
+    "./navigation.css": "./src/navigation.css",
     "./motion.mjs": "./src/motion.mjs",
     "./icons.mjs": "./src/icons.mjs",
     "./brand.mjs": "./src/brand.mjs",
