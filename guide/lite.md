@@ -16,8 +16,9 @@ Load the package files under a same-origin URL. Keep the bootstrap synchronous, 
   <main class="mb-card mb-container" data-mb-density="compact">
     <h1 class="mb-title">Print queue</h1>
     <section class="mb-card mb-container">
-      <label for="copies">Copies</label>
-      <input class="mb-input" type="number" id="copies" min="1" value="1">
+      <label class="copies">Copies
+        <input class="mb-input" type="number" min="1" value="1">
+      </label>
     </section>
     <button type="button" class="mb-pill">Print proof</button>
   </main>
@@ -25,7 +26,7 @@ Load the package files under a same-origin URL. Keep the bootstrap synchronous, 
 </html>
 ```
 
-Keep .mb on a wrapper if the host owns the rest of the page. Unclassed headings, text, controls, code and keyboard focus get a baseline. Use native HTML first. Bind buttons to actions, anchors to real destinations and labels to their inputs. Give an icon-only action an accessible name. Use .mb-meta for supporting facts and .mb-display for the one large title. Use .mb-pill-secondary when an action can wait.
+In the product stylesheet, use `.copies { display: grid; gap: var(--mb-gap-label); }`. Keep .mb on a wrapper if the host owns the rest of the page. Unclassed headings, text, controls, code and keyboard focus get a baseline. Use native HTML first. Bind buttons to actions, anchors to real destinations and labels to their inputs. Give an icon-only action an accessible name. Use .mb-meta for supporting facts and .mb-display for the one large title. Use .mb-pill-secondary when an action can wait.
 
 ## Ask in order and stop at the first yes
 
