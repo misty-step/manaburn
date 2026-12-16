@@ -1477,6 +1477,11 @@ if (want('fit')) {
         await sleep(120)
         const r = await t.ev(fitScan)
         check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ${view}: 0px overflow${w < 600 ? ', 44px targets' : ''}`, r.overflow <= 0 && (w >= 600 || r.small.length === 0), `overflow ${r.overflow}px${r.small.length ? '; small: ' + r.small.join(', ') : ''}`)
+        if (view === 'ledger') {
+          // A status pill in a table row is one line: no 'Passe / d' or 'Needs / revie / w'.
+          const split = await t.ev(`[...document.querySelectorAll('td .k-badge')].filter(b => b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).lineHeight) * 1.5 + 8).map(b => b.textContent)`)
+          check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ledger: status pills stay on one line`, split.length === 0, split.slice(0, 4).join(', '))
+        }
       }
       await t.close()
     }

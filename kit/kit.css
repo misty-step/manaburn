@@ -882,6 +882,8 @@ legend.kc-top + * { clear: both; }
 .om-table { inline-size: 100%; border-collapse: collapse; font-size: .875em; }
 .om-table th, .om-table td { padding: 0 var(--mb-space-3); block-size: var(--mb-row); text-align: start; white-space: nowrap; border-block-end: var(--mb-hairline); }
 .om-table tbody tr:last-child td { border-block-end: 0; }
+/* Status pills in a row stay whole words; the table scrolls inside its wrap instead. */
+.om-table .k-badge { white-space: nowrap; overflow-wrap: normal; }
 .om-table thead th { position: sticky; top: 0; background: var(--mb-surface); color: var(--mb-muted); font: 500 calc(11px * var(--k-meta))/1.2 var(--mb-mono); text-transform: uppercase; letter-spacing: .06em; padding: 0; }
 .om-table thead th > span { display: block; padding: 0 var(--mb-space-3); }
 .om-table th button {
