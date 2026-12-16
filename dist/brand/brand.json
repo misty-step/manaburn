@@ -1,0 +1,297 @@
+{
+  "$description": "Misty Step",
+  "color": {
+    "$type": "color",
+    "light": {
+      "canvas": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9285959,
+            0.016908,
+            88.00208
+          ],
+          "hex": "#ECE7DB"
+        }
+      },
+      "surface": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9524915,
+            0.0139618,
+            88.68459
+          ],
+          "hex": "#F3EFE5"
+        }
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2173971,
+            0.0077597,
+            95.41613
+          ],
+          "hex": "#1B1A16"
+        }
+      },
+      "muted": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.4679295,
+            0.0179939,
+            90.35989
+          ],
+          "hex": "#5E5A4F"
+        }
+      },
+      "line": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2173971,
+            0.0077597,
+            95.41613
+          ],
+          "hex": "#1B1A16",
+          "alpha": 0.14901960784313725
+        }
+      },
+      "accent": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5792128,
+            0.1890772,
+            33.8182
+          ],
+          "hex": "#D23F1E"
+        }
+      },
+      "accent-text": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5322014,
+            0.1723876,
+            33.76744
+          ],
+          "hex": "#BB381B"
+        }
+      },
+      "cta-bg": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2173971,
+            0.0077597,
+            95.41613
+          ],
+          "hex": "#1B1A16"
+        }
+      },
+      "cta-fg": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9524915,
+            0.0139618,
+            88.68459
+          ],
+          "hex": "#F3EFE5"
+        }
+      }
+    },
+    "dark": {
+      "canvas": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1762225,
+            0.0095927,
+            255.64647
+          ],
+          "hex": "#0E1115"
+        }
+      },
+      "surface": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2026935,
+            0.0117745,
+            254.10075
+          ],
+          "hex": "#13171C"
+        }
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9313649,
+            0.014038,
+            88.68678
+          ],
+          "hex": "#ECE8DE"
+        }
+      },
+      "muted": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.70865,
+            0.0159865,
+            251.21194
+          ],
+          "hex": "#9AA2AB"
+        }
+      },
+      "line": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9313649,
+            0.014038,
+            88.68678
+          ],
+          "hex": "#ECE8DE",
+          "alpha": 0.12156862745098039
+        }
+      },
+      "accent": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6496077,
+            0.1817696,
+            34.52466
+          ],
+          "hex": "#E85B3A"
+        }
+      },
+      "accent-text": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6496077,
+            0.1817696,
+            34.52466
+          ],
+          "hex": "#E85B3A"
+        }
+      },
+      "accent-secondary": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7254593,
+            0.1415101,
+            266.86636
+          ],
+          "hex": "#7EA2FF"
+        }
+      },
+      "cta-bg": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9313649,
+            0.014038,
+            88.68678
+          ],
+          "hex": "#ECE8DE"
+        }
+      },
+      "cta-fg": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1762225,
+            0.0095927,
+            255.64647
+          ],
+          "hex": "#0E1115"
+        }
+      }
+    }
+  },
+  "type": {
+    "$type": "fontFamily",
+    "display": {
+      "$value": [
+        "Instrument Serif",
+        "serif"
+      ]
+    },
+    "body": {
+      "$value": [
+        "IBM Plex Sans",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$value": [
+        "IBM Plex Mono",
+        "monospace"
+      ]
+    }
+  },
+  "$extensions": {
+    "io.mistystep.manaburn": {
+      "version": 1,
+      "logos": {
+        "light": "../src/mark.svg",
+        "dark": "../src/mark-dark.svg",
+        "mark": "../src/mark.svg"
+      },
+      "fonts": {
+        "display": [
+          "../src/fonts/instrument-serif-latin-400-italic.woff2",
+          "../src/fonts/instrument-serif-latin-400-normal.woff2"
+        ],
+        "body": [
+          "../src/fonts/ibm-plex-sans-latin-400-normal.woff2",
+          "../src/fonts/ibm-plex-sans-latin-500-normal.woff2",
+          "../src/fonts/ibm-plex-sans-latin-600-normal.woff2"
+        ],
+        "mono": [
+          "../src/fonts/ibm-plex-mono-latin-400-normal.woff2",
+          "../src/fonts/ibm-plex-mono-latin-500-normal.woff2"
+        ]
+      },
+      "icons": {
+        "directory": "./icons/",
+        "source": "../src/icons.mjs",
+        "model": "arrow-2.5",
+        "sRef": null,
+        "viewBox": {
+          "minX": 0,
+          "minY": 0,
+          "width": 16,
+          "height": 16
+        },
+        "stroke": {
+          "width": 1.5,
+          "linecap": "round",
+          "linejoin": "round"
+        }
+      },
+      "canvas": {
+        "process": "am",
+        "pitch": 3.5,
+        "seed": 17,
+        "forces": {
+          "curl": 0.25,
+          "lens": 1.3,
+          "ripple": 1
+        }
+      },
+      "loader": "cadence",
+      "navigation": "pill",
+      "density": "regular"
+    }
+  }
+}

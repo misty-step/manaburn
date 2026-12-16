@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../src/theme-init.js"></script>
+  <title>Brand Portal · Misty Step</title>
+  <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="../src/navigation.css">
+  <link rel="stylesheet" href="portal.css">
+  <script type="module" src="portal.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../"><img src="../src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
+    <span class="context">Brand Portal</span>
+    <button class="mb-pill mb-pill-ghost" id="theme">System</button>
+    <button class="mb-pill" id="index" aria-haspopup="dialog">Index</button>
+  </header>
+  <nav id="chapters" aria-label="Brand chapters">
+    <a href="#logo">Logo</a><a href="#color">Color</a><a href="#type">Type</a><a href="#imagery">Imagery</a><a href="#product">Product UI</a><a href="#voice">Voice</a><a href="#applications">Applications</a>
+  </nav>
+  <main>
+    <article id="logo" hidden>
+      <section>
+        <h1>Logo</h1>
+        <p>The studio signs its work with three slashes. Leave half a mark of paper on every side.</p>
+        <label>Proof size <input id="size" type="range" min="16" max="224" value="160" step="8"></label>
+        <a id="download" download>Download SVG</a>
+      </section>
+      <figure><div class="proof center"><img id="mark" width="160" height="160" alt="Three slanted strokes of the Misty Step studio mark"></div><figcaption>M2 · C1 <output id="pixels">160 px</output></figcaption></figure>
+    </article>
+    <article id="color" hidden>
+      <section>
+        <h1>Color</h1>
+        <p>Paper and ink do most of the work. Reserve vermilion for the point of attention.</p>
+        <p>Choose a swatch to inspect its value. Change the theme to see its companion.</p>
+        <output id="value"></output>
+      </section>
+      <figure><div id="swatches" class="proof"></div><figcaption>Studio inks <span>OKLCH</span></figcaption></figure>
+    </article>
+    <article id="type" hidden>
+      <section>
+        <h1>Type</h1>
+        <p>Set a title, a line of prose and a measurement. Judge the spaces between the letters at reading size.</p>
+        <label>Specimen <input id="sample" class="mb-input" value="Across the valley" maxlength="80"></label>
+      </section>
+      <figure><div id="faces" class="proof"></div><figcaption>Self-hosted type <span>OFL</span></figcaption></figure>
+    </article>
+    <article id="imagery">
+      <section>
+        <h1>Imagery</h1>
+        <p id="note">On a regular screen, dots grow as the ink deepens.</p>
+        <div class="settings">
+          <label>Process<select id="process"><option value="am">AM halftone</option><option value="fm">FM blue-noise stipple</option><option value="bayer">Bayer dither</option><option value="atkinson">Atkinson dither</option><option value="particles">Particles</option></select></label>
+          <label>Force<select id="force"><option value="blend">Studio blend</option><option value="ripple">Ripples</option><option value="curl">Curl flow</option><option value="lens">Pointer lens</option><option value="none">None</option></select></label>
+          <label>Subject<select id="subject"><option value="moth">Moth</option><option value="bridge">Crossing</option></select></label>
+        </div>
+        <div class="controls"><button id="pause" class="mb-pill mb-pill-secondary">Pause</button><button id="poke" class="mb-pill mb-pill-ghost">Ripple</button></div>
+      </section>
+      <figure>
+        <div class="proof"><canvas aria-label="A moth with patterned wings" role="img"></canvas></div>
+        <figcaption><span id="plate">Fig. 01 / Moth</span><span id="hint">Touch the print</span></figcaption>
+      </figure>
+    </article>
+    <article id="product" hidden>
+      <section>
+        <h1>Product UI</h1>
+        <p>Keep the task in place as the selection travels. The second card recedes into the first.</p>
+        <label>Container spacing<select id="density"><option value="compact">Compact · 16</option><option value="regular">Regular · 24</option><option value="roomy">Roomy · 32</option></select></label>
+      </section>
+      <figure>
+        <div class="proof center">
+          <div class="mb-card mb-container" id="panel">
+            <div class="mb-segment" role="tablist" aria-label="Print queue">
+              <button id="queue" role="tab" aria-selected="true" aria-controls="job">Queue</button>
+              <button id="ready" role="tab" aria-selected="false" tabindex="-1" aria-controls="job">Ready</button>
+              <button id="sent" role="tab" aria-selected="false" tabindex="-1" aria-controls="job">Sent</button>
+            </div>
+            <div class="mb-card mb-container" role="tabpanel" id="job" aria-labelledby="queue" tabindex="0">
+              <span class="mb-meta" id="status"></span><strong class="mb-title" id="job-title"></strong>
+            </div>
+          </div>
+        </div>
+        <figcaption>Print queue <span>Pill bar</span></figcaption>
+      </figure>
+    </article>
+    <article id="voice" hidden>
+      <section>
+        <h1>Voice</h1>
+        <p>Say what survived. Name the point of failure. Give the reader a way back.</p>
+        <button class="mb-pill mb-pill-secondary" id="edit">Show first draft</button>
+      </section>
+      <figure><div class="proof center"><blockquote>We saved the draft. The upload stopped at page four. Retry the upload.</blockquote></div><figcaption>Recovery message <span id="version">Edited</span></figcaption></figure>
+    </article>
+    <article id="applications" hidden>
+      <section><h1>Applications</h1><p>One family, two rhythms. A reading journal gives the page room. A monitor keeps the signal close.</p></section>
+      <figure><div class="proof examples"><a href="../examples/folio.html"><em>Folio</em>Reading journal</a><a href="../examples/instrument.html"><em>Instrument</em>Live telemetry</a></div><figcaption>Package examples <span>Open a product</span></figcaption></figure>
+    </article>
+  </main>
+  <footer><span>Misty Step</span><a href="../brand/brand.json" download>Brand JSON</a><a href="../brand/BRAND.md" download>Voice guide</a></footer>
+  <button id="tools" class="mb-pill">Resources</button>
+  <nav class="mb-capsule" popover="auto" id="links" aria-label="Resources">
+    <a href="../library/">Component library</a><a href="../atlas/">Artwork atlas</a><a href="../#kit/brand">Brand playground</a>
+    <button class="mb-pill" data-mb-close>Close</button>
+  </nav>
+  <dialog class="mb-drawer" id="drawer" aria-label="Brand index"><button class="mb-pill" data-mb-close>Close</button><nav aria-label="All chapters"></nav></dialog>
+</body>
+</html>
