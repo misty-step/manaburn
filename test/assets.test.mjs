@@ -226,11 +226,11 @@ test('package exports resolve without installs, build steps or dependencies', ()
     assert.deepEqual(pkg[key] ?? {}, {}, key)
   }
   for (const [key, file] of Object.entries(pkg.exports)) {
-    assert.ok(file.startsWith('./src/'), key)
+    assert.ok(['./src/', './brand/', './guide/'].some(base => file.startsWith(base)), key)
     assert.ok(statSync(join(root, file.replace(/\*$/, '')), { throwIfNoEntry: false }), key)
   }
   assert.equal(pkg.name, '@misty-step/manaburn')
-  assert.deepEqual(pkg.files, ['src', 'DESIGN.md'], 'the kit stays out of the consumer package')
+  assert.deepEqual(pkg.files, ['src', 'brand', 'guide', 'DESIGN.md'], 'the kit stays out of the consumer package')
   for (const entry of ['theme.mjs', 'springs.mjs', 'field.mjs', 'manaburn.css', 'primitives.css', 'tokens.json', 'mark.svg', 'theme-init.js']) {
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }

@@ -6,12 +6,16 @@
   "license": "MIT",
   "files": [
     "src",
+    "brand",
+    "guide",
     "DESIGN.md"
   ],
   "exports": {
     "./manaburn.css": "./src/manaburn.css",
     "./primitives.css": "./src/primitives.css",
     "./feedback.css": "./src/feedback.css",
+    "./brand/*": "./brand/*",
+    "./guide/*": "./guide/*",
     "./tokens.json": "./src/tokens.json",
     "./design.mjs": "./src/design.mjs",
     "./surfaces.mjs": "./src/surfaces.mjs",
