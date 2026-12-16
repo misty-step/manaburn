@@ -352,6 +352,13 @@ if (want('navigation')) {
       return m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight && Math.abs(m.right - b.right) < 2
         && document.querySelector('.cp-capsule-trigger').getAttribute('aria-expanded') === 'true'
     })()`) && await fits())
+    check(name+' capsule links are visible and take the pointer', await t.ev(`(() => {
+      const menu = document.querySelector('#cp-capsule')
+      return getComputedStyle(menu).visibility === 'visible' && [...menu.querySelectorAll('a, button')].every(n => {
+        const r = n.getBoundingClientRect()
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === n
+      })
+    })()`))
     await escape()
     await waitFor(() => t.ev("!document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule dismissal')
     await show('drawer')
@@ -370,6 +377,36 @@ if (want('navigation')) {
     await t.click('#stage .cp-line:last-child .mb-pill-secondary')
     await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent === ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'previous edition')
     check(name+' route shell travels both ways and settles', await fits())
+    await t.close()
+  }
+  // Classic scrollbars take a gutter from the viewport; no frame of a route
+  // transition may scroll sideways in either layout.
+  const sample = (t, go) => t.ev(`new Promise(done => {
+    let max = 0
+    const t0 = performance.now()
+    ;${go}
+    ;(function frame() {
+      max = Math.max(max, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      if (performance.now() - t0 < 700) requestAnimationFrame(frame)
+      else done(max)
+    })()
+  })`)
+  for (const mobile of [false, true]) {
+    const name = 'navigation 390 ' + (mobile ? 'overlay' : 'classic') + ' scrollbars'
+    const t = await tab(name, { w: 390, h: 844, dark: true })
+    await t.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile })
+    await t.send('Page.navigate', { url: url+'portal/#imagery' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('canvas')"), 'portal')
+    await sleep(400)
+    const portal = []
+    for (const hash of ['brand', 'product', 'imagery', 'applications']) portal.push(await sample(t, `location.hash = '${hash}'`))
+    check(name+': portal chapter transitions never overflow', portal.every(v => v <= 0), portal.join(','))
+    await t.send('Page.navigate', { url: url+'library/?route#route' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cp-route')"), 'route specimen')
+    await sleep(300)
+    const library = [await sample(t, "document.querySelector('#stage .cp-line:last-child .mb-pill:last-child').click()"),
+      await sample(t, "document.querySelector('#stage .cp-line:last-child .mb-pill-secondary').click()")]
+    check(name+': library route transitions never overflow', library.every(v => v <= 0), library.join(','))
     await t.close()
   }
 }

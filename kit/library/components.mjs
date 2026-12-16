@@ -225,7 +225,7 @@ function drawer(stage, v, signal) {
   stage.append(stack(line(meta(components.filter(item => item.group === 'Navigation').length + ' examples'), trigger), dialog))
 }
 function routeShell(stage, v, signal) {
-  const panel = box('cp-preview cp-route')
+  const panel = box('cp-route')
   const shell = mountRouteShell(panel)
   const back = button('Previous', 'mb-pill mb-pill-secondary')
   const next = button('Next')

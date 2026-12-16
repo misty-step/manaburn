@@ -38,10 +38,12 @@
 .mb .cp-segment > button, .cp-segment .mb-segment-ink > span { padding-inline: 6px; }
 .cp-tabs.mb-tabs { gap: 0 var(--mb-space-3); }
 .cp-panel { margin-block-start: var(--mb-space-2); }
+.cp-route { display: grid; gap: var(--mb-space-2); inline-size: 100%; }
 /* The library capsule grows from its own trigger rather than the page corner. */
 .cp-capsule-trigger { anchor-name: --cp-capsule; }
-/* While open the pill has become the menu, so its source footprint stays empty. */
-.cp-capsule-trigger[aria-expanded='true'] { visibility: hidden; }
+/* While open the pill has become the menu, so its footprint stays empty.
+   Opacity keeps the anchor visible; visibility: hidden would hide the menu with it. */
+.cp-capsule-trigger[aria-expanded='true'] { opacity: 0; }
 .mb-capsule.cp-capsule {
   position-anchor: --cp-capsule;
   inset: auto anchor(right) anchor(bottom) auto;

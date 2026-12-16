@@ -49,9 +49,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   .mb-drawer a:focus-visible { animation: none; }
 
   .mb-route { view-transition-name: mb-page; }
-  :root:has(.mb-route)::view-transition-group(root) { animation: none; }
-  :root:has(.mb-route)::view-transition-old(root) { display: none; }
-  :root:has(.mb-route)::view-transition-new(root) { animation: none; }
+  /* Leave the page live: a root snapshot spans the scrollbar gutter and overflows. */
+  :root:has(.mb-route) { view-transition-name: none; }
   :root:has(.mb-route)::view-transition { pointer-events: none; }
   :root:has(.mb-route) { --mb-travel: 32px; }
   :root:has(.mb-route-back) { --mb-travel: -32px; }
