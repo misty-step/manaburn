@@ -41,6 +41,8 @@ test('type, spacing, radius, motion and theme roles are complete and agree with 
     tracking: { body: '0em', meta: '0em' },
   })
   assert.deepEqual(tokens.spacing, {
+    gap: { fact: '2px', label: '4px', siblings: '8px', groups: '16px', sections: '24px', regions: '40px' },
+    inset: { compact: '16px', regular: '24px', roomy: '32px' },
     scale: { 1: '4px', 2: '8px', 3: '12px', 4: '16px', 5: '20px', 6: '24px', 8: '32px', 12: '48px' },
     gutter: 'clamp(20px, 3.4vw, 48px)', tap: '44px', hairline: '1px', measure: '68ch', pad: '20px', row: '44px',
   })
@@ -224,11 +226,11 @@ test('package exports resolve without installs, build steps or dependencies', ()
     assert.deepEqual(pkg[key] ?? {}, {}, key)
   }
   for (const [key, file] of Object.entries(pkg.exports)) {
-    assert.ok(file.startsWith('./src/'), key)
+    assert.ok(['./src/', './brand/', './guide/'].some(base => file.startsWith(base)), key)
     assert.ok(statSync(join(root, file.replace(/\*$/, '')), { throwIfNoEntry: false }), key)
   }
   assert.equal(pkg.name, '@misty-step/manaburn')
-  assert.deepEqual(pkg.files, ['src', 'DESIGN.md'], 'the kit stays out of the consumer package')
+  assert.deepEqual(pkg.files, ['src', 'brand', 'guide', 'DESIGN.md'], 'the kit stays out of the consumer package')
   for (const entry of ['theme.mjs', 'springs.mjs', 'field.mjs', 'manaburn.css', 'primitives.css', 'tokens.json', 'mark.svg', 'theme-init.js']) {
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }

@@ -783,3 +783,43 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 }
 .mb-action-labels > [aria-hidden=true] { visibility: hidden; opacity: 0; }
 .mb-action-labels > [aria-hidden=true] .mb-pulse i { animation: none; }
+
+/* The unclassed floor yields to a product's component styles. */
+:where(.mb) :where(h1, h2, h3):not(:where([class])) {
+  font-family: var(--mb-display);
+  font-weight: var(--mb-display-weight);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+:where(.mb) :where(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
+:where(.mb) :where(code, pre, kbd) { font-family: var(--mb-mono); }
+:where(.mb) :where(button, input:not([type]), input[type=text], select, textarea):not(:where([class])) {
+  min-block-size: var(--mb-tap);
+  max-inline-size: 100%;
+  padding-inline: var(--mb-gap-siblings);
+  color: var(--mb-ink);
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-gap-siblings);
+  font: inherit;
+}
+:where(.mb) :where(button, select, summary) { cursor: pointer; }
+
+.mb-container {
+  display: grid;
+  min-inline-size: 0;
+  padding: var(--mb-inset, var(--mb-inset-regular));
+  gap: var(--mb-inset, var(--mb-inset-regular));
+}
+[data-mb-density="compact"] { --mb-inset: var(--mb-inset-compact); }
+[data-mb-density="regular"] { --mb-inset: var(--mb-inset-regular); }
+[data-mb-density="roomy"] { --mb-inset: var(--mb-inset-roomy); }
+.mb-card {
+  --mb-inner-radius: max(2px, calc(var(--mb-card-radius) - var(--mb-inset, var(--mb-inset-regular))));
+}
+.mb-card .mb-card {
+  border: 0;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface));
+  border-radius: var(--mb-inner-radius);
+}

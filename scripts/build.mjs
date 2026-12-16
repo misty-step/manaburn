@@ -32,6 +32,9 @@ export async function build(out = join(root, 'dist')) {
     if (rewritten !== text) await writeFile(file, rewritten)
   }
   await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
+  for (const file of ['brand.json', 'BRAND.md']) {
+    await cp(join(root, 'brand', file), join(out, 'brand', file))
+  }
   const examplesDir = join(root, 'examples')
   if (await stat(examplesDir).then((s) => s.isDirectory(), () => false)) {
     await cp(examplesDir, join(out, 'examples'), { recursive: true })

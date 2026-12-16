@@ -54,6 +54,8 @@
   Content-Type: text/javascript; charset=utf-8
 /library/motion.mjs
   Content-Type: text/javascript; charset=utf-8
+/portal/portal.mjs
+  Content-Type: text/javascript; charset=utf-8
 /press/plates.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/print.mjs
@@ -76,9 +78,15 @@
   Content-Type: text/javascript; charset=utf-8
 /src/motion.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/navigation.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/print.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/range.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/surfaces.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/theme.mjs
   Content-Type: text/javascript; charset=utf-8

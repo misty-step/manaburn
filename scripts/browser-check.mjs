@@ -225,6 +225,98 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
 
+if (want('portal')) {
+  for (const w of [390,1440]) for (const dark of [false,true]) {
+    const name = 'portal ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark, reduced: true })
+    await t.send('Page.navigate', { url: url+'portal/#imagery' })
+    const bitmap = () => t.ev("document.querySelector('canvas').toDataURL()")
+    await waitFor(() => t.ev(`(() => {
+      const c = document.querySelector('canvas')
+      return c.width === c.clientWidth && c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i) => i%4 === 3 && v > 0)
+    })()`), 'a printed subject')
+    const select = (id,value) => t.ev(`(() => {
+      const input = document.getElementById('${id}')
+      input.value = '${value}'
+      input.dispatchEvent(new Event('change'))
+    })()`)
+    const key = async (key, modifiers = 0) => {
+      for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key, modifiers,
+        windowsVirtualKeyCode: { Escape:27, Tab:9, End:35 }[key] })
+    }
+    check(name+' opens on the requested paper with navigation in reach',
+      await t.ev(`scrollY === 0 && getComputedStyle(document.documentElement).backgroundColor === '${dark ? 'rgb(14, 17, 21)' : 'rgb(236, 231, 219)'}'`))
+    const prints = new Set()
+    for (const process of ['am','fm','bayer','atkinson','particles']) {
+      await select('process',process)
+      const data = await bitmap()
+      if (data.length > 2000) prints.add(data)
+    }
+    check(name+' paints five distinct processes', prints.size === 5)
+    const still = await bitmap()
+    await sleep(120)
+    check(name+' reduced motion holds the print', await bitmap() === still)
+    await select('force','none')
+    await t.media(dark,false)
+    await waitFor(() => t.ev("!document.querySelector('#pause').disabled"), 'motion to resume')
+    await select('subject','bridge')
+    await waitFor(() => t.ev("document.querySelector('#plate').textContent.includes('Crossing')"), 'second subject')
+    const inFlight = await t.ev(`new Promise(resolve => {
+      const canvas = document.querySelector('canvas')
+      const first = canvas.toDataURL()
+      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        resolve(canvas.toDataURL() !== first)
+      })))
+    })`)
+    check(name+' particles travel to the new subject without ambient forces', inFlight)
+    await t.media(dark,true)
+    await waitFor(() => t.ev("document.querySelector('#pause').disabled"), 'live preference')
+    const end = await bitmap()
+    await sleep(180)
+    check(name+' live motion change settles on the second subject', end !== still && end === await bitmap())
+    await t.click('#index')
+    await key('Tab',8)
+    check(name+' drawer wraps focus', await t.ev("document.activeElement === document.querySelector('#drawer a:last-child')"))
+    await key('Escape')
+    await waitFor(() => t.ev("!document.querySelector('#drawer').open"), 'drawer dismissal')
+    check(name+' restores focus', await t.ev("document.activeElement.id === 'index'"))
+    await t.click('#tools')
+    check(name+' expands resources', await t.ev("document.querySelector('#links').matches(':popover-open')"))
+    await key('Escape')
+    const overflow = [], covered = []
+    for (const id of ['logo','color','type','voice','applications','product','imagery']) {
+      await t.ev(`location.hash = '${id}'`)
+      await waitFor(() => t.ev(`!document.getElementById('${id}').hidden`), id+' chapter')
+      if (await t.ev('document.documentElement.scrollWidth > innerWidth')) overflow.push(id)
+      if (await t.ev(`[...document.querySelectorAll('footer a')].some(link => {
+        const r = link.getBoundingClientRect()
+        return r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.right-4, r.top+r.height/2) !== link
+      })`)) covered.push(id)
+      if (id === 'product') {
+        await t.ev("document.querySelector('#queue').focus()")
+        await key('End')
+        check(name+' moves pill and content by keyboard', await t.ev("document.activeElement.id === 'sent' && document.querySelector('#job-title').textContent === 'Field notes'"))
+        await select('density','compact')
+        check(name+' nests at the concentric radius without a second frame', await t.ev(`(() => {
+          const panel = getComputedStyle(document.querySelector('#panel'))
+          const child = getComputedStyle(document.querySelector('#job'))
+          return panel.gap === '16px' && panel.padding === panel.gap && child.borderWidth === '0px' && child.borderRadius === '20px' && child.backgroundColor !== panel.backgroundColor
+        })()`))
+      }
+    }
+    check(name+' leaves footer downloads clear of the floating control', !covered.length, covered.join(', '))
+    check(name+' fits every chapter', !overflow.length, overflow.join(', '))
+    await t.media(dark,false)
+    await t.ev("location.hash = 'logo'")
+    await waitFor(() => t.ev("!document.querySelector('#logo').hidden"), 'animated logo chapter')
+    await t.ev("location.hash = 'type'")
+    await waitFor(() => t.ev("!document.querySelector('#type').hidden"), 'interrupted route')
+    await waitFor(() => t.ev("!document.querySelector('.mb-route')"), 'route to settle')
+    check(name+' keeps the final destination after interruption', await t.ev("document.querySelector('article:not([hidden])').id === 'type' && !document.querySelector('.mb-route')"))
+    await t.close()
+  }
+}
+
 if (want('loading')) {
   for (const w of [390,1440]) {
     const t = await tab('loading-' + w, { w, h: 844 })

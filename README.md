@@ -147,3 +147,9 @@ Supply real destinations, a return target and a local image with its intrinsic d
 ### Native interaction feedback
 
 Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` and before product styles. Add `mb-feedback` to a container to enable press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.
+
+## Build from the brand kit
+
+Start with the [agent router](guide/start.md), [working floor](guide/lite.md) and [portable brand](brand/brand.json). The [voice guide](brand/BRAND.md) and [asset workshop](brand/ASSETS.md) separate approved artwork from proposed commissions. The [architecture plan](intent/frontier.md) describes the package boundary.
+
+Use `npm run preview` and open [the Brand Portal](http://localhost:4173/portal/#imagery). Switch the print process, poke the image, then select Particles and change the subject. Try the index, product tabs and floating links with a keyboard. Run `npm test` and `npm run check:browser` with Chrome available. Set `ONLY=portal` for the focused browser journey.
