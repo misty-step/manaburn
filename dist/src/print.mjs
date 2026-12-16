@@ -2,17 +2,32 @@ import { createForces, createPlate } from './surfaces.mjs'
 
 /** The host sets the CSS size and color. No image requests or theme controller required. */
 export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, forces = {}, paused = false }) {
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   const events = new AbortController()
   const { signal } = events
   let field = createForces(forces), plate, frame, last, width, height, visible = true
   const moving = () => !media.matches && !paused && visible && !document.hidden
+  // Rasterize a whole plate in one upload. Thousands of overlapping arcs can
+  // otherwise turn into a single expensive path or thousands of GPU commands.
+  let image, scale, ink, color
   function mark(x, y, r, square) {
-    if (square) ctx.rect(x, y, r, r)
-    else {
-      ctx.moveTo(x+r, y)
-      ctx.arc(x, y, r, 0, Math.PI*2)
+    x *= scale
+    y *= scale
+    r *= scale
+    const { data, width: w, height: h } = image
+    const left = Math.max(0, square ? Math.round(x) : Math.floor(x-r))
+    const top = Math.max(0, square ? Math.round(y) : Math.floor(y-r))
+    const right = Math.min(w, square ? Math.round(x+r) : Math.ceil(x+r))
+    const bottom = Math.min(h, square ? Math.round(y+r) : Math.ceil(y+r))
+    for (let j = top; j < bottom; j++) for (let i = left; i < right; i++) {
+      const coverage = square ? 1 : Math.min(1, r+.5-Math.sqrt((i+.5-x)**2 + (j+.5-y)**2))
+      const k = (j*w+i)*4
+      if (coverage <= 0 || data[k+3] >= coverage*ink[3]) continue
+      data[k] = ink[0]
+      data[k+1] = ink[1]
+      data[k+2] = ink[2]
+      data[k+3] = coverage*ink[3]
     }
   }
   function paint(now) {
@@ -20,11 +35,17 @@ export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, 
     last = now
     if (!plate) return
     if (dt) field.step(dt)
-    ctx.clearRect(0, 0, width, height)
-    ctx.fillStyle = getComputedStyle(canvas).color
-    ctx.beginPath()
+    const next = getComputedStyle(canvas).color
+    if (color !== next) {
+      color = next
+      ctx.clearRect(0,0,1,1)
+      ctx.fillStyle = color
+      ctx.fillRect(0,0,1,1)
+      ink = ctx.getImageData(0,0,1,1).data
+    }
+    image.data.fill(0)
     plate.draw(mark, dt, media.matches ? undefined : field.sample)
-    ctx.fill()
+    ctx.putImageData(image,0,0)
     if (moving()) frame = requestAnimationFrame(paint)
   }
   function refresh() {
@@ -34,10 +55,10 @@ export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, 
   function resize() {
     width = canvas.clientWidth
     height = canvas.clientHeight
-    const scale = Math.min(2, devicePixelRatio)
+    scale = Math.min(2, devicePixelRatio)
     canvas.width = Math.round(width * scale)
     canvas.height = Math.round(height * scale)
-    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    image = width && height ? ctx.createImageData(canvas.width, canvas.height) : null
     plate = width && height ? createPlate({ width, height, tone, process, pitch, seed }) : null
     refresh()
   }
