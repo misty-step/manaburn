@@ -41,6 +41,8 @@ test('type, spacing, radius, motion and theme roles are complete and agree with 
     tracking: { body: '0em', meta: '0em' },
   })
   assert.deepEqual(tokens.spacing, {
+    gap: { fact: '2px', label: '4px', siblings: '8px', groups: '16px', sections: '24px', regions: '40px' },
+    inset: { compact: '16px', regular: '24px', roomy: '32px' },
     scale: { 1: '4px', 2: '8px', 3: '12px', 4: '16px', 5: '20px', 6: '24px', 8: '32px', 12: '48px' },
     gutter: 'clamp(20px, 3.4vw, 48px)', tap: '44px', hairline: '1px', measure: '68ch', pad: '20px', row: '44px',
   })
