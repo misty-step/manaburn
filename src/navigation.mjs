@@ -71,6 +71,8 @@ export function mountRouteShell(panel) {
     panel.classList.add('mb-route')
     panel.classList.toggle('mb-route-back', direction < 0)
     const transition = document.startViewTransition(() => { if (ticket === revision) render() })
+    // Skipping an interrupted snapshot rejects ready even when the update succeeds.
+    transition.ready.catch(error => { if (error.name !== 'AbortError') throw error })
     pending = transition
     return transition.finished.finally(() => {
       if (pending !== transition) return

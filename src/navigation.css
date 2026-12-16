@@ -42,7 +42,10 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   .mb-drawer[open] a { animation: mb-layer 360ms var(--mb-ease-out) both; }
   .mb-drawer a:nth-of-type(2) { animation-delay: 36ms; }
   .mb-drawer a:nth-of-type(3) { animation-delay: 72ms; }
-  .mb-drawer a:nth-of-type(n+4) { animation-delay: 108ms; }
+  .mb-drawer a:nth-of-type(4) { animation-delay: 108ms; }
+  .mb-drawer a:nth-of-type(5) { animation-delay: 144ms; }
+  .mb-drawer a:nth-of-type(6) { animation-delay: 180ms; }
+  .mb-drawer a:nth-of-type(n+7) { animation-delay: 216ms; }
   .mb-drawer a:focus-visible { animation: none; }
 
   .mb-route { view-transition-name: mb-page; }
@@ -55,7 +58,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   ::view-transition-old(mb-page) { animation: mb-depart 180ms ease-in both; }
   ::view-transition-new(mb-page) { animation: mb-arrive 370ms linear(0, .55 22%, .91 45%, 1.025 72%, 1) both; }
 }
-@keyframes mb-expand { from { opacity: 0; scale: .75; border-radius: 64px; } }
+@keyframes mb-expand { from { opacity: .4; clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 104px) round 24px); }
+  to { opacity: 1; clip-path: inset(0 round 32px); } }
 @keyframes mb-layer { from { opacity: 0; translate: 40px; } }
 @keyframes mb-arrive { from { opacity: 0; translate: var(--mb-travel); } }
 @keyframes mb-depart { to { opacity: 0; translate: calc(-1 * var(--mb-travel)); } }
