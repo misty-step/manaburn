@@ -69,7 +69,8 @@ export function mountFlipbook(root, {
   const next = turn('Next spread', 1)
   const folio = make('p', 'mb-flipbook-folio')
   folio.setAttribute('aria-live', 'polite')
-  const foot = make('div', 'mb-flipbook-foot', previous, folio, next)
+  // Page turns sit under the chapters, so a turn never moves them out of reach.
+  const turns = make('div', 'mb-flipbook-turns', previous, folio, next)
 
   let drawer
   if (source != null) {
@@ -92,10 +93,10 @@ export function mountFlipbook(root, {
           () => { text.textContent = 'The source could not be loaded. Close and try again.'; loading = null })
     }, { signal })
     drawer = mountDrawer(toggle, dialog)
-    foot.append(toggle, dialog)
+    turns.append(toggle, dialog)
   }
 
-  root.replaceChildren(make('div', 'mb-flipbook-bar', chapters), stage, foot)
+  root.replaceChildren(make('div', 'mb-flipbook-bar', chapters), turns, stage)
 
   const swapper = createSwapper(stage)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
