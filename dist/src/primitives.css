@@ -303,6 +303,7 @@
 }
 /* A wrapped bar keeps pill choices inside a softer rectangle. */
 .mb-segment[data-wrapped] { border-radius: min(var(--mb-pill-radius), calc(var(--mb-tap) / 2 + var(--mb-space-1))); }
+.mb-segment[data-wrapped] > .mb-segment-ink { border-radius: 0; }
 .mb .mb-segment > button, .mb-segment-ink > span {
   display: inline-flex;
   flex: 1 0 auto;

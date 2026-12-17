@@ -18,6 +18,8 @@
   border-radius: 14px 0 0 14px;
 }
 .sc-directory { --mb-rail-width: 15rem; }
+.sc-value { margin-inline-start: .6em; font: 500 .75rem/1 var(--mb-mono); color: var(--mb-muted); }
+.mb-rail[data-collapsed='true'] .sc-value { color: inherit; opacity: .7; }
 .sc-logo { margin-block-end: var(--mb-space-2); font: 400 1.375rem/1 var(--mb-display); }
 .sc-group { display: flex; flex-direction: column; gap: 2px; }
 .sc-fill { flex: 1; min-block-size: var(--mb-space-4); }
@@ -45,6 +47,7 @@
 .sc-segment.mb-segment { --mb-seg-width: 0px; }
 .sc-panel { display: grid; gap: var(--mb-space-1); inline-size: 100%; min-block-size: 4.5rem; margin-block-start: var(--mb-space-2); }
 .sc-panel .sc-heading { font-size: 1.75rem; }
+.sc-panel p { margin: 0; }
 .sc-runs { display: grid; margin: 0; padding: 0; list-style: none; inline-size: 100%; }
 .sc-runs li { display: flex; justify-content: space-between; gap: var(--mb-space-3); padding-block: var(--mb-space-2); border-block-end: var(--mb-hairline); }
 

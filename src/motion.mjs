@@ -276,7 +276,8 @@ export function mountSegment(container, {
   let fadeAnim
 
   const clipFor = (snap) => {
-    const radius = getComputedStyle(ink).borderTopLeftRadius || '9999px'
+    // The chosen button owns the pill's corners; a wrapped ink layer is square.
+    const radius = getComputedStyle(buttons[snap.index] ?? ink).borderTopLeftRadius || '9999px'
     const row = rows[snap.index] ?? { top: 0, bottom: 0 }
     return `inset(${row.top}px ${snap.right.toFixed(2)}px ${row.bottom}px ${snap.left.toFixed(2)}px round ${radius})`
   }

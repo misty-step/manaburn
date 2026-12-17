@@ -26,7 +26,7 @@ const sections = [
 
 function pane(meta, heading, body) {
   return make('section', { class: 'sc-pane', 'aria-live': 'polite' },
-    make('p', { class: 'mb-meta' }, meta), make('h3', { class: 'sc-heading' }, heading), make('p', {}, body))
+    ...(meta ? [make('p', { class: 'mb-meta' }, meta)] : []), make('h3', { class: 'sc-heading' }, heading), make('p', {}, body))
 }
 
 // A rail is a column of icon + label rows plus a toggle; mountRail does the rest.
@@ -48,21 +48,22 @@ function primaryRail(stage, values, signal) {
     row.onclick = () => show(i)
     return row
   })
-  // The theme row previews the other theme inside this frame, starting from the page's.
+  // The theme row shows its current value and steps System, Light, Dark inside this frame.
   const theme = make('button', { type: 'button', class: 'mb-rail-item sc-theme' })
-  let dark = matchMedia('(prefers-color-scheme: dark)').matches
-  const chosen = document.documentElement.dataset.mbTheme
-  if (chosen) dark = chosen === 'dark'
-  const paint = () => theme.replaceChildren(icon(dark ? 'light' : 'dark'), label(dark ? 'Light theme' : 'Dark theme'))
+  const modes = ['System', 'Light', 'Dark']
+  let mode = 0
+  const paint = () => theme.replaceChildren(icon(modes[mode].toLowerCase()),
+    make('span', { class: 'mb-rail-label' }, 'Theme', make('span', { class: 'sc-value' }, modes[mode])))
   theme.onclick = () => {
-    dark = !dark
-    frame.dataset.scheme = dark ? 'dark' : 'light'
+    mode = (mode + 1) % modes.length
+    if (mode) frame.dataset.scheme = modes[mode].toLowerCase()
+    else delete frame.dataset.scheme
     paint()
   }
   paint()
   function show(i) {
     links.forEach((row, n) => n === i ? row.setAttribute('aria-current', 'page') : row.removeAttribute('aria-current'))
-    view.replaceChildren(pane('Section ' + (i + 1) + ' of ' + sections.length, sections[i][1], sections[i][2]))
+    view.replaceChildren(pane('', sections[i][1], sections[i][2]))
   }
   rail.append(home, make('div', { class: 'sc-group' }, ...links), make('div', { class: 'sc-fill' }), theme)
   const toggle = toggleRow(rail)
@@ -162,7 +163,7 @@ function sectionTabs(stage, values, signal) {
     return { row, panel, pick }
   }
   const sectionBar = bar('Sections', sections.map(s => s[1]), withIcons ? sections.map(s => s[0]) : null,
-    i => [make('p', { class: 'sc-heading' }, sections[i][1]), make('p', { class: 'mb-meta' }, sections[i][2])])
+    i => [make('p', { class: 'sc-heading' }, sections[i][1]), make('p', {}, sections[i][2])])
   const counts = filters.map(f => f === 'All' ? runs.length : runs.filter(r => r[1] === f).length)
   const filterBar = bar('Filters', filters.map((f, i) => f + ' ' + counts[i]), withIcons ? ['list', 'st-running', 'st-review', 'st-passed'] : null,
     i => [make('ul', { class: 'sc-runs' }, ...runs.filter(r => !i || r[1] === filters[i])
