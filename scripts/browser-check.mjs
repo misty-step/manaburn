@@ -404,9 +404,10 @@ if (want('navigation')) {
     await sleep(450)
     check(name+' flipbook turns by button and arrow key, one spread at a time', second.startsWith('02') && (await folio()).startsWith('01')
       && await t.ev("document.querySelectorAll('.mb-flipbook-stage > *').length === 1") && await fits())
+    await t.ev("document.querySelector('.mb-flipbook-stage').focus({ preventScroll: true })")
     await t.ev("scrollTo(0, document.querySelector('.mb-flipbook').getBoundingClientRect().top + scrollY + 400)")
     await sleep(200)
-    await t.click('.mb-flipbook-folio + .mb-flipbook-turn')
+    for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
     await sleep(900)
     check(name+' flipbook keeps its turn buttons in reach and opens each spread at its start', await t.ev(`(() => {
       const next = document.querySelector('.mb-flipbook-folio + .mb-flipbook-turn').getBoundingClientRect()
