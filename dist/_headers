@@ -54,6 +54,8 @@
   Content-Type: text/javascript; charset=utf-8
 /library/motion.mjs
   Content-Type: text/javascript; charset=utf-8
+/library/showcase.mjs
+  Content-Type: text/javascript; charset=utf-8
 /press/plates.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/print.mjs
@@ -71,6 +73,8 @@
 /src/design.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/field.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/flipbook.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/icons.mjs
   Content-Type: text/javascript; charset=utf-8

@@ -425,11 +425,11 @@ legend.kc-top + * { clear: both; }
 }
 .ms-mark:active { transform: scale(var(--mb-press-scale)); }
 .ms-seg { --seg-a: min(80px * var(--k-body), 13cqi); --seg-b: min(98px * var(--k-body), 16cqi); }
-.mb .ms-seg { --mb-seg-width: auto; block-size: calc(var(--mb-tap) - 4px); padding: 4px; grid-auto-columns: auto; }
+.mb .ms-seg { --mb-seg-width: auto; block-size: calc(var(--mb-tap) - 4px); padding: 4px; flex-wrap: nowrap; }
 .mb .ms-seg > button, .ms-seg .mb-segment-ink > span { min-block-size: 0; block-size: calc(var(--mb-tap) - 12px); padding: 0; font-size: var(--nav-size); }
 .mb .ms-seg > button:first-child, .ms-seg .mb-segment-ink > span:first-child { inline-size: var(--seg-a); }
 .mb .ms-seg > button:nth-child(2), .ms-seg .mb-segment-ink > span:last-child { inline-size: var(--seg-b); }
-.ms-seg .mb-segment-ink { grid-auto-columns: auto; inset: 4px; }
+.ms-seg .mb-segment-ink { flex-wrap: nowrap; inset: 4px; }
 /* aria-current marks the door; the ink overlay follows it. */
 .mb .ms-seg > button[aria-current='page'] { color: var(--mb-ink); }
 .ms-seg:has(> button:nth-child(2)[aria-current='page']) .mb-segment-ink { clip-path: inset(0 0 0 var(--seg-a) round var(--mb-seg-inner-radius)); }
@@ -983,7 +983,7 @@ legend.kc-top + * { clear: both; }
 .cx-sec p { margin: 0; overflow-wrap: anywhere; }
 .cx-row { display: flex; flex-wrap: wrap; gap: var(--mb-space-2); align-items: center; }
 .mb .cx-long { white-space: normal; text-align: start; line-height: 1.25; padding-block: 8px; }
-.cx-seg { --mb-seg-width: minmax(68px, 1fr); justify-self: start; inline-size: min(100%, 288px); }
+.cx-seg { --mb-seg-width: 68px; justify-self: start; inline-size: min(100%, 288px); }
 .cx-seg > button, .cx-seg .mb-segment-ink > span { padding: 0 8px; }
 .cx-window {
   display: grid;

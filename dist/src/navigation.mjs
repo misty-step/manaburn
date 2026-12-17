@@ -82,3 +82,40 @@ export function mountRouteShell(panel) {
   }
   return { show, destroy() { revision++; stop(); media.removeEventListener('change', stop) } }
 }
+
+/**
+ * Collapse a navigation rail to its icons and back. CSS owns every frame of
+ * the width change; this only keeps data-collapsed, aria-expanded and the
+ * reader's remembered choice in step. Transitions start with the first
+ * change after mount, so a remembered collapsed rail never animates on load.
+ */
+export function mountRail(rail, toggle, { storageKey, collapsed, onChange } = {}) {
+  const controller = new AbortController()
+  const remembered = () => { try { return storageKey ? localStorage.getItem(storageKey) : null } catch { return null } }
+  const saved = remembered()
+  let state = saved === 'true' || saved === 'false' ? saved === 'true'
+    : collapsed ?? rail.getAttribute('data-collapsed') === 'true'
+  function set(next, initial = false) {
+    state = !!next
+    if (!initial) rail.setAttribute('data-rail-live', '')
+    rail.setAttribute('data-collapsed', String(state))
+    toggle.setAttribute('aria-expanded', String(!state))
+    if (initial) return
+    if (storageKey) try { localStorage.setItem(storageKey, String(state)) } catch {}
+    onChange?.(state)
+  }
+  if (rail.id) toggle.setAttribute('aria-controls', rail.id)
+  toggle.addEventListener('click', () => set(!state), { signal: controller.signal })
+  set(state, true)
+  return {
+    collapse: () => set(true),
+    expand: () => set(false),
+    toggle: () => set(!state),
+    isCollapsed: () => state,
+    destroy() {
+      controller.abort()
+      rail.removeAttribute('data-rail-live')
+      toggle.removeAttribute('aria-expanded')
+    },
+  }
+}

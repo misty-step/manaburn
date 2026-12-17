@@ -25,6 +25,8 @@
     "./range.mjs": "./src/range.mjs",
     "./navigation.mjs": "./src/navigation.mjs",
     "./navigation.css": "./src/navigation.css",
+    "./flipbook.mjs": "./src/flipbook.mjs",
+    "./flipbook.css": "./src/flipbook.css",
     "./motion.mjs": "./src/motion.mjs",
     "./icons.mjs": "./src/icons.mjs",
     "./brand.mjs": "./src/brand.mjs",

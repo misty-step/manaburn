@@ -315,7 +315,7 @@ if (want('navigation')) {
     await show('segment')
     check(name+' lists the four primitives under Navigation', await t.ev(`(() => {
       const text = (document.querySelector('#entries')?.textContent ?? '') + (document.querySelector('#index-sheet')?.textContent ?? '')
-      return ['Pill bar','Capsule menu','Drawer index','Route shell'].every(n => text.includes(n))
+      return ['Pill bar','Capsule menu','Drawer index','Route shell','Collapsible rail','Directory rail','Section tabs'].every(n => text.includes(n))
     })()`))
     await t.click('#stage button[role=tab]:last-of-type')
     await sleep(400)
@@ -363,6 +363,52 @@ if (want('navigation')) {
       }))
     })`)
     check(name+' route pages never cross-fade: the new page waits for the old', overlap === 'none' || overlap >= 0, String(overlap))
+    const tap = async sel => {
+      await t.ev(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'center' })`)
+      await sleep(120)
+      await t.click(sel)
+    }
+    await show('section-tabs')
+    await tap('#stage [aria-label=Sections] button:last-of-type')
+    await sleep(500)
+    check(name+' section tabs and filters keep every icon and label inside the spring pill', await t.ev(`[...document.querySelectorAll('#stage .mb-segment')].every(bar => {
+      const buttons = [...bar.querySelectorAll(':scope > button')], copies = [...bar.querySelectorAll('.mb-segment-ink > span')]
+      return copies.length === buttons.length && buttons.every((b, i) => {
+        const a = b.getBoundingClientRect(), c = copies[i].getBoundingClientRect()
+        return Math.abs(a.left - c.left) < 1 && Math.abs(a.width - c.width) < 1 && Math.abs(a.top - c.top) < 1
+          && copies[i].querySelector('svg')?.getAttribute('aria-hidden') === 'true' && b.scrollWidth <= b.clientWidth + 1
+      }) && !bar.querySelector('.mb-segment-ink [id]')
+    })`) && await fits())
+    await t.ev("localStorage.removeItem('manaburn.library.rail.product')")
+    await show('rail')
+    const wide = await t.ev("document.querySelector('#sc-rail').offsetWidth")
+    await tap('#sc-rail .mb-rail-toggle')
+    await sleep(500)
+    check(name+' rail collapses to named icons and remembers it', await t.ev(`(() => {
+      const rail = document.querySelector('#sc-rail'), toggle = rail.querySelector('.mb-rail-toggle')
+      return rail.dataset.collapsed === 'true' && rail.offsetWidth < ${wide} && rail.offsetWidth <= 72 && toggle.getAttribute('aria-expanded') === 'false'
+        && [...rail.querySelectorAll('.mb-rail-item')].every(n => n.querySelector('.mb-rail-label')?.textContent.trim())
+    })()`) && await t.ev("localStorage.getItem('manaburn.library.rail.product') === 'true'") && await fits())
+    await t.ev('location.reload()')
+    await sleep(300)
+    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('#sc-rail')`), 'rail reload')
+    check(name+' a remembered rail opens collapsed without animating', await t.ev("document.querySelector('#sc-rail').dataset.collapsed === 'true' && !document.querySelector('#sc-rail').hasAttribute('data-rail-live')"))
+    await t.ev("localStorage.removeItem('manaburn.library.rail.product')")
+    await show('flipbook')
+    const folio = () => t.ev("document.querySelector('.mb-flipbook-folio').textContent")
+    await tap('.mb-flipbook-folio + .mb-flipbook-turn')
+    await sleep(450)
+    const second = await folio()
+    await t.ev("document.querySelector('.mb-flipbook-stage').focus()")
+    for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 })
+    await sleep(450)
+    check(name+' flipbook turns by button and arrow key, one spread at a time', second.startsWith('02') && (await folio()).startsWith('01')
+      && await t.ev("document.querySelectorAll('.mb-flipbook-stage > *').length === 1") && await fits())
+    await tap('.mb-flipbook-source-toggle')
+    await waitFor(() => t.ev("document.querySelector('.mb-flipbook-source').open && document.querySelector('.mb-flipbook-source-text').textContent.includes('$description')"), 'flipbook source')
+    await escape()
+    await waitFor(() => t.ev("!document.querySelector('.mb-flipbook-source').open"), 'source dismissal')
+    check(name+' flipbook source opens as plain text and returns focus', await t.ev("document.activeElement === document.querySelector('.mb-flipbook-source-toggle')"))
     await t.close()
   }
   // Classic scrollbars take a gutter from the viewport; no frame of a route

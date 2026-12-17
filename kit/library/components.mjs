@@ -3,6 +3,7 @@ import { createIcon } from '../src/icons.mjs'
 import { mountTabs } from '../src/motion.mjs'
 import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src/navigation.mjs'
 import { mountRange } from '../src/range.mjs'
+import { railExamples } from './showcase.mjs'
 
 const make = (tag, attrs, ...children) => {
   const node = document.createElement(tag)
@@ -254,6 +255,7 @@ export const components = [
     [choice('count', 'Choices', 'Three', 'Two')], (stage, v, signal) =>
       selection(stage, signal, true, ['Day', 'Week', 'Month'].slice(0, v.count === 'Three' ? 3 : 2),
         [['8 prints', '2 editions'], ['46 prints', '5 editions'], ['156 prints', '11 editions']])),
+  ...railExamples,
   nav('capsule', 'Capsule menu', 'mountCapsule · nav.mb-capsule', 'Open Resources. The pill expands into a menu of destinations. Click outside or press Escape to fold it away.',
     [], capsule),
   nav('drawer', 'Drawer index', 'mountDrawer · dialog.mb-drawer', 'Open the index. A serif drawer slides in from the edge. Tab stays inside and Escape returns focus to the button.',

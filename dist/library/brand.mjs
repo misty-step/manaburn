@@ -5,6 +5,7 @@ import { createIcon, ICON_NAMES } from '../src/icons.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
 import { mountPrint } from '../src/print.mjs'
 import brand from '../brand/brand.json' with { type: 'json' }
+import { flipbookExample } from './showcase.mjs'
 
 const option = (key, label, ...options) => ({ key, label, options })
 function node(tag, className = '', ...children) {
@@ -306,6 +307,7 @@ function imagery(stage, values, signal) {
 }
 
 export const brandExamples = [
+  flipbookExample,
   { id: 'identity', group: 'Brand', name: 'Manaburn identity', source: 'Mark studies',
     description: 'Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.',
     controls: [option('mark','Mark',...directions),option('type','Lettering','Paired',...faces)], mount: identity },

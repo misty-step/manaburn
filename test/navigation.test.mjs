@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { mountRail } from '../src/navigation.mjs'
+
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+
+function element(attrs = {}) {
+  const map = new Map(Object.entries(attrs))
+  const listeners = new Map()
+  return {
+    id: attrs.id ?? '',
+    getAttribute: name => map.has(name) ? map.get(name) : null,
+    setAttribute: (name, value) => map.set(name, String(value)),
+    removeAttribute: name => map.delete(name),
+    hasAttribute: name => map.has(name),
+    addEventListener(type, fn, { signal } = {}) {
+      listeners.set(type, fn)
+      signal?.addEventListener('abort', () => listeners.delete(type))
+    },
+    click() { listeners.get('click')?.() },
+  }
+}
+function storage(seed = {}) {
+  const data = new Map(Object.entries(seed))
+  return { getItem: k => data.has(k) ? data.get(k) : null, setItem: (k, v) => data.set(k, String(v)), data }
+}
+
+test('a rail collapses and expands from its toggle, keeping aria-expanded in step', () => {
+  const rail = element({ id: 'rail' }), toggle = element()
+  const changes = []
+  const control = mountRail(rail, toggle, { onChange: c => changes.push(c) })
+  assert.equal(rail.getAttribute('data-collapsed'), 'false')
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true')
+  assert.equal(toggle.getAttribute('aria-controls'), 'rail')
+  assert.equal(rail.hasAttribute('data-rail-live'), false, 'no transition on the first paint')
+  toggle.click()
+  assert.equal(rail.getAttribute('data-collapsed'), 'true')
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+  assert.equal(rail.hasAttribute('data-rail-live'), true)
+  control.expand()
+  assert.deepEqual(changes, [true, false])
+  assert.equal(control.isCollapsed(), false)
+  control.destroy()
+  toggle.click()
+  assert.equal(rail.getAttribute('data-collapsed'), 'false', 'destroy releases the toggle')
+})
+
+test('a rail remembers the reader’s choice and survives blocked or corrupt storage', () => {
+  const store = storage()
+  globalThis.localStorage = store
+  try {
+    const first = mountRail(element(), element(), { storageKey: 'rail' })
+    first.collapse()
+    assert.equal(store.data.get('rail'), 'true')
+    const rail = element()
+    mountRail(rail, element(), { storageKey: 'rail' })
+    assert.equal(rail.getAttribute('data-collapsed'), 'true')
+    store.data.set('rail', 'sideways')
+    const fallback = element({ 'data-collapsed': 'true' })
+    mountRail(fallback, element(), { storageKey: 'rail', collapsed: false })
+    assert.equal(fallback.getAttribute('data-collapsed'), 'false', 'option wins over corrupt storage')
+    globalThis.localStorage = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } }
+    const blocked = element()
+    const control = mountRail(blocked, element(), { storageKey: 'rail' })
+    control.toggle()
+    assert.equal(blocked.getAttribute('data-collapsed'), 'true')
+  } finally {
+    delete globalThis.localStorage
+  }
+})
+
+test('rail motion lives in CSS, honors reduced motion and never runs a frame loop', () => {
+  const css = read('src/navigation.css')
+  for (const token of ['--mb-rail-width', '--mb-rail-collapsed', "[data-collapsed='true']", 'prefers-reduced-motion: reduce'])
+    assert.ok(css.includes(token), token)
+  assert.match(css, /\.mb-rail\[data-rail-live\] \{ transition: inline-size/)
+  const js = read('src/navigation.mjs')
+  const rail = js.slice(js.indexOf('export function mountRail'))
+  assert.doesNotMatch(rail, /requestAnimationFrame|runSprings|\.animate\(/)
+})
+
+test('segment choices size to their content and the pill copies icons, not just text', () => {
+  const css = read('src/primitives.css')
+  const segment = css.slice(css.indexOf('.mb-segment {'), css.indexOf('/* Underlined horizontal tabs'))
+  assert.doesNotMatch(segment, /grid-auto-columns|text-overflow: ellipsis/)
+  assert.match(segment, /display: inline-flex;\s+flex-wrap: wrap;/)
+  const js = read('src/motion.mjs')
+  assert.doesNotMatch(js, /span\.textContent = btn\.textContent/)
+  assert.match(js, /cloneNode\(true\)/)
+  assert.match(js, /setAttribute\('aria-hidden', 'true'\)/)
+})
+
+test('the flipbook reuses the segment spring, swapper and drawer, and parses nothing', () => {
+  const js = read('src/flipbook.mjs')
+  assert.match(js, /import \{ createSwapper, mountSegment, pinFrame \} from '\.\/motion\.mjs'/)
+  assert.match(js, /import \{ mountDrawer \} from '\.\/navigation\.mjs'/)
+  assert.doesNotMatch(js, /JSON\.parse|requestAnimationFrame|innerHTML|\bfetch\s*\(/)
+  assert.match(js, /ArrowLeft: -1, ArrowRight: 1/)
+  const pkg = JSON.parse(read('package.json'))
+  assert.equal(pkg.exports['./flipbook.mjs'], './src/flipbook.mjs')
+  assert.equal(pkg.exports['./flipbook.css'], './src/flipbook.css')
+})
