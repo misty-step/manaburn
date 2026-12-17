@@ -98,6 +98,7 @@ export function mountFlipbook(root, {
   root.replaceChildren(make('div', 'mb-flipbook-bar', chapters), stage, foot)
 
   const swapper = createSwapper(stage)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let index = Math.min(count - 1, Math.max(0, Math.trunc(start) || 0))
   tabs.forEach((tab, i) => {
     tab.setAttribute('aria-selected', String(i === index))
@@ -119,6 +120,8 @@ export function mountFlipbook(root, {
     const dir = direction ?? Math.sign(i - index)
     if (pill.getIndex() !== i) pill.select(i, { silent: true })
     render(i, dir, true)
+    // A new spread starts at its top edge, even after a long one was scrolled.
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' })
     onChange?.(i, spreads[i])
   }
 
