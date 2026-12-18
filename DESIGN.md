@@ -63,7 +63,7 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 4. **Tactile craft & ergonomics:** High-contrast ink-pill primary CTAs (`#1B1A16` / `#F3EFE5` light; `#ECE8DE` / `#0E1115` dark), softly rounded surfaces (`12px–16px` cards, `9999px` pills), `1px` hairline dividers, plain action labels with zero decorative arrow icons or glyphs (`→`, `↗`) on buttons and interactive links, `>= 44px` tap targets on mobile, `0px` horizontal overflow at `390px`, and `prefers-reduced-motion` honored cleanly on the interactive halftone dot field.
 5. **Less-is-more living field restraint:** Build on `organic`, `currents` and `caustics` with distinct silhouettes, time evolution and touch responses. Default to smaller round dots (`70%`), calmer drift speed (`60%`), and subtle resting energy (`80%` intensity, quieter resting density) that wakes up smoothly on pointer interaction, pokes, or dial adjustment.
 
-Choose a field by its silhouette and response. Organic gathers pools of ink. Currents traces streams. Caustics catches points of light. Flock gathers scattered ink into a flight of birds, Bloom unfolds petals and Cinders trails ash upward. The six stills must remain distinct when motion is off.
+Choose a field by its silhouette and response. Organic gathers pools of ink. Currents traces streams. Caustics catches points of light. Bloom unfolds petals and Cinders trails ash upward. The five stills must remain distinct when motion is off.
 
 ## Library and print studies
 
