@@ -493,6 +493,17 @@ if (want('overlays')) {
       for (let i = 1; i <= 14; i++) { await moveTo(start[0] + (end[0] - start[0]) * i / 14, start[1] + (end[1] - start[1]) * i / 14); await sleep(28) }
       await sleep(250)
       check(name + ' the strict comparison drops the same submenu', !(await openMenus()).includes('Save as'))
+      // A real mouse can leave a row on its last pixel; the panel must still close.
+      await key('Escape'); await sleep(250)
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      await moveTo(l + 40, top + h / 2); await sleep(260)
+      const edge = Math.ceil(top + h)
+      await moveTo(l + 40, edge)
+      await sleep(60)
+      await moveTo(l + 40, edge + 8)
+      await sleep(200)
+      check(name + ' leaving a row on its edge pixel still closes a strict submenu', !(await openMenus()).includes('Save as'), String(edge))
       await key('Escape'); await sleep(250)
       await show('menu')
       await t.click('.cp-menubar > button:nth-of-type(1)')

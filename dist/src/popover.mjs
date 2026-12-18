@@ -311,12 +311,12 @@ export function mountPopover(trigger, panel, {
     clearTimeout(idleTimer)
     idleTimer = setTimeout(() => { if (grace) dismissByPointer() }, idle)
   }
+  // Ask the browser what is under the pointer: a rectangle test misses a
+  // pointer resting on an edge pixel after it has already left.
+  const hovering = () => trigger.matches(':hover') || panel.matches(':hover') || children().some(child => child.hovering())
   function dismissByPointer() {
     setGrace(null)
-    const point = pointer
-    if (within(point, trigger.getBoundingClientRect()) || within(point, panel.getBoundingClientRect())) return
-    if (children().some(child => child.holdsPoint(point))) return
-    hide()
+    if (!hovering()) hide()
   }
 
   // Pointer intent. Touch keeps to clicks.
@@ -358,8 +358,6 @@ export function mountPopover(trigger, panel, {
   })
   on(panel, 'pointerleave', event => {
     if (!mouse(event) || !hover || !open) return
-    const point = [event.clientX, event.clientY]
-    if (within(point, trigger.getBoundingClientRect()) || children().some(child => child.holdsPoint(point))) return
     clearTimeout(closeTimer)
     closeTimer = setTimeout(dismissByPointer, safeArea ? closeDelay : 0)
   })
@@ -433,7 +431,7 @@ export function mountPopover(trigger, panel, {
     parent,
     guards: point => !!grace && insidePolygon(point, grace),
     holds: node => !!node && (trigger.contains(node) || panel.contains(node) || children().some(child => child.holds(node))),
-    holdsPoint: point => within(point, panel.getBoundingClientRect()) || children().some(child => child.holdsPoint(point)),
+    hovering: () => hovering(),
     destroy() {
       hide({ instant: true })
       cancelAnimationFrame(raf)
