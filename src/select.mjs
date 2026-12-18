@@ -86,6 +86,8 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
   list.className = 'mb-listbox'
   list.id = id + '-list'
   list.setAttribute('role', 'listbox')
+  // Focus stays on the field: a scrolling list must not become a Tab stop of its own.
+  list.tabIndex = -1
 
   const named = labelFor(select)
   if (named.labelledby) {

@@ -503,6 +503,13 @@ if (want('overlays')) {
     await key('Escape')
     check(name + ' select steps over a sold-out option and keeps the active option in view', landed === 'Kelp forest' && end === 'Kelp forest'
       && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed + ' / ' + end)
+    // Tab commits the active option and moves on, even from a list long enough to scroll.
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('Enter'); await sleep(200); await key('Home'); await key('End'); await sleep(150)
+    await key('Tab', 9); await sleep(300)
+    const tabbed = await t.ev(`[document.activeElement.tagName, document.activeElement.textContent.trim().slice(0, 20), document.querySelector('#cp-edition').value, !!document.querySelector('.mb-listbox:popover-open')]`)
+    check(name + ' Tab from a long open list commits the choice and moves focus to the next control', tabbed[0] !== 'BODY' && tabbed[2] === 'Kelp forest' && !tabbed[3]
+      && await t.ev(`document.activeElement !== document.querySelector('${field}') && !document.activeElement.closest('.mb-listbox')`), JSON.stringify(tabbed))
 
     if (w === 1280) {
       await show('menu?corridor=Shown')
