@@ -226,6 +226,8 @@ function setMode(value) {
   $('copy').hidden = !!local || paired
   $('read').hidden = !!local
   $('save').disabled = !paired && !local && !animate && !pixels
+  // Studies are reference specimens: only your own print or comparison can be saved.
+  $('save').hidden = !paired && !local
   $('save').textContent = paired ? 'Choose another' : animate ? 'Save frame' : 'Save print'
   $('local').textContent = paired ? 'Close comparison' : local ? 'Back to comparison' : 'Compare your result'
   $('title').textContent = local ? 'Your image' : active.title

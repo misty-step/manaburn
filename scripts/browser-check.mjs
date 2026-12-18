@@ -253,6 +253,18 @@ if (want('shell')) {
       // The deliberate visit to a missing page logs its own 404 status, and nothing else.
       if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
     }
+    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
+      .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+      .map(el => [el.id || el.textContent.trim().slice(0, 24), Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)])
+      .filter(([, w, h]) => w < 44 || h < 44)`)
+    // Touch targets: the phone layout. The desktop switch is deliberately compact for a mouse.
+    if (w === 390) for (const path of ['library/#buttons', 'library/#mix?buttons=shape%3DRounded&family=']) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("!!document.querySelector('#title').textContent"), path)
+      await sleep(400)
+      const under = await small()
+      check(name + ' ' + path + ' keeps every library control at least 44 by 44 pixels', !under.length, JSON.stringify(under))
+    }
     await t.send('Page.navigate', { url: url + 'library/#registers?view=Side%20by%20side' })
     await waitFor(() => t.ev("document.querySelectorAll('.rg-sheet').length === 2"), 'two registers')
     check(name + ' registers repaint palette, lettering and corners while spacing holds', await t.ev(`(() => {

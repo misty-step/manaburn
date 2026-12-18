@@ -5,7 +5,7 @@ h1,h2,h3,.home,.edition { font: 400 2rem/1.05 var(--mb-display); letter-spacing:
 a { text-underline-offset: .25em; }
 button,a,select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button,select { color: inherit; cursor: pointer; border: 0; background: transparent; padding: 0; }
-button,.mast a,.download { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .52rem; text-decoration: none; }
+button,.mast a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .52rem; text-decoration: none; }
 button { min-width: 44px; }
 button:disabled { opacity: .55; cursor: default; }
 button:hover:not(:disabled),.mast a:hover,.tools button:hover,.grid a:hover { color: var(--mb-accent-text); }
@@ -67,8 +67,8 @@ h1 { font-size: clamp(54px,5.7vw,96px); margin: 10px 0 20px; }
 .inks canvas { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--mb-line); }
 .inks button:hover canvas { outline: 1px solid var(--mb-muted); outline-offset: 2px; }
 .actions { border-top: 1px solid var(--mb-line); padding-top: clamp(16px,2vw,32px); flex-wrap: wrap; gap: 10px; font: 500 .93rem/1.25 var(--mb-sans); }
-.mb .download,.mb .solid { background: var(--mb-cta-bg); color: var(--mb-cta-fg); padding: 0 19px; min-height: 46px; border-radius: 99px; font: 500 .93rem/1 var(--mb-sans); }
-.mb :is(.download,.solid):hover:not(:disabled) { background: var(--mb-accent-text); color: var(--mb-canvas); }
+.mb .solid { background: var(--mb-cta-bg); color: var(--mb-cta-fg); padding: 0 19px; min-height: 46px; border-radius: 99px; font: 500 .93rem/1 var(--mb-sans); }
+.mb .solid:hover:not(:disabled) { background: var(--mb-accent-text); color: var(--mb-canvas); }
 .recipe { text-decoration: underline; text-decoration-color: var(--mb-line); text-underline-offset: .3em; margin-left: 6px; }
 .credit { display:block; color: var(--mb-muted); margin-top: 14px; font-size: .725rem; }
 .specimen { display:block; color: var(--mb-muted); margin-top: 6px; font: 400 .725rem/1.45 var(--mb-sans); }
@@ -116,7 +116,6 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 1070px) {
   #primary { grid-template-columns: minmax(0,1.95fr) minmax(276px,1fr); gap: 26px; }
   .actions { gap: 7px; font-size: .875rem; }
-  .mb .download { padding-inline: 13px; }
   .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   #strip button { font-size: .85rem; }
   .description { font-size: 1rem; }
@@ -160,8 +159,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .pair .label,.pair .recipe,.pair .inks { display: none; }
   .pair .actions { border: none; padding: 0; gap: 6px; }
   .pair select { padding-right: 14px; }
-  .pair .download span { display: none; }
-  .pair .download { width: 44px; padding: 0; }
   .full-caption { font-size: .88rem; }
 }
 @media (max-width: 370px) {

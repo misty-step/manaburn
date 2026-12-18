@@ -89,7 +89,7 @@ For an accordion, load the tokens, primitives and optional feedback styles. Nati
 
 ## Print studies
 
-Try [The cliff library](https://manaburn.mistystep.io/press/#woodblock-product) in Screen and Dither. Each print has a chosen focal point. Subject and Space set the fine and coarse spacing in exported pixels. Ink adjusts how strongly the dots print. Switch off adaptive spacing for a uniform comparison. Download a PNG, read a Midjourney prompt or compare a local result without uploading it. [Switchyard](https://manaburn.mistystep.io/press/#halftone-product) has an eight-second loop with a scrubber and starts paused for reduced motion.
+Try [The cliff library](https://manaburn.mistystep.io/press/#woodblock-product) in Screen and Dither. Each print has a chosen focal point. Subject and Space set the fine and coarse spacing in exported pixels. Ink adjusts how strongly the dots print. Switch off adaptive spacing for a uniform comparison. Read a Midjourney prompt or compare a local result without uploading it. The studies themselves are specimens; **Save print** exports only your own image. [Switchyard](https://manaburn.mistystep.io/press/#halftone-product) has an eight-second loop with a scrubber and starts paused for reduced motion.
 
 ## Visual atlas
 
@@ -97,7 +97,7 @@ Compare [indigo](https://manaburn.mistystep.io/press/#woodblock-product?ink=indi
 
 Run `npm run preview` and open [the atlas](http://localhost:4173/atlas/). Pick a subject, then move across the seven media with the arrow keys or thumbnails. Try [woodblock beside halftone](http://localhost:4173/atlas/#woodblock/scene/halftone), bookmark a study, copy the comparison link or bring in a local image. Bookmarks stay in your browser. Local images stay on the device and are excluded from links.
 
-[The field guide](http://localhost:4173/atlas/guide.html) shows how to take a subject from a product, choose a print process and compose for a phone. Use **View prompt** for a still, click an ink to copy its hex value or download a WebP. For motion, download the independent Canvas module and call `draw(ctx, phase)` in a saved 1200 × 675 drawing space. Run one cycle over eight seconds. Provide pause and a still frame at phase 0.25 for reduced motion. See [the player](kit/atlas/player.mjs) for visibility and cleanup.
+[The field guide](http://localhost:4173/atlas/guide.html) shows how to take a subject from a product, choose a print process and compose for a phone. Use **View prompt** for a still or click an ink to copy its hex value. The plates and motion loops are specimens and offer no download; write your own `draw(ctx, phase)` in a 1200 × 675 drawing space, run one cycle over eight seconds and provide pause and a still frame at phase 0.25 for reduced motion. See [the player](kit/atlas/player.mjs) for visibility and cleanup.
 
 The [studies](kit/atlas/studies.mjs) are reference specimens, not product artwork. The rider, the atlas and print plates and the Folio and Instrument scenes live only on the docs site. The npm package ships no illustrations or photography, and a test fails if one appears. Study a plate, then commission or generate your product’s own subject from its brief.
 
