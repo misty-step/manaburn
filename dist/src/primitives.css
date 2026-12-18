@@ -125,6 +125,7 @@
   margin-inline: auto;
   padding-block-start: var(--mb-space-6);
   border-block-start: var(--mb-stroke) solid color-mix(in srgb, var(--mb-ink) 34%, transparent);
+  text-shadow: 0 0 4px var(--mb-canvas), 0 0 7px var(--mb-canvas);
 }
 .mb-studio-imprint, .mb-studio-footer nav { display: flex; flex-wrap: wrap; align-items: center; }
 .mb-studio-imprint { gap: 0 var(--mb-space-4); }

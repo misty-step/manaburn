@@ -294,3 +294,5 @@ html:has(.cp-modal:modal) { overflow: hidden; }
 .rg-sheet p { margin: 0; color: var(--mb-muted); }
 .rg-code { font: 500 12px/1.4 var(--mb-mono); color: var(--mb-accent-text); overflow-wrap: anywhere; }
 .rg-field { display: grid; gap: var(--mb-space-1); }
+.rg-note { margin: 0; }
+.rg-wrap { display: grid; gap: var(--mb-space-3); inline-size: 100%; justify-items: center; }

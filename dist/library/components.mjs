@@ -151,11 +151,14 @@ function studioPage(stage, v, signal) {
     studioFooter([['Components', '#buttons', 'grid'], ['Motion', '#motion-press', 'play'], ['Artwork', '../atlas/', 'image'], ['Page examples', '../#kit', 'layers']], { printed: v.imprint === 'With Manaburn' }))
   frame.append(page)
   const where = status()
-  const watch = new IntersectionObserver(([entry]) => {
-    where.textContent = entry.isIntersecting ? 'The footer is in view.' : 'Scroll the preview to reach the footer.'
-  }, { root: frame, threshold: 0 })
-  watch.observe(page.lastElementChild)
-  signal.addEventListener('abort', () => watch.disconnect(), { once: true })
+  const foot = page.lastElementChild
+  // Count the footer as reached only once some of it is inside the window.
+  const sync = () => {
+    const seen = foot.getBoundingClientRect().top < frame.getBoundingClientRect().bottom - 2
+    where.textContent = seen ? 'The footer is in view.' : 'Below the fold. Scroll the preview to reach the footer.'
+  }
+  frame.addEventListener('scroll', sync, { passive: true, signal })
+  requestAnimationFrame(sync)
   stage.append(stack(frame, where))
 }
 
@@ -176,14 +179,22 @@ function registerSheet(name) {
     make('label', { class: 'rg-field', for: field.id }, make('span', { class: 'mb-meta' }, 'Depth'), field),
     line(open, button('Compare', 'mb-pill mb-pill-secondary'), done))
 }
-function registers(stage, v, signal) {
+// "Whole library" dresses every example and survives reloads until Editorial
+// ink is chosen again. register-init.js applies it before the first paint.
+const WORN = 'manaburn.library.register'
+function registers(stage, v) {
   const root = document.documentElement
   if (v.scope === 'Whole library') {
-    root.setAttribute('data-register', REGISTERS[v.register])
-    signal.addEventListener('abort', () => root.removeAttribute('data-register'), { once: true })
+    const id = REGISTERS[v.register]
+    try { id === 'editorial-ink' ? localStorage.removeItem(WORN) : localStorage.setItem(WORN, id) } catch {}
+    id === 'editorial-ink' ? root.removeAttribute('data-register') : root.setAttribute('data-register', id)
   }
   const names = v.view === 'Side by side' ? Object.keys(REGISTERS) : [v.register]
-  stage.append(box('rg-pair', ...names.map(registerSheet)))
+  const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === (root.dataset.register ?? 'editorial-ink'))
+  const note = make('p', { class: 'mb-meta rg-note', role: 'status' }, worn === 'Editorial ink'
+    ? 'The library wears Editorial ink.'
+    : 'The whole library wears ' + worn + ' until you choose Editorial ink here.')
+  stage.append(box('rg-wrap', box('rg-pair', ...names.map(registerSheet)), note))
 }
 
 const credit = choice('credit', 'Studio credit', 'Show', 'Hide')
