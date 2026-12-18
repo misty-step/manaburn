@@ -89,9 +89,12 @@ export function mountRouteShell(panel) {
  * reader's remembered choice in step, and marks data-rail-moving while the
  * width travels so labels clip and fade in place instead of reflowing.
  * Transitions start with the first change after mount, so a remembered
- * collapsed rail never animates on load.
+ * collapsed rail never animates on load. The toggle keeps one home in both
+ * states (navigation.css anchors it as the rail's last row in the icon
+ * column); an icon-only toggle is named "Collapse <name>" or "Expand <name>"
+ * here so it is never an unlabeled button.
  */
-export function mountRail(rail, toggle, { storageKey, collapsed, onChange } = {}) {
+export function mountRail(rail, toggle, { storageKey, collapsed, onChange, name = 'navigation' } = {}) {
   const controller = new AbortController()
   const { signal } = controller
   const remembered = () => { try { return storageKey ? localStorage.getItem(storageKey) : null } catch { return null } }
@@ -106,11 +109,14 @@ export function mountRail(rail, toggle, { storageKey, collapsed, onChange } = {}
     if (event && event.target !== rail) return
     if (!rail.getAnimations?.().some(a => sizes.includes(a.transitionProperty))) rail.removeAttribute('data-rail-moving')
   }
+  // Only name a toggle that shows no words and was not named by its app.
+  const naming = !toggle.textContent?.trim() && !toggle.getAttribute('aria-label')
   function set(next, initial = false) {
     state = !!next
     if (!initial) rail.setAttribute('data-rail-live', ''), rail.setAttribute('data-rail-moving', '')
     rail.setAttribute('data-collapsed', String(state))
     toggle.setAttribute('aria-expanded', String(!state))
+    if (naming) toggle.setAttribute('aria-label', (state ? 'Expand ' : 'Collapse ') + name)
     if (initial) return
     settle()
     if (storageKey) try { localStorage.setItem(storageKey, String(state)) } catch {}
@@ -131,6 +137,7 @@ export function mountRail(rail, toggle, { storageKey, collapsed, onChange } = {}
       rail.removeAttribute('data-rail-live')
       rail.removeAttribute('data-rail-moving')
       toggle.removeAttribute('aria-expanded')
+      if (naming) toggle.removeAttribute('aria-label')
     },
   }
 }

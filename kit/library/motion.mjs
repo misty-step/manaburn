@@ -1,6 +1,7 @@
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
 import { createCadenceMark, createFieldGlyph } from '../src/brand.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
+import { playExamples } from './showcase.mjs'
 
 const control = (key, label, ...options) => ({ key, label, options })
 const study = (id, name, description, source, controls, mount) =>
@@ -328,4 +329,5 @@ export const motions = [
     'motion.mjs · createFlowMachine', [control('result', 'First result', 'Error', 'Empty', 'Success'), loader], recovery),
   study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the six fields responds differently.',
     'field.mjs · mountField', [control('form', 'Form', ...FIELD_FORMS.map(id => FIELD_BEHAVIORS[id].label)), control('effect', 'Response', 'Both', 'Lens', 'Ripple')], field),
+  ...playExamples,
 ]

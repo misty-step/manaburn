@@ -2,6 +2,8 @@ import { createProductMark } from '../src/brand.mjs'
 import { createSwatch, mountFlipbook } from '../src/flipbook.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountPillBar, mountRail } from '../src/navigation.mjs'
+import { mountAmbient } from '../src/ambient.mjs'
+import { pop, shake, spark, stagger } from '../src/tactile.mjs'
 import brand from '../brand/brand.json' with { type: 'json' }
 
 const make = (tag, attrs = {}, ...children) => {
@@ -30,10 +32,12 @@ function pane(meta, heading, body) {
 }
 
 // A rail is a column of icon + label rows plus a toggle; mountRail does the rest.
-function toggleRow(rail) {
+// The toggle is the rail's last row in both states; anything else at the foot
+// sits above it in .mb-rail-foot, so the toggle never moves.
+function toggleRow(parent) {
   const toggle = make('button', { type: 'button', class: 'mb-rail-item mb-rail-toggle' }, icon('back'),
     make('span', { class: 'mb-rail-label' }, make('span', { class: 'mb-rail-wide' }, 'Collapse'), make('span', { class: 'mb-rail-narrow' }, 'Expand')))
-  rail.append(toggle)
+  parent.append(toggle)
   return toggle
 }
 
@@ -71,8 +75,9 @@ function primaryRail(stage, values, signal) {
     links.forEach((row, n) => n === i ? row.setAttribute('aria-current', 'page') : row.removeAttribute('aria-current'))
     view.replaceChildren(pane('', sections[i][1], sections[i][2]))
   }
-  rail.append(home, make('div', { class: 'sc-group' }, ...links), make('div', { class: 'sc-fill' }), theme)
-  const toggle = toggleRow(rail)
+  const foot = make('div', { class: 'mb-rail-foot' }, theme)
+  rail.append(home, make('div', { class: 'sc-group' }, ...links), foot)
+  const toggle = toggleRow(foot)
   show(0)
   frame.append(rail, view)
   stage.append(frame)
@@ -133,7 +138,7 @@ function directoryRail(stage, values, signal) {
     refresh()
   }
   list.append(...rows)
-  rail.append(find, search, filter, list, empty, make('div', { class: 'sc-fill' }))
+  rail.append(find, search, filter, list, empty)
   const toggle = toggleRow(rail)
   controller = mountRail(rail, toggle, { storageKey: 'manaburn.library.rail.projects' })
   // Searching from the collapsed rail opens it straight into the field.
@@ -237,7 +242,7 @@ function flipbook(stage, values, signal) {
 
 export const railExamples = [
   item('Navigation', 'rail', 'Collapsible rail', 'mountRail · .mb-rail',
-    'Collapse the product rail to its icons and back. Hover or tab to an icon for its name. Your choice is remembered.', [], primaryRail),
+    'Collapse the product rail to its icons and back. The collapse button stays in the same spot either way. Hover or tab to an icon for its name. Your choice is remembered.', [], primaryRail),
   item('Navigation', 'directory-rail', 'Directory rail', 'mountRail · .mb-rail',
     'Find a project, filter to active work, then collapse the list to its marks. Search from the collapsed rail to open it again.', [], directoryRail),
   item('Navigation', 'section-tabs', 'Section tabs', 'mountPillBar · .mb-segment',
@@ -247,3 +252,82 @@ export const railExamples = [
 export const flipbookExample = item('Brand', 'flipbook', 'Brand flipbook', 'mountFlipbook · flipbook.css',
   'Turn through the brand book: marks on paper and slate, colour, type, texture and voice. Use the chapters, the arrows or the arrow keys, then open the design tokens behind it.',
   [choice('start', 'Open at', 'Marks', 'Palette', 'Type', 'Texture', 'Voice')], flipbook)
+
+// A game's title screen over the ambient field: the dots are the backdrop, the
+// words and the button stay on top and fully readable.
+function ambient(stage, values, signal) {
+  const pitch = { Fine: 16, Regular: 22, Loose: 30 }[values.density] ?? 22
+  const canvas = make('canvas', { class: 'mb-ambient', 'aria-hidden': 'true' })
+  const start = make('button', { type: 'button', class: 'mb-pill mb-squish' }, 'Start a round')
+  const note = make('p', { class: 'sc-arcade-note', 'aria-live': 'polite' })
+  const card = make('div', { class: 'sc-arcade' }, canvas,
+    make('div', { class: 'sc-arcade-copy' },
+      make('h3', { class: 'sc-heading' }, 'Ready when you are'),
+      make('p', {}, 'Move across the board to light the dots. Tap anywhere to send a ring of light.'),
+      start, note))
+  stage.append(card)
+  const field = mountAmbient(canvas, { pitch, glow: values.glow === 'Bright' ? 1 : .7 })
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const say = () => note.textContent = still.matches ? 'Reduced motion is on, so the dots hold still.' : ''
+  say()
+  still.addEventListener('change', say, { signal })
+  start.onclick = () => { pop(start); note.textContent = 'Round one. Good luck.' }
+  signal.addEventListener('abort', () => field.destroy(), { once: true })
+}
+
+// One quiz question that answers every tap: a pop and sparks for a right
+// answer, a shake for a wrong one, and a new hand dealt in one card at a time.
+const rounds = [
+  ['Which ink is Manaburn’s accent?', ['Vermilion', 'Cobalt', 'Moss', 'Slate'], 0],
+  ['Which face sets Manaburn titles?', ['IBM Plex Mono', 'Instrument Serif', 'IBM Plex Sans', 'A system font'], 1],
+  ['What does a reduced-motion reader see?', ['Every animation', 'A blank page', 'The same answers, held still', 'Nothing changes'], 2],
+]
+function tactile(stage, values, signal) {
+  let round = 0, score = 0
+  const scoreText = make('span', { class: 'sc-score-value' }, '0')
+  const tally = make('p', { class: 'sc-score' }, 'Score ', scoreText)
+  const question = make('h3', { class: 'sc-heading sc-question' })
+  const answers = make('div', { class: 'sc-answers' })
+  const status = make('p', { class: 'sc-status', 'aria-live': 'polite' })
+  const next = make('button', { type: 'button', class: 'mb-pill mb-pill-secondary mb-squish' }, 'Next question')
+  stage.append(make('div', { class: 'sc-quiz' }, tally, question, answers, status, next))
+  function deal() {
+    const [ask, options, right] = rounds[round % rounds.length]
+    question.textContent = ask
+    status.textContent = ''
+    const cards = options.map((text, i) => {
+      const b = make('button', { type: 'button', class: 'sc-answer mb-squish' }, text)
+      b.onclick = () => {
+        if (i === right) {
+          score++
+          scoreText.textContent = String(score)
+          b.setAttribute('data-state', 'right')
+          answers.querySelectorAll('button').forEach(other => { other.disabled = true })
+          status.textContent = 'Right. ' + text + '.'
+          pop(b)
+          pop(tally, { scale: 1.2 })
+          if (values.sparks !== 'Off') spark(b)
+        } else {
+          b.setAttribute('data-state', 'wrong')
+          status.textContent = 'Not ' + text + '. Try another.'
+          shake(b)
+        }
+      }
+      return b
+    })
+    answers.replaceChildren(...cards)
+    stagger(cards)
+  }
+  next.onclick = () => { round++; deal() }
+  deal()
+  signal.addEventListener('abort', () => answers.replaceChildren(), { once: true })
+}
+
+export const playExamples = [
+  item('Motion', 'ambient', 'Ambient dot field', 'mountAmbient · .mb-ambient',
+    'A quiet field of dots behind a game or app. Dots catch a little light now and then, lean away from the pointer and ripple where you tap. With reduced motion on, they hold still.',
+    [choice('density', 'Density', 'Regular', 'Fine', 'Loose'), choice('glow', 'Glow', 'Soft', 'Bright')], ambient),
+  item('Motion', 'tactile', 'Tactile feedback', 'pop · shake · spark · stagger · .mb-squish',
+    'Answer the question. Buttons squash when pressed, a right answer pops and sparks, a wrong one shakes, and each new question deals its answers in one at a time.',
+    [choice('sparks', 'Sparks', 'On', 'Off')], tactile),
+]

@@ -9,6 +9,7 @@
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
+//   play     ambient dot field paints, answers the pointer and rests under reduced motion; tactile quiz pops, shakes and sparks
 //   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
@@ -464,8 +465,25 @@ if (want('navigation')) {
     await t.ev("localStorage.removeItem('manaburn.library.rail.product')")
     await show('rail')
     const wide = await t.ev("document.querySelector('#sc-rail').offsetWidth")
+    const home = `(() => {
+      const rail = document.querySelector('#sc-rail').getBoundingClientRect(), icon = document.querySelector('#sc-rail .mb-rail-toggle svg').getBoundingClientRect()
+      const logo = document.querySelector('#sc-rail .sc-logo').getBoundingClientRect()
+      return { x: Math.round((icon.left - rail.left) * 2) / 2, y: Math.round((icon.top - rail.top) * 2) / 2, belowLogo: icon.top >= logo.bottom }
+    })()`
+    const open = await t.ev(home)
     await tap('#sc-rail .mb-rail-toggle')
     await sleep(500)
+    const shut = await t.ev(home)
+    check(name+' rail toggle keeps one home, open or collapsed', open.x === shut.x && open.y === shut.y, JSON.stringify({ open, shut }))
+    check(name+' collapsed rail shows one centered, coloured active icon and no trailing marker', await t.ev(`(() => {
+      const rail = document.querySelector('#sc-rail'), active = rail.querySelector('[aria-current]'), icon = active.querySelector('svg')
+      const r = rail.getBoundingClientRect(), a = active.getBoundingClientRect(), i = icon.getBoundingClientRect()
+      const centre = (r.left + r.right) / 2, tint = getComputedStyle(icon).color, plain = getComputedStyle(rail.querySelector('.mb-rail-item:not([aria-current]) svg')).color
+      const markers = [...active.children].filter(n => !n.matches('svg, .mb-rail-label') && n.getClientRects().length).length
+      return Math.abs((i.left + i.right) / 2 - centre) <= .5 && Math.abs((i.top + i.bottom) / 2 - (a.top + a.bottom) / 2) <= .5
+        && Math.abs((a.left + a.right) / 2 - centre) <= .5 && tint !== plain && markers === 0
+        && getComputedStyle(active, '::after').content === 'none'
+    })()`))
     check(name+' rail collapses to named icons and remembers it', await t.ev(`(() => {
       const rail = document.querySelector('#sc-rail'), toggle = rail.querySelector('.mb-rail-toggle')
       return rail.dataset.collapsed === 'true' && rail.offsetWidth < ${wide} && rail.offsetWidth <= 72 && toggle.getAttribute('aria-expanded') === 'false'
@@ -586,6 +604,53 @@ if (want('navigation')) {
     const library = [await sample(t, "document.querySelector('#stage .cp-line:last-child .mb-pill:last-child').click()"),
       await sample(t, "document.querySelector('#stage .cp-line:last-child .mb-pill-secondary').click()")]
     check(name+': library route transitions never overflow', library.every(v => v <= 0), library.join(','))
+    await t.close()
+  }
+}
+
+// The ambient field paints, lights up under the pointer, rests under
+// reduced motion; the tactile quiz answers taps with pop, shake and sparks.
+if (want('play')) {
+  for (const [w, dark, reduced] of [[1280, false, false], [390, true, false], [1280, false, true]]) {
+    const name = 'play ' + w + (dark ? ' Dark' : ' Light') + (reduced ? ' reduced' : '')
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark, reduced })
+    const fits = () => t.ev('document.documentElement.scrollWidth <= innerWidth')
+    await t.send('Page.navigate', { url: url + 'library/?ambient#ambient' })
+    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('#stage .mb-ambient')`), 'ambient')
+    await t.ev("document.querySelector('#stage .mb-ambient').scrollIntoView({ block: 'center' })")
+    await sleep(600)
+    // toDataURL, not getImageData: one readback per sample without a canvas warning.
+    const ink = `(() => { const c = document.querySelector('#stage .mb-ambient'), blank = document.createElement('canvas')
+      blank.width = c.width; blank.height = c.height
+      const png = c.toDataURL(); let sum = 0; for (let i = 0; i < png.length; i++) sum = (sum * 31 + png.charCodeAt(i)) | 0
+      return { bytes: png.length, empty: blank.toDataURL().length, sum, w: c.width } })()`
+    const before = await t.ev(ink)
+    check(name+' ambient field paints dots across its box', before.bytes > before.empty * 2 && before.w > 200, JSON.stringify(before))
+    const [x, y] = await t.ev(`(() => { const r = document.querySelector('#stage .mb-ambient').getBoundingClientRect(); return [r.left + 40, r.top + 40] })()`)
+    for (let i = 0; i < 12; i++) { await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + i * 8, y: y + i * 3 }); await sleep(16) }
+    await sleep(120)
+    const after = await t.ev(ink)
+    if (reduced) check(name+' ambient field holds one still frame under reduced motion', after.sum === before.sum, JSON.stringify({ before, after }))
+    else check(name+' ambient field answers the pointer', after.sum !== before.sum, JSON.stringify({ before, after }))
+    check(name+' ambient field never takes a click from the content above it', await t.ev(`(() => {
+      const b = document.querySelector('#stage .sc-arcade .mb-pill').getBoundingClientRect()
+      return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.mb-pill') !== null
+    })()`) && await fits())
+    await t.send('Page.navigate', { url: url + 'library/?tactile#tactile' })
+    await waitFor(() => t.ev(`document.readyState === 'complete' && document.querySelectorAll('#stage .sc-answer').length === 4`), 'quiz')
+    await t.ev("document.querySelector('#stage .sc-quiz').scrollIntoView({ block: 'center' })")
+    await sleep(700)
+    await t.click('#stage .sc-answer:nth-child(2)')
+    const wrong = await t.ev(`({ state: document.querySelector('#stage .sc-answer:nth-child(2)').dataset.state,
+      moving: document.querySelector('#stage .sc-answer:nth-child(2)').getAnimations().length, status: document.querySelector('#stage .sc-status').textContent })`)
+    check(name+' a wrong answer shakes and says so', wrong.state === 'wrong' && /Try another/.test(wrong.status) && (reduced ? wrong.moving === 0 : wrong.moving > 0), JSON.stringify(wrong))
+    await t.click('#stage .sc-answer:nth-child(1)')
+    const right = await t.ev(`({ state: document.querySelector('#stage .sc-answer:nth-child(1)').dataset.state, score: document.querySelector('#stage .sc-score-value').textContent,
+      sparks: document.querySelectorAll('#stage .mb-spark').length, locked: [...document.querySelectorAll('#stage .sc-answer')].every(b => b.disabled) })`)
+    check(name+' a right answer scores, locks the round and sparks unless motion is reduced', right.state === 'right' && right.score === '1' && right.locked
+      && (reduced ? right.sparks === 0 : right.sparks > 0), JSON.stringify(right))
+    await sleep(900)
+    check(name+' sparks clean up after themselves', await t.ev("!document.querySelector('#stage .mb-sparks')") && await fits())
     await t.close()
   }
 }

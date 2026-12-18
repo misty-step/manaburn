@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 — 2026-12-18
+
+Rails keep their collapse button in one place and show a single, centred active icon when collapsed. Apps and games get a quiet ambient dot field and a small kit of tactile, joyful feedback.
+
+### Added
+- `ambient.mjs` (exported as `./ambient.mjs`): `mountAmbient(canvas, options)` runs a Canvas2D phosphor dot field behind content. Dots twinkle faintly, lean away from the pointer on a spring and light up where it passes; a press sends one ring outward. Reduced motion paints one still frame; it rests off screen and in hidden tabs; the canvas never takes the pointer. Colours come from CSS (`.mb-ambient`, `--mb-ambient-ink`, `--mb-ambient-glow`) so themes and registers repaint it. Pure `createDotField`, `stepDotField`, `pokeDotField` and `drawDotField` are exported.
+- `tactile.mjs` (exported as `./tactile.mjs`): `pop`, `shake`, `stagger` and `spark`, each one interruptible Web Animations call, plus `.mb-squish` in `primitives.css` for a press squash with a springy release. Reduced motion keeps only arrivals, as a fade.
+- `.mb-rail-foot`: a column for controls that share the rail's foot with the toggle, in both states.
+- Library: **Ambient dot field** (a title screen over the field, with density and glow) and **Tactile feedback** (a one-question quiz that pops, shakes, sparks and deals answers in). Both carry the New badge.
+- Browser check `ONLY=play` covers the field (paints, answers the pointer, holds still under reduced motion, never blocks clicks) and the quiz (shake, score, sparks and their clean-up) at 1280 and 390 in Light, Dark and reduced motion. `ONLY=navigation` now fails if the rail toggle moves between open and collapsed, or if the collapsed active icon is off-centre, uncoloured or followed by a marker.
+
+### Fixed
+- `mountRail` and `.mb-rail`: the collapse toggle has one home, the rail's last row in the icon column, so it sits on the same pixel open or collapsed and never drops below the logo. Collapsed rails drop trailing `::after` markers and trailing children (no more active dot pushing icons off-centre), and a settled collapsed row is exactly the icon's `--mb-tap` square even when a border trims the rail. An icon-only toggle is named `Collapse …` / `Expand …` (`{ name }`), unless the app already named it.
+
+### Upgrade notes
+- Move a toggle that sits in a header row beside the logo, or in a footer row that refolds when collapsed, to the rail's last row; put its neighbours in `.mb-rail-foot`. Remove any custom active dot.
+
 ## 0.4.0 — 2026-12-18
 
 Products can now wear a second, vivid register without forking Manaburn, close every page on the classic Misty Step footer without it ever showing above the fold, and install the package knowing it carries none of the showcase artwork.

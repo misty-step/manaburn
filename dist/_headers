@@ -68,6 +68,8 @@
   Content-Type: text/javascript; charset=utf-8
 /skills.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/ambient.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/brand.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/design.mjs
@@ -89,6 +91,8 @@
 /src/springs.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/surfaces.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/tactile.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/theme.mjs
   Content-Type: text/javascript; charset=utf-8

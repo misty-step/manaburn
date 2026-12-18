@@ -15,8 +15,8 @@ const notebook = $('notebook')
 const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
 const labels = new Map()
-// Examples added in 0.3. Retire the New tag with the next minor release.
-const fresh = new Set(['registers','studio-footer'])
+// Examples added in 0.5. Retire the New tag with the next minor release.
+const fresh = new Set(['ambient','tactile'])
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL
 

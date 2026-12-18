@@ -99,7 +99,8 @@ test('mid-flight, rail labels clip and fade in place; chips wait until the rail 
   assert.match(css, /\.mb-rail\[data-rail-moving\] \.mb-rail-label \{ text-overflow: clip; \}/)
   assert.match(css, /\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:is\(:hover, :focus-visible\) \.mb-rail-label \{\s+position: absolute;/)
   assert.doesNotMatch(css, /@keyframes mb-rail-label/)
-  const row = css.slice(css.indexOf('.mb-rail .mb-rail-item {'), css.indexOf('}', css.indexOf('.mb-rail .mb-rail-item {')))
+  const head = '.mb-rail :is(.mb-rail-item, .mb-rail-toggle) {'
+  const row = css.slice(css.indexOf(head), css.indexOf('}', css.indexOf(head)))
   assert.match(row, /overflow: clip;/, 'a row never scrolls its icon away')
 })
 
@@ -141,4 +142,31 @@ test('the flipbook reuses the segment spring, swapper and drawer, and parses not
   const pkg = JSON.parse(read('package.json'))
   assert.equal(pkg.exports['./flipbook.mjs'], './src/flipbook.mjs')
   assert.equal(pkg.exports['./flipbook.css'], './src/flipbook.css')
+})
+
+test('an icon-only toggle is named for what it will do; a worded or app-named toggle is left alone', () => {
+  const rail = element({ id: 'rail' })
+  const bare = { ...element(), textContent: '' }
+  const control = mountRail(rail, bare, { name: 'projects' })
+  assert.equal(bare.getAttribute('aria-label'), 'Collapse projects')
+  control.collapse()
+  assert.equal(bare.getAttribute('aria-label'), 'Expand projects')
+  control.destroy()
+  assert.equal(bare.getAttribute('aria-label'), null)
+  const worded = { ...element(), textContent: 'Collapse' }
+  mountRail(element(), worded).collapse()
+  assert.equal(worded.getAttribute('aria-label'), null)
+  const named = { ...element({ 'aria-label': 'Hide sidebar' }), textContent: '' }
+  mountRail(element(), named).collapse()
+  assert.equal(named.getAttribute('aria-label'), 'Hide sidebar')
+})
+
+test('the toggle keeps one home and a collapsed rail shows one centered active icon', () => {
+  const css = read('src/navigation.css')
+  assert.match(css, /\.mb-rail > :is\(\.mb-rail-foot, \.mb-rail-toggle\) \{ margin-block-start: auto; \}/)
+  const foot = css.slice(css.indexOf('.mb-rail-foot {'), css.indexOf('}', css.indexOf('.mb-rail-foot {')))
+  assert.match(foot, /flex-direction: column;/, 'the foot never refolds into a row around the toggle')
+  assert.doesNotMatch(css, /\[data-collapsed='true'\][^{]*\.mb-rail-foot[^{]*\{[^}]*flex-direction: row/)
+  assert.match(css, /\.mb-rail\[data-collapsed='true'\] \.mb-rail-item::after \{ content: none; \}/, 'no trailing active dot when collapsed')
+  assert.match(css, /\.mb-rail\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item \{ inline-size: var\(--mb-tap\); \}/)
 })

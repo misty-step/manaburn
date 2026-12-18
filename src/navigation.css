@@ -91,7 +91,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 }
 .mb-rail[data-collapsed='true'] { inline-size: var(--mb-rail-collapsed); }
 .mb-rail[data-rail-moving] { overflow-x: clip; }
-.mb-rail .mb-rail-item {
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) {
   position: relative;
   display: flex;
   align-items: center;
@@ -114,14 +114,32 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .mb-rail [hidden] { display: none; }
-.mb-rail-item > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
-.mb-rail-item:hover { background: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
+/* The toggle has one home, open or closed: the rail's last row, in the
+   leading icon column. It never moves when the rail collapses and never
+   lands under the logo. Anything else that lives at the foot (a theme
+   switch, an account) goes in .mb-rail-foot above it; the foot stacks as a
+   column in both states, so nothing refolds around the toggle. */
+.mb-rail > :is(.mb-rail-foot, .mb-rail-toggle) { margin-block-start: auto; }
+.mb-rail > .mb-rail-foot ~ .mb-rail-toggle { margin-block-start: 0; }
+.mb-rail-foot { display: flex; flex-direction: column; gap: 2px; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
+:where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
 .mb-rail-item:is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
   background: var(--mb-surface);
   color: var(--mb-accent-text);
   box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
 }
-.mb-rail-item:focus-visible { outline-offset: -2px; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle):focus-visible { outline-offset: -2px; }
+/* One active cue: the tile and its coloured icon. Collapsed and settled, the
+   row is the icon's own square with the icon dead centre; trailing markers
+   (dots, counts, badges) belong to the open rail and leave with the label. */
+.mb-rail[data-collapsed='true'] .mb-rail-item::after { content: none; }
+/* The icon never moves (its row padding centres a --mb-rail-icon square in
+   --mb-tap); once settled the row is exactly that square, even when a rail
+   border trims the content box, so the active tile sits square on the icon. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item { inline-size: var(--mb-tap); }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > .mb-rail-label { position: absolute; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > :not(:first-child, .mb-rail-label) { display: none; }
 .mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Mid-flight the row edge cuts the label cleanly; no ellipsis creeping in. */
 .mb-rail[data-rail-moving] .mb-rail-label { text-overflow: clip; }

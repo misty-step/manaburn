@@ -140,6 +140,14 @@ Structure and behaviour are shared by every Misty Step product: the spacing scal
 
 The studio’s classic footer closes a product the way mistystep.io does: a rule, the three-bar mark with © and the year linking to https://mistystep.io, an optional mono “Printed with Manaburn”, and the site links with optional icons, over a faint 6 pixel dot screen that strengthens toward the bottom. It always sits below the fold. `.mb-page` is a `min-height: 100dvh` flex column and `.mb-page-main` fills at least one viewport, so a short page still opens on content alone at 1440 × 900, 1280 × 800 and 390 × 844. On narrow containers the row stacks and the site links fall into two columns.
 
+## Rails
+
+A rail's collapse button has one home: the last row of the rail, in the icon column. It sits on the same pixel open or collapsed and never drops below the logo. Controls that share the foot (a theme switch, an account) stack above it in a column in both states, so nothing refolds around it. The active row has one cue, its tile and its coloured icon; collapsed, that is a single square centred on the rail with no trailing dot, count or badge beside it.
+
+## Ambient field and play
+
+Games and playful apps may sit on the ambient dot field: a quiet phosphor grid, resting ink at about 16% opacity, that catches a little accent light now and then, leans away from the pointer and ripples where it is pressed. It stays behind the content, never takes the pointer, and holds still under reduced motion. Use it on a title screen, a lobby or an empty state, not behind long reading. Tactile feedback is small and earned: a squash on press, a pop for a right answer, a damped shake for a miss, a staggered deal for a new hand and sparks only for a real win. Every one of them also says its result in words, because reduced motion keeps only the fades.
+
 ## Specimens
 
 The cover’s rider, the atlas and print plates, the reference studies and the Folio and Instrument scenes are specimens of the house family. They live only on the docs site and are labelled as references. The package carries no illustrations or photography, so no product can pick one up by installing Manaburn. Each product commissions or generates its own subject.
