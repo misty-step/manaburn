@@ -1,6 +1,7 @@
 import '../atlas/appearance.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
+import { mountSelect } from '../src/select.mjs'
 import { brandExamples } from './brand.mjs'
 import { actions } from './actions.mjs'
 import { components, rangeControl } from './components.mjs'
@@ -15,8 +16,8 @@ const notebook = $('notebook')
 const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
 const labels = new Map()
-// Examples added in 0.5. Retire the New tag with the next minor release.
-const fresh = new Set(['ambient','tactile'])
+// Examples added in 0.6. Retire the New tag with the next minor release.
+const fresh = new Set(['select','menu','popover'])
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL
 
@@ -258,6 +259,8 @@ narrow.onchange = () => sheet.close()
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close()
 
 let liveControls
+// The inspector wears the same select it demonstrates.
+const fields = new Map()
 function mount() {
   life?.abort()
   life = new AbortController()
@@ -265,6 +268,7 @@ function mount() {
   stage.replaceChildren()
   liveControls = current.mount(stage,values,life.signal,(key,value) => {
     $('control-' + key).value = value
+    fields.get(key)?.sync()
     change(key,value,true)
   })
 }
@@ -289,6 +293,8 @@ function change(key,value,fromStage = false) {
 }
 function controls() {
   $('inspector').hidden = !current.controls.length
+  for (const field of fields.values()) field.destroy()
+  fields.clear()
   $('controls').replaceChildren(...current.controls.map(({key,label,options,range}) => {
     if (range) {
       const row = rangeControl({id:'control-' + key,label,...range,value:values[key]},value => change(key,value))
@@ -303,6 +309,7 @@ function controls() {
     select.value = values[key]
     select.onchange = () => change(key,select.value)
     row.append(select)
+    fields.set(key, mountSelect(select))
     return row
   }))
 }

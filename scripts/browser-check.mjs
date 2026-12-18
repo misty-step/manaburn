@@ -9,6 +9,7 @@
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
+//   overlays the select (keys, typeahead, check, change events) and forgiving menus (origin, safe triangle, chaining, reduced motion)
 //   play     ambient dot field paints, answers the pointer and rests under reduced motion; tactile quiz pops, shakes and sparks
 //   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
@@ -254,7 +255,7 @@ if (want('shell')) {
       // The deliberate visit to a missing page logs its own 404 status, and nothing else.
       if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
     }
-    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
+    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
       .map(el => [el.id || el.textContent.trim().slice(0, 24), Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)])
       .filter(([, w, h]) => w < 44 || h < 44)`)
@@ -383,6 +384,150 @@ if (want('print')) {
 }
 
 // The library catalogues every navigation primitive as a working specimen.
+// The Manaburn select and forgiving popovers, by keyboard, pointer and touch size.
+if (want('overlays')) {
+  for (const w of [390, 1280]) for (const dark of [false, true]) {
+    const name = 'overlays ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
+    const key = async (k, code = { ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27, End: 35, Home: 36 }[k] ?? k.toUpperCase().charCodeAt(0)) => {
+      const text = k.length === 1 ? k : undefined
+      await t.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, windowsVirtualKeyCode: code, text })
+      await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, windowsVirtualKeyCode: code })
+    }
+    const moveTo = async (x, y, steps = 1, from) => {
+      for (let i = 1; i <= steps; i++) {
+        const [px, py] = from ? [from[0] + (x - from[0]) * i / steps, from[1] + (y - from[1]) * i / steps] : [x, y]
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px, y: py })
+        if (steps > 1) await sleep(24)
+      }
+    }
+    const show = async hash => {
+      await t.send('Page.navigate', { url: url + 'library/?' + hash.replace(/\W/g, '') + '#' + hash })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage button')"), hash)
+      await sleep(200)
+    }
+    await show('select')
+    const field = '#stage .mb-select-trigger'
+    check(name + ' select replaces the native chrome with a named combobox and keeps the native value', await t.ev(`(() => {
+      const b = document.querySelector('${field}'), native = document.querySelector('#cp-edition'), r = b.getBoundingClientRect()
+      return b.getAttribute('role') === 'combobox' && b.getAttribute('aria-label') === 'Edition' && native.hidden && !native.getClientRects().length
+        && b.textContent === native.value && r.height >= 44 && getComputedStyle(b).appearance !== 'menulist'
+    })()`))
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('ArrowDown')
+    await sleep(30)
+    const opening = await t.ev(`(() => { const s = getComputedStyle(document.querySelector('.mb-listbox')); return [Number(s.opacity), s.transform, s.transformOrigin] })()`)
+    await sleep(320)
+    check(name + ' select opens by keyboard from the field edge without a zero scale', await t.ev(`(() => {
+      const b = document.querySelector('${field}'), list = document.querySelector('.mb-listbox'), l = list.getBoundingClientRect(), r = b.getBoundingClientRect()
+      const selected = list.querySelector('[aria-selected=true]')
+      return b.getAttribute('aria-expanded') === 'true' && b.getAttribute('aria-activedescendant') === selected.id && document.activeElement === b
+        && getComputedStyle(selected.querySelector('.mb-listbox-check')).visibility === 'visible'
+        && [...list.querySelectorAll('[aria-selected=false] .mb-listbox-check')].every(c => getComputedStyle(c).visibility === 'hidden')
+        && l.top >= r.bottom && l.width >= r.width - 1 && l.right <= innerWidth && [...list.querySelectorAll('[role=option]')].every(o => o.getBoundingClientRect().height >= 44)
+    })()`) && opening[0] < 1 && /matrix\(0\.9[5-9]/.test(opening[1]) && / 0px$/.test(opening[2]), JSON.stringify(opening))
+    await key('End')
+    await key('Enter')
+    await sleep(250)
+    check(name + ' select chooses with Enter, fires change and returns to the field', await t.ev(`(() => {
+      const b = document.querySelector('${field}')
+      return document.querySelector('#cp-edition').value === 'Switchyard' && b.textContent === 'Switchyard' && document.activeElement === b
+        && b.getAttribute('aria-expanded') === 'false' && document.querySelector('#stage [role=status]').textContent === 'Edition: Switchyard'
+    })()`))
+    await key('l')
+    const typed = await t.ev(`document.querySelector('#cp-edition').value`)
+    await key('ArrowDown'); await sleep(200); await key('ArrowUp'); await key('Escape'); await sleep(250)
+    check(name + ' select jumps by typing and Escape leaves the choice unchanged', typed === 'Listening station' && await t.ev(`document.querySelector('#cp-edition').value === 'Listening station' && document.querySelector('${field}').getAttribute('aria-expanded') === 'false'`), typed)
+    await t.click(field)
+    await sleep(250)
+    await t.click('.mb-listbox [role=option]:first-child')
+    await sleep(250)
+    check(name + ' select chooses by pointer and closes', await t.ev(`document.querySelector('#cp-edition').value === 'The crossing' && !document.querySelector('.mb-listbox').matches(':popover-open')`))
+    await t.ev(`document.querySelector('#controls .mb-select-trigger').scrollIntoView({ block: 'center' })`)
+    await sleep(100)
+    await t.click('#controls label:nth-child(1) .mb-select-trigger')
+    await sleep(250)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Disabled').click()`)
+    await waitFor(() => t.ev(`location.hash === '#select?state=Disabled'`), 'the disabled variation')
+    check(name + ' the library inspector wears the same select and applies its choice', await t.ev(`document.querySelector('${field}').disabled && document.querySelector('#controls .mb-select-trigger').textContent === 'Disabled' && document.documentElement.scrollWidth <= innerWidth`))
+    await show('select?list=Long%2C%20grouped')
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('ArrowDown'); await sleep(200)
+    for (let i = 0; i < 10; i++) await key('ArrowDown')
+    const landed = await t.ev(`document.querySelector('.mb-listbox [data-active]').textContent`)
+    await key('Escape')
+    check(name + ' select steps over a sold-out option in a grouped list', landed === 'Kelp forest' && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed)
+
+    if (w === 1280) {
+      await show('menu?corridor=Shown')
+      const box = sel => t.ev(`(() => { const r = ${sel}.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] })()`)
+      const openMenus = () => t.ev(`[...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getAttribute('aria-label'))`)
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      const [l, top, mw, h] = await box(`[...document.querySelectorAll('.mb-menu:popover-open .mb-menu-item')].find(n => n.textContent === 'Save as')`)
+      await moveTo(l + 40, top + h / 2)
+      const early = await openMenus()
+      await sleep(260)
+      const [sl, st, , sh] = await box(`document.querySelector('.mb-menu[aria-label="Save as"]')`)
+      const start = [l + mw - 30, top + h / 2], end = [sl + 30, st + sh - 22]
+      await moveTo(...start)
+      let drawn = false
+      for (let i = 1; i <= 14; i++) {
+        await moveTo(start[0] + (end[0] - start[0]) * i / 14, start[1] + (end[1] - start[1]) * i / 14)
+        await sleep(28)
+        if (i === 4) drawn = await t.ev(`document.querySelector('.cp-corridor').matches(':popover-open') && document.querySelector('.cp-corridor polygon').getAttribute('points').split(' ').length === 4`)
+      }
+      await sleep(250)
+      check(name + ' a submenu waits for hover intent and survives a diagonal sweep across its neighbours', early.length === 1 && drawn
+        && JSON.stringify(await openMenus()) === '["Export","Save as"]', JSON.stringify(early))
+      await key('Escape'); await sleep(200)
+      const afterOne = await openMenus()
+      await key('Escape'); await sleep(250)
+      check(name + ' Escape closes one layer at a time and returns focus to the trigger', JSON.stringify(afterOne) === '["Export"]'
+        && await t.ev(`!document.querySelector('.mb-menu:popover-open') && document.activeElement.textContent === 'Export'`), JSON.stringify(afterOne))
+      await show('menu?grace=Strict')
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      await moveTo(l + 40, top + h / 2); await sleep(260)
+      await moveTo(...start)
+      for (let i = 1; i <= 14; i++) { await moveTo(start[0] + (end[0] - start[0]) * i / 14, start[1] + (end[1] - start[1]) * i / 14); await sleep(28) }
+      await sleep(250)
+      check(name + ' the strict comparison drops the same submenu', !(await openMenus()).includes('Save as'))
+      await key('Escape'); await sleep(250)
+      await show('menu')
+      await t.click('.cp-menubar > button:nth-of-type(1)')
+      await sleep(250)
+      const [ex, ey, ew, eh] = await box(`document.querySelectorAll('.cp-menubar > button')[1]`)
+      await moveTo(ex + ew / 2, ey + eh / 2)
+      check(name + ' a neighbouring menu opens at once and fully inked', await t.ev(`(() => {
+        const open = [...document.querySelectorAll('.mb-menu:popover-open')]
+        return open.length === 1 && open[0].getAttribute('aria-label') === 'Export' && getComputedStyle(open[0]).opacity === '1'
+      })()`))
+      await key('Escape'); await sleep(250)
+      await show('popover?pace=Slow')
+      await t.click('#stage .mb-pill')
+      await sleep(60)
+      const moving = await t.ev(`document.querySelector('#cp-stock').getAnimations().some(a => a.playState === 'running')`)
+      await t.media(dark, true)
+      // Well inside the 720 ms slowed entrance: only a settle can have ended it.
+      await sleep(120)
+      const settled = await t.ev(`(() => {
+        const p = document.querySelector('#cp-stock'), s = getComputedStyle(p)
+        return [p.getAnimations().filter(a => a.playState === 'running').length, s.opacity, s.transform]
+      })()`)
+      check(name + ' turning on reduced motion settles a moving popover at once', moving && settled[0] === 0 && settled[1] === '1' && settled[2] === 'none', JSON.stringify([moving, settled]))
+      await t.click('#stage .mb-pill')
+      await sleep(30)
+      await t.click('#stage .mb-pill')
+      await sleep(20)
+      check(name + ' under reduced motion the popover opens and closes without travel', await t.ev(`(() => { const p = document.querySelector('#cp-stock'); return p.matches(':popover-open') && !p.getAnimations().some(a => a.playState === 'running') && getComputedStyle(p).transform === 'none' })()`))
+      await t.media(dark, false)
+    }
+    check(name + ' overlays leave no horizontal overflow', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+    await t.close()
+  }
+}
+
 if (want('navigation')) {
   for (const w of [390,1280,1440]) for (const dark of [false,true]) {
     const name = 'navigation ' + w + (dark ? ' Dark' : ' Light')

@@ -84,9 +84,13 @@
   Content-Type: text/javascript; charset=utf-8
 /src/navigation.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/popover.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/print.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/range.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/select.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
   Content-Type: text/javascript; charset=utf-8

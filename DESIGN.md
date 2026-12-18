@@ -160,6 +160,12 @@ Preserve the ink at the center of each dot when a canvas cell is larger than its
 
 Opt in with `mb-feedback` on a region and load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` tokens. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
 
+## Select and popovers
+
+A select is a field, not browser chrome. The Manaburn select keeps the native element as the value of record and draws a field in the input’s shape with a quiet chevron. Its list opens from the field’s edge at least as wide as the field, stays below while it can scroll there and flips above only when it cannot. Rows are 44 pixels. One check in the accent marks the chosen option; the row under the pointer or keys takes an 8% ink wash. Focus stays on the field. Typing jumps to a label, Escape leaves the choice alone and the list closes the moment a choice is made.
+
+Popovers grow from what opened them. They start at `scale(0.95)` and transparent with the transform origin on the trigger, settle in 180 ms on a strong ease-out and leave faster than they arrive. Nothing starts from a zero scale. A second press reverses from the current frame. A submenu opens after a short rest and forgives the diagonal: a safe triangle from the pointer to the submenu’s near edge, narrowing as the pointer travels, holds it open and keeps the rows it crosses from opening their own. Once one menu in a row is open, the next opens at once and the switch is immediate. Escape closes one layer at a time. Reduced motion opens and closes without travel and settles anything already moving.
+
 ## Original extraction reference
 
 These notes describe the Umber Gable source, including historical names and interactions. The Manaburn playground replaced the specimen UI and its inspector drawer; its Studio and Advisory views recreate the live doors.

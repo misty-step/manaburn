@@ -107,7 +107,7 @@ body:has(#title:empty) .mast::after {
 #inspector { grid-row: 1 / span 2; grid-column: 2; }
 .settings { padding-bottom: 10px; border-bottom: var(--mb-hairline); }
 #controls label { display:flex; align-items:center; justify-content:space-between; gap: 8px; min-height: 66px; padding-block: 8px; border-bottom: var(--mb-hairline); font-size: .9375rem; }
-#controls select { max-width: 60%; font-size: 15px; width: auto; min-width: 0; padding-inline-start: 11px; }
+#controls :is(select, .mb-select-trigger) { max-width: 60%; font-size: 15px; width: auto; min-width: 0; padding-inline-start: 11px; }
 #review { min-width: 0; }
 .verdict { flex-wrap: wrap; margin-bottom: 12px; }
 .verdict button { border: var(--mb-hairline); min-width: 66px; padding: 0 15px; }
