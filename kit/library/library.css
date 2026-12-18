@@ -69,6 +69,7 @@ body:has(#title:empty) .mast::after {
 #entries h2 { margin: 23px 10px 7px; color: var(--mb-muted); }
 #entries a { display: flex; padding: 8px 10px; align-items: center; min-height: 44px; font-size: 16px; line-height: 1.25; border-radius: 7px; }
 #entries a:focus-visible { outline-offset: -2px; }
+#entries .mb-badge-new { margin-inline-start: auto; }
 #entries a[aria-current] { font-weight: 500; background: var(--mb-surface); color: var(--mb-accent-text); box-shadow: 0 1px 3px #1208000c; }
 #entries a:not([aria-current]):hover { background-color: color-mix(in srgb,var(--mb-surface) 65%,transparent); }
 #entries a:active { background-color: var(--mb-surface); }

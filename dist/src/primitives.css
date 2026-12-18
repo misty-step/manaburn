@@ -441,6 +441,20 @@
 .mb-badge-ok { background: color-mix(in srgb, var(--mb-ink) 12%, transparent); }
 .mb-badge-warn { background: var(--mb-surface); box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-accent); color: var(--mb-accent-text); }
 .mb-badge-bad { background: var(--mb-accent-text); color: var(--mb-surface); }
+/* New: one quiet word marking something recently added. It never wraps,
+   shrinks or splits, so it can ride inside a moving rail label or a list row. */
+.mb-badge-new {
+  flex: none;
+  padding: 1px 7px;
+  background: color-mix(in srgb, var(--mb-accent) 10%, var(--mb-surface));
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-accent) 32%, transparent);
+  color: var(--mb-accent-text);
+  font-size: calc(.6875rem * var(--mb-type-scale) * var(--mb-meta-scale));
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 
 .mb-notice {
   display: flex;

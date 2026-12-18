@@ -21,7 +21,7 @@ const sections = [
   ['book', 'Intents', 'The outcomes each product promises, in plain language.'],
   ['user', 'Simulacra', 'Stand-in readers who try every change before people do.'],
   ['brush', 'Brand', 'Marks, colour, type and voice for every surface.'],
-  ['refresh', 'Automations', 'Checks that run on a schedule or after each release.'],
+  ['refresh', 'Automations', 'Checks that run on a schedule or after each release.', 'New'],
 ]
 
 function pane(meta, heading, body) {
@@ -37,15 +37,21 @@ function toggleRow(rail) {
   return toggle
 }
 
+// On a phone the open rail covers the reading pane; choosing a row folds it away to show the choice.
+const reveal = (view, controller) => { if (getComputedStyle(view).display === 'none') controller?.collapse() }
+
 function primaryRail(stage, values, signal) {
+  let controller
   const frame = make('div', { class: 'sc-app' })
   const rail = make('nav', { class: 'mb-rail sc-rail', id: 'sc-rail', 'aria-label': 'Product' })
   const view = make('div', { class: 'sc-view' })
   const home = make('a', { class: 'mb-rail-item sc-logo', href: '../' },
     make('img', { class: 'mb-rail-icon', src: '../src/manaburn.svg', width: 20, height: 20, alt: '' }), label('Manaburn'))
-  const links = sections.map(([glyph, name], i) => {
-    const row = make('button', { type: 'button', class: 'mb-rail-item' }, icon(glyph), label(name))
-    row.onclick = () => show(i)
+  const links = sections.map(([glyph, name, , tag], i) => {
+    const text = label(name)
+    if (tag) text.append(' ', make('span', { class: 'mb-badge mb-badge-new' }, tag))
+    const row = make('button', { type: 'button', class: 'mb-rail-item' }, icon(glyph), text)
+    row.onclick = () => { show(i); reveal(view, controller) }
     return row
   })
   // The theme row shows its current value and steps System, Light, Dark inside this frame.
@@ -70,7 +76,7 @@ function primaryRail(stage, values, signal) {
   show(0)
   frame.append(rail, view)
   stage.append(frame)
-  const controller = mountRail(rail, toggle, { storageKey: 'manaburn.library.rail.product' })
+  controller = mountRail(rail, toggle, { storageKey: 'manaburn.library.rail.product' })
   signal.addEventListener('abort', () => controller.destroy(), { once: true })
 }
 
@@ -88,6 +94,7 @@ function projectMark(id) {
 }
 
 function directoryRail(stage, values, signal) {
+  let controller
   const frame = make('div', { class: 'sc-app' })
   const rail = make('nav', { class: 'mb-rail sc-rail sc-directory', id: 'sc-directory', 'aria-label': 'Projects' })
   const view = make('div', { class: 'sc-view' })
@@ -100,7 +107,7 @@ function directoryRail(stage, values, signal) {
   let current = 0
   const rows = projects.map(([mark, name, state, about], i) => {
     const row = make('button', { type: 'button', class: 'mb-rail-item' }, projectMark(mark), label(name))
-    row.onclick = () => select(i)
+    row.onclick = () => { select(i); reveal(view, controller) }
     return row
   })
   function select(i) {
@@ -128,7 +135,7 @@ function directoryRail(stage, values, signal) {
   list.append(...rows)
   rail.append(find, search, filter, list, empty, make('div', { class: 'sc-fill' }))
   const toggle = toggleRow(rail)
-  const controller = mountRail(rail, toggle, { storageKey: 'manaburn.library.rail.projects' })
+  controller = mountRail(rail, toggle, { storageKey: 'manaburn.library.rail.projects' })
   // Searching from the collapsed rail opens it straight into the field.
   search.onclick = () => {
     controller.expand()

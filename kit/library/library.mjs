@@ -15,6 +15,8 @@ const notebook = $('notebook')
 const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
 const labels = new Map()
+// Examples added in 0.3. Retire the New tag with the next minor release.
+const fresh = new Set(['rail','directory-rail','section-tabs','flipbook'])
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL
 
@@ -197,13 +199,18 @@ function renderIndex() {
   labels.clear()
   let group
   for (const item of examples) {
-    if (term ? ![item.name,item.group,item.source,item.description].join(' ').toLowerCase().includes(term)
+    if (term ? ![item.name,item.group,item.source,item.description,fresh.has(item.id) ? 'new' : ''].join(' ').toLowerCase().includes(term)
       : (item.group === 'Motion') !== isMotion) continue
     if (group !== item.group) {
       group = item.group
       entries.append(make('h2',group))
     }
     const a = make('a',item.name)
+    if (fresh.has(item.id)) {
+      const tag = make('span','New')
+      tag.className = 'mb-badge mb-badge-new'
+      a.append(tag)
+    }
     a.href = address(item,chosen.get(item.id))
     if (board.hidden && current === item) a.setAttribute('aria-current','page')
     a.onclick = e => {

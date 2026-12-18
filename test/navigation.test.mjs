@@ -101,6 +101,14 @@ test('mid-flight, rail labels clip and fade in place; chips wait until the rail 
   assert.doesNotMatch(css, /@keyframes mb-rail-label/)
 })
 
+test('a New badge is one quiet word that never wraps inside a moving rail or a list row', () => {
+  const css = read('src/primitives.css')
+  const rule = css.slice(css.indexOf('.mb-badge-new {'), css.indexOf('}', css.indexOf('.mb-badge-new {')))
+  assert.match(rule, /white-space: nowrap;/)
+  assert.match(rule, /flex: none;/)
+  assert.match(rule, /color: var\(--mb-accent-text\);/)
+})
+
 test('rail motion lives in CSS, honors reduced motion and never runs a frame loop', () => {
   const css = read('src/navigation.css')
   for (const token of ['--mb-rail-width', '--mb-rail-collapsed', "[data-collapsed='true']", 'prefers-reduced-motion: reduce'])

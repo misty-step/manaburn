@@ -376,11 +376,11 @@ export const components = [
       stage.append(stack(shortcut('Copy', keys[0], 'C'), shortcut('Paste', keys[0], 'V'), shortcut('Reopen tab', ...keys, 'T')))
     }),
 
-  feedback('badges', 'Badges', '.mb-badge', 'Compare four states with or without an icon. The label carries the meaning.',
+  feedback('badges', 'Badges', '.mb-badge', 'Compare four states and a New marker, with or without an icon. The label carries the meaning.',
     [choice('icon', 'Icons', 'Show', 'Hide')], (stage, v) => {
       const badge = (text, cls, icon) => make('span', { class: 'mb-badge ' + cls }, v.icon === 'Show' ? createIcon(icon) : '', text)
       stage.append(box('cp-line cp-badges', badge('Queued', '', 'st-running'), badge('Passed', 'mb-badge-ok', 'st-passed'),
-        badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed')))
+        badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed'), badge('New', 'mb-badge-new', 'plus')))
     }),
   feedback('notices', 'Notices', '.mb-notice', 'Dismiss a message or retry a failed save and watch the status change in place.',
     [choice('tone', 'Tone', 'Error', 'Info', 'Success')], (stage, v) => {

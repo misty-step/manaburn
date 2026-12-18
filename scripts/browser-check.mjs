@@ -425,6 +425,17 @@ if (want('navigation')) {
         motion.moving && motion.settled && motion.frames > 20 && !motion.jumps.length, JSON.stringify(motion))
     }
     await t.ev("['manaburn.library.rail.product', 'manaburn.library.rail.projects'].forEach(k => localStorage.removeItem(k))")
+    if (w === 390) {
+      await show('directory-rail')
+      await tap('#sc-directory .sc-group .mb-rail-item:nth-child(2)')
+      await sleep(700)
+      check(name+' choosing a project on a phone folds the list away to show it', await t.ev(`(() => {
+        const rail = document.querySelector('#sc-directory'), view = rail.nextElementSibling
+        return rail.dataset.collapsed === 'true' && getComputedStyle(view).display !== 'none' && view.querySelector('h3')?.textContent === 'Overmind'
+          && view.getBoundingClientRect().right <= rail.parentElement.getBoundingClientRect().right + 1
+      })()`))
+      await t.ev("localStorage.removeItem('manaburn.library.rail.projects')")
+    }
     await show('flipbook')
     const folio = () => t.ev("document.querySelector('.mb-flipbook-folio').textContent")
     await tap('.mb-flipbook-folio + .mb-flipbook-turn')
