@@ -255,6 +255,15 @@ if (want('shell')) {
       // The deliberate visit to a missing page logs its own 404 status, and nothing else.
       if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
     }
+    for (const view of ['studio', 'advisory']) {
+      await t.send('Page.navigate', { url: url + '#kit/' + view })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.ms-foot')?.getClientRects().length"), 'the ' + view + ' page')
+      await sleep(300)
+      check(name + ' the ' + view + ' example fills the first screen and keeps its footer below the fold', await t.ev(`(() => {
+        const stage = document.querySelector('.kit-stage'), foot = document.querySelector('.ms-foot')
+        return stage.scrollTop === 0 && foot.getBoundingClientRect().top >= stage.getBoundingClientRect().top + stage.clientHeight - 1
+      })()`))
+    }
     const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
       .map(el => [el.id || el.textContent.trim().slice(0, 24), Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)])
@@ -417,15 +426,20 @@ if (want('overlays')) {
     await key('ArrowDown')
     await sleep(30)
     const opening = await t.ev(`(() => { const s = getComputedStyle(document.querySelector('.mb-listbox')); return [Number(s.opacity), s.transform, s.transformOrigin] })()`)
-    await sleep(320)
-    check(name + ' select opens by keyboard from the field edge without a zero scale', await t.ev(`(() => {
+    await sleep(200)
+    await t.ev(`Promise.all(document.querySelector('.mb-listbox').getAnimations().filter(a => a.playState === 'running').map(a => a.finished))`)
+    const opened = await t.ev(`(() => {
       const b = document.querySelector('${field}'), list = document.querySelector('.mb-listbox'), l = list.getBoundingClientRect(), r = b.getBoundingClientRect()
       const selected = list.querySelector('[aria-selected=true]')
-      return b.getAttribute('aria-expanded') === 'true' && b.getAttribute('aria-activedescendant') === selected.id && document.activeElement === b
-        && getComputedStyle(selected.querySelector('.mb-listbox-check')).visibility === 'visible'
-        && [...list.querySelectorAll('[aria-selected=false] .mb-listbox-check')].every(c => getComputedStyle(c).visibility === 'hidden')
-        && l.top >= r.bottom && l.width >= r.width - 1 && l.right <= innerWidth && [...list.querySelectorAll('[role=option]')].every(o => o.getBoundingClientRect().height >= 44)
-    })()`) && opening[0] < 1 && /matrix\(0\.9[5-9]/.test(opening[1]) && / 0px$/.test(opening[2]), JSON.stringify(opening))
+      const fails = []
+      if (b.getAttribute('aria-expanded') !== 'true' || b.getAttribute('aria-activedescendant') !== selected.id || document.activeElement !== b) fails.push('state')
+      if (getComputedStyle(selected.querySelector('.mb-listbox-check')).visibility !== 'visible'
+        || ![...list.querySelectorAll('[aria-selected=false] .mb-listbox-check')].every(c => getComputedStyle(c).visibility === 'hidden')) fails.push('check')
+      if (!(l.top >= r.bottom && l.width >= r.width - 1 && l.right <= innerWidth)) fails.push('place ' + JSON.stringify([Math.round(l.top), Math.round(r.bottom), Math.round(l.width), Math.round(r.width), Math.round(l.right)]))
+      if (![...list.querySelectorAll('[role=option]')].every(o => o.offsetHeight >= 44)) fails.push('rows')
+      return fails
+    })()`)
+    check(name + ' select opens by keyboard from the field edge without a zero scale', !opened.length && opening[0] < 1 && /matrix\(0\.9[5-9]/.test(opening[1]) && / 0px$/.test(opening[2]), JSON.stringify([opening, opened]))
     await key('End')
     await key('Enter')
     await sleep(250)
@@ -454,9 +468,19 @@ if (want('overlays')) {
     await t.ev(`document.querySelector('${field}').focus()`)
     await key('ArrowDown'); await sleep(200)
     for (let i = 0; i < 10; i++) await key('ArrowDown')
-    const landed = await t.ev(`document.querySelector('.mb-listbox [data-active]').textContent`)
+    await sleep(150)
+    const landed = await t.ev(`(() => {
+      const list = document.querySelector('.mb-listbox'), row = list.querySelector('[data-active]'), l = list.getBoundingClientRect(), r = row.getBoundingClientRect()
+      return r.top >= l.top - 1 && r.bottom <= l.bottom + 1 ? row.textContent : row.textContent + ' (out of view)'
+    })()`)
+    await key('Home'); await key('End'); await sleep(150)
+    const end = await t.ev(`(() => {
+      const list = document.querySelector('.mb-listbox'), row = list.querySelector('[data-active]'), l = list.getBoundingClientRect(), r = row.getBoundingClientRect()
+      return row.textContent + (r.top >= l.top - 1 && r.bottom <= l.bottom + 1 ? '' : ' (out of view)')
+    })()`)
     await key('Escape')
-    check(name + ' select steps over a sold-out option in a grouped list', landed === 'Kelp forest' && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed)
+    check(name + ' select steps over a sold-out option and keeps the active option in view', landed === 'Kelp forest' && end === 'Kelp forest'
+      && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed + ' / ' + end)
 
     if (w === 1280) {
       await show('menu?corridor=Shown')
@@ -1856,6 +1880,8 @@ if (want('links')) {
     await seed.ev(`document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
     await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
+    // The studio footer waits below the fold; scroll to it like a reader.
+    await st.ev(`document.querySelector('.ms-foot a[href="#kit/brand"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await st.click('.ms-foot a[href="#kit/brand"]')
     await sleep(200)
     const onBrand = await st.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, theme: document.documentElement.dataset.mbTheme, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value })`)

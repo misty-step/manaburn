@@ -14,6 +14,9 @@ Products get a Manaburn select in place of the browser’s own dropdown, and men
 ### Changed
 - `feedback.css` leaves scripted layers (`.mb-floating`) to `popover.mjs` instead of also fading them.
 
+### Fixed
+- Page examples: the Studio and Advisory pages fill the first screen, so their footer waits below the fold at 1440 × 900, 1280 × 800 and 390 × 844, as on mistystep.io. Browser check `ONLY=shell` holds it there.
+
 ### Upgrade notes
 - Call `mountSelect(select)` after the select is labelled; keep reading `select.value` and listening for `change`. After assigning `select.value` in script, call `sync()` or dispatch `change`.
 - Replace `popovertarget` menus with `mountPopover(trigger, panel, { group })`; give menu panels `class="mb-menu" role="menu"` and their rows `class="mb-menu-item" role="menuitem"`.

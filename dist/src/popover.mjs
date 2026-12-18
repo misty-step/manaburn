@@ -233,6 +233,8 @@ export function mountPopover(trigger, panel, {
 
   function reposition() {
     if (!open) return
+    // Measuring lifts the height cap; keep the reader's place in the list.
+    const kept = panel.scrollTop
     frame.set({ left: '0px', top: '0px', maxBlockSize: 'none' })
     // The trigger's layout box about its centre, ignoring a press scale.
     const r = trigger.getBoundingClientRect()
@@ -246,8 +248,11 @@ export function mountPopover(trigger, panel, {
     origin = at.origin
     const fits = side === 'bottom' || side === 'top' ? Math.floor(at.room) + 'px' : 'none'
     frame.set({ left: at.x + 'px', top: at.y + 'px', maxBlockSize: size.height > at.room && fits !== 'none' ? fits : 'none' })
+    panel.scrollTop = kept
   }
-  const follow = () => {
+  const follow = event => {
+    // The panel's own scrolling never moves it.
+    if (event?.type === 'scroll' && event.target instanceof Node && panel.contains(event.target)) return
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(reposition)
   }
