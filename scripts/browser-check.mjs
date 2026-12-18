@@ -425,6 +425,19 @@ if (want('navigation')) {
         motion.moving && motion.settled && motion.frames > 20 && !motion.jumps.length, JSON.stringify(motion))
     }
     await t.ev("['manaburn.library.rail.product', 'manaburn.library.rail.projects'].forEach(k => localStorage.removeItem(k))")
+    await show('directory-rail')
+    await tap('#sc-directory .mb-rail-toggle')
+    await sleep(600)
+    check(name+' collapsed emblems stay in place when a label is scrolled into view or found in page', await t.ev(`(() => {
+      const rail = document.querySelector('#sc-directory')
+      rail.querySelectorAll('.mb-rail-label').forEach(label => label.scrollIntoView({ block: 'nearest', inline: 'center' }))
+      const edge = rail.getBoundingClientRect()
+      return [...rail.querySelectorAll('.mb-rail-item')].filter(row => row.getClientRects().length).every(row => {
+        const icon = row.firstElementChild.getBoundingClientRect()
+        return row.scrollLeft === 0 && icon.left >= edge.left && icon.right <= edge.right
+      })
+    })()`))
+    await t.ev("localStorage.removeItem('manaburn.library.rail.projects')")
     if (w === 390) {
       await show('directory-rail')
       await tap('#sc-directory .sc-group .mb-rail-item:nth-child(2)')

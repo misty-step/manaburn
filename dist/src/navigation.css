@@ -108,7 +108,9 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   text-align: start;
   text-decoration: none;
   white-space: nowrap;
-  overflow: hidden;
+  /* clip, not hidden: a row must never scroll, or find-in-page or a
+     scrolled-into-view label would slide its icon out of the rail. */
+  overflow: clip;
   cursor: pointer;
 }
 .mb-rail [hidden] { display: none; }

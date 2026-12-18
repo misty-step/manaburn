@@ -99,6 +99,8 @@ test('mid-flight, rail labels clip and fade in place; chips wait until the rail 
   assert.match(css, /\.mb-rail\[data-rail-moving\] \.mb-rail-label \{ text-overflow: clip; \}/)
   assert.match(css, /\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:is\(:hover, :focus-visible\) \.mb-rail-label \{\s+position: absolute;/)
   assert.doesNotMatch(css, /@keyframes mb-rail-label/)
+  const row = css.slice(css.indexOf('.mb-rail .mb-rail-item {'), css.indexOf('}', css.indexOf('.mb-rail .mb-rail-item {')))
+  assert.match(row, /overflow: clip;/, 'a row never scrolls its icon away')
 })
 
 test('a New badge is one quiet word that never wraps inside a moving rail or a list row', () => {
