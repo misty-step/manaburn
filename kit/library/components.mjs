@@ -2,7 +2,9 @@ import { studies } from '../atlas/studies.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountTabs } from '../src/motion.mjs'
 import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src/navigation.mjs'
+import { createPopoverGroup, mountPopover } from '../src/popover.mjs'
 import { mountRange } from '../src/range.mjs'
+import { mountSelect } from '../src/select.mjs'
 import { railExamples } from './showcase.mjs'
 
 const make = (tag, attrs, ...children) => {
@@ -316,6 +318,129 @@ function routeShell(stage, v, signal) {
   stage.append(stack(panel, line(back, next)))
 }
 
+// A long list with groups shows scrolling, typeahead and skipped options.
+const longList = [
+  ['Woodblock', ['Lantern wake', 'First snow', 'River cliffs', 'Night ferry']],
+  ['Halftone', ['Switchyard', 'Air mail', 'The bridge', 'Harbour lights']],
+  ['Cyanotype', ['Fern study', 'Moth wing', 'Tide table (sold out)', 'Kelp forest']],
+]
+function selectField(stage, v, signal) {
+  const native = v.field === 'Native'
+  const select = make('select', { class: 'mb-select', id: 'cp-edition' })
+  if (v.list === 'Editions') select.append(...editions.map(p => make('option', {}, p.name)))
+  else for (const [medium, names] of longList) {
+    select.append(make('optgroup', { label: medium }, ...names.map(name => {
+      const option = make('option', {}, name)
+      option.disabled = name.includes('sold out')
+      return option
+    })))
+  }
+  select.disabled = v.state === 'Disabled'
+  const preview = box('cp-preview')
+  const said = status()
+  select.onchange = () => {
+    const name = select.value
+    const p = editions.find(e => e.name === name) || prints.find(e => e.name === name)
+    if (p) preview.replaceChildren(art(p.slug, p.alt), line(meta(p.medium), link('View print', atlas(p))))
+    else preview.replaceChildren(line(meta(select.selectedOptions[0]?.parentElement?.label || 'Edition'), title(name)))
+    said.textContent = 'Edition: ' + name
+  }
+  select.onchange()
+  said.textContent = ''
+  const field = make('label', { class: 'mb-field-group' }, 'Edition', select)
+  stage.append(stack(field, said, preview))
+  if (native) return
+  const control = mountSelect(select)
+  signal.addEventListener('abort', () => control.destroy(), { once: true })
+}
+
+// Three menus share one open slot. Submenus open on hover intent; the safe
+// triangle keeps one open while the pointer crosses the rows beneath it.
+function menus(stage, v, signal) {
+  const pace = () => v.pace === 'Slow' ? 4 : 1
+  const said = status()
+  said.textContent = 'Nothing chosen yet.'
+  const top = createPopoverGroup()
+  const controllers = []
+  let corridor, shape
+  if (v.corridor === 'Shown') {
+    corridor = make('div', { class: 'cp-corridor', 'aria-hidden': 'true' })
+    corridor.popover = 'manual'
+    const ns = createIcon('plus').namespaceURI
+    const svg = document.createElementNS(ns, 'svg')
+    shape = document.createElementNS(ns, 'polygon')
+    svg.append(shape)
+    corridor.append(svg)
+  }
+  const drawn = area => {
+    if (!corridor) return
+    if (!area) return corridor.matches(':popover-open') && corridor.hidePopover()
+    svg(area)
+  }
+  function svg(area) {
+    corridor.firstChild.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`)
+    shape.setAttribute('points', area.map(p => p.join(',')).join(' '))
+    // Re-raise above the newest panel in the top layer.
+    if (!corridor.matches(':popover-open')) corridor.showPopover()
+  }
+  const item = (label, icon) => {
+    const node = make('button', { type: 'button', class: 'mb-menu-item', role: 'menuitem', tabindex: '-1' })
+    if (icon) node.append(createIcon(icon))
+    node.append(make('span', {}, label))
+    return node
+  }
+  const chosen = path => () => { said.textContent = 'Chose ' + path.join(' › ') + '.' }
+  function panel(name, entries, path, sub) {
+    const menu = make('div', { class: 'mb-menu', role: 'menu', 'aria-label': name })
+    const siblings = createPopoverGroup({ window: 300 })
+    for (const entry of entries) {
+      if (entry === '-') { menu.append(make('hr', { class: 'mb-menu-sep' })); continue }
+      const [label, icon, children] = entry
+      const node = item(label, icon)
+      if (!children) {
+        node.onclick = chosen([...path, label])
+        menu.append(node)
+        continue
+      }
+      node.setAttribute('aria-haspopup', 'menu')
+      node.append(createIcon('chevron'))
+      const child = panel(label, children, [...path, label], true)
+      menu.append(node, child)
+      controllers.push(mountPopover(node, child, {
+        placement: 'right-start', offset: 6, hover: true, group: siblings, pace,
+        safeArea: v.grace === 'Forgiving', onGrace: drawn,
+      }))
+    }
+    return menu
+  }
+  const bar = make('div', { class: 'cp-menubar', role: 'group', 'aria-label': 'Print studio' })
+  const spec = [
+    ['Print', [['Pull a proof', 'image'], ['Number the edition', 'list'], '-', ['Sign', 'edit', [['Pencil'], ['Ink stamp'], ['Blind emboss']]]]],
+    ['Export', [['Save as', 'download', [['PNG'], ['WebP'], ['SVG outline']]], ['Copy link', 'link'], ['Send to', 'share', [['Studio inbox'], ['Spellbook'], ['Overmind run']]], '-', ['Archive', 'archive']]],
+    ['Paper', [['Mulberry'], ['Cotton rag'], ['Recycled linen']]],
+  ]
+  for (const [name, entries] of spec) {
+    const trigger = button(name, 'mb-pill mb-pill-ghost cp-menu-trigger')
+    trigger.append(createIcon('chevron'))
+    const menu = panel(name, entries, [name])
+    bar.append(trigger, menu)
+    controllers.push(mountPopover(trigger, menu, {
+      placement: 'bottom-start', hover: v.open === 'Hover', group: top, pace,
+      safeArea: v.grace === 'Forgiving', onGrace: drawn,
+    }))
+  }
+  signal.addEventListener('abort', () => {
+    for (const c of controllers) c.destroy()
+    corridor?.remove()
+  }, { once: true })
+  // Words above the bar, room below it: an open menu never covers the hint.
+  const hint = make('p', { class: 'cp-prose cp-menu-hint' }, v.open === 'Hover' ? 'Rest on a name to open it. Move along the bar and each menu follows.' : 'Click a name, then move along the bar. The next menu opens with no delay.')
+  const area = stack(hint, said, bar)
+  area.classList.add('cp-menus')
+  stage.append(area)
+  if (corridor) stage.append(corridor)
+}
+
 export const components = [
   nav('tabs', 'Tabs', 'mountTabs', 'Move between sections with the arrow keys. Home and End jump to the edges.', [length],
     (stage, v, signal) => selection(stage, signal, false,
@@ -367,17 +492,8 @@ export const components = [
     }),
   form('search', 'Search', '.mb-input', 'Find a print in the atlas. Try “whale” for a subject or “woodblock” for a medium.',
     [choice('start', 'Query', 'All', 'One match', 'No matches')], search),
-  form('select', 'Select', '.mb-select', 'Choose a print and inspect the corresponding impression.', [availability], (stage, v) => {
-    const select = make('select', { class: 'mb-select' }, ...editions.map(p => make('option', {}, p.name)))
-    const preview = box('cp-preview')
-    select.disabled = v.state === 'Disabled'
-    select.onchange = () => {
-      const p = editions[select.selectedIndex]
-      preview.replaceChildren(art(p.slug, p.alt), line(meta(p.medium), link('View print', atlas(p))))
-    }
-    select.onchange()
-    stage.append(stack(make('label', { class: 'mb-field-group' }, 'Edition', select), preview))
-  }),
+  form('select', 'Select', 'mountSelect · .mb-select', 'Choose an edition by pointer or keyboard. Type a few letters to jump, use the arrows, Home and End, and press Escape to leave it unchanged.',
+    [availability, choice('list', 'Options', 'Editions', 'Long, grouped'), choice('field', 'Field', 'Manaburn', 'Native')], selectField),
   form('range', 'Range slider', 'mountRange', 'Set the print run by dragging the thumb or pressing the arrow keys.',
     [choice('step', 'Step', '1', '10'), choice('track', 'Track', 'Ticks', 'Plain')], range),
   form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
@@ -520,8 +636,10 @@ export const components = [
       signal.addEventListener('abort', () => dialog.close(), { once: true })
       stage.append(open, dialog)
     }),
-  overlay('popover', 'Popover', '.mb-popover · .mb-options', 'Pick a paper stock from the menu. Click outside or press Escape to dismiss.',
-    [choice('mode', 'Selection', 'One', 'Several')], (stage, v) => {
+  overlay('menu', 'Menu and submenu', 'mountPopover · createPopoverGroup', 'Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.',
+    [choice('open', 'Open on', 'Click', 'Hover'), choice('grace', 'Safe area', 'Forgiving', 'Strict'), choice('corridor', 'Corridor', 'Hidden', 'Shown'), choice('pace', 'Pace', 'Normal', 'Slow')], menus),
+  overlay('popover', 'Popover', 'mountPopover · .mb-popover · .mb-options', 'Pick a paper stock. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.',
+    [choice('mode', 'Selection', 'One', 'Several'), choice('pace', 'Pace', 'Normal', 'Slow')], (stage, v, signal) => {
       const many = v.mode === 'Several'
       const group = options(many ? 'checkbox' : 'radio', ['Mulberry', 'Cotton rag', 'Recycled linen'])
       group.querySelector('legend').className = 'mb-sr'
@@ -529,14 +647,12 @@ export const components = [
       const trigger = button('Paper stock', 'mb-pill mb-pill-secondary')
       trigger.append(createIcon('chevron'))
       const current = status()
-      const pop = make('div', { id: 'cp-stock', class: 'mb-popover cp-stock', popover: 'auto' }, group)
-      trigger.setAttribute('popovertarget', pop.id)
+      const pop = make('div', { id: 'cp-stock', class: 'mb-popover cp-stock' }, group)
+      const layer = mountPopover(trigger, pop, { placement: 'bottom-center', pace: () => v.pace === 'Slow' ? 4 : 1 })
+      signal.addEventListener('abort', () => layer.destroy(), { once: true })
       group.onchange = () => {
         current.textContent = [...group.querySelectorAll(':checked')].map(i => i.parentElement.textContent).join(', ') || 'No stock selected'
-        if (!many && pop.matches(':popover-open')) {
-          pop.hidePopover()
-          trigger.focus()
-        }
+        if (!many) layer.close({ focus: true })
       }
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))

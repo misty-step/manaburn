@@ -255,15 +255,33 @@
 }
 html:has(.cp-modal:modal) { overflow: hidden; }
 .cp-modal::backdrop { background: #06070975; }
-.cp-stock.mb-popover { margin: auto; max-inline-size: calc(100vw - 24px); }
+.cp-stock.mb-popover { max-inline-size: calc(100vw - 24px); }
 .cp-stock .cp-options { inline-size: 12rem; }
-@supports (position-area: bottom) {
-  .cp-stock.mb-popover {
-    position-area: bottom;
-    position-try-fallbacks: flip-block;
-    inset: auto;
-    margin: var(--mb-space-2) 0;
-  }
+
+/* Menus: a row of names, each opening a panel; submenus open beside them. */
+.cp-menus { align-content: start; min-block-size: 19rem; inline-size: min(100%, 28rem); }
+.cp-menu-hint { margin: 0; }
+.cp-menubar { display: flex; flex-wrap: wrap; gap: var(--mb-space-2); margin-inline-start: calc(-1 * var(--mb-space-3)); }
+.cp-menu-trigger[aria-expanded='true'] { background: color-mix(in srgb, var(--mb-ink) 8%, transparent); }
+.cp-menu-trigger svg { inline-size: 14px; block-size: 14px; }
+.cp-corridor {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+.cp-corridor svg { display: block; inline-size: 100%; block-size: 100%; }
+.cp-corridor polygon {
+  fill: color-mix(in srgb, var(--mb-accent) 14%, transparent);
+  stroke: var(--mb-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
 }
 
 /* A small window onto a page: the shell's fold is this frame's height. */

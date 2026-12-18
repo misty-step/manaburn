@@ -9,6 +9,7 @@
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
+//   overlays the select (keys, typeahead, check, change events) and forgiving menus (origin, safe triangle, chaining, reduced motion)
 //   play     ambient dot field paints, answers the pointer and rests under reduced motion; tactile quiz pops, shakes and sparks
 //   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
@@ -254,7 +255,23 @@ if (want('shell')) {
       // The deliberate visit to a missing page logs its own 404 status, and nothing else.
       if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
     }
-    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
+    // Every product example closes on its Misty Step footer, below the fold.
+    for (const view of ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']) {
+      const foot = `[...document.querySelectorAll('[data-app]')].find(a => !a.hidden)?.querySelector(':scope > :is(.ms-foot, .mb-studio-footer)')`
+      await t.send('Page.navigate', { url: url + '#kit/' + view })
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('[data-view-panel=${view}]')?.getClientRects().length && !!${foot}?.getClientRects().length`), 'the ' + view + ' page')
+      await sleep(300)
+      check(name + ' the ' + view + ' example fills the first screen and keeps its Misty Step footer below the fold', await t.ev(`(() => {
+        const stage = document.querySelector('.kit-stage'), foot = ${foot}
+        const credit = foot.querySelector('a[href^="https://mistystep.io"]')
+        const below = stage.scrollTop === 0 && foot.getBoundingClientRect().top >= stage.getBoundingClientRect().top + stage.clientHeight - 1
+        stage.scrollTop = stage.scrollHeight
+        const reached = foot.getBoundingClientRect().bottom <= stage.getBoundingClientRect().bottom + 1
+        stage.scrollTop = 0
+        return below && reached && !!credit && stage.scrollWidth <= stage.clientWidth
+      })()`))
+    }
+    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
       .map(el => [el.id || el.textContent.trim().slice(0, 24), Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)])
       .filter(([, w, h]) => w < 44 || h < 44)`)
@@ -293,19 +310,19 @@ if (want('shell')) {
       && getComputedStyle(document.querySelector('.mast')).backgroundColor === ${JSON.stringify(editorial)} && !localStorage.getItem('manaburn.library.register')`))
     await t.ev("location.hash = '#studio-footer'")
     await waitFor(() => t.ev("!!document.querySelector('.cp-viewport .mb-studio-footer')"), 'the footer specimen')
-    await sleep(200)
     const said = () => t.ev("document.querySelector('.cp-viewport + [role=status]').textContent")
-    const first = await said()
+    // The status follows the preview's scroll; give a busy first tab up to 2 s to say so.
+    const settles = async ok => { let text = ''; for (const end = Date.now() + 2000; Date.now() < end; await sleep(100)) if (ok(text = await said())) break; return text }
+    const first = await settles(s => s.startsWith('Below the fold'))
     check(name + ' the footer specimen waits below its own fold on a short page', await t.ev(`(() => {
       const frame = document.querySelector('.cp-viewport'), foot = frame.querySelector('.mb-studio-footer')
       return foot.getBoundingClientRect().top >= frame.getBoundingClientRect().top + frame.clientHeight - 1
     })()`) && first.startsWith('Below the fold'), first)
     await t.ev("document.querySelector('.cp-viewport').scrollTop = 1e6")
-    await sleep(250)
-    const reached = await said()
+    const reached = await settles(s => s === 'The footer is in view.')
     await t.ev("document.querySelector('.cp-viewport').scrollTop = 0")
-    await sleep(250)
-    check(name + ' the footer specimen reports the footer only while it is in view', reached === 'The footer is in view.' && (await said()).startsWith('Below the fold'), reached)
+    const back = await settles(s => s.startsWith('Below the fold'))
+    check(name + ' the footer specimen reports the footer only while it is in view', reached === 'The footer is in view.' && back.startsWith('Below the fold'), reached)
     await t.close()
   }
 }
@@ -383,6 +400,253 @@ if (want('print')) {
 }
 
 // The library catalogues every navigation primitive as a working specimen.
+// The Manaburn select and forgiving popovers, by keyboard, pointer and touch size.
+if (want('overlays')) {
+  for (const w of [390, 1280]) for (const dark of [false, true]) {
+    const name = 'overlays ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
+    const key = async (k, code = { ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27, End: 35, Home: 36 }[k] ?? k.toUpperCase().charCodeAt(0)) => {
+      // Enter carries its character so native buttons activate as they do for a person.
+      const text = k.length === 1 ? k : k === 'Enter' ? '\r' : undefined
+      await t.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code: k === 'Enter' ? 'Enter' : undefined, windowsVirtualKeyCode: code, text })
+      await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, windowsVirtualKeyCode: code })
+    }
+    const moveTo = async (x, y, steps = 1, from) => {
+      for (let i = 1; i <= steps; i++) {
+        const [px, py] = from ? [from[0] + (x - from[0]) * i / steps, from[1] + (y - from[1]) * i / steps] : [x, y]
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: px, y: py })
+        if (steps > 1) await sleep(24)
+      }
+    }
+    const show = async hash => {
+      await t.send('Page.navigate', { url: url + 'library/?' + hash.replace(/\W/g, '') + '#' + hash })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage button')"), hash)
+      await sleep(200)
+    }
+    await show('select')
+    const field = '#stage .mb-select-trigger'
+    check(name + ' select replaces the native chrome with a named combobox and keeps the native value', await t.ev(`(() => {
+      const b = document.querySelector('${field}'), native = document.querySelector('#cp-edition'), r = b.getBoundingClientRect()
+      return b.getAttribute('role') === 'combobox' && b.getAttribute('aria-label') === 'Edition' && native.hidden && !native.getClientRects().length
+        && b.textContent === native.value && r.height >= 44 && getComputedStyle(b).appearance !== 'menulist'
+    })()`))
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('ArrowDown')
+    await sleep(30)
+    const opening = await t.ev(`(() => { const s = getComputedStyle(document.querySelector('.mb-listbox')); return [Number(s.opacity), s.transform, s.transformOrigin] })()`)
+    await sleep(200)
+    await t.ev(`Promise.all(document.querySelector('.mb-listbox').getAnimations().filter(a => a.playState === 'running').map(a => a.finished))`)
+    const opened = await t.ev(`(() => {
+      const b = document.querySelector('${field}'), list = document.querySelector('.mb-listbox'), l = list.getBoundingClientRect(), r = b.getBoundingClientRect()
+      const selected = list.querySelector('[aria-selected=true]')
+      const fails = []
+      if (b.getAttribute('aria-expanded') !== 'true' || b.getAttribute('aria-activedescendant') !== selected.id || document.activeElement !== b) fails.push('state')
+      if (getComputedStyle(selected.querySelector('.mb-listbox-check')).visibility !== 'visible'
+        || ![...list.querySelectorAll('[aria-selected=false] .mb-listbox-check')].every(c => getComputedStyle(c).visibility === 'hidden')) fails.push('check')
+      if (!(l.top >= r.bottom && l.width >= r.width - 1 && l.right <= innerWidth)) fails.push('place ' + JSON.stringify([Math.round(l.top), Math.round(r.bottom), Math.round(l.width), Math.round(r.width), Math.round(l.right)]))
+      if (![...list.querySelectorAll('[role=option]')].every(o => o.offsetHeight >= 44)) fails.push('rows')
+      return fails
+    })()`)
+    check(name + ' select opens by keyboard from the field edge without a zero scale', !opened.length && opening[0] < 1 && /matrix\(0\.9[5-9]/.test(opening[1]) && / 0px$/.test(opening[2]), JSON.stringify([opening, opened]))
+    await key('End')
+    await key('Enter')
+    await sleep(250)
+    check(name + ' select chooses with Enter, fires change and returns to the field', await t.ev(`(() => {
+      const b = document.querySelector('${field}')
+      return document.querySelector('#cp-edition').value === 'Switchyard' && b.textContent === 'Switchyard' && document.activeElement === b
+        && b.getAttribute('aria-expanded') === 'false' && document.querySelector('#stage [role=status]').textContent === 'Edition: Switchyard'
+    })()`))
+    await key('l')
+    const typed = await t.ev(`document.querySelector('#cp-edition').value`)
+    await key('ArrowDown'); await sleep(200); await key('ArrowUp'); await key('Escape'); await sleep(250)
+    check(name + ' select jumps by typing and Escape leaves the choice unchanged', typed === 'Listening station' && await t.ev(`document.querySelector('#cp-edition').value === 'Listening station' && document.querySelector('${field}').getAttribute('aria-expanded') === 'false'`), typed)
+    await t.click(field)
+    await sleep(250)
+    await t.click('.mb-listbox [role=option]:first-child')
+    await sleep(250)
+    check(name + ' select chooses by pointer and closes', await t.ev(`document.querySelector('#cp-edition').value === 'The crossing' && !document.querySelector('.mb-listbox').matches(':popover-open')`))
+    await t.ev(`document.querySelector('#controls .mb-select-trigger').scrollIntoView({ block: 'center' })`)
+    await sleep(100)
+    await t.click('#controls label:nth-child(1) .mb-select-trigger')
+    await sleep(250)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Disabled').click()`)
+    await waitFor(() => t.ev(`location.hash === '#select?state=Disabled'`), 'the disabled variation')
+    check(name + ' the library inspector wears the same select and applies its choice', await t.ev(`document.querySelector('${field}').disabled && document.querySelector('#controls .mb-select-trigger').textContent === 'Disabled' && document.documentElement.scrollWidth <= innerWidth`))
+    // Narrowing the window while the list is open keeps it inside the screen.
+    if (w === 1280) {
+      await show('select?list=Long%2C%20grouped')
+      await t.click(field)
+      await sleep(300)
+      await t.size(390, 844)
+      await sleep(400)
+      await t.ev(`document.querySelector('${field}').focus()`)
+      await key('End'); await sleep(200)
+      const fit = await t.ev(`(() => { const l = document.querySelector('.mb-listbox').getBoundingClientRect(), vw = document.documentElement.clientWidth; return [Math.round(l.left), Math.round(l.right), vw] })()`)
+      await key('Escape'); await sleep(200)
+      await t.size(1280, 900)
+      check(name + ' an open select narrows with the window and stays on screen', fit[0] >= 0 && fit[1] <= fit[2], JSON.stringify(fit))
+    }
+    await show('select?list=Long%2C%20grouped')
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('ArrowDown'); await sleep(200)
+    for (let i = 0; i < 10; i++) await key('ArrowDown')
+    await sleep(150)
+    const landed = await t.ev(`(() => {
+      const list = document.querySelector('.mb-listbox'), row = list.querySelector('[data-active]'), l = list.getBoundingClientRect(), r = row.getBoundingClientRect()
+      return r.top >= l.top - 1 && r.bottom <= l.bottom + 1 ? row.textContent : row.textContent + ' (out of view)'
+    })()`)
+    await key('Home'); await key('End'); await sleep(150)
+    const end = await t.ev(`(() => {
+      const list = document.querySelector('.mb-listbox'), row = list.querySelector('[data-active]'), l = list.getBoundingClientRect(), r = row.getBoundingClientRect()
+      return row.textContent + (r.top >= l.top - 1 && r.bottom <= l.bottom + 1 ? '' : ' (out of view)')
+    })()`)
+    await key('Escape')
+    check(name + ' select steps over a sold-out option and keeps the active option in view', landed === 'Kelp forest' && end === 'Kelp forest'
+      && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed + ' / ' + end)
+    // Tab commits the active option and moves on, even from a list long enough to scroll.
+    await t.ev(`document.querySelector('${field}').focus()`)
+    await key('Enter'); await sleep(200); await key('Home'); await key('End'); await sleep(150)
+    await key('Tab', 9); await sleep(300)
+    const tabbed = await t.ev(`[document.activeElement.tagName, document.activeElement.textContent.trim().slice(0, 20), document.querySelector('#cp-edition').value, !!document.querySelector('.mb-listbox:popover-open')]`)
+    check(name + ' Tab from a long open list commits the choice and moves focus to the next control', tabbed[0] !== 'BODY' && tabbed[2] === 'Kelp forest' && !tabbed[3]
+      && await t.ev(`document.activeElement !== document.querySelector('${field}') && !document.activeElement.closest('.mb-listbox')`), JSON.stringify(tabbed))
+
+    if (w === 1280) {
+      await show('menu?corridor=Shown')
+      const box = sel => t.ev(`(() => { const r = ${sel}.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] })()`)
+      const openMenus = () => t.ev(`[...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getAttribute('aria-label'))`)
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      const [l, top, mw, h] = await box(`[...document.querySelectorAll('.mb-menu:popover-open .mb-menu-item')].find(n => n.textContent === 'Save as')`)
+      await moveTo(l + 40, top + h / 2)
+      const early = await openMenus()
+      await sleep(260)
+      const [sl, st, , sh] = await box(`document.querySelector('.mb-menu[aria-label="Save as"]')`)
+      const start = [l + mw - 30, top + h / 2], end = [sl + 30, st + sh - 22]
+      await moveTo(...start)
+      let drawn = false
+      for (let i = 1; i <= 14; i++) {
+        await moveTo(start[0] + (end[0] - start[0]) * i / 14, start[1] + (end[1] - start[1]) * i / 14)
+        await sleep(28)
+        if (i === 4) drawn = await t.ev(`document.querySelector('.cp-corridor').matches(':popover-open') && document.querySelector('.cp-corridor polygon').getAttribute('points').split(' ').length === 4`)
+      }
+      await sleep(250)
+      check(name + ' a submenu waits for hover intent and survives a diagonal sweep across its neighbours', early.length === 1 && drawn
+        && JSON.stringify(await openMenus()) === '["Export","Save as"]', JSON.stringify(early))
+      await key('Escape'); await sleep(200)
+      const afterOne = await openMenus()
+      await key('Escape'); await sleep(250)
+      check(name + ' Escape closes one layer at a time and returns focus to the trigger', JSON.stringify(afterOne) === '["Export"]'
+        && await t.ev(`!document.querySelector('.mb-menu:popover-open') && document.activeElement.textContent === 'Export'`), JSON.stringify(afterOne))
+      // Keys inside a submenu stay in the submenu.
+      await show('menu')
+      await t.ev(`document.querySelectorAll('.cp-menubar > button')[1].focus()`)
+      await key('Enter'); await sleep(250)
+      await key('ArrowRight', 39); await sleep(250)
+      // Beside its menu or, with no room there, stacked clear of it: never over it.
+      const overlap = await t.ev(`(() => {
+        const [a, b] = [...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getBoundingClientRect())
+        return !b ? -1 : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      })()`)
+      check(name + ' an open submenu leaves every command in its menu uncovered', overlap === 0, overlap)
+      await key('ArrowDown'); await key('ArrowDown')
+      const focused = await t.ev('document.activeElement.textContent')
+      await key('Enter'); await sleep(300)
+      check(name + ' arrow keys move within a submenu and Enter chooses there', focused === 'SVG outline'
+        && await t.ev(`document.querySelector('#stage [role=status]').textContent === 'Chose Export › Save as › SVG outline.' && !document.querySelector('.mb-menu:popover-open')`), focused)
+      await show('menu?grace=Strict')
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      await moveTo(l + 40, top + h / 2); await sleep(260)
+      await moveTo(...start)
+      for (let i = 1; i <= 14; i++) { await moveTo(start[0] + (end[0] - start[0]) * i / 14, start[1] + (end[1] - start[1]) * i / 14); await sleep(28) }
+      await sleep(250)
+      check(name + ' the strict comparison drops the same submenu', !(await openMenus()).includes('Save as'))
+      // A real mouse can leave a row on its last pixel; the panel must still close.
+      await key('Escape'); await sleep(250)
+      await t.click('.cp-menubar > button:nth-of-type(2)')
+      await sleep(250)
+      await moveTo(l + 40, top + h / 2); await sleep(260)
+      const edge = Math.ceil(top + h)
+      await moveTo(l + 40, edge)
+      await sleep(60)
+      await moveTo(l + 40, edge + 8)
+      await sleep(200)
+      check(name + ' leaving a row on its edge pixel still closes a strict submenu', !(await openMenus()).includes('Save as'), String(edge))
+      await key('Escape'); await sleep(250)
+      await show('menu')
+      await t.click('.cp-menubar > button:nth-of-type(1)')
+      await sleep(250)
+      const [ex, ey, ew, eh] = await box(`document.querySelectorAll('.cp-menubar > button')[1]`)
+      await moveTo(ex + ew / 2, ey + eh / 2)
+      check(name + ' a neighbouring menu opens at once and fully inked', await t.ev(`(() => {
+        const open = [...document.querySelectorAll('.mb-menu:popover-open')]
+        return open.length === 1 && open[0].getAttribute('aria-label') === 'Export' && getComputedStyle(open[0]).opacity === '1'
+      })()`))
+      await key('Escape'); await sleep(250)
+      await show('popover?pace=Slow')
+      await t.click('#stage .mb-pill')
+      await sleep(60)
+      const moving = await t.ev(`document.querySelector('#cp-stock').getAnimations().some(a => a.playState === 'running')`)
+      await t.media(dark, true)
+      // Well inside the 720 ms slowed entrance: only a settle can have ended it.
+      await sleep(120)
+      const settled = await t.ev(`(() => {
+        const p = document.querySelector('#cp-stock'), s = getComputedStyle(p)
+        return [p.getAnimations().filter(a => a.playState === 'running').length, s.opacity, s.transform]
+      })()`)
+      check(name + ' turning on reduced motion settles a moving popover at once', moving && settled[0] === 0 && settled[1] === '1' && settled[2] === 'none', JSON.stringify([moving, settled]))
+      await t.click('#stage .mb-pill')
+      await sleep(30)
+      await t.click('#stage .mb-pill')
+      await sleep(20)
+      check(name + ' under reduced motion the popover opens and closes without travel', await t.ev(`(() => { const p = document.querySelector('#cp-stock'); return p.matches(':popover-open') && !p.getAnimations().some(a => a.playState === 'running') && getComputedStyle(p).transform === 'none' })()`))
+      await t.media(dark, false)
+    }
+    if (w === 390) {
+      // A phone has no room beside a menu: the submenu stacks clear of it, and its rows stay tappable.
+      await show('menu')
+      await t.ev(`document.querySelector('.cp-menubar').scrollIntoView({ block: 'center' })`)
+      await t.click('.cp-menubar > button:nth-of-type(2)'); await sleep(300)
+      await t.ev(`[...document.querySelectorAll('.mb-menu:popover-open .mb-menu-item')].find(n => n.textContent === 'Save as').click()`); await sleep(350)
+      const phone = await t.ev(`(() => {
+        const [a, b] = [...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getBoundingClientRect())
+        if (!b) return 'no submenu'
+        const covered = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+        const own = document.querySelector('.mb-menu[aria-label=Export]')
+        const hidden = [...own.querySelectorAll('.mb-menu-item')].filter(n => n.closest('.mb-menu') === own).filter(n => {
+          const r = n.getBoundingClientRect()
+          return !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        }).map(n => n.textContent)
+        return covered === 0 && !hidden.length && b.bottom <= innerHeight && b.top >= 0 ? 'clear' : JSON.stringify({ covered, hidden })
+      })()`)
+      check(name + ' on a phone an open submenu leaves every command in its menu readable and tappable', phone === 'clear', phone)
+      await key('Escape'); await sleep(200); await key('Escape'); await sleep(250)
+    }
+    // Page examples wear the same select: Settings explores without committing, Ledger filters.
+    await t.send('Page.navigate', { url: url + '#kit/settings' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=model] .mb-select-trigger')?.getClientRects().length"), 'settings')
+    const model = '[data-field=model] .mb-select-trigger'
+    await t.ev(`(() => { const b = document.querySelector('${model}'); b.scrollIntoView({ block: 'center' }); b.focus() })()`)
+    await key('Home'); await sleep(250); await key('ArrowDown'); await sleep(120); await key('Escape'); await sleep(250)
+    const kept = await t.ev(`[document.querySelector('#s-model').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
+    await key('ArrowDown'); await sleep(250); await key('ArrowDown'); await key('Enter'); await sleep(250)
+    check(name + ' the Settings example explores models without committing and chooses with Enter', JSON.stringify(kept) === '["opus-5-5","Opus 5.5","Default model"]'
+      && await t.ev(`document.querySelector('#s-model').value === 'sonnet-5-5' && document.querySelector('${model}').textContent === 'Sonnet 5.5'`), JSON.stringify(kept))
+    await t.send('Page.navigate', { url: url + '#kit/ledger' })
+    await waitFor(() => t.ev("!!document.querySelector('.om-filters .mb-select-trigger')?.getClientRects().length"), 'ledger')
+    await t.ev(`document.querySelector('.om-filters .mb-select-trigger').scrollIntoView({ block: 'center' })`)
+    await t.click('.om-filters .mb-select-trigger')
+    await sleep(300)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Failed').click()`)
+    await sleep(250)
+    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'failed'
+      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Failed/.test(r.textContent))`))
+    check(name + ' overlays leave no horizontal overflow', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+    await t.close()
+  }
+}
+
 if (want('navigation')) {
   for (const w of [390,1280,1440]) for (const dark of [false,true]) {
     const name = 'navigation ' + w + (dark ? ' Dark' : ' Light')
@@ -1700,6 +1964,8 @@ if (want('links')) {
     await seed.ev(`document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
     await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
+    // The studio footer waits below the fold; scroll to it like a reader.
+    await st.ev(`document.querySelector('.ms-foot a[href="#kit/brand"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await st.click('.ms-foot a[href="#kit/brand"]')
     await sleep(200)
     const onBrand = await st.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, theme: document.documentElement.dataset.mbTheme, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value })`)

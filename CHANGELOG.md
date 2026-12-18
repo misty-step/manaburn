@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0 — 2026-12-18
+
+Products get a Manaburn select in place of the browser’s own dropdown, and menus that open from their trigger, forgive a diagonal path into a submenu and switch between neighbours without waiting.
+
+### Added
+- `select.mjs` (exported as `./select.mjs`): `mountSelect(select)` turns a native `<select class="mb-select">` into a select-only combobox with a listbox that grows from the field. The native select stays in the form as the value of record, so submission, reset, `id`, labels and existing `change` handlers keep working. Arrow keys, Home, End, PageUp and PageDown move; Enter, Space or Alt+ArrowUp choose; Escape closes without a change; Tab chooses and moves on; typing jumps by prefix and a repeated letter cycles. Focus stays on the field (`aria-activedescendant`). Option groups, disabled options, a check on the chosen option, 44 pixel rows and both registers in Light and Dark come from tokens. `sync()` repaints after a value is set in script; option and `disabled` changes are observed.
+- `popover.mjs` (exported as `./popover.mjs`): `mountPopover(trigger, panel, options)` for menus, submenus and small panels. Panels grow from `scale(0.95)` and transparent at the edge facing the trigger in 180 ms on `cubic-bezier(0.23, 1, 0.32, 1)` and leave in 130 ms; a second press reverses from the current frame. With `hover`, a submenu opens on intent (140 ms) and a dynamic safe triangle from the pointer to the panel’s near edge keeps it open while the pointer crosses the rows beneath, holding back the siblings it passes. `createPopoverGroup()` gives siblings one open slot: once a menu is open, or just closed, the next opens with zero delay and the switch is immediate. Escape closes one layer at a time and returns focus; outside presses close the chain; `role="menu"` panels get arrow-key movement, scoped to the panel that holds focus. A submenu with no room beside its menu, as on a phone, stacks clear of the whole menu instead of covering it. Reduced motion is read live: layers open and close at once, and motion already running settles when the preference changes. Pure `placePanel`, `graceArea`, `insidePolygon`, `typeahead` and `stepIndex` are exported and tested.
+- `primitives.css`: `.mb-select-trigger`, `.mb-listbox`, `.mb-listbox-option`, `.mb-listbox-check`, `.mb-listbox-label`, `.mb-menu`, `.mb-menu-item`, `.mb-menu-sep` and `.mb-floating`.
+- Library: **Select** (Manaburn or native field, short or long grouped list, enabled or disabled), **Menu and submenu** (open on click or hover, forgiving or strict safe area, an optional drawn corridor and a slowed pace) and **Popover** on the new primitive. The library’s own Variations use the same select, and so do the page examples: the Overmind Settings default model, the Ledger status filter and the Components gallery. All three carry the New badge; Ambient and Tactile retire theirs.
+- Browser check `ONLY=overlays` covers keys, typeahead, the check, change events, pointer choice, the inspector, a grouped list with a sold-out option, origin and scale at the first frame, a diagonal sweep with and without the safe area, zero-delay chaining, Escape layer by layer and reduced motion turned on mid-flight, at 390 and 1280 in Light and Dark.
+
+### Changed
+- `feedback.css` leaves scripted layers (`.mb-floating`) to `popover.mjs` instead of also fading them.
+
+### Fixed
+- Page examples: the Studio and Advisory pages fill the first screen, so their footer waits below the fold at 1440 × 900, 1280 × 800 and 390 × 844, as on mistystep.io. Spellbook, Overmind and the Manaburn kit now close on the Misty Step footer (`.mb-studio-footer`) the same way. Browser check `ONLY=shell` holds every example there.
+
+### Upgrade notes
+- Call `mountSelect(select)` after the select is labelled; keep reading `select.value` and listening for `change`. After assigning `select.value` in script, call `sync()` or dispatch `change`.
+- Replace `popovertarget` menus with `mountPopover(trigger, panel, { group })`; give menu panels `class="mb-menu" role="menu"` and their rows `class="mb-menu-item" role="menuitem"`.
+
 ## 0.5.0 — 2026-12-18
 
 Rails keep their collapse button in one place and show a single, centred active icon when collapsed. Apps and games get a quiet ambient dot field and a small kit of tactile, joyful feedback.

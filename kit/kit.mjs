@@ -3,6 +3,7 @@ import { previewCover } from './identity.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS } from '../src/field.mjs'
 import { createTheme } from '../src/theme.mjs'
 import { mountRange } from '../src/range.mjs'
+import { mountSelect } from '../src/select.mjs'
 import { mountSurface } from '../src/design.mjs'
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
 import { ICON_NAMES, createIcon } from '../src/icons.mjs'
@@ -1150,6 +1151,8 @@ for (const col of COLUMNS) {
   th.append(b)
   ledgerCols.append(th)
 }
+// Page examples wear the package select; sync() after a value is set in script.
+let ledgerField = null
 function renderLedger() {
   const list = ledgerRows(ledger)
   for (const th of $$('th', ledgerCols)) {
@@ -1173,10 +1176,12 @@ function renderLedger() {
   $('.om-table-wrap', $('[data-view-panel=ledger]')).hidden = list.length === 0
   $('#ledger-q').value = ledger.query
   $('#ledger-status').value = ledger.status
+  ledgerField?.sync()
 }
 $('#ledger-q').addEventListener('input', (e) => { ledger = reduceTable(ledger, { type: 'query', value: e.target.value }); renderLedger() })
 $('#ledger-status').addEventListener('change', (e) => { ledger = reduceTable(ledger, { type: 'status', value: e.target.value }); renderLedger() })
 $('#ledger-clear').addEventListener('click', () => { ledger = reduceTable(ledger, { type: 'clear' }); renderLedger(); $('#ledger-q').focus() })
+ledgerField = mountSelect($('#ledger-status'))
 renderLedger()
 
 // ---- Overmind settings (interruptible save) ---------------------------------------------------
@@ -1184,6 +1189,8 @@ const form = $('#settings')
 const parallelRange = mountRange(form.elements.parallel)
 const modelSelect = $('#s-model')
 for (const [id, label] of Object.entries(MODELS)) modelSelect.append(Object.assign(el('option', null, label), { value: id }))
+const modelField = mountSelect(modelSelect)
+mountSelect($('.cx-sec select'))
 let tried = false
 let saveTimer
 const settingsFlow = createFlowMachine()
@@ -1205,6 +1212,7 @@ function fillForm(v) {
   f.name.value = v.name
   f.email.value = v.email
   f.model.value = v.model
+  modelField.sync()
   f.parallel.value = v.parallel
   parallelRange.sync()
   f.policy.value = v.policy
