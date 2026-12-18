@@ -18,7 +18,7 @@ Keep the three-bar loading pulse, reserve space as labels change, and let icons 
 
 Give consuming products tools to create a distinct identity in their own project. Let me test my own name, mark and lettering against the shared type, paper and artwork and take a design brief away. Keep old studies available by link.
 
-Keep Organic, Currents, Caustics and Cinders. Replace Dunes and Orbits with more imaginative living backgrounds. Let me browse them, pause them and use the same field in an example or my own project.
+Offer Organic, Currents, Caustics, Bloom and Cinders. Retire the Flock background and its Dunes alias. Let me browse them, pause them and use the same field in an example or my own project.
 
 The print studies need a middle ground. Keep a fine screen on the focal subject, around four pixels apart. Increase spacing and strength continuously out into open areas, with a bolder dither. Keep the train moving through Switchyard and remove its trailing plume. Let one ink describe the whole subject, disappearing into clear paper where the image is bright. Compare the treatment with the existing screen on the same print.
 
