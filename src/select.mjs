@@ -202,7 +202,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     offset: 6,
     keys: false,
     // The listbox is at least as wide as its field.
-    prepare: () => width.set({ minInlineSize: trigger.offsetWidth + 'px' }),
+    prepare: () => width.set({ minInlineSize: Math.min(trigger.offsetWidth, document.documentElement.clientWidth - 16) + 'px' }),
     onToggle(open) {
       trigger.classList.toggle('mb-select-open', open)
       if (open) {

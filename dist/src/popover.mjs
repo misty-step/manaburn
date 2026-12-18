@@ -130,7 +130,13 @@ export function createPopoverGroup({ window: chain = 400 } = {}) {
 const stack = []
 let pointer = [-1, -1]
 let listening = false
-function track(event) { pointer = [event.clientX, event.clientY] }
+// While keys drive a menu, a pointer resting over a newly opened panel is not
+// intent; it counts again once it really moves or presses.
+let keyboard = false
+function track(event) {
+  if (event.type === 'pointerdown' || event.clientX !== pointer[0] || event.clientY !== pointer[1]) keyboard = false
+  pointer = [event.clientX, event.clientY]
+}
 function listen() {
   if (listening || typeof document === 'undefined') return
   listening = true
@@ -140,6 +146,7 @@ function listen() {
     for (const popover of [...stack].reverse()) if (!popover.holds(event.target)) popover.close({ focus: false })
   }, true)
   document.addEventListener('keydown', event => {
+    keyboard = true
     if (event.key !== 'Escape' || !stack.length || event.defaultPrevented) return
     event.preventDefault()
     event.stopPropagation()
@@ -205,7 +212,7 @@ const focusables = panel => [...panel.querySelectorAll('[role^=menuitem]:not([ar
  * hover, openDelay, closeDelay, group (createPopoverGroup), safeArea
  * (false to close as soon as the pointer leaves), keys (false when the
  * trigger handles its own arrows), pace() to slow the motion for study,
- * prepare() before measuring, onToggle(open) and onGrace(polygon | null).
+ * prepare() before each measure, onToggle(open) and onGrace(polygon | null).
  */
 export function mountPopover(trigger, panel, {
   placement = 'bottom-start', offset = 6, hover = false, openDelay = 140, closeDelay = 160, idle = 450,
@@ -235,6 +242,7 @@ export function mountPopover(trigger, panel, {
     if (!open) return
     // Measuring lifts the height cap; keep the reader's place in the list.
     const kept = panel.scrollTop
+    prepare?.()
     frame.set({ left: '0px', top: '0px', maxBlockSize: 'none' })
     // The trigger's layout box about its centre, ignoring a press scale.
     const r = trigger.getBoundingClientRect()
@@ -270,7 +278,6 @@ export function mountPopover(trigger, panel, {
     if (!panel.isConnected) trigger.after(panel)
     if (native) { if (!panel.matches(':popover-open')) panel.showPopover() }
     else panel.hidden = false
-    prepare?.()
     reposition()
     stack.push(api)
     trigger.setAttribute('aria-expanded', 'true')
@@ -328,7 +335,7 @@ export function mountPopover(trigger, panel, {
   const mouse = event => !event || event.pointerType !== 'touch'
   const cancelOpen = () => { clearTimeout(openTimer); openTimer = 0 }
   function intend(event) {
-    if (!mouse(event) || trigger.disabled || open || openTimer) return
+    if (!mouse(event) || keyboard || trigger.disabled || open || openTimer) return
     if (!hover && !group?.active) return
     if (group?.guarded(pointer, api)) {
       // Another panel's corridor runs over this trigger: wait until it is clear.
@@ -404,7 +411,8 @@ export function mountPopover(trigger, panel, {
       event.stopPropagation()
       return hide({ focus: true })
     }
-    if (!menu) return
+    // Keys inside a nested submenu belong to that submenu, not to this menu.
+    if (!menu || event.target.closest?.('.mb-floating') !== panel) return
     const items = focusables(panel).filter(node => node.closest('.mb-floating') === panel)
     const at = items.indexOf(document.activeElement)
     const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[event.key]

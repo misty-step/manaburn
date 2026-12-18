@@ -399,8 +399,9 @@ if (want('overlays')) {
     const name = 'overlays ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
     const key = async (k, code = { ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27, End: 35, Home: 36 }[k] ?? k.toUpperCase().charCodeAt(0)) => {
-      const text = k.length === 1 ? k : undefined
-      await t.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, windowsVirtualKeyCode: code, text })
+      // Enter carries its character so native buttons activate as they do for a person.
+      const text = k.length === 1 ? k : k === 'Enter' ? '\r' : undefined
+      await t.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code: k === 'Enter' ? 'Enter' : undefined, windowsVirtualKeyCode: code, text })
       await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, windowsVirtualKeyCode: code })
     }
     const moveTo = async (x, y, steps = 1, from) => {
@@ -464,6 +465,20 @@ if (want('overlays')) {
     await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Disabled').click()`)
     await waitFor(() => t.ev(`location.hash === '#select?state=Disabled'`), 'the disabled variation')
     check(name + ' the library inspector wears the same select and applies its choice', await t.ev(`document.querySelector('${field}').disabled && document.querySelector('#controls .mb-select-trigger').textContent === 'Disabled' && document.documentElement.scrollWidth <= innerWidth`))
+    // Narrowing the window while the list is open keeps it inside the screen.
+    if (w === 1280) {
+      await show('select?list=Long%2C%20grouped')
+      await t.click(field)
+      await sleep(300)
+      await t.size(390, 844)
+      await sleep(400)
+      await t.ev(`document.querySelector('${field}').focus()`)
+      await key('End'); await sleep(200)
+      const fit = await t.ev(`(() => { const l = document.querySelector('.mb-listbox').getBoundingClientRect(), vw = document.documentElement.clientWidth; return [Math.round(l.left), Math.round(l.right), vw] })()`)
+      await key('Escape'); await sleep(200)
+      await t.size(1280, 900)
+      check(name + ' an open select narrows with the window and stays on screen', fit[0] >= 0 && fit[1] <= fit[2], JSON.stringify(fit))
+    }
     await show('select?list=Long%2C%20grouped')
     await t.ev(`document.querySelector('${field}').focus()`)
     await key('ArrowDown'); await sleep(200)
@@ -509,6 +524,16 @@ if (want('overlays')) {
       await key('Escape'); await sleep(250)
       check(name + ' Escape closes one layer at a time and returns focus to the trigger', JSON.stringify(afterOne) === '["Export"]'
         && await t.ev(`!document.querySelector('.mb-menu:popover-open') && document.activeElement.textContent === 'Export'`), JSON.stringify(afterOne))
+      // Keys inside a submenu stay in the submenu.
+      await show('menu')
+      await t.ev(`document.querySelectorAll('.cp-menubar > button')[1].focus()`)
+      await key('Enter'); await sleep(250)
+      await key('ArrowRight', 39); await sleep(250)
+      await key('ArrowDown'); await key('ArrowDown')
+      const focused = await t.ev('document.activeElement.textContent')
+      await key('Enter'); await sleep(300)
+      check(name + ' arrow keys move within a submenu and Enter chooses there', focused === 'SVG outline'
+        && await t.ev(`document.querySelector('#stage [role=status]').textContent === 'Chose Export › Save as › SVG outline.' && !document.querySelector('.mb-menu:popover-open')`), focused)
       await show('menu?grace=Strict')
       await t.click('.cp-menubar > button:nth-of-type(2)')
       await sleep(250)
