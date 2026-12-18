@@ -255,13 +255,20 @@ if (want('shell')) {
       // The deliberate visit to a missing page logs its own 404 status, and nothing else.
       if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
     }
-    for (const view of ['studio', 'advisory']) {
+    // Every product example closes on its Misty Step footer, below the fold.
+    for (const view of ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']) {
+      const foot = `[...document.querySelectorAll('[data-app]')].find(a => !a.hidden)?.querySelector(':scope > :is(.ms-foot, .mb-studio-footer)')`
       await t.send('Page.navigate', { url: url + '#kit/' + view })
-      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.ms-foot')?.getClientRects().length"), 'the ' + view + ' page')
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('[data-view-panel=${view}]')?.getClientRects().length && !!${foot}?.getClientRects().length`), 'the ' + view + ' page')
       await sleep(300)
-      check(name + ' the ' + view + ' example fills the first screen and keeps its footer below the fold', await t.ev(`(() => {
-        const stage = document.querySelector('.kit-stage'), foot = document.querySelector('.ms-foot')
-        return stage.scrollTop === 0 && foot.getBoundingClientRect().top >= stage.getBoundingClientRect().top + stage.clientHeight - 1
+      check(name + ' the ' + view + ' example fills the first screen and keeps its Misty Step footer below the fold', await t.ev(`(() => {
+        const stage = document.querySelector('.kit-stage'), foot = ${foot}
+        const credit = foot.querySelector('a[href^="https://mistystep.io"]')
+        const below = stage.scrollTop === 0 && foot.getBoundingClientRect().top >= stage.getBoundingClientRect().top + stage.clientHeight - 1
+        stage.scrollTop = stage.scrollHeight
+        const reached = foot.getBoundingClientRect().bottom <= stage.getBoundingClientRect().bottom + 1
+        stage.scrollTop = 0
+        return below && reached && !!credit && stage.scrollWidth <= stage.clientWidth
       })()`))
     }
     const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
@@ -303,19 +310,19 @@ if (want('shell')) {
       && getComputedStyle(document.querySelector('.mast')).backgroundColor === ${JSON.stringify(editorial)} && !localStorage.getItem('manaburn.library.register')`))
     await t.ev("location.hash = '#studio-footer'")
     await waitFor(() => t.ev("!!document.querySelector('.cp-viewport .mb-studio-footer')"), 'the footer specimen')
-    await sleep(200)
     const said = () => t.ev("document.querySelector('.cp-viewport + [role=status]').textContent")
-    const first = await said()
+    // The status follows the preview's scroll; give a busy first tab up to 2 s to say so.
+    const settles = async ok => { let text = ''; for (const end = Date.now() + 2000; Date.now() < end; await sleep(100)) if (ok(text = await said())) break; return text }
+    const first = await settles(s => s.startsWith('Below the fold'))
     check(name + ' the footer specimen waits below its own fold on a short page', await t.ev(`(() => {
       const frame = document.querySelector('.cp-viewport'), foot = frame.querySelector('.mb-studio-footer')
       return foot.getBoundingClientRect().top >= frame.getBoundingClientRect().top + frame.clientHeight - 1
     })()`) && first.startsWith('Below the fold'), first)
     await t.ev("document.querySelector('.cp-viewport').scrollTop = 1e6")
-    await sleep(250)
-    const reached = await said()
+    const reached = await settles(s => s === 'The footer is in view.')
     await t.ev("document.querySelector('.cp-viewport').scrollTop = 0")
-    await sleep(250)
-    check(name + ' the footer specimen reports the footer only while it is in view', reached === 'The footer is in view.' && (await said()).startsWith('Below the fold'), reached)
+    const back = await settles(s => s.startsWith('Below the fold'))
+    check(name + ' the footer specimen reports the footer only while it is in view', reached === 'The footer is in view.' && back.startsWith('Below the fold'), reached)
     await t.close()
   }
 }
@@ -529,6 +536,12 @@ if (want('overlays')) {
       await t.ev(`document.querySelectorAll('.cp-menubar > button')[1].focus()`)
       await key('Enter'); await sleep(250)
       await key('ArrowRight', 39); await sleep(250)
+      // Beside its menu or, with no room there, stacked clear of it: never over it.
+      const overlap = await t.ev(`(() => {
+        const [a, b] = [...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getBoundingClientRect())
+        return !b ? -1 : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      })()`)
+      check(name + ' an open submenu leaves every command in its menu uncovered', overlap === 0, overlap)
       await key('ArrowDown'); await key('ArrowDown')
       const focused = await t.ev('document.activeElement.textContent')
       await key('Enter'); await sleep(300)
@@ -582,6 +595,26 @@ if (want('overlays')) {
       await sleep(20)
       check(name + ' under reduced motion the popover opens and closes without travel', await t.ev(`(() => { const p = document.querySelector('#cp-stock'); return p.matches(':popover-open') && !p.getAnimations().some(a => a.playState === 'running') && getComputedStyle(p).transform === 'none' })()`))
       await t.media(dark, false)
+    }
+    if (w === 390) {
+      // A phone has no room beside a menu: the submenu stacks clear of it, and its rows stay tappable.
+      await show('menu')
+      await t.ev(`document.querySelector('.cp-menubar').scrollIntoView({ block: 'center' })`)
+      await t.click('.cp-menubar > button:nth-of-type(2)'); await sleep(300)
+      await t.ev(`[...document.querySelectorAll('.mb-menu:popover-open .mb-menu-item')].find(n => n.textContent === 'Save as').click()`); await sleep(350)
+      const phone = await t.ev(`(() => {
+        const [a, b] = [...document.querySelectorAll('.mb-menu:popover-open')].map(m => m.getBoundingClientRect())
+        if (!b) return 'no submenu'
+        const covered = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+        const own = document.querySelector('.mb-menu[aria-label=Export]')
+        const hidden = [...own.querySelectorAll('.mb-menu-item')].filter(n => n.closest('.mb-menu') === own).filter(n => {
+          const r = n.getBoundingClientRect()
+          return !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        }).map(n => n.textContent)
+        return covered === 0 && !hidden.length && b.bottom <= innerHeight && b.top >= 0 ? 'clear' : JSON.stringify({ covered, hidden })
+      })()`)
+      check(name + ' on a phone an open submenu leaves every command in its menu readable and tappable', phone === 'clear', phone)
+      await key('Escape'); await sleep(200); await key('Escape'); await sleep(250)
     }
     // Page examples wear the same select: Settings explores without committing, Ledger filters.
     await t.send('Page.navigate', { url: url + '#kit/settings' })

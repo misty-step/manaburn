@@ -49,14 +49,21 @@ test('a submenu opens beside its row, flips at the right edge and clamps inside 
   assert.ok(wide.origin.x > 300, 'and still grows from the trigger')
 })
 
-test('on a phone a submenu with no room beside its row drops below it, indented', () => {
+test('on a phone a submenu with no room beside its row stacks clear of its whole menu', () => {
   const phone = { width: 390, height: 844 }
   const row = { left: 126, top: 456, width: 198, height: 44 }
-  const at = placePanel(row, { width: 208, height: 142 }, phone, { placement: 'right-start' })
+  const menu = { top: 444, height: 196 }
+  const at = placePanel(row, { width: 208, height: 142 }, phone, { placement: 'right-start', around: menu })
   assert.equal(at.side, 'bottom')
-  assert.equal(at.y, 456 + 44 + 2)
+  assert.equal(at.y, 444 + 196 + 4)
   assert.equal(at.x, 126 + 16)
   assert.ok(at.x + 208 <= 390 - 8)
+  // Short of room below, it goes above the menu rather than over it.
+  const low = placePanel(row, { width: 208, height: 142 }, { width: 390, height: 700 }, { placement: 'right-start', around: menu })
+  assert.equal(low.side, 'top')
+  assert.ok(low.y + 142 <= 444 - 4)
+  // Without a menu around it, it still drops below its own row.
+  assert.equal(placePanel(row, { width: 208, height: 142 }, phone, { placement: 'right-start' }).y, 456 + 44 + 4)
 })
 
 test('the safe triangle covers a diagonal path to a submenu and nothing behind the pointer', () => {

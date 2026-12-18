@@ -34,7 +34,7 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, 
  * landed on, the room left on that side and the transform origin pointing
  * back at the trigger, in panel pixels.
  */
-export function placePanel(anchor, panel, viewport, { placement = 'bottom-start', offset = 6, margin = 8, least = 200 } = {}) {
+export function placePanel(anchor, panel, viewport, { placement = 'bottom-start', offset = 6, margin = 8, least = 200, around } = {}) {
   const [want, align = 'start'] = placement.split('-')
   const room = {
     bottom: viewport.height - (anchor.top + anchor.height) - offset - margin,
@@ -43,12 +43,14 @@ export function placePanel(anchor, panel, viewport, { placement = 'bottom-start'
     left: anchor.left - offset - margin,
   }
   const vertical = want === 'bottom' || want === 'top'
-  // A side panel with no room on either side drops below its row, indented,
-  // so the row that named it stays readable on a phone.
+  // A side panel with no room on either side stacks below (or above) the
+  // panel it came from, `around`, indented under its row, so every command in
+  // that panel stays readable and reachable on a phone.
   if (!vertical && room.right < panel.width && room.left < panel.width) {
     const indent = Math.min(16, anchor.width / 4)
-    return placePanel({ ...anchor, left: anchor.left + indent, width: anchor.width - indent }, panel, viewport,
-      { placement: 'bottom-start', offset: 2, margin, least })
+    const span = around ?? anchor
+    return placePanel({ left: anchor.left + indent, top: span.top, width: anchor.width - indent, height: span.height }, panel, viewport,
+      { placement: 'bottom-start', offset: 4, margin, least })
   }
   const need = vertical ? panel.height : panel.width
   // Stay on the requested side while it fits, or scrolls with a usable height.
@@ -251,7 +253,10 @@ export function mountPopover(trigger, panel, {
     // Layout size, not the scaled frame mid-animation.
     const size = { width: panel.offsetWidth, height: panel.offsetHeight }
     const viewport = { width: document.documentElement.clientWidth, height: innerHeight }
-    const at = placePanel(box, { width: size.width, height: size.height }, viewport, { placement, offset })
+    // A submenu that cannot sit beside its menu stacks clear of the whole menu.
+    const from = parent()?.panel, fr = from?.getBoundingClientRect()
+    const around = fr && { top: fr.top + (fr.height - from.offsetHeight) / 2, height: from.offsetHeight }
+    const at = placePanel(box, { width: size.width, height: size.height }, viewport, { placement, offset, around })
     side = at.side
     origin = at.origin
     const fits = side === 'bottom' || side === 'top' ? Math.floor(at.room) + 'px' : 'none'
