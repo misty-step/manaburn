@@ -27,10 +27,10 @@ body:has(#title:empty) .mast::after {
 .mast a,.sheet a,#entries a { text-decoration: none; }
 .mast nav a, .mast nav button,.bar button,.plain,.verdict button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font: 500 15px/1.3 var(--mb-sans); cursor: pointer; background: none; border: none; padding: 0; min-height: 44px;
+  font: 500 15px/1.3 var(--mb-sans); cursor: pointer; background: none; border: none; padding: 0; min-height: 44px; min-width: 44px;
 }
 .home,h1,.settings h2,.verdict h2,.sheet header h2 { font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; margin: 0; }
-.home { gap: 8px; }
+.home { gap: 8px; min-height: 44px; font-family: 'Instrument Serif', serif; } /* The Manaburn wordmark holds under any register. */
 .night,:root[data-mb-theme='dark'] .day { display:none }
 :root[data-mb-theme='dark'] .night { display:block }
 @media (prefers-color-scheme: dark) {
@@ -126,7 +126,7 @@ body:has(#title:empty) .mast::after {
 #notice:not(:empty) { position:fixed; bottom:26px; left:50%; transform:translateX(-50%); padding:10px 20px; border-radius:20px; pointer-events:none; }
 #board { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)); gap:24px; align-items:start; }
 #board article { min-width:0; display:flex; flex-direction:column; align-self:stretch; }
-#board .foot a { font-size:18px; color:var(--mb-ink); }
+#board .foot a { display:inline-flex; align-items:center; min-height:44px; font-size:18px; color:var(--mb-ink); }
 #board .mix-stage { padding: 22px; min-height:280px; flex:1; }
 #board article:has(.cp-ending,.br-tray) { grid-column:1/-1; }
 @media(max-width:1100px) {

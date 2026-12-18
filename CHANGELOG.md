@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 — 2026-12-18
+
+Products can now wear a second, vivid register without forking Manaburn, close every page on the classic Misty Step footer without it ever showing above the fold, and install the package knowing it carries none of the showcase artwork.
+
+### Added
+- **Registers.** `manaburn.css` separates the universal structure (spacing, targets, motion, field) from a swappable skin selected with `data-register` on the root or an `.mb` wrapper. `editorial-ink` is the default; `instrument` is a vivid, high-contrast register (carbon and stone, cobalt, IBM Plex Sans 600 display, sharp corners, deeper press). `tokens.json` gains `registers` with every role per register, and `design.mjs` exports `REGISTERS`.
+- **Misty Step footer and page shell.** `.mb-page` (a `min-height: 100dvh` flex column), `.mb-page-main` (fills at least `--mb-page-fold`, one viewport by default) and `.mb-studio-footer` with `.mb-studio-row`, `.mb-studio-imprint`, `.mb-studio-credit` and `.mb-studio-printed`. The footer links to https://mistystep.io, keeps 44 pixel targets, folds to two columns on phones and never starts above the fold, even on a short page. CSS only.
+- Library: **Token registers** compares both registers side by side and can apply either to the whole library; **Misty Step footer** shows the shell in a scrollable window with a short or long page. The library and the 404 page now close on the studio footer.
+- Browser check `ONLY=shell` holds the footer below the fold at 1440 × 900, 1280 × 800 and 390 × 844 in Light and Dark and confirms registers repaint palette, lettering and corners while spacing holds.
+
+### Changed
+- Showcase illustrations are docs-site specimens only. Atlas plates are labelled as references, and a test fails if the published package ever contains an image or points at showcase art.
+
+### Upgrade notes
+- Stylistic roles (`--mb-canvas` … `--mb-press-scale`, including `--mb-hairline`) now live in `:root, [data-register='editorial-ink']`. Overrides on `:root` after `manaburn.css` behave as before.
+
 ## 0.3.1 — 2026-12-18
 
 Rails now collapse and expand without anything jumping, squeezing or rewrapping mid-flight, and recent additions carry a quiet New badge.

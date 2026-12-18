@@ -265,3 +265,34 @@ html:has(.cp-modal:modal) { overflow: hidden; }
     margin: var(--mb-space-2) 0;
   }
 }
+
+/* A small window onto a page: the shell's fold is this frame's height. */
+.cp-viewport {
+  container-type: size;
+  inline-size: 100%;
+  block-size: 22rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--mb-hairline);
+  scrollbar-color: var(--mb-muted) transparent;
+}
+.cp-page { --mb-page-fold: 100cqb; min-block-size: 100cqb; --mb-gutter: 6%; }
+.cp-page .mb-page-main { padding: var(--mb-space-6) 6%; }
+.cp-page .mb-page-main p { max-inline-size: 46ch; margin-block: 0 var(--mb-space-3); }
+.cp-page-head { display: grid; gap: var(--mb-space-1); margin-block-end: var(--mb-space-5); }
+
+.rg-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--mb-space-4); inline-size: 100%; }
+.rg-sheet {
+  display: grid;
+  align-content: start;
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-6);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-surface);
+}
+.rg-sheet p { margin: 0; color: var(--mb-muted); }
+.rg-code { font: 500 12px/1.4 var(--mb-mono); color: var(--mb-accent-text); overflow-wrap: anywhere; }
+.rg-field { display: grid; gap: var(--mb-space-1); }
+.rg-note { margin: 0; }
+.rg-wrap { display: grid; gap: var(--mb-space-3); inline-size: 100%; justify-items: center; }

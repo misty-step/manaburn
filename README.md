@@ -42,6 +42,12 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   }
   ```
 
+- **Registers (`data-register`):** structure, spacing, motion and the field are universal; a register is the stylistic skin on top (palette, display lettering, corners, stroke and press). Two are built in: `editorial-ink` (the default archival paper, slate, Instrument Serif and vermilion) and `instrument` (vivid, high-contrast carbon and stone, cobalt, IBM Plex Sans 600 and sharp corners). Set the attribute on `<html>` or on any `.mb` wrapper. To author your own, override the same roles under `[data-register='your-name']`; `tokens.json` lists every role per register and `design.mjs` exports `REGISTERS`. [Compare them live](https://manaburn.mistystep.io/library/#registers) or apply one to the whole library.
+
+  ```html
+  <html lang="en" class="mb" data-register="instrument">
+  ```
+
 - **Primitives:** `mb-chrome`, `mb-segment`, `mb-tabs`, `mb-card`, `mb-card-divide`, `mb-lift`, `mb-pill`, `mb-pill-secondary`, `mb-pill-ghost`, `mb-pill-accent`, `mb-icon`, `mb-badge` (plus `mb-badge-ok`, `-warn`, `-bad` and `-new`, a single non-wrapping word for recent additions), `mb-notice`, `mb-empty`, `mb-pulse`, `mb-progress`, `mb-kbd`, `mb-skeleton`, `mb-input`, `mb-select`, `mb-switch`, `mb-meta`, `mb-display`, `mb-title`, `mb-popover`, `mb-options` and native `dialog.mb-dialog` (wire it with `showModal()` / `close()`). Pills and segments press with a scale (`--mb-press-scale`) and a tint, rely on plain action labels without decorative arrows, and scale cleanly from sharp (`0px`) through pill (`9999px`). See [the playground markup](kit/index.html) and [isolated consumer proofs](examples/folio.html) for accessible composition.
 - **Design controls & consumer runtime (`design.mjs`):** `ACCENTS` (12 WCAG-verified editorial accent pairs), `IDENTITIES` (`folio` on `currents` and `instrument` on `caustics`), `SCHEMA`, `DEFAULTS`, `normalize`, `css`, `exportJSON`, `exportConsumerCode`, and `mountSurface({ design, theme, fieldBox, canvas, calmBox })` apply any tuned design via constructed stylesheets and drive both the WebGL2 living field and CSS-texture pointer lens/ripples without copying playground code.
 - **Field (`field.mjs`):** `mountField(box, canvas, theme.resolved, () => calmElement)` keeps the calm element clear (by default every visible `[data-calm]`; several clear their union; hidden, inert and empty ones are skipped). It follows that element through resizes, scrolling and font loads on its own. Add `.mb-calm` from `primitives.css` to give copy a feathered paper surface over any texture, including the CSS `dots` and `hatch` fallbacks; `--mb-calm-feather` (the design's Quiet area) sets the feather, so pad the element at least that much. The field supports [five living fields](https://manaburn.mistystep.io/library/#motion-field?form=Currents). Choose `organic` for ink pools, `currents` for flowing lines or `caustics` for refracted light. Tap `bloom` to plant a flower or `cinders` to scatter sparks. Defaults apply less-is-more restraint (`dot: 0.7`, `speed: 0.6`, `count: 5`, `intensity: 0.8` with subtle resting energy that ramps up smoothly on pointer interaction, pokes, or dial adjustment). Palette and behavior are independent: `setTheme(resolved, [x, y]?)` and `setForm(behavior, [x, y]?)` sweep a dithered seam that can be interrupted mid-wave. `tune({ cell, dot, count, speed, balance, calm, lens, lensReach, ripple, rippleReach })` adjusts from `FIELD_DEFAULTS`. The renderer follows reduced motion on a static composed frame per behavior, pauses when hidden or frozen (`speed: 0`), and falls back cleanly without WebGL2.
@@ -83,7 +89,7 @@ For an accordion, load the tokens, primitives and optional feedback styles. Nati
 
 ## Print studies
 
-Try [The cliff library](https://manaburn.mistystep.io/press/#woodblock-product) in Screen and Dither. Each print has a chosen focal point. Subject and Space set the fine and coarse spacing in exported pixels. Ink adjusts how strongly the dots print. Switch off adaptive spacing for a uniform comparison. Download a PNG, read a Midjourney prompt or compare a local result without uploading it. [Switchyard](https://manaburn.mistystep.io/press/#halftone-product) has an eight-second loop with a scrubber and starts paused for reduced motion.
+Try [The cliff library](https://manaburn.mistystep.io/press/#woodblock-product) in Screen and Dither. Each print has a chosen focal point. Subject and Space set the fine and coarse spacing in exported pixels. Ink adjusts how strongly the dots print. Switch off adaptive spacing for a uniform comparison. Read a Midjourney prompt or compare a local result without uploading it. The studies themselves are specimens; **Save print** exports only your own image. [Switchyard](https://manaburn.mistystep.io/press/#halftone-product) has an eight-second loop with a scrubber and starts paused for reduced motion.
 
 ## Visual atlas
 
@@ -91,9 +97,9 @@ Compare [indigo](https://manaburn.mistystep.io/press/#woodblock-product?ink=indi
 
 Run `npm run preview` and open [the atlas](http://localhost:4173/atlas/). Pick a subject, then move across the seven media with the arrow keys or thumbnails. Try [woodblock beside halftone](http://localhost:4173/atlas/#woodblock/scene/halftone), bookmark a study, copy the comparison link or bring in a local image. Bookmarks stay in your browser. Local images stay on the device and are excluded from links.
 
-[The field guide](http://localhost:4173/atlas/guide.html) shows how to take a subject from a product, choose a print process and compose for a phone. Use **View prompt** for a still, click an ink to copy its hex value or download a WebP. For motion, download the independent Canvas module and call `draw(ctx, phase)` in a saved 1200 × 675 drawing space. Run one cycle over eight seconds. Provide pause and a still frame at phase 0.25 for reduced motion. See [the player](kit/atlas/player.mjs) for visibility and cleanup.
+[The field guide](http://localhost:4173/atlas/guide.html) shows how to take a subject from a product, choose a print process and compose for a phone. Use **View prompt** for a still or click an ink to copy its hex value. The plates and motion loops are specimens and offer no download; write your own `draw(ctx, phase)` in a 1200 × 675 drawing space, run one cycle over eight seconds and provide pause and a still frame at phase 0.25 for reduced motion. See [the player](kit/atlas/player.mjs) for visibility and cleanup.
 
-The [studies](kit/atlas/studies.mjs) are explorations. Copy only the art you choose into your product. The gallery, artwork and prompts stay out of the npm package.
+The [studies](kit/atlas/studies.mjs) are reference specimens, not product artwork. The rider, the atlas and print plates and the Folio and Instrument scenes live only on the docs site. The npm package ships no illustrations or photography, and a test fails if one appears. Study a plate, then commission or generate your product’s own subject from its brief.
 
 ## See and verify
 
@@ -119,6 +125,27 @@ Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content 
 ```
 
 Replace the example route with your product’s destination. Metadata and credit are optional. Keep the credit last, in muted text with a single studio link. The footer wraps to its own available width, keeps link targets at least 44 pixels tall and inherits theme, focus and sizing tokens. It needs no JavaScript.
+
+#### The Misty Step footer
+
+Every Misty Step product can close on the studio’s classic footer: the mark and copyright linking to [mistystep.io](https://mistystep.io), an optional “Printed with Manaburn” line and the site links, on a rule over a quiet halftone. It never appears above the fold. Put the page in `.mb-page`, a full-viewport `min-height: 100dvh` flex column, and wrap everything above the footer in `.mb-page-main`, which fills at least one viewport (`--mb-page-fold`). On a short page the reader scrolls to reach the footer at 1440 × 900, 1280 × 800 and 390 × 844 alike. Inline the mark so it follows the theme without an image request.
+
+```html
+<body class="mb-page">
+  <div class="mb-page-main">…header and content…</div>
+  <footer class="mb-studio-footer">
+    <div class="mb-studio-row">
+      <div class="mb-studio-imprint">
+        <a class="mb-studio-credit" href="https://mistystep.io"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3.5,26 9.5,6 14.3,6 8.3,26"/><polygon points="11.3,26 17.3,6 22.1,6 16.1,26"/><polygon points="19.1,26 25.1,6 29.5,6 23.5,26"/></svg>© 2026 Misty Step</a>
+        <a class="mb-studio-printed" href="https://manaburn.mistystep.io/library/">Printed with Manaburn</a>
+      </div>
+      <nav aria-label="Site"><a href="/changelog">Changelog</a><a href="/privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</body>
+```
+
+Mark the current page with `aria-current="page"`. Links keep 44 pixel targets and the site row folds into two columns on a phone. The library and the 404 page use it; see [the specimen](https://manaburn.mistystep.io/library/#studio-footer).
 
 #### Illustrated public pages
 

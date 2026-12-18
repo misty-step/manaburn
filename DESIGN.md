@@ -132,6 +132,18 @@ Folio’s sun becomes a moon when the resolved theme is dark. Instrument keeps t
 
 Use `.mb-footer` on a native footer inside the product’s reading measure. A single hairline closes the content. Product links come first in ink, with a fine underline. A trailing `.mb-credit` uses muted body type at 0.8125rem before scaling, with only the studio name underlined. Let it wrap below the product links when space runs out. In Spellbook the closing line reads `Filed under Method`, `Search all skills`, then `By Misty Step` with `Misty Step` linking to https://mistystep.io. No studio mark, badge or call to action.
 
+## Registers
+
+Structure and behaviour are shared by every Misty Step product: the spacing scale, 44 pixel targets, rails, segments, springs, focus, System/Light/Dark parity and the field. A register changes only the skin: palette, display lettering, corners, stroke and press depth. `editorial-ink` is the default: archival paper and slate, Instrument Serif display, vermilion, round pills. `instrument` is the vivid, high-contrast alternative for instruments and dashboards: near-black ink on cool stone (or near-white on carbon), a cobalt accent and solid cobalt call to action, IBM Plex Sans 600 display with tight tracking, 2 to 4 pixel corners and a deeper press. Both meet 4.5:1 for body, muted and small accent text in both themes. A product sets `data-register` once on the root; the library shows the two side by side and can wear either. The Manaburn wordmark keeps its own lettering under any register. Products author further registers in their own stylesheet rather than adding presets here.
+
+## Misty Step footer
+
+The studio’s classic footer closes a product the way mistystep.io does: a rule, the three-bar mark with © and the year linking to https://mistystep.io, an optional mono “Printed with Manaburn”, and the site links with optional icons, over a faint 6 pixel dot screen that strengthens toward the bottom. It always sits below the fold. `.mb-page` is a `min-height: 100dvh` flex column and `.mb-page-main` fills at least one viewport, so a short page still opens on content alone at 1440 × 900, 1280 × 800 and 390 × 844. On narrow containers the row stacks and the site links fall into two columns.
+
+## Specimens
+
+The cover’s rider, the atlas and print plates, the reference studies and the Folio and Instrument scenes are specimens of the house family. They live only on the docs site and are labelled as references. The package carries no illustrations or photography, so no product can pick one up by installing Manaburn. Each product commissions or generates its own subject.
+
 ## Small halftones
 
 Preserve the ink at the center of each dot when a canvas cell is larger than its physical pixel footprint. Folio’s 65% dots must remain visible and responsive on a 390 px, 1× screen. Keep the crisp pixel grid at native size and when enlarging.

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
+  <script src="register-init.js"></script>
   <title>Component and motion library · Manaburn</title>
   <meta name="description" content="Try Manaburn components, adjust how they behave, and compare transitions, springs and living halftones.">
   <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
@@ -49,8 +50,9 @@
   <link rel="stylesheet" href="../interaction.css">
   <script type="module" src="library.mjs"></script>
 </head>
-<body class="mb-feedback">
+<body class="mb-feedback mb-page">
   <a class="skip" href="#workspace">Skip to example</a>
+  <div class="mb-page-main">
   <header class="mast">
     <div class="page">
       <a class="home" href="../"><img src="../src/manaburn.svg" width="31" height="31" alt="">Manaburn</a>
@@ -117,6 +119,13 @@
       </div>
     </main>
   </div>
+  </div>
+  <footer class="mb-studio-footer">
+    <div class="mb-studio-row">
+      <div class="mb-studio-imprint"><a class="mb-studio-credit" href="https://mistystep.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3.5,26 9.5,6 14.3,6 8.3,26"/><polygon points="11.3,26 17.3,6 22.1,6 16.1,26"/><polygon points="19.1,26 25.1,6 29.5,6 23.5,26"/></svg>© 2026 Misty Step</a></div>
+      <nav aria-label="Manaburn"><a href="./#buttons">Components</a><a href="./#motion-press">Motion</a><a href="../atlas/">Artwork</a><a href="../#kit">Page examples</a></nav>
+    </div>
+  </footer>
   <dialog class="sheet" id="index-sheet" aria-labelledby="index-heading">
     <header><h2 id="index-heading">Library</h2><button class="plain" data-close>Close</button></header>
   </dialog>
@@ -129,6 +138,7 @@
   </dialog>
   <div id="notice" role="status"></div>
   <template id="credit"><span class="mb-credit">By <a class="cp-link" href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span></template>
+  <template id="studio-credit"><a class="mb-studio-credit" href="https://mistystep.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3.5,26 9.5,6 14.3,6 8.3,26"/><polygon points="11.3,26 17.3,6 22.1,6 16.1,26"/><polygon points="19.1,26 25.1,6 29.5,6 23.5,26"/></svg>© 2026 Misty Step</a></template>
   <noscript>This playground uses JavaScript for the interactive examples.</noscript>
 </body>
 </html>

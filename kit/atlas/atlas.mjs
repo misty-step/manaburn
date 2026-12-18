@@ -81,7 +81,7 @@ function recipe(s, k) {
   content.append(make('p', s.name + '  /  ' + subjects[k], 'label'), make('p', s.use))
   if (k === 'motion') {
     content.append(make('h3','Choreography'),make('p',p.prompt),make('h3','Use the drawing'),
-      make('p','Import draw from the downloaded module. Work on a 1200 × 675 canvas, save and restore the context around each draw and pass a phase between 0 and 1. Hold at 0.25 for reduced motion.'),
+      make('p','This loop is a specimen. Write your product’s own draw(ctx, phase) in the same way: work on a 1200 × 675 canvas, save and restore the context around each draw and pass a phase between 0 and 1. Hold at 0.25 for reduced motion.'),
       make('pre',`ctx.save()\ndraw(ctx, (timeMs % 8000) / 8000)\nctx.restore()`))
     return
   }
@@ -89,11 +89,7 @@ function recipe(s, k) {
   const prompt = s.medium + ' ' + p.prompt
   const mj = p.alt + ' ' + s.medium + ' Full bleed, single composition --ar ' + ratio + ' --no words, lettering, watermark'
   content.append(make('h3','Image brief'),make('p',prompt),button('Copy brief',()=>copy(prompt,'Brief copied'),'solid'))
-  if (k !== 'scene') {
-    const ref = link('Download the reference', art(s,'scene'))
-    ref.download = ''
-    content.append(make('p','Use the landscape as a reference for palette and marks. Change the composition and subject completely.'), ref)
-  }
+  if (k !== 'scene') content.append(make('p','Study this medium’s landscape for palette and marks, then change the composition and subject completely.'))
   content.append(make('h3','Try in Midjourney'),make('p',mj),button('Copy Midjourney prompt',()=>copy(mj,'Midjourney prompt copied'),'solid'),
     make('p','Generated this study with Nano Banana 3. The Midjourney prompt is a starting point. Use Compare your image to place your result beside this one.'))
 }
@@ -249,10 +245,6 @@ function populate(slot,s) {
   find('.description').textContent = kind === 'motion' ? s.plates.motion.prompt : s.plates[kind].note ?? s.note
   find('.inks').replaceChildren(...inks(s))
   const motion = kind === 'motion'
-  const d = find('.download')
-  d.href = motion ? 'motion/' + s.id + '.mjs' : art(s,kind)
-  d.setAttribute('aria-label', (motion ? 'Download source for ' : 'Download ') + s.plates[kind].title)
-  $('span',d).textContent = motion ? 'Get source' : 'Download'
   const save = find('.save')
   save.dataset.save = key(s,kind)
   save.onclick = () => bookmark(save.dataset.save)

@@ -78,6 +78,87 @@
   .mb-footer > .mb-meta { flex-basis: 100%; }
 }
 
+/* Page shell. Everything above the footer fills at least one viewport
+   (--mb-page-fold, 100dvh by default), so a footer never shows above the fold,
+   even on a short page. Wrap the header and main content in .mb-page-main. */
+.mb-page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+.mb-page > .mb-page-main {
+  flex: 1 0 auto;
+  min-block-size: var(--mb-page-fold, 100dvh);
+}
+.mb-page > :is(footer, .mb-studio-footer) { flex: none; }
+
+/* The classic Misty Step footer: the studio imprint and a site row on a rule,
+   over a quiet halftone. Inline the mark so it follows the theme without a request. */
+.mb-studio-footer {
+  container: mb-studio-footer / inline-size;
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(48px, 6vw, 88px) clamp(72px, 8vw, 110px);
+  padding-inline: var(--mb-gutter);
+  color: var(--mb-ink);
+  font: 500 calc(.9375rem * var(--mb-type-scale) * var(--mb-body-scale))/1.3 var(--mb-sans);
+  overflow-wrap: anywhere;
+}
+.mb-studio-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(var(--mb-muted) .75px, transparent 1.1px) 0 0 / 6px 6px;
+  opacity: .32;
+  mask-image: linear-gradient(transparent, #0003 30%, black 95%);
+}
+.mb-studio-footer > .mb-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mb-space-3) var(--mb-space-5);
+  max-inline-size: var(--mb-studio-wrap, 1200px);
+  margin-inline: auto;
+  padding-block-start: var(--mb-space-6);
+  border-block-start: var(--mb-stroke) solid color-mix(in srgb, var(--mb-ink) 34%, transparent);
+  text-shadow: 0 0 4px var(--mb-canvas), 0 0 7px var(--mb-canvas);
+}
+.mb-studio-imprint, .mb-studio-footer nav { display: flex; flex-wrap: wrap; align-items: center; }
+.mb-studio-imprint { gap: 0 var(--mb-space-4); }
+.mb-studio-footer nav { gap: 0 clamp(15px, 2.4vw, 35px); }
+.mb-studio-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: max(44px, var(--mb-tap));
+  min-inline-size: 44px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.mb-studio-footer a:is(:hover, :focus-visible, [aria-current]) { color: var(--mb-accent-text); }
+.mb-studio-footer a[aria-current] { text-decoration: underline 1px; text-underline-offset: 4px; }
+.mb-studio-footer a:focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+.mb-studio-footer .mb-studio-credit { gap: 9px; white-space: nowrap; }
+.mb-studio-footer .mb-studio-credit svg { inline-size: 30px; block-size: 30px; flex: none; }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(1) { fill: light-dark(#171717, #F5F5F4); }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(2) { fill: light-dark(#44403C, #A8A29E); }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(3) { fill: light-dark(#0562EF, #4D8DFF); }
+.mb-studio-footer .mb-studio-printed {
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
+}
+.mb-studio-footer nav svg { inline-size: 16px; block-size: 16px; flex: none; }
+@container mb-studio-footer (max-width: 37.5rem) {
+  .mb-studio-footer > .mb-studio-row { flex-direction: column; }
+  .mb-studio-imprint { inline-size: 100%; justify-content: space-between; }
+  .mb-studio-footer nav { display: grid; inline-size: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+}
+
 /* The product supplies the print. Keep navigation on solid ground. */
 .mb-footer-illustrated {
   container: ending / inline-size;
