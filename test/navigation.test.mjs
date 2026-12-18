@@ -19,6 +19,7 @@ function element(attrs = {}) {
       signal?.addEventListener('abort', () => listeners.delete(type))
     },
     click() { listeners.get('click')?.() },
+    dispatch(type, event) { listeners.get(type)?.(event) },
   }
 }
 function storage(seed = {}) {
@@ -68,6 +69,36 @@ test('a rail remembers the reader’s choice and survives blocked or corrupt sto
   } finally {
     delete globalThis.localStorage
   }
+})
+
+test('a rail is marked moving until its own width transition ends, even when reversed mid-flight', () => {
+  const rail = element(), toggle = element()
+  let running = []
+  rail.getAnimations = () => running
+  const control = mountRail(rail, toggle)
+  assert.equal(rail.hasAttribute('data-rail-moving'), false, 'nothing moves on mount')
+  running = [{ transitionProperty: 'width' }]
+  control.collapse()
+  assert.equal(rail.hasAttribute('data-rail-moving'), true)
+  rail.dispatch('transitionend', { target: element() })
+  assert.equal(rail.hasAttribute('data-rail-moving'), true, 'a label finishing its fade does not settle the rail')
+  control.expand()
+  rail.dispatch('transitioncancel', { target: rail })
+  assert.equal(rail.hasAttribute('data-rail-moving'), true, 'the reversed transition is still running')
+  running = []
+  rail.dispatch('transitionend', { target: rail })
+  assert.equal(rail.hasAttribute('data-rail-moving'), false)
+  control.toggle()
+  assert.equal(rail.hasAttribute('data-rail-moving'), false, 'reduced motion: no transition, settled at once')
+  control.destroy()
+})
+
+test('mid-flight, rail labels clip and fade in place; chips wait until the rail settles', () => {
+  const css = read('src/navigation.css')
+  assert.match(css, /\.mb-rail\[data-rail-moving\] \{ overflow-x: clip; \}/)
+  assert.match(css, /\.mb-rail\[data-rail-moving\] \.mb-rail-label \{ text-overflow: clip; \}/)
+  assert.match(css, /\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:is\(:hover, :focus-visible\) \.mb-rail-label \{\s+position: absolute;/)
+  assert.doesNotMatch(css, /@keyframes mb-rail-label/)
 })
 
 test('rail motion lives in CSS, honors reduced motion and never runs a frame loop', () => {

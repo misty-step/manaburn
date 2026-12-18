@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 — 2026-12-18
+
+Rails now collapse and expand without anything jumping, squeezing or rewrapping mid-flight.
+
+### Fixed
+- `mountRail` marks the rail `data-rail-moving` until its own width transition ends, including when a reader reverses it mid-flight. While moving, `.mb-rail` clips its edge, labels clip instead of ellipsizing and fade in step with the width (out first when closing, in once there is room when opening), and `.mb-rail-wide` forms keep their open width instead of squeezing.
+- `.mb-rail-wide` / `.mb-rail-narrow` now swap only at the ends of the motion, so a search field no longer vanishes on the first frame of a collapse and its button no longer pops in early. The narrow form fades in when the rail settles.
+- Collapsed labels stay in the row (clipped and transparent) and become chips only on hover or focus once the rail has settled, so they never flash beside a moving rail.
+- Library: the directory rail's search field and search button are the same height and share one magnifier position, so the project emblems below never shift. On phones the reading pane slides in under the rail at a fixed width instead of squeezing its text to one letter per line, and on desktop its measure no longer depends on the rail.
+
+### Added
+- A real-browser check samples every frame of a collapse and an expand at 390, 1280 and 1440 px in Light and Dark and fails on any row jump, icon drift or text rewrap.
+
 ## 0.3.0 — 2026-12-17
 
 Collapsible rails, icon-safe spring tabs and a brand flipbook.

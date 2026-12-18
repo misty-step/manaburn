@@ -93,7 +93,7 @@ function directoryRail(stage, values, signal) {
   const view = make('div', { class: 'sc-view' })
   const input = make('input', { class: 'mb-input', type: 'search', placeholder: 'Find a project', 'aria-label': 'Find a project', autocomplete: 'off' })
   const find = make('label', { class: 'sc-find mb-rail-wide' }, icon('search'), input)
-  const search = make('button', { type: 'button', class: 'mb-rail-item mb-rail-narrow' }, icon('search'), label('Search projects'))
+  const search = make('button', { type: 'button', class: 'mb-rail-item mb-rail-narrow sc-search' }, icon('search'), label('Search projects'))
   const filter = make('button', { type: 'button', class: 'mb-rail-item', 'aria-pressed': 'false' }, icon('filter'), label('Active only'))
   const list = make('div', { class: 'sc-group' })
   const empty = make('p', { class: 'sc-empty mb-rail-wide', hidden: '' }, 'No projects match.')

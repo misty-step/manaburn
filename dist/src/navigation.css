@@ -67,8 +67,12 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 @keyframes mb-depart { to { opacity: 0; translate: calc(-1 * var(--mb-travel)); } }
 
 /* Collapsible rail (mountRail). Icons hold their position; the rail's width
-   and the labels move. Collapsed labels stay in the accessibility tree and
-   appear as a chip beside the icon on hover or keyboard focus. */
+   moves and everything wider than an icon stays laid out at its open size.
+   While data-rail-moving is set the rail clips its own edge, so labels and
+   wide controls slide under it and fade in step instead of wrapping,
+   squeezing or ellipsizing mid-flight. Collapsed labels stay in the
+   accessibility tree and appear as a chip beside the icon on hover or
+   keyboard focus once the rail has settled. */
 .mb-rail {
   --mb-rail-width: 15rem;
   --mb-rail-collapsed: calc(var(--mb-tap) + 2 * var(--mb-rail-pad));
@@ -86,6 +90,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   color: var(--mb-ink);
 }
 .mb-rail[data-collapsed='true'] { inline-size: var(--mb-rail-collapsed); }
+.mb-rail[data-rail-moving] { overflow-x: clip; }
 .mb-rail .mb-rail-item {
   position: relative;
   display: flex;
@@ -115,12 +120,25 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
 }
 .mb-rail-item:focus-visible { outline-offset: -2px; }
-.mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mid-flight the row edge cuts the label cleanly; no ellipsis creeping in. */
+.mb-rail[data-rail-moving] .mb-rail-label { text-overflow: clip; }
+/* A wide control keeps its open width while the rail moves, so it is clipped, never squeezed. */
+.mb-rail[data-rail-moving] .mb-rail-wide:not(.mb-rail-label *) {
+  flex: none;
+  min-inline-size: calc(var(--mb-rail-width) - 2 * var(--mb-rail-pad));
+  white-space: nowrap;
+}
+.mb-rail[data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) { opacity: 0; translate: -4px 0; }
 .mb-rail-toggle > svg { transition: rotate var(--mb-rail-time) var(--mb-rail-ease); }
 .mb-rail-toggle[aria-expanded='false'] > svg { rotate: 180deg; }
-.mb-rail:not([data-collapsed='true']) .mb-rail-narrow, .mb-rail[data-collapsed='true'] .mb-rail-wide { display: none; }
-.mb-rail[data-collapsed='true'] .mb-rail-item { overflow: visible; }
-.mb-rail[data-collapsed='true'] .mb-rail-label {
+/* Swap wide and narrow forms only at the ends of the motion: the wide form
+   rides the whole collapse out, the narrow form leaves as expansion starts. */
+.mb-rail:not([data-collapsed='true']) .mb-rail-narrow,
+.mb-rail[data-collapsed='true'][data-rail-moving] .mb-rail-narrow,
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-wide { display: none; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) .mb-rail-label {
   position: absolute;
   inset-inline-start: calc(100% + 8px);
   inset-block-start: 50%;
@@ -131,17 +149,28 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   background: var(--mb-cta-bg);
   color: var(--mb-cta-fg);
   font: 500 .8125rem/1.2 var(--mb-sans);
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
   overflow: visible;
 }
-.mb-rail[data-collapsed='true'] .mb-rail-item:is(:hover, :focus-visible) .mb-rail-label { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }
-  .mb-rail[data-rail-live]:not([data-collapsed='true']) .mb-rail-label { animation: mb-rail-label calc(var(--mb-rail-time) * .8) var(--mb-ease-out) both; }
-  .mb-rail[data-collapsed='true'] .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+  /* Opening: labels arrive once the rail has room for them. Closing: they leave first. */
+  .mb-rail[data-rail-live] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3),
+      translate calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3);
+  }
+  .mb-rail[data-rail-live][data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .4) var(--mb-ease-out), translate calc(var(--mb-rail-time) * .4) var(--mb-ease-out);
+  }
+  .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { transition: opacity 160ms var(--mb-ease-out); }
+  @starting-style {
+    .mb-rail[data-rail-live] .mb-rail-wide:not(.mb-rail-label *) { opacity: 0; translate: -4px 0; }
+    .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { opacity: 0; }
+  }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-visible .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mb-rail, .mb-rail-toggle > svg { transition: none; }
+  .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }
 }
-@keyframes mb-rail-label { from { opacity: 0; translate: -6px 0; } }

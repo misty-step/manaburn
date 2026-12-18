@@ -301,7 +301,7 @@ if (want('print')) {
 
 // The library catalogues every navigation primitive as a working specimen.
 if (want('navigation')) {
-  for (const w of [390,1440]) for (const dark of [false,true]) {
+  for (const w of [390,1280,1440]) for (const dark of [false,true]) {
     const name = 'navigation ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
     const show = async id => {
@@ -394,6 +394,37 @@ if (want('navigation')) {
     await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('#sc-rail')`), 'rail reload')
     check(name+' a remembered rail opens collapsed without animating', await t.ev("document.querySelector('#sc-rail').dataset.collapsed === 'true' && !document.querySelector('#sc-rail').hasAttribute('data-rail-live')"))
     await t.ev("localStorage.removeItem('manaburn.library.rail.product')")
+    // Sample every frame of a collapse and an expand: rows, icons and the
+    // reading pane must hold their lines while only the rail edge moves.
+    const smooth = id => t.ev(`new Promise(done => {
+      const rail = document.getElementById(${JSON.stringify(id)}), view = rail.nextElementSibling
+      const seen = new Map(), note = (key, value) => (seen.get(key) ?? seen.set(key, new Set()).get(key)).add(value)
+      let moving = false, frames = 0
+      const sample = () => {
+        frames++
+        moving ||= rail.hasAttribute('data-rail-moving')
+        for (const row of rail.querySelectorAll('.mb-rail-item')) {
+          if (!row.getClientRects().length) continue
+          // The toggle's chevron turns on purpose, so only its row is held still.
+          const box = row.getBoundingClientRect(), icon = row.matches('.mb-rail-toggle') ? box : row.firstElementChild.getBoundingClientRect()
+          note(row, Math.round(box.top) + '/' + Math.round(box.height) + '/' + Math.round(icon.left) + '/' + Math.round(icon.top))
+        }
+        for (const text of view.querySelectorAll('h3, p')) if (text.getClientRects().length) note(text, Math.round(text.getBoundingClientRect().height))
+      }
+      const run = (left, then) => { const end = performance.now() + 700; const tick = () => { sample(); performance.now() < end ? requestAnimationFrame(tick) : then() }; tick() }
+      const toggle = rail.querySelector('.mb-rail-toggle')
+      toggle.click()
+      run(0, () => { toggle.click(); run(0, () => done({ moving, settled: !rail.hasAttribute('data-rail-moving'), frames,
+        jumps: [...seen.values()].filter(v => v.size > 1).map(v => [...v].join(' | ')) })) })
+    })`)
+    for (const [id, example] of [['sc-rail', 'rail'], ['sc-directory', 'directory-rail']]) {
+      await show(example)
+      await sleep(300)
+      const motion = await smooth(id)
+      check(name+' '+example+' collapses and expands without text wrapping, row jumps or pane reflow mid-flight',
+        motion.moving && motion.settled && motion.frames > 20 && !motion.jumps.length, JSON.stringify(motion))
+    }
+    await t.ev("['manaburn.library.rail.product', 'manaburn.library.rail.projects'].forEach(k => localStorage.removeItem(k))")
     await show('flipbook')
     const folio = () => t.ev("document.querySelector('.mb-flipbook-folio').textContent")
     await tap('.mb-flipbook-folio + .mb-flipbook-turn')

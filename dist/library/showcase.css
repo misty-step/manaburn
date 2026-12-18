@@ -23,22 +23,48 @@
 .sc-logo { margin-block-end: var(--mb-space-2); font: 400 1.375rem/1 var(--mb-display); }
 .sc-group { display: flex; flex-direction: column; gap: 2px; }
 .sc-fill { flex: 1; min-block-size: var(--mb-space-4); }
-.sc-view { flex: 1; min-inline-size: 0; padding: clamp(20px, 4cqi, 40px); }
-.sc-pane { display: grid; gap: var(--mb-space-2); max-inline-size: 30ch; }
+.sc-view { --sc-view-pad: clamp(20px, 4cqi, 40px); flex: 1; min-inline-size: 0; padding: var(--sc-view-pad); }
+/* The pane's measure comes from the frame, not the rail, so its lines never rewrap while the rail moves. */
+.sc-pane { display: grid; gap: var(--mb-space-2); inline-size: min(30ch, 100cqi - 15rem - 2 * var(--sc-view-pad)); }
 .sc-pane p { margin: 0; }
 .sc-heading { margin: 0; font: 400 clamp(1.75rem, 6cqi, 2.75rem)/1 var(--mb-display); letter-spacing: -.02em; }
 .sc-tile {
   display: grid; place-items: center; border-radius: 6px;
   background: var(--mb-cta-bg); color: var(--mb-cta-fg); font: 500 .75rem/1 var(--mb-mono);
 }
-.sc-find { position: relative; display: flex; align-items: center; margin-block-end: 2px; }
-.sc-find svg { position: absolute; inset-inline-start: 12px; inline-size: 18px; color: var(--mb-muted); pointer-events: none; }
-.sc-find input { padding-inline-start: 38px; border-radius: 10px; font-size: 16px; min-inline-size: 0; }
+.sc-find { position: relative; display: flex; align-items: center; }
+.sc-find svg { position: absolute; z-index: 1; inset-inline-start: 12px; inline-size: 20px; block-size: 20px; color: var(--mb-muted); pointer-events: none; }
+.sc-find input { padding-inline-start: 42px; border-radius: 10px; font-size: 16px; min-inline-size: 0; }
+/* The field's magnifier sits exactly where the collapsed search button's does,
+   so only the field around it fades and the icon never blinks at the swap. */
+.mb-rail.sc-directory[id] .sc-find.mb-rail-wide { opacity: 1; translate: none; }
+.mb-rail.sc-directory[data-collapsed='true'] .sc-find input { opacity: 0; }
+.mb-rail.sc-directory[data-collapsed='true'] .sc-find svg { color: inherit; }
+.mb-rail.sc-directory[data-rail-live] .mb-rail-item.sc-search { opacity: 1; transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sc-directory[data-rail-live] .sc-find :is(input, svg) {
+    transition: opacity calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3), color var(--mb-rail-time) var(--mb-ease-out);
+  }
+  .sc-directory[data-rail-live][data-collapsed='true'] .sc-find :is(input, svg) {
+    transition: opacity calc(var(--mb-rail-time) * .4) var(--mb-ease-out), color var(--mb-rail-time) var(--mb-ease-out);
+  }
+  @starting-style {
+    .mb-rail.sc-directory[id] .sc-find.mb-rail-wide { opacity: 1; translate: none; }
+    .sc-directory[data-rail-live] .sc-find input { opacity: 0; }
+    .sc-directory[data-rail-live] .sc-find svg { color: inherit; }
+  }
+}
 .sc-empty { margin: var(--mb-space-2) var(--mb-space-3); color: var(--mb-muted); font-size: .875rem; }
-/* On a phone the rail keeps the frame and the reading pane steps aside. */
+/* On a phone the open rail fills the frame and the reading pane steps aside.
+   The pane keeps its collapsed-rail width, so it slides in and out under the
+   moving rail instead of squeezing its text into a sliver. */
+.sc-app { overflow: clip; }
 @container sc-app (inline-size < 26rem) {
-  .sc-rail:not([data-collapsed='true']) + .sc-view { display: none; }
-  .sc-rail:not([data-collapsed='true']) { --mb-rail-width: 100%; border-radius: 14px; border-inline-end: 0; }
+  .sc-rail + .sc-view { flex: none; inline-size: calc(100cqi - var(--mb-tap) - 20px); }
+  .sc-pane { inline-size: auto; max-inline-size: 30ch; }
+  .sc-rail:not([data-collapsed='true']):not([data-rail-moving]) + .sc-view { display: none; }
+  .sc-rail:not([data-collapsed='true']) { --mb-rail-width: 100cqi; }
+  .sc-rail:not([data-collapsed='true']):not([data-rail-moving]) { border-radius: 14px; border-inline-end: 0; }
 }
 
 .sc-tabs { display: grid; justify-items: start; gap: var(--mb-space-3); inline-size: min(100%, 40rem); }
