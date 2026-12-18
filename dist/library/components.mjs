@@ -433,7 +433,11 @@ function menus(stage, v, signal) {
     for (const c of controllers) c.destroy()
     corridor?.remove()
   }, { once: true })
-  stage.append(stack(bar, said, meta(v.open === 'Hover' ? 'Rest on a name to open it. Move along the bar and each menu follows.' : 'Click a name, then move along the bar. The next menu opens with no delay.')))
+  // Words above the bar, room below it: an open menu never covers the hint.
+  const hint = make('p', { class: 'cp-prose cp-menu-hint' }, v.open === 'Hover' ? 'Rest on a name to open it. Move along the bar and each menu follows.' : 'Click a name, then move along the bar. The next menu opens with no delay.')
+  const area = stack(hint, said, bar)
+  area.classList.add('cp-menus')
+  stage.append(area)
   if (corridor) stage.append(corridor)
 }
 

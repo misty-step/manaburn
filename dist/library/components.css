@@ -259,6 +259,8 @@ html:has(.cp-modal:modal) { overflow: hidden; }
 .cp-stock .cp-options { inline-size: 12rem; }
 
 /* Menus: a row of names, each opening a panel; submenus open beside them. */
+.cp-menus { align-content: start; min-block-size: 19rem; inline-size: min(100%, 28rem); }
+.cp-menu-hint { margin: 0; }
 .cp-menubar { display: flex; flex-wrap: wrap; gap: var(--mb-space-2); margin-inline-start: calc(-1 * var(--mb-space-3)); }
 .cp-menu-trigger[aria-expanded='true'] { background: color-mix(in srgb, var(--mb-ink) 8%, transparent); }
 .cp-menu-trigger svg { inline-size: 14px; block-size: 14px; }

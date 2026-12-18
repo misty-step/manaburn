@@ -43,6 +43,13 @@ export function placePanel(anchor, panel, viewport, { placement = 'bottom-start'
     left: anchor.left - offset - margin,
   }
   const vertical = want === 'bottom' || want === 'top'
+  // A side panel with no room on either side drops below its row, indented,
+  // so the row that named it stays readable on a phone.
+  if (!vertical && room.right < panel.width && room.left < panel.width) {
+    const indent = Math.min(16, anchor.width / 4)
+    return placePanel({ ...anchor, left: anchor.left + indent, width: anchor.width - indent }, panel, viewport,
+      { placement: 'bottom-start', offset: 2, margin, least })
+  }
   const need = vertical ? panel.height : panel.width
   // Stay on the requested side while it fits, or scrolls with a usable height.
   const side = room[want] >= Math.min(need, least) || room[want] >= room[OPPOSITE[want]] ? want : OPPOSITE[want]
