@@ -326,6 +326,6 @@ export const motions = [
     'primitives.css · mb-pulse, mb-progress, mb-skeleton', [loader], waiting),
   study('recovery', 'Wait and recovery', 'Start a search, interrupt it or follow the first error through a successful retry.',
     'motion.mjs · createFlowMachine', [control('result', 'First result', 'Error', 'Empty', 'Success'), loader], recovery),
-  study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the six fields responds differently.',
+  study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the five fields responds differently.',
     'field.mjs · mountField', [control('form', 'Form', ...FIELD_FORMS.map(id => FIELD_BEHAVIORS[id].label)), control('effect', 'Response', 'Both', 'Lens', 'Ripple')], field),
 ]

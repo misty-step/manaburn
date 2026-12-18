@@ -183,7 +183,6 @@ const descriptions = {
   organic: 'Pools of ink gather, overlap and spread into rings.',
   currents: 'Parallel streams part around the pointer and spiral into eddies.',
   caustics: 'Thin ridges meet at bright points, like light under water.',
-  flock: 'Swifts pass in loose formation across a low sun.',
   bloom: 'Fine folds fan out from the centre of each flower.',
   cinders: 'Sparks drift upward in columns of fine ash.',
 }

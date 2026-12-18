@@ -677,17 +677,17 @@ if (want('library')) {
       document.querySelector('.fm-name img').src.endsWith('/spellbook-emblem.svg') &&
       document.querySelector('.fm-caption a[download]').download === 'spellbook-emblem.svg' &&
       document.documentElement.scrollWidth <= innerWidth`))
-    await t.ev("location.hash = 'motion-field?form=Flock'")
+    await t.ev("location.hash = 'motion-field?form=Currents'")
     await waitFor(() => t.ev("!!document.querySelector('.mo-study .br-pick')"), 'field picks')
     check('library ' + w + 'px: field picks tune a single canvas and update the shared link', await t.ev(`(() => {
       const canvas = document.querySelector('.mo-field canvas')
       const picks = document.querySelectorAll('.mo-study .br-pick')
-      picks[4].click()
+      picks[3].click()
       const select = document.querySelector('#control-form')
       if (select.value !== 'Bloom' || location.hash !== '#motion-field?form=Bloom') return false
       select.value = 'Cinders'
       select.dispatchEvent(new Event('change'))
-      return canvas.isConnected && picks[5].getAttribute('aria-pressed') === 'true' &&
+      return canvas.isConnected && picks[4].getAttribute('aria-pressed') === 'true' &&
         document.querySelector('.mo-study a').hash.endsWith('form=cinders')
     })()`))
     await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
@@ -1050,7 +1050,7 @@ if (want('motion')) {
   check('poking the field visibly disturbs the halftone', poked !== f)
 
   // Each selectable field needs a matching glyph and its own still composition.
-  const forms = ['organic', 'currents', 'caustics', 'flock', 'bloom', 'cinders']
+  const forms = ['organic', 'currents', 'caustics', 'bloom', 'cinders']
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
   const roster = await bTab.ev(`({
@@ -1058,7 +1058,7 @@ if (want('motion')) {
     brandBtns: [...document.querySelectorAll('#brand-behaviors button[data-behavior]')].map((b) => b.dataset.behavior),
     decorativeArrows: [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).map((el) => el.textContent.trim()),
   })`)
-  check('field roster matches the six glyphs with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
+  check('field roster matches the five glyphs with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
   await bTab.click('#toggle')
   await sleep(250)
   const bHashes = {}
@@ -1067,7 +1067,7 @@ if (want('motion')) {
     await sleep(140)
     bHashes[form] = await bTab.hash()
   }
-  check('all six living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
+  check('all five living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
   await bTab.close()
   await t.send('Page.bringToFront')
 
