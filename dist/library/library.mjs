@@ -16,7 +16,7 @@ const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
 const labels = new Map()
 // Examples added in 0.3. Retire the New tag with the next minor release.
-const fresh = new Set(['rail','directory-rail','section-tabs','flipbook'])
+const fresh = new Set(['registers','studio-footer'])
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL
 

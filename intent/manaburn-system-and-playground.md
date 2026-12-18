@@ -43,6 +43,18 @@ The print studies need a middle ground. Keep a fine screen on the focal subject,
 - Copy link leaves out the incoming URL query. Shared themes apply before the first paint. Package code and JSON reproduce the field I see even when the behavior follows the page. If the browser denies clipboard access, I can select the export by hand.
 - Setting Transition to zero removes content transitions. Changing the system motion preference while a control moves settles it immediately.
 
+## One structure, two looks
+
+Every Misty Step product should feel the same in the hand: the same spacing, targets, rails, tabs, springs, focus and System, Light and Dark behaviour. What may change is the look on top. Give products two built-in looks to choose from with a single attribute, `data-register`: the default `editorial-ink`, Manaburn’s paper and serif, and `instrument`, a vivid, high-contrast studio look for instruments and dashboards. Let me compare them side by side in the library, wear either across the whole library, and see how a product would author its own without adding presets to Manaburn.
+
+## The Misty Step footer
+
+Give every product the studio’s classic footer, linking back to [Misty Step](https://mistystep.io). It must never appear above the fold, on a wide screen or a phone, even when the page is short: the page fills the whole window first and the footer waits below. Check it at 1440 × 900, 1280 × 800 and 390 × 844.
+
+## Showcase art stays on the showcase
+
+The rider, the moth, the bridge, the train tracks and every other sample illustration or photograph are specimens for studying the family. Keep them on the library and docs site, labelled as references, and keep them out of the published package so no product can pick one up and reuse it. Products make their own art.
+
 ## Boundaries
 
 Keep the zero-dependency Manaburn package, its tokens, self-hosted licensed faces, canonical marks, springs and original field. Keep the kit out of consumer runtime costs. Strict CSP, no third-party requests, live OS theme updates until overridden, no flash on reload, reduced motion, touch and keyboard throughout. No changes to consuming apps.

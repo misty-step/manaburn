@@ -127,6 +127,65 @@ function stickyHeader(stage, { position }) {
   sync()
 }
 
+// The classic Misty Step footer is CSS-only in the package. The page carries
+// the studio credit (with its inline mark) in a template, so the mark follows
+// the theme without an image request.
+export function studioFooter(links, { printed = true, label = 'Site' } = {}) {
+  const imprint = box('mb-studio-imprint', document.getElementById('studio-credit').content.firstElementChild.cloneNode(true))
+  if (printed) imprint.append(make('a', { class: 'mb-studio-printed', href: './' }, 'Printed with Manaburn'))
+  return make('footer', { class: 'mb-studio-footer' }, box('mb-studio-row', imprint,
+    make('nav', { 'aria-label': label }, ...links.map(([name, href, icon]) => {
+      const a = make('a', { href }, name)
+      if (icon) a.prepend(createIcon(icon))
+      return a
+    }))))
+}
+function studioPage(stage, v, signal) {
+  const frame = make('div', { class: 'cp-viewport', role: 'region', 'aria-label': 'Scrollable page preview', tabindex: '0' })
+  const copy = v.page === 'Short'
+    ? [make('p', {}, 'One paragraph. The page is shorter than the window, and the footer still waits below the fold.')]
+    : ['Survey the harbor at low tide and mark each mooring.', 'Compare this week’s soundings with the last chart.', 'File the run and share the evidence with the harbor master.']
+      .map(text => make('p', {}, text))
+  const page = box('mb mb-page cp-page',
+    make('div', { class: 'mb-page-main' }, make('header', { class: 'cp-page-head' }, title('Harbor survey'), meta('Tide tables · run 0412')), ...copy),
+    studioFooter([['Components', '#buttons', 'grid'], ['Motion', '#motion-press', 'play'], ['Artwork', '../atlas/', 'image'], ['Page examples', '../#kit', 'layers']], { printed: v.imprint === 'With Manaburn' }))
+  frame.append(page)
+  const where = status()
+  const watch = new IntersectionObserver(([entry]) => {
+    where.textContent = entry.isIntersecting ? 'The footer is in view.' : 'Scroll the preview to reach the footer.'
+  }, { root: frame, threshold: 0 })
+  watch.observe(page.lastElementChild)
+  signal.addEventListener('abort', () => watch.disconnect(), { once: true })
+  stage.append(stack(frame, where))
+}
+
+// Registers swap the stylistic skin (palette, display lettering, corners,
+// press) while structure, spacing and motion stay the same.
+const REGISTERS = { 'Editorial ink': 'editorial-ink', Instrument: 'instrument' }
+function registerSheet(name) {
+  const id = REGISTERS[name]
+  const field = make('input', { class: 'mb-input', id: 'rg-depth-' + id, value: '12.4 m', autocomplete: 'off' })
+  const done = status()
+  const open = button('File run')
+  open.onclick = () => { done.textContent = 'Filed.' }
+  return make('section', { class: 'mb rg-sheet', 'data-register': id, 'aria-label': name + ' register' },
+    make('code', { class: 'rg-code' }, 'data-register="' + id + '"'),
+    make('h3', { class: 'mb-title' }, 'Harbor survey'),
+    make('p', {}, 'Soundings for the north mooring field, taken at low tide.'),
+    line(make('span', { class: 'mb-badge mb-badge-ok' }, createIcon('st-passed'), 'Passed'), meta('Run 0412')),
+    make('label', { class: 'rg-field', for: field.id }, make('span', { class: 'mb-meta' }, 'Depth'), field),
+    line(open, button('Compare', 'mb-pill mb-pill-secondary'), done))
+}
+function registers(stage, v, signal) {
+  const root = document.documentElement
+  if (v.scope === 'Whole library') {
+    root.setAttribute('data-register', REGISTERS[v.register])
+    signal.addEventListener('abort', () => root.removeAttribute('data-register'), { once: true })
+  }
+  const names = v.view === 'Side by side' ? Object.keys(REGISTERS) : [v.register]
+  stage.append(box('rg-pair', ...names.map(registerSheet)))
+}
+
 const credit = choice('credit', 'Studio credit', 'Show', 'Hide')
 const scenes = ['woodblock', 'gouache', 'cyanotype', 'halftone', 'silver', 'tapestry'].map(id => plate(id + '/ending'))
 function footer(stage, { credit, scene, layout }) {
@@ -269,6 +328,9 @@ export const components = [
     [choice('layout', 'Layout', 'Public', 'Compact'), credit], footer),
   nav('illustrated-footer', 'Illustrated footer', '.mb-footer-illustrated', 'Choose a landscape for the atlas. Follow its title to the full print.',
     [choice('scene', 'Print', ...scenes.map(p => p.name)), credit], footer),
+
+  nav('studio-footer', 'Misty Step footer', '.mb-page · .mb-studio-footer', 'The page fills one window before its footer begins, so the studio imprint never shows above the fold. Scroll the preview to reach it.',
+    [choice('page', 'Page', 'Short', 'Long'), choice('imprint', 'Imprint', 'With Manaburn', 'Studio only')], studioPage),
 
   form('text-field', 'Text input', '.mb-input', 'Edit the address to clear an error or compare a locked field.',
     [choice('state', 'State', 'Empty', 'Filled', 'Error', 'Disabled')], (stage, v) => {
@@ -468,4 +530,6 @@ export const components = [
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))
     }),
+  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, two skins. Compare Editorial ink with the vivid Instrument register, or apply either to the whole library.',
+    [choice('register', 'Register', ...Object.keys(REGISTERS)), choice('view', 'View', 'Side by side', 'Single'), choice('scope', 'Apply to', 'This example', 'Whole library')], registers),
 ]

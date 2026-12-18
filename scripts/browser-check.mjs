@@ -9,6 +9,7 @@
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
+//   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
@@ -226,6 +227,57 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+
+// Registers swap the skin while the structure holds, and the Misty Step footer
+// never starts above the fold on the library or on a short page.
+if (want('shell')) {
+  for (const [w, h] of [[1440, 900], [1280, 800], [390, 844]]) for (const dark of [false, true]) {
+    const name = 'shell ' + w + 'x' + h + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h, dark, reduced: true })
+    const below = () => t.ev(`(() => {
+      const foot = document.querySelector('body > .mb-studio-footer')
+      const credit = foot.querySelector('a.mb-studio-credit')
+      const links = [...foot.querySelectorAll('a')].map(a => a.getBoundingClientRect())
+      return foot.getBoundingClientRect().top >= innerHeight - 1 && credit.href === 'https://mistystep.io/'
+        && links.every(r => r.height >= 44 && r.width >= 44) && document.documentElement.scrollWidth <= innerWidth
+    })()`)
+    for (const path of ['library/#buttons', 'library/#registers', 'not-a-real-page']) {
+      const logged = problems.length
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-studio-footer')"), path)
+      if (path.startsWith('library')) await waitFor(() => t.ev("!!document.querySelector('#title').textContent"), 'the library')
+      await sleep(300)
+      check(name + ' ' + path + ' keeps the Misty Step footer below the fold with 44px links', await below())
+      const reached = await t.ev(`(() => { scrollTo(0, document.body.scrollHeight); return new Promise(r => requestAnimationFrame(() => r(document.querySelector('body > .mb-studio-footer').getBoundingClientRect().bottom <= innerHeight + 1))) })()`)
+      check(name + ' ' + path + ' reaches the footer at the end of the page', reached)
+      // The deliberate visit to a missing page logs its own 404 status, and nothing else.
+      if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
+    }
+    await t.send('Page.navigate', { url: url + 'library/#registers?view=Side%20by%20side' })
+    await waitFor(() => t.ev("document.querySelectorAll('.rg-sheet').length === 2"), 'two registers')
+    check(name + ' registers repaint palette, lettering and corners while spacing holds', await t.ev(`(() => {
+      const [a, b] = [...document.querySelectorAll('.rg-sheet')].map(el => {
+        const s = getComputedStyle(el), title = getComputedStyle(el.querySelector('.mb-title')), pill = getComputedStyle(el.querySelector('.mb-pill'))
+        return { bg: s.backgroundColor, font: title.fontFamily, weight: title.fontWeight, radius: pill.borderTopLeftRadius, row: pill.minHeight }
+      })
+      return a.bg !== b.bg && a.font !== b.font && a.weight !== b.weight && a.radius !== b.radius && a.row === b.row
+    })()`))
+    await t.send('Page.navigate', { url: url + 'library/#registers?register=Instrument&scope=Whole%20library' })
+    await waitFor(() => t.ev("document.documentElement.dataset.register === 'instrument'"), 'library-wide register')
+    const before = await t.ev("getComputedStyle(document.querySelector('.mast')).backgroundColor")
+    await t.ev("location.hash = '#buttons'")
+    await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'leaving registers')
+    check(name + ' a library-wide register applies live and clears on leaving', !(await t.ev("document.documentElement.hasAttribute('data-register')"))
+      && before !== await t.ev("getComputedStyle(document.querySelector('.mast')).backgroundColor"))
+    await t.ev("location.hash = '#studio-footer'")
+    await waitFor(() => t.ev("!!document.querySelector('.cp-viewport .mb-studio-footer')"), 'the footer specimen')
+    check(name + ' the footer specimen waits below its own fold on a short page', await t.ev(`(() => {
+      const frame = document.querySelector('.cp-viewport'), foot = frame.querySelector('.mb-studio-footer')
+      return foot.getBoundingClientRect().top >= frame.getBoundingClientRect().top + frame.clientHeight - 1
+    })()`))
+    await t.close()
+  }
+}
 
 // The retired Brand Portal redirects into the library's print study, and the
 // panel swapper never paints two panels at once.
