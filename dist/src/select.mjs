@@ -95,7 +95,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     trigger.setAttribute('aria-label', named.label)
     list.setAttribute('aria-label', named.label)
   }
-  for (const attr of ['aria-describedby', 'aria-invalid', 'aria-required']) {
+  for (const attr of ['aria-describedby', 'aria-required']) {
     if (select.hasAttribute(attr)) trigger.setAttribute(attr, select.getAttribute(attr))
   }
   if (select.required) trigger.setAttribute('aria-required', 'true')
@@ -156,6 +156,9 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
     value.textContent = option ? option.label : ''
     trigger.classList.toggle('mb-select-placeholder', !!option && option.value === '' && option.disabled)
     trigger.disabled = select.disabled
+    // Validation set on the native select shows on the field.
+    if (select.hasAttribute('aria-invalid')) trigger.setAttribute('aria-invalid', select.getAttribute('aria-invalid'))
+    else trigger.removeAttribute('aria-invalid')
     if (select.disabled && layer.isOpen()) layer.close({ instant: true })
     for (const row of list.querySelectorAll('[role=option]')) {
       const i = Number(row.dataset.index)
@@ -299,7 +302,7 @@ export function mountSelect(select, { placement = 'bottom-start', onChange } = {
   on(select, 'input', paint)
   select.form && on(select.form, 'reset', () => queueMicrotask(paint))
   const watch = typeof MutationObserver === 'function' ? new MutationObserver(() => render()) : null
-  watch?.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'selected'] })
+  watch?.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'selected', 'aria-invalid'] })
   render()
 
   return {

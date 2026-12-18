@@ -558,6 +558,25 @@ if (want('overlays')) {
       check(name + ' under reduced motion the popover opens and closes without travel', await t.ev(`(() => { const p = document.querySelector('#cp-stock'); return p.matches(':popover-open') && !p.getAnimations().some(a => a.playState === 'running') && getComputedStyle(p).transform === 'none' })()`))
       await t.media(dark, false)
     }
+    // Page examples wear the same select: Settings explores without committing, Ledger filters.
+    await t.send('Page.navigate', { url: url + '#kit/settings' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=model] .mb-select-trigger')?.getClientRects().length"), 'settings')
+    const model = '[data-field=model] .mb-select-trigger'
+    await t.ev(`(() => { const b = document.querySelector('${model}'); b.scrollIntoView({ block: 'center' }); b.focus() })()`)
+    await key('Home'); await sleep(250); await key('ArrowDown'); await sleep(120); await key('Escape'); await sleep(250)
+    const kept = await t.ev(`[document.querySelector('#s-model').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
+    await key('ArrowDown'); await sleep(250); await key('ArrowDown'); await key('Enter'); await sleep(250)
+    check(name + ' the Settings example explores models without committing and chooses with Enter', JSON.stringify(kept) === '["opus-5-5","Opus 5.5","Default model"]'
+      && await t.ev(`document.querySelector('#s-model').value === 'sonnet-5-5' && document.querySelector('${model}').textContent === 'Sonnet 5.5'`), JSON.stringify(kept))
+    await t.send('Page.navigate', { url: url + '#kit/ledger' })
+    await waitFor(() => t.ev("!!document.querySelector('.om-filters .mb-select-trigger')?.getClientRects().length"), 'ledger')
+    await t.ev(`document.querySelector('.om-filters .mb-select-trigger').scrollIntoView({ block: 'center' })`)
+    await t.click('.om-filters .mb-select-trigger')
+    await sleep(300)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Failed').click()`)
+    await sleep(250)
+    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'failed'
+      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Failed/.test(r.textContent))`))
     check(name + ' overlays leave no horizontal overflow', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
     await t.close()
   }
