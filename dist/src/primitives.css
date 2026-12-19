@@ -439,6 +439,39 @@
   clip-path: inset(0 0 0 var(--mb-seg-width) round var(--mb-seg-inner-radius));
 }
 
+/* Single-row horizontal scroll wrapper for multi-item segmented strips on narrow viewports. */
+.mb-segment-scroll {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+.mb-segment-scroll::-webkit-scrollbar { display: none; }
+.mb-segment-scroll > .mb-segment {
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-inline-size: none;
+  background: transparent;
+  box-shadow: none;
+}
+.mb-segment-scroll > .mb-segment > button,
+.mb-segment-scroll > .mb-segment .mb-segment-ink > span {
+  flex: 0 0 auto;
+}
+.mb-segment-scroll > .mb-segment > button { scroll-margin-inline: var(--mb-space-3); }
+@media (max-width: 520px) {
+  .mb .mb-segment-scroll > .mb-segment > button,
+  .mb-segment-scroll > .mb-segment .mb-segment-ink > span {
+    padding: 0 10px;
+    gap: 5px;
+  }
+}
+
 /* Underlined horizontal tabs with optional spring bar (.mb-tabs-bar). */
 .mb-tabs {
   position: relative;

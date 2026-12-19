@@ -285,7 +285,9 @@ function capsule(stage, v, signal) {
     make('button', { type: 'button', class: 'mb-pill', 'data-mb-close': '' }, 'Close'))
   const layer = mountCapsule(trigger, menu)
   signal.addEventListener('abort', () => layer.destroy(), { once: true })
-  stage.append(stack(line(meta('Optional destinations'), trigger), menu))
+  const area = stack(line(meta('Optional destinations'), trigger), menu)
+  area.classList.add('cp-capsule-area')
+  stage.append(area)
 }
 function drawer(stage, v, signal) {
   const trigger = button('Index')

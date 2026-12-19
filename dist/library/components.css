@@ -39,16 +39,32 @@
 .cp-tabs.mb-tabs { gap: 0 var(--mb-space-3); }
 .cp-panel { margin-block-start: var(--mb-space-2); }
 .cp-route { display: grid; gap: var(--mb-space-2); inline-size: 100%; }
-/* The library capsule grows from its own trigger rather than the page corner. */
+/* The library capsule opens below its trigger inside reserved stage space so
+   the trigger stays visible and the menu never spills over documentation prose. */
+.cp-capsule-area {
+  align-content: start;
+  min-block-size: 19.5rem;
+}
 .cp-capsule-trigger { anchor-name: --cp-capsule; }
-/* While open the pill has become the menu, so its footprint stays empty.
-   Opacity keeps the anchor visible; visibility: hidden would hide the menu with it. */
-.cp-capsule-trigger[aria-expanded='true'] { opacity: 0; }
+.cp-capsule-trigger[aria-expanded='true'] {
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
 .mb-capsule.cp-capsule {
   position-anchor: --cp-capsule;
-  inset: auto anchor(right) anchor(bottom) auto;
+  inset: calc(anchor(bottom) + var(--mb-space-2)) anchor(right) auto auto;
+  inline-size: min(19rem, calc(100vw - 5.25rem));
   margin: 0;
+  transform-origin: top right;
   position-try-fallbacks: flip-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb-capsule.cp-capsule:popover-open { animation: cp-capsule-expand 260ms var(--mb-ease-out); }
+}
+@keyframes cp-capsule-expand {
+  from { opacity: .4; clip-path: inset(0 0 calc(100% - 44px) calc(100% - 104px) round 24px); }
+  to { opacity: 1; clip-path: inset(0 round 32px); }
 }
 .cp-pair { display: grid; }
 .cp-pair img { grid-area: 1 / 1; }

@@ -11,7 +11,8 @@ const $ = id => document.getElementById(id)
 const examples = [...actions, ...components, ...brandExamples, ...motions]
 const byId = new Map(examples.map(item => [item.id, item]))
 const catalog = $('catalog')
-const sheet = $('index-sheet')
+const mobileCatalog = $('mobile-catalog')
+const browse = $('browse')
 const notebook = $('notebook')
 const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
@@ -19,7 +20,7 @@ const labels = new Map()
 // Examples added in 0.6. Retire the New tag with the next minor release.
 const fresh = new Set(['select','menu','popover'])
 const two = n => String(n).padStart(2, '0')
-let current, values, life, timer, downloadURL
+let current, values, life, timer, downloadURL, pickedFromCatalog = false
 
 function make(tag, text) {
   const el = document.createElement(tag)
@@ -215,7 +216,8 @@ function renderIndex() {
     if (board.hidden && current === item) a.setAttribute('aria-current','page')
     a.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      sheet.close()
+      pickedFromCatalog = true
+      closeCatalog()
       $('find').value = ''
       if (a.hash === location.hash) route()
     }
@@ -227,16 +229,41 @@ function renderIndex() {
 }
 function select(item) {
   $('find').value = ''
-  sheet.close()
+  closeCatalog()
   const hash = address(item,chosen.get(item.id))
   if (location.hash === hash) renderIndex()
   else location.hash = hash
+}
+function catalogOpen() { return !mobileCatalog.hidden }
+function openCatalog() {
+  if (catalogOpen()) return
+  mobileCatalog.append(catalog)
+  mobileCatalog.hidden = false
+  browse.setAttribute('aria-expanded', 'true')
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    mobileCatalog.getAnimations().forEach(a => a.cancel())
+    mobileCatalog.animate(
+      [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+    )
+  }
+  if (!matchMedia('(pointer: coarse)').matches) $('find').focus({ preventScroll: true })
+}
+function closeCatalog({ focus = false } = {}) {
+  if (!catalogOpen()) return
+  mobileCatalog.hidden = true
+  browse.setAttribute('aria-expanded', 'false')
+  $('shelf').append(catalog)
+  $('find').value = ''
+  renderIndex()
+  if (focus) browse.focus({ preventScroll: true })
 }
 const sections = [actions[0],motions[0]]
 const switcher = mountSegment(document.querySelector('.filter'), {
   manageSelection: true,
   onSelect: index => select(sections[index]),
 })
+browse.append(createIcon('chevron'))
 $('find').oninput = () => renderIndex()
 $('find').onkeydown = e => {
   if (e.key === 'Enter' && labels.size && !e.isComposing) {
@@ -244,18 +271,14 @@ $('find').onkeydown = e => {
     labels.values().next().value.click()
   }
 }
-$('browse').onclick = () => {
-  sheet.append(catalog)
-  sheet.showModal()
-  if (!matchMedia('(pointer: coarse)').matches) $('find').focus()
-}
-sheet.onclose = () => {
-  if (sheet.open) return
-  $('shelf').append(catalog)
-  $('find').value = ''
-  renderIndex()
-}
-narrow.onchange = () => sheet.close()
+browse.onclick = () => catalogOpen() ? closeCatalog() : openCatalog()
+mobileCatalog.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeCatalog({ focus: true })
+  }
+})
+narrow.onchange = () => { if (!narrow.matches) closeCatalog() }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close()
 
 let liveControls
@@ -315,7 +338,8 @@ function controls() {
 }
 function route() {
   const picking = document.activeElement.closest('.br-choices')
-  const entering = !!current && (catalog.contains(document.activeElement) || document.activeElement === $('browse') || notebook.open)
+  const entering = !!current && (pickedFromCatalog || catalog.contains(document.activeElement) || document.activeElement === browse || notebook.open)
+  pickedFromCatalog = false
   const [id,query] = location.hash.slice(1).split('?')
   clearTimeout(timer)
   $('notice').textContent = ''
@@ -360,7 +384,7 @@ function route() {
   $('title').textContent = current.name
   $('lede').textContent = current.description
   $('symbol').textContent = current.source
-  $('folio').textContent = current.group + '  /  ' + two(examples.indexOf(current)+1) + ' of ' + two(examples.length)
+  $('folio').textContent = two(examples.indexOf(current)+1) + ' / ' + two(examples.length)
   $('thoughts').value = notes.get(current.id)?.body || ''
   controls()
   mount()

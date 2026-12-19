@@ -661,7 +661,7 @@ if (want('navigation')) {
     const fits = () => t.ev('document.documentElement.scrollWidth <= innerWidth')
     await show('segment')
     check(name+' lists the four primitives under Navigation', await t.ev(`(() => {
-      const text = (document.querySelector('#entries')?.textContent ?? '') + (document.querySelector('#index-sheet')?.textContent ?? '')
+      const text = document.querySelector('#entries')?.textContent ?? ''
       return ['Pill bar','Capsule menu','Drawer index','Route shell','Collapsible rail','Directory rail','Section tabs'].every(n => text.includes(n))
     })()`))
     await t.click('#stage button[role=tab]:last-of-type')
@@ -671,9 +671,15 @@ if (want('navigation')) {
     await t.click('.cp-capsule-trigger')
     await waitFor(() => t.ev("document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule open')
     await sleep(400)
-    check(name+' capsule expands beside its trigger and stays on screen', await t.ev(`(() => {
-      const m = document.querySelector('#cp-capsule').getBoundingClientRect(), b = document.querySelector('.cp-capsule-trigger').getBoundingClientRect()
-      return m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight && Math.abs(m.right - b.right) < 2
+    check(name+' capsule stays inside its stage, clear of prose and its visible trigger', await t.ev(`(() => {
+      const m = document.querySelector('#cp-capsule').getBoundingClientRect()
+      const b = document.querySelector('.cp-capsule-trigger').getBoundingClientRect()
+      const stage = document.querySelector('#stage').getBoundingClientRect()
+      const lede = document.querySelector('#lede').getBoundingClientRect()
+      const op = getComputedStyle(document.querySelector('.cp-capsule-trigger')).opacity
+      return m.left >= stage.left - 1 && m.right <= stage.right + 1 && m.top >= stage.top && m.bottom <= stage.bottom + 1
+        && m.top >= lede.bottom && m.top >= b.bottom - 1 && m.left >= 0 && m.right <= innerWidth && m.top >= 0 && m.bottom <= innerHeight
+        && Math.abs(m.right - b.right) < 2 && op === '1'
         && document.querySelector('.cp-capsule-trigger').getAttribute('aria-expanded') === 'true'
     })()`) && await fits())
     check(name+' capsule links are visible and take the pointer', await t.ev(`(() => {
@@ -683,6 +689,10 @@ if (want('navigation')) {
         return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === n
       })
     })()`))
+    await t.click('.cp-capsule-trigger')
+    await waitFor(() => t.ev("!document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule trigger toggle close')
+    await t.click('.cp-capsule-trigger')
+    await waitFor(() => t.ev("document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule reopen')
     await escape()
     await waitFor(() => t.ev("!document.querySelector('#cp-capsule').matches(':popover-open')"), 'capsule dismissal')
     await show('drawer')
@@ -718,9 +728,10 @@ if (want('navigation')) {
     await show('section-tabs')
     await tap('#stage [aria-label=Sections] button:last-of-type')
     await sleep(500)
-    check(name+' section tabs and filters keep every icon and label inside the spring pill', await t.ev(`[...document.querySelectorAll('#stage .mb-segment')].every(bar => {
+    check(name+' section tabs and filters stay on one scannable row and keep every icon and label inside the spring pill', await t.ev(`[...document.querySelectorAll('#stage .mb-segment')].every(bar => {
       const buttons = [...bar.querySelectorAll(':scope > button')], copies = [...bar.querySelectorAll('.mb-segment-ink > span')]
-      return copies.length === buttons.length && buttons.every((b, i) => {
+      const singleRow = new Set(buttons.map(b => Math.round(b.getBoundingClientRect().top))).size === 1
+      return singleRow && copies.length === buttons.length && buttons.every((b, i) => {
         const a = b.getBoundingClientRect(), c = copies[i].getBoundingClientRect()
         return Math.abs(a.left - c.left) < 1 && Math.abs(a.width - c.width) < 1 && Math.abs(a.top - c.top) < 1
           && copies[i].querySelector('svg')?.getAttribute('aria-hidden') === 'true' && b.scrollWidth <= b.clientWidth + 1
@@ -960,10 +971,18 @@ if (want('library')) {
     await ready()
     if (w === 390) {
       await t.click('#browse')
+      check('library 390px: catalog browses inline without a blocking modal dialog', await t.ev(`(() => {
+        const inline = document.querySelector('#mobile-catalog')
+        const title = document.querySelector('#title')
+        return !!inline && !inline.hidden && inline.contains(document.querySelector('#entries'))
+          && !document.querySelector('dialog[open]') && !document.querySelector('#index-sheet')
+          && document.querySelector('#browse').getAttribute('aria-expanded') === 'true'
+          && title.getBoundingClientRect().top >= inline.getBoundingClientRect().bottom - 1
+      })()`))
       await t.ev("const find = document.querySelector('#find'); find.value='accordion'; find.dispatchEvent(new Event('input')); find.focus()")
       for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
     } else await t.click('#entries a[href="#accordions"]')
-    await waitFor(() => t.ev("!!document.querySelector('#stage details[open]') && !document.querySelector('dialog[open]')"), 'accordion')
+    await waitFor(() => t.ev("!!document.querySelector('#stage details[open]') && document.querySelector('#mobile-catalog').hidden && !document.querySelector('dialog[open]')"), 'accordion')
     await t.click('#stage details:nth-child(2) summary')
     const open = () => t.ev("document.querySelectorAll('#stage details[open]').length")
     const single = await open() === 1
