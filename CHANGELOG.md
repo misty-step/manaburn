@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.1 — 2026-12-19
+
+Interactive menu specimens stay cleanly inside their frames, mobile section tabs stay on a single scannable row, and browsing the component library on a phone happens inline without a blocking modal.
+
+### Added
+- `primitives.css` & `motion.mjs`: `.mb-segment-scroll` wraps multi-item `.mb-segment` rails for crisp single-row horizontal scrolling on narrow viewports, keeping the outer capsule bezel closed while `mountSegment` scrolls the chosen tab into view and tracks overflow edges (`data-overflow-start`, `data-overflow-end`).
+
+### Fixed
+- `navigation.mjs` & `navigation.css`: `mountCapsule` remembers open state on `pointerdown` so clicking a visible trigger toggles an auto-popover closed instead of reopening after light-dismiss, and `.mb-capsule` uses a theme-aware directional shadow in Light and Dark mode.
+- Library (`Capsule menu`): opens below its visible `Resources` trigger inside a reserved specimen stage area (`min-block-size: 19.5rem`), keeping documentation prose and the trigger unobstructed across desktop and 390 px phone screens in Light and Dark themes.
+- Library (`Section tabs`): wraps `Sections` and `Filters` in `.mb-segment-scroll` so narrow 390 px screens stay on one scannable row instead of wrapping into a multi-row stack.
+- Library mobile catalog: removes the blocking `<dialog id="index-sheet">` modal and replaces it with an inline `#mobile-catalog` disclosure directly below the workspace bar, keeping the active component in view while browsing or filtering. Desktop headings now lead directly without a red eyebrow kicker above `<h1>`, and `scroll-padding-top` keeps specimens clear of the sticky header during keyboard Tab navigation.
+
 ## 0.6.0 — 2026-12-18
 
 Products get a Manaburn select in place of the browser’s own dropdown, and menus that open from their trigger, forgive a diagonal path into a submenu and switch between neighbours without waiting.
