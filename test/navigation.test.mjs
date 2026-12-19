@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { mountRail } from '../src/navigation.mjs'
+import { mountCapsule, mountRail } from '../src/navigation.mjs'
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
 
@@ -169,4 +169,46 @@ test('the toggle keeps one home and a collapsed rail shows one centered active i
   assert.doesNotMatch(css, /\[data-collapsed='true'\][^{]*\.mb-rail-foot[^{]*\{[^}]*flex-direction: row/)
   assert.match(css, /\.mb-rail\[data-collapsed='true'\] \.mb-rail-item::after \{ content: none; \}/, 'no trailing active dot when collapsed')
   assert.match(css, /\.mb-rail\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item \{ inline-size: var\(--mb-tap\); \}/)
+})
+
+test('a capsule trigger that stays visible toggles closed instead of reopening after light-dismiss', () => {
+  const trigger = element()
+  let open = false
+  const panel = {
+    ...element({ id: 'cap' }),
+    matches: sel => sel === ':popover-open' && open,
+    showPopover() { open = true },
+    hidePopover() { open = false },
+    querySelector: () => null,
+  }
+  const layer = mountCapsule(trigger, panel)
+  trigger.dispatch('pointerdown')
+  trigger.click()
+  assert.equal(open, true)
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+  // Simulate browser auto-popover light-dismiss between pointerdown and click on a visible trigger.
+  trigger.dispatch('pointerdown')
+  open = false
+  panel.dispatch('toggle')
+  trigger.click()
+  assert.equal(open, false, 'clicking the visible trigger while open must keep the capsule closed')
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+  // Next click opens cleanly again.
+  trigger.dispatch('pointerdown')
+  trigger.click()
+  assert.equal(open, true)
+  layer.destroy()
+})
+
+test('single-row scrollable segments and non-modal mobile library catalog keep navigation tidy', () => {
+  const primitives = read('src/primitives.css')
+  assert.match(primitives, /\.mb-segment-scroll\s*\{[\s\S]*overflow-x: auto;/)
+  assert.match(primitives, /\.mb-segment-scroll > \.mb-segment\s*\{[\s\S]*flex-wrap: nowrap;/)
+  const html = read('kit/library/index.html')
+  assert.doesNotMatch(html, /id="index-sheet"/, 'mobile catalog must not live inside a blocking dialog modal')
+  assert.match(html, /id="mobile-catalog"/)
+  assert.match(html, /id="browse"[^>]*aria-controls="mobile-catalog"/)
+  const css = read('kit/library/components.css')
+  assert.match(css, /\.cp-capsule-area\s*\{[\s\S]*min-block-size:/)
+  assert.doesNotMatch(css, /\.cp-capsule-trigger\[aria-expanded='true'\]\s*\{\s*opacity:\s*0;\s*\}/)
 })

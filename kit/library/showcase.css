@@ -67,10 +67,13 @@
   .sc-rail:not([data-collapsed='true']):not([data-rail-moving]) { border-radius: 14px; border-inline-end: 0; }
 }
 
-.sc-tabs { display: grid; justify-items: start; gap: var(--mb-space-3); inline-size: min(100%, 40rem); }
+.sc-tabs { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--mb-space-3); inline-size: min(100%, 40rem); }
 .sc-tabs > .mb-meta:not(:first-child) { margin-block-start: var(--mb-space-5); }
 .sc-tabs .mb-meta { margin: 0; }
 .sc-segment.mb-segment { --mb-seg-width: 0px; }
+@media (max-width: 520px) {
+  #stage:has(> .sc-tabs) { padding-inline: 18px; }
+}
 .sc-panel { display: grid; gap: var(--mb-space-1); inline-size: 100%; min-block-size: 4.5rem; margin-block-start: var(--mb-space-2); }
 .sc-panel .sc-heading { font-size: 1.75rem; }
 .sc-panel p { margin: 0; }

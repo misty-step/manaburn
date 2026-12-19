@@ -180,9 +180,10 @@ function sectionTabs(stage, values, signal) {
   const filterBar = bar('Filters', filters.map((f, i) => f + ' ' + counts[i]), withIcons ? ['list', 'st-running', 'st-review', 'st-passed'] : null,
     i => [make('ul', { class: 'sc-runs' }, ...runs.filter(r => !i || r[1] === filters[i])
       .map(([name, state]) => make('li', {}, make('span', {}, name), make('span', { class: 'mb-meta' }, state))))])
+  const wrap = row => make('div', { class: 'mb-segment-scroll' }, row)
   stage.append(make('div', { class: 'sc-tabs' },
-    make('p', { class: 'mb-meta' }, 'Sections'), sectionBar.row, sectionBar.panel,
-    make('p', { class: 'mb-meta' }, 'Filters'), filterBar.row, filterBar.panel))
+    make('p', { class: 'mb-meta' }, 'Sections'), wrap(sectionBar.row), sectionBar.panel,
+    make('p', { class: 'mb-meta' }, 'Filters'), wrap(filterBar.row), filterBar.panel))
   const pills = [mountPillBar(sectionBar.row, sectionBar.pick), mountPillBar(filterBar.row, filterBar.pick)]
   signal.addEventListener('abort', () => pills.forEach(p => p.destroy()), { once: true })
 }
