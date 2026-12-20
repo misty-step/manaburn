@@ -100,7 +100,11 @@
   Content-Type: text/javascript; charset=utf-8
 /src/surfaces.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/table.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/tactile.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/theme.mjs
+  Content-Type: text/javascript; charset=utf-8
+/table-behaviors/demo.mjs
   Content-Type: text/javascript; charset=utf-8

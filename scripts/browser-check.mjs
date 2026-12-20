@@ -2,6 +2,7 @@
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
+//   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
@@ -2420,6 +2421,239 @@ if (want('laws')) {
     check(name + ' collapsing the rail leaves the text column in place', column === await box('#rail + div'))
     await t.ev("document.querySelector('#open').click()")
     check(name + ' drawer leaves the text column in place', column === await box('#rail + div') && await t.ev("document.querySelector('#drawer').open"))
+    await t.close()
+  }
+}
+
+if (want('table')) {
+  for (const [w, h] of [[1280, 900], [390, 844]]) for (const dark of [false, true]) {
+    const name = 'table ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h, dark, reduced: false })
+    await t.send('Page.navigate', { url: url + 'table-behaviors/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#runs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
+    await t.ev('document.fonts.ready.then(() => true)')
+    await sleep(200)
+
+    const key = async (k, { shift = false } = {}) => {
+      const codes = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, End: 35, Home: 36, ' ': 32 }
+      const modifiers = shift ? 8 : 0
+      const text = k === ' ' ? ' ' : k === 'Enter' ? '\r' : undefined
+      await t.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, windowsVirtualKeyCode: codes[k] ?? 0, modifiers, text })
+      await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, windowsVirtualKeyCode: codes[k] ?? 0, modifiers })
+      await sleep(70)
+    }
+
+    // Fit, footer below fold, and 44px mobile touch targets.
+    check(name + ' fits viewport with footer below the fold and 44px controls', await t.ev(`(() => {
+      const foot = document.querySelector('body > .mb-studio-footer')
+      const scrollOk = document.documentElement.scrollWidth <= innerWidth
+      const footBelow = foot && foot.getBoundingClientRect().top >= innerHeight - 1
+      const targets = [...document.querySelectorAll('#runs-table .mb-table-sort, #runs-table .mb-table-expand, #runs-table .mb-table-check-wrap')]
+      const targetOk = targets.length > 0 && targets.every(el => el.getBoundingClientRect().height >= 43.5)
+      return scrollOk && footBelow && targetOk
+    })()`))
+
+    // 1. Gliding sort: tri-state aria-sort, row reordering, FLIP animation, and reduced-motion snap.
+    const origOrder = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
+    await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
+    await sleep(40)
+    const midSortAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    await sleep(360)
+    const asc = await t.ev(`({
+      aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
+      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
+      last: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
+    })`)
+    await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
+    await sleep(360)
+    const desc = await t.ev(`({
+      aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
+      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
+    })`)
+    await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
+    await sleep(360)
+    const cleared = await t.ev(`({
+      aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
+      order: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
+    })`)
+    check(name + ' gliding sort cycles ascending, descending, and original order with aria-sort and spring FLIP',
+      midSortAnims && asc.aria === 'ascending' && asc.first === 'SB-4131' && asc.last === 'RS-4149'
+      && desc.aria === 'descending' && desc.first === 'RS-4149'
+      && cleared.aria === 'none' && JSON.stringify(cleared.order) === JSON.stringify(origOrder),
+      JSON.stringify({ midSortAnims, asc, desc, clearedAria: cleared.aria }))
+
+    // Reduced motion sorts immediately with zero running FLIP animations.
+    await t.media(dark, true)
+    await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
+    const reducedAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const reducedFirst = await t.ev(`document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId`)
+    // Clear back to original order before further checks.
+    await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click(); document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
+    await t.media(dark, false)
+    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'SB-4131', `${reducedAnims} ${reducedFirst}`)
+
+    // 2. Bounded column resize with full-height live guide (desktop pointer drag + keyboard).
+    if (w === 1280) {
+      const beforeResize = await t.ev(`({
+        taskW: Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width),
+        projW: Math.round(document.querySelector('th[data-sort-key=project]').getBoundingClientRect().width),
+        handle: (() => { const r = document.querySelector('th[data-sort-key=task] .mb-table-resizer').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })(),
+      })`)
+      const [hx, hy] = beforeResize.handle
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hx, y: hy })
+      await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hx, y: hy, button: 'left', clickCount: 1 })
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hx + 80, y: hy, buttons: 1 })
+      await sleep(40)
+      const midDrag = await t.ev(`(() => {
+        const g = document.querySelector('#tb-wrap .mb-table-guide')
+        const wrapH = document.querySelector('#tb-wrap').getBoundingClientRect().height
+        return {
+          visible: !g.hidden && g.getBoundingClientRect().height >= wrapH - 4,
+          taskW: Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width),
+          projW: Math.round(document.querySelector('th[data-sort-key=project]').getBoundingClientRect().width),
+          sortAria: document.querySelector('th[data-sort-key=task]').getAttribute('aria-sort'),
+        }
+      })()`)
+      // Clamp to min bound (drag well left, staying inside viewport).
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 50, y: hy, buttons: 1 })
+      await sleep(30)
+      const minClamped = await t.ev(`({
+        taskW: Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width),
+        clamped: document.querySelector('#tb-wrap .mb-table-guide').dataset.clamped,
+      })`)
+      // Clamp to max bound (drag well right, staying inside viewport).
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1200, y: hy, buttons: 1 })
+      await sleep(30)
+      const maxClamped = await t.ev(`({
+        taskW: Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width),
+        clamped: document.querySelector('#tb-wrap .mb-table-guide').dataset.clamped,
+      })`)
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 1200, y: hy, button: 'left', clickCount: 1 })
+      await sleep(60)
+      const afterDrag = await t.ev(`({
+        guideHidden: document.querySelector('#tb-wrap .mb-table-guide').hidden,
+        sortAria: document.querySelector('th[data-sort-key=task]').getAttribute('aria-sort'),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      })`)
+      // Keyboard resize on the separator handle, then reset widths.
+      await t.ev(`document.querySelector('th[data-sort-key=task] .mb-table-resizer').focus({ preventScroll: true })`)
+      await key('Home')
+      const keyMin = await t.ev(`Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width)`)
+      await key('ArrowRight')
+      const keyStep = await t.ev(`Math.round(document.querySelector('th[data-sort-key=task]').getBoundingClientRect().width)`)
+      await t.ev(`document.querySelector('#tb-reset-widths').click()`)
+      await sleep(60)
+      check(name + ' bounded column resize shows live full-height guide, clamps min/max, preserves neighbours and never sorts',
+        midDrag.visible && midDrag.taskW > beforeResize.taskW + 50 && Math.abs(midDrag.projW - beforeResize.projW) <= 1
+        && midDrag.sortAria === 'none' && minClamped.taskW === 140 && minClamped.clamped === 'min'
+        && maxClamped.taskW === 520 && maxClamped.clamped === 'max'
+        && keyMin === 140 && keyStep === 152
+        && afterDrag.guideHidden && afterDrag.sortAria === 'none' && !afterDrag.overflow,
+        JSON.stringify({ before: beforeResize.taskW, midDrag, minClamped, maxClamped, keyMin, keyStep, afterDrag }))
+    }
+
+    // 3. Shift-range selection & gliding focus ring without scroll jump.
+    await t.ev(`document.querySelectorAll('#runs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
+    await sleep(60)
+    const rowPts = await t.ev(`[1, 4].map(i => {
+      const td = document.querySelectorAll('#runs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
+      const r = td.getBoundingClientRect()
+      return [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]
+    })`)
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rowPts[0][0], y: rowPts[0][1] })
+    await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: rowPts[0][0], y: rowPts[0][1], button: 'left', clickCount: 1 })
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rowPts[0][0], y: rowPts[0][1], button: 'left', clickCount: 1 })
+    await sleep(60)
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rowPts[1][0], y: rowPts[1][1] })
+    await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: rowPts[1][0], y: rowPts[1][1], button: 'left', clickCount: 1, modifiers: 8 })
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rowPts[1][0], y: rowPts[1][1], button: 'left', clickCount: 1, modifiers: 8 })
+    await sleep(80)
+    const rangeSel = await t.ev(`({
+      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      indeterminate: document.querySelector('.mb-table-check-all').indeterminate,
+      summary: document.querySelector('#tb-summary').textContent,
+    })`)
+    check(name + ' Shift+Click selects a contiguous row range and marks select-all indeterminate',
+      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'OM-4187' && rangeSel.selected[3] === 'VN-4172'
+      && rangeSel.indeterminate && rangeSel.summary.startsWith('4 of 12'),
+      JSON.stringify(rangeSel))
+
+    // Keyboard roving focus, gliding focus ring, Space toggle, and zero scroll jump.
+    await t.ev(`document.querySelector('#tb-clear-sel').click()`)
+    await sleep(50)
+    const scrollBeforeKeys = await t.ev(`window.scrollY`)
+    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row').focus({ preventScroll: true })`)
+    await key('ArrowDown')
+    await key('ArrowDown')
+    await sleep(260)
+    const afterArrows = await t.ev(`(() => {
+      const active = document.activeElement
+      const ring = document.querySelector('#tb-wrap .mb-table-focus-ring')
+      const ar = active.getBoundingClientRect(), rr = ring.getBoundingClientRect()
+      return {
+        rowId: active.dataset?.rowId,
+        tabIndex: active.tabIndex,
+        ringVisible: ring.hasAttribute('data-visible'),
+        topDelta: Math.abs(ar.top - rr.top),
+        heightDelta: Math.abs(ar.height - rr.height),
+        scrollY: window.scrollY,
+      }
+    })()`)
+    await key(' ')
+    await key('ArrowDown', { shift: true })
+    await sleep(80)
+    const afterSpaceShift = await t.ev(`({
+      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      scrollY: window.scrollY,
+    })`)
+    check(name + ' keyboard navigation glides the focus ring and Space / Shift+Arrow select without scroll jumps',
+      afterArrows.rowId === 'SC-4181' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
+      && afterArrows.topDelta <= 2 && afterArrows.heightDelta <= 2
+      && Math.abs(afterArrows.scrollY - scrollBeforeKeys) <= 2
+      && Math.abs(afterSpaceShift.scrollY - scrollBeforeKeys) <= 2
+      && afterSpaceShift.selected.length === 2,
+      JSON.stringify({ scrollBeforeKeys, afterArrows, afterSpaceShift }))
+
+    // 4. Zero-jump row expand: header alignment stays 0px identical before, during and after expand/collapse.
+    const thRects = () => t.ev(`[...document.querySelectorAll('#runs-table thead th')].map(th => {
+      const r = th.getBoundingClientRect()
+      return [Math.round(r.left * 10) / 10, Math.round(r.width * 10) / 10]
+    })`)
+    const maxDrift = (a, b) => Math.max(...a.map((p, i) => Math.max(Math.abs(p[0] - b[i][0]), Math.abs(p[1] - b[i][1]))))
+    const headersBefore = await thRects()
+    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await sleep(80)
+    const headersMid = await thRects()
+    await sleep(280)
+    const headersOpen = await thRects()
+    const expandedState = await t.ev(`({
+      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      detailHeight: Math.round(document.querySelector('#runs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    })`)
+    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await sleep(340)
+    const headersClosed = await thRects()
+    const collapsedState = await t.ev(`({
+      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      hidden: document.querySelector('#runs-body > tr.mb-table-detail-row').hidden,
+    })`)
+    check(name + ' zero-jump row expand keeps header alignment identical before, during and after toggle',
+      maxDrift(headersBefore, headersMid) <= 0.5
+      && maxDrift(headersBefore, headersOpen) <= 0.5
+      && maxDrift(headersBefore, headersClosed) <= 0.5
+      && expandedState.aria === 'true' && expandedState.detailHeight > 40 && !expandedState.overflow
+      && collapsedState.aria === 'false' && collapsedState.hidden,
+      JSON.stringify({ midDrift: maxDrift(headersBefore, headersMid), openDrift: maxDrift(headersBefore, headersOpen), expandedState, collapsedState }))
+
+    // 5. Library specimen at /library/#table renders and behaves cleanly.
+    await t.send('Page.navigate', { url: url + 'library/#table' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#stage table.mb-table')?.dataset.mbColumnsLocked === 'true'"), 'library table specimen')
+    await sleep(150)
+    await t.ev(`document.querySelector('#stage th[data-sort-key=copies] .mb-table-sort').click()`)
+    await sleep(250)
+    const libOk = await t.ev(`document.querySelector('#stage th[data-sort-key=copies]').getAttribute('aria-sort') === 'ascending' && document.documentElement.scrollWidth <= innerWidth`)
+    check(name + ' library #table specimen sorts with locked columns and zero overflow', libOk)
     await t.close()
   }
 }
