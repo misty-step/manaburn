@@ -5,6 +5,7 @@ import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src
 import { createPopoverGroup, mountPopover } from '../src/popover.mjs'
 import { mountRange } from '../src/range.mjs'
 import { mountSelect } from '../src/select.mjs'
+import { mountTable } from '../src/table.mjs'
 import { railExamples } from './showcase.mjs'
 
 const make = (tag, attrs, ...children) => {
@@ -533,32 +534,69 @@ export const components = [
         link(!i && v.length === 'Long' ? 'The crossing through the high mountain pass at first light' : p.name, atlas(p)), meta(p.medium))
       stage.append(make('ul', { class: 'cp-list' + (v.frame === 'Card' ? ' mb-card' : '') }, ...editions.map(row)))
     }),
-  content('table', 'Sortable table', 'table · aria-sort', 'Sort by print title or number of copies. Select the same column to reverse the order.',
-    [choice('density', 'Rows', 'Comfortable', 'Compact')], (stage, v) => {
-      const body = make('tbody', {})
-      const labels = ['Print', 'Copies']
-      let column = 0, order = 1
-      const headings = labels.map((label, i) => {
-        const action = button(label, 'cp-sort')
-        action.onclick = () => {
-          order = i === column ? -order : 1
-          column = i
-          render()
-        }
-        return make('th', { scope: 'col' }, action)
-      })
-      function render() {
-        headings.forEach((th, i) => {
-          th.removeAttribute('aria-sort')
-          th.firstChild.replaceChildren(labels[i], createIcon(column === i ? 'chevron' : 'sort'))
-          if (column === i) th.setAttribute('aria-sort', order === 1 ? 'ascending' : 'descending')
-        })
-        const rows = [...editions].sort((a, b) => order * (column ? a.copies - b.copies : a.name.localeCompare(b.name)))
-        body.replaceChildren(...rows.map(p => make('tr', {}, make('th', { scope: 'row' }, p.name), make('td', {}, p.copies))))
+  content('table', 'Table behaviors', 'mountTable · table.css', 'Sort rows in smooth motion, drag column dividers with a live guide, select ranges with Shift or Space, and expand row details without shifting headers.',
+    [choice('density', 'Rows', 'Comfortable', 'Compact'), choice('select', 'Selection', 'Multi-select', 'Off')], (stage, v, signal) => {
+      const selectable = v.select === 'Multi-select'
+      const rowsData = [
+        { id: 'ed-1', name: 'Lantern wake', medium: 'Woodblock', copies: 32, price: '$48.00', note: 'Pulled on 85 g/m² mulberry paper with vermilion lantern spot ink.' },
+        { id: 'ed-2', name: 'Switchyard', medium: 'Halftone', copies: 24, price: '$36.00', note: 'Two-ink screen study printed at 45° dot angle on archival rag.' },
+        { id: 'ed-3', name: 'Cliff library', medium: 'Cyanotype', copies: 18, price: '$54.00', note: 'Sun-exposed Prussian blue plate toned in cold tannin bath.' },
+        { id: 'ed-4', name: 'First snow', medium: 'Woodblock', copies: 40, price: '$42.00', note: 'Unprinted paper carries the hillside light around one red fox.' },
+        { id: 'ed-5', name: 'Night ferry', medium: 'Silver', copies: 15, price: '$64.00', note: 'Warm gelatin-silver contact print with deep slate shadows.' },
+      ]
+      const headRow = make('tr', {})
+      if (selectable) {
+        const all = make('input', { type: 'checkbox', class: 'mb-table-check-all', 'aria-label': 'Select all prints' })
+        headRow.append(make('th', { scope: 'col', class: 'mb-table-col-check', 'data-resizable': 'false', 'data-label': 'Select' },
+          make('label', { class: 'mb-table-check-wrap' }, all)))
       }
-      render()
-      stage.append(make('table', { class: 'cp-table', 'aria-label': 'Print runs', 'data-density': v.density },
-        make('thead', {}, make('tr', {}, ...headings)), body))
+      headRow.append(
+        make('th', { scope: 'col', class: 'mb-table-col-expand', 'data-resizable': 'false', 'data-label': 'Details' }, make('span', { class: 'mb-sr' }, 'Details')),
+        make('th', { scope: 'col', 'data-sort-key': 'name', 'data-width': '124', 'data-min-width': '96', 'data-max-width': '260' }, 'Print'),
+        make('th', { scope: 'col', 'data-sort-key': 'medium', 'data-width': '104', 'data-min-width': '84', 'data-max-width': '200' }, 'Medium'),
+        make('th', { scope: 'col', 'data-sort-key': 'copies', 'data-sort-type': 'number', 'data-align': 'end', 'data-width': '108', 'data-min-width': '88', 'data-max-width': '160' }, 'Copies'),
+        make('th', { scope: 'col', 'data-sort-key': 'price', 'data-sort-type': 'currency', 'data-align': 'end', 'data-width': '90', 'data-min-width': '76', 'data-max-width': '160' }, 'Price'),
+      )
+      const colCount = selectable ? 6 : 5
+      const body = make('tbody', {})
+      for (const item of rowsData) {
+        const tr = make('tr', { class: 'mb-table-row', 'data-row-id': item.id })
+        if (selectable) {
+          const cb = make('input', { type: 'checkbox', class: 'mb-table-check', 'aria-label': 'Select ' + item.name })
+          tr.append(make('td', { class: 'mb-table-cell-check' }, make('label', { class: 'mb-table-check-wrap' }, cb)))
+        }
+        const expand = make('button', { type: 'button', class: 'mb-table-expand', 'aria-expanded': 'false', 'aria-label': 'Toggle details for ' + item.name }, createIcon('chevron'))
+        tr.append(
+          make('td', { class: 'mb-table-cell-expand' }, expand),
+          make('td', {}, item.name),
+          make('td', {}, item.medium),
+          make('td', { class: 'mb-table-mono', 'data-align': 'end' }, String(item.copies)),
+          make('td', { class: 'mb-table-mono', 'data-align': 'end' }, item.price),
+        )
+        const detail = make('tr', { class: 'mb-table-detail-row', 'data-detail-for': item.id, hidden: '', inert: '', 'aria-hidden': 'true' },
+          make('td', { class: 'mb-table-detail-cell', colspan: String(colCount) },
+            make('div', { class: 'mb-table-detail-clip' },
+              make('div', { class: 'mb-table-detail-inner' },
+                make('div', { class: 'mb-table-detail-body' },
+                  make('p', { class: 'cp-table-note' }, item.note))))))
+        body.append(tr, detail)
+      }
+      const tbl = make('table', { class: 'mb-table', 'aria-label': 'Print editions' }, make('thead', {}, headRow), body)
+      if (v.density === 'Compact') tbl.dataset.density = 'compact'
+      const scroll = box('mb-table-scroll', tbl)
+      const wrap = box('mb-table-wrap', scroll)
+      const info = status()
+      info.textContent = selectable ? 'Select rows, sort a column, or drag a divider.' : 'Sort a column or drag a divider.'
+      const fullLink = link('Open full workbench', '../table-behaviors/')
+      const holder = box('cp-table-demo', wrap, line(info, fullLink))
+      stage.append(holder)
+      const ctrl = mountTable(tbl, {
+        selectable,
+        onSelect({ selected }) {
+          if (selectable) info.textContent = selected.length ? `${selected.length} selected` : '0 selected'
+        },
+      })
+      signal.addEventListener('abort', () => ctrl.destroy(), { once: true })
     }),
   content('keycaps', 'Keyboard shortcuts', '.mb-kbd', 'Compare compact modifier symbols with written names.',
     [choice('platform', 'Keyboard', 'Mac', 'Windows')], (stage, v) => {

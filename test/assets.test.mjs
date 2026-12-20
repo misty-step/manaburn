@@ -151,7 +151,7 @@ test('all browser assets are self-contained and use no inline JS, style, handler
     // All subresources remain local.
     let externalScan = withoutXmlNamespace
     const destinations = file === 'dist/index.html' ? VERIFIED_EXTERNAL_LINKS
-      : ['dist/library/index.html', 'dist/404.html'].includes(file) || /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
+      : ['dist/library/index.html', 'dist/table-behaviors/index.html', 'dist/404.html'].includes(file) || /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
     if (destinations) {
       const seenExternal = []
       externalScan = withoutXmlNamespace.replace(/<a\b([^>]*\bhref\s*=\s*["']https:\/\/[^"']+["'][^>]*)>/gi, (full, attrs) => {

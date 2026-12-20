@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — 2026-12-20
+
+Data-dense studio tables now share one accessible, spring-calibrated primitive: glide rows into place when sorting, resize columns against a full-height live guide without collapsing neighbors, select ranges with Shift or Space while a focus ring glides smoothly across rows, and expand row details with zero header shift.
+
+### Added
+- `table.mjs` & `table.css` (exported as `./table.mjs` and `./table.css`, with `mountTable` also re-exported from `./controls.mjs`): enhances any semantic `<table class="mb-table">` with tri-state or two-state gliding sort (`aria-sort`, rotating chevron, interruptible spring-calibrated FLIP transitions), bounded column resizing with a full-height live guide line (strict-CSP constructed stylesheets, per-column min/max clamping, keyboard resizing on dividers, double-click reset), shift-range row selection (`Click`, `Shift+Click`, `Cmd/Ctrl+Click`, `Space`, `Shift+Arrow`, indeterminate select-all), a 240 Hz spring gliding focus ring without scroll jumps, and zero-jump CSS-grid row expansion inside locked column tracks. Honors `prefers-reduced-motion: reduce` live and wears both Light/Dark themes and `editorial-ink` / `instrument` registers.
+- Interactive workbench at `/table-behaviors/` (`kit/table-behaviors/`) with filterable release ledger, density and register switches, contextual selection and width controls, and keyboard shortcut reference.
+- Upgraded `/library/#table` specimen to the first-class `mountTable` primitive (marked `New`) and added `guide/cards/table.md`.
+- Automated unit tests (`test/table.test.mjs`) and headed Chrome browser checks (`ONLY=table npm run check:browser`) covering sorting, bounded resizing, shift-range selection, gliding focus ring, zero-jump expand, and reduced motion across 1280px and 390px in Light and Dark themes.
+
 ## 0.7.0 — 2026-12-20
 
 Compare four product styles against one design lawbook, try the controls together, read full Ledger rows on a phone and start your first note without an empty dialog.
