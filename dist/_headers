@@ -40,6 +40,8 @@
   Content-Type: text/javascript; charset=utf-8
 /kit.mjs
   Content-Type: text/javascript; charset=utf-8
+/laws/book.mjs
+  Content-Type: text/javascript; charset=utf-8
 /ledger.mjs
   Content-Type: text/javascript; charset=utf-8
 /library/actions.mjs
@@ -71,6 +73,8 @@
 /src/ambient.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/brand.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/controls.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/design.mjs
   Content-Type: text/javascript; charset=utf-8

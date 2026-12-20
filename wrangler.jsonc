@@ -1,12 +1,15 @@
-// `npx wrangler deploy` serves dist/ as static assets: _headers carries the
+// `npm run deploy` serves dist/ as static assets: _headers carries the
 // CSP and .mjs type, and unknown routes get the bespoke 404 page.
 {
   "name": "manaburn-site",
+  "main": "scripts/worker.mjs",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "manaburn.mistystep.io", "custom_domain": true }],
   "compatibility_date": "2026-12-01",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/health"],
     "directory": "./dist",
     "not_found_handling": "404-page"
   }

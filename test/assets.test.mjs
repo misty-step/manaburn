@@ -119,6 +119,8 @@ function* walk(dir) {
   }
 }
 function checkLocal(file, value) {
+  if (['/privacy', '/terms'].includes(value)) value += '.html'
+  if (value === 'mailto:hello@mistystep.io') return
   if (value.startsWith('#')) return
   value = value.split(/[?#]/)[0]
   const path = value.startsWith('/') && !value.startsWith('//') ? join(root, 'dist', value) : resolve(root, file, '..', value)

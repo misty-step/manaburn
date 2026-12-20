@@ -1,0 +1,42 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import worker from '../scripts/worker.mjs'
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+
+test('each semantic relationship is available directly on inline and vertical groups', () => {
+  const tokens = JSON.parse(read('src/tokens.json'))
+  const core = read('src/manaburn.css')
+  const primitives = read('src/primitives.css')
+  for (const [gap, length] of Object.entries(tokens.spacing.gap)) {
+    assert.ok(core.includes('--mb-gap-' + gap + ': ' + length + ';'))
+    assert.ok(primitives.includes(':is(.mb-stack, .mb-cluster)[data-gap=' + gap + '] { gap: var(--mb-gap-' + gap + '); }'))
+  }
+  assert.equal(tokens.layout.cardPadding, '16px')
+  assert.match(core, /--mb-card-padding: 16px;/)
+  assert.match(primitives, /\.mb-card \{\s+padding: var\(--mb-card-padding\)/)
+  assert.match(primitives, /\.mb-quiet \{[^}]*background: var\(--mb-canvas\)/)
+})
+
+test('the release probe reports the deployed revision without caching; other paths are assets', async () => {
+  const env = { RELEASE: '123abc', ASSETS: { fetch: () => new Response('asset') } }
+  const response = await worker.fetch(new Request('https://example.test/api/health'), env)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await response.json(), { ok: true, version: '123abc', commit_sha: '123abc' })
+  assert.equal(await (await worker.fetch(new Request('https://example.test/'), env)).text(), 'asset')
+})
+
+test('legal pages and kit are reachable from the cover and library', () => {
+  for (const path of ['kit/index.html','kit/library/index.html']) {
+    assert.match(read(path), /href="\/?laws\/"/)
+    for (const slug of ['privacy', 'terms']) {
+      assert.ok(read(path).includes('href="/' + slug + '"'))
+      const html = read('kit/' + slug + '.html')
+      assert.match(html, /mailto:hello@mistystep.io/)
+      assert.ok(html.indexOf('theme-init.js') < html.indexOf('rel="stylesheet"'))
+    }
+  }
+  assert.match(read('LICENSE'), /^MIT License/)
+})

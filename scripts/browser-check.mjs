@@ -1,6 +1,7 @@
 // Real-browser behaviour check for the playground, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   loading  enter Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
@@ -969,6 +970,10 @@ if (want('library')) {
     await t.send('Page.navigate', { url: url + 'library/' })
     const ready = () => waitFor(() => t.ev("!!document.querySelector('#stage button')"), 'library button')
     await ready()
+    await t.click('#notes')
+    check('library ' + w + 'px: first note starts in the editor without an empty modal', await t.ev(
+      "document.activeElement.id === 'thoughts' && !document.querySelector('dialog[open]')"))
+    await t.ev('window.scrollTo(0,0)')
     if (w === 390) {
       await t.click('#browse')
       check('library 390px: catalog browses inline without a blocking modal dialog', await t.ev(`(() => {
@@ -1006,7 +1011,13 @@ if (want('library')) {
     await waitFor(() => t.ev("document.querySelector('#controls select')?.value === 'Multiple'"), 'shared settings')
     const restored = await t.ev("location.hash === '#accordions?open=Multiple&settle=660' && document.querySelector('#control-settle').value === '660' && document.querySelector('#thoughts').value === 'my private note'")
     check('library ' + w + 'px: individual and multiple panels, local note, shareable settings', single && both && restored && ink === '660ms')
+    await t.click('#notes')
+    check('library ' + w + 'px: saved feedback can be reviewed and exported', await t.ev(
+      "document.querySelector('#notebook:modal #records').textContent.includes('my private note') && !!document.querySelector('#download').href"))
+    await t.click('#notebook [data-close]')
     await t.ev("document.querySelector('#pin').click()")
+    check('library ' + w + 'px: mix acknowledges the change without covering the editor', await t.ev(
+      "document.querySelector('#pin').getAttribute('aria-pressed') === 'true' && !document.querySelector('#notice').textContent"))
     await t.click('#motion')
     await waitFor(() => t.ev("location.hash === '#motion-press'"), 'motion switch')
     await t.ev("document.querySelector('#pin').click()")
@@ -2021,6 +2032,12 @@ if (want('fit')) {
         const r = await t.ev(fitScan)
         check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ${view}: 0px overflow${w < 600 ? ', 44px targets' : ''}`, r.overflow <= 0 && (w >= 600 || r.small.length === 0), `overflow ${r.overflow}px${r.small.length ? '; small: ' + r.small.join(', ') : ''}`)
         if (view === 'ledger') {
+          if (w === 390) check('Ledger phone: sortable rows fit, including repository and status', await t.ev(`(() => {
+            const wrap = document.querySelector('.om-ledger .om-table-wrap')
+            const visible = [...wrap.querySelectorAll('tbody tr')].every(row =>
+              [row.cells[2], row.cells[4]].every(cell => cell.clientWidth > 0 && cell.scrollWidth <= cell.clientWidth))
+            return visible && wrap.scrollWidth <= wrap.clientWidth && document.querySelector('#ledger-order').checkVisibility()
+          })()`))
           // A status pill in a table row is one line: no 'Passe / d' or 'Needs / revie / w'.
           const split = await t.ev(`[...document.querySelectorAll('td .k-badge')].filter(b => b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).lineHeight) * 1.5 + 8).map(b => b.textContent)`)
           check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ledger: status pills stay on one line`, split.length === 0, split.slice(0, 4).join(', '))
@@ -2354,6 +2371,59 @@ const contrastScan = `(() => {
   }
   return { checked, fails }
 })()`
+if (want('laws')) {
+  for (const w of [390, 1280]) for (const dark of [false, true]) {
+    const name = 'laws ' + w + (dark ? ' Dark' : ' Light')
+    const t = await tab(name, { w, h: 844, dark, reduced: dark })
+    await t.send('Page.navigate', { url: url + 'laws/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#inside-field')"), 'lawbook')
+    await t.ev('document.fonts.ready.then(() => true)')
+    const key = async key => {
+      for (const type of ['rawKeyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key })
+    }
+    check(name + ' card, nested corner, quiet zone, figures and page fit', await t.ev(`(() => {
+      const css = s => getComputedStyle(document.querySelector(s))
+      return css('.corners').padding === '16px' && css('.corners div').borderRadius === '15px' &&
+        css('.quiet .mb-quiet').backgroundColor === css('html').backgroundColor &&
+        css('.type .mb-figures').fontVariantNumeric === 'tabular-nums' &&
+        document.documentElement.scrollWidth <= innerWidth
+    })()`))
+    await t.ev("document.querySelector('#flavors button').focus()")
+    for (const id of ['desk', 'diff', 'party', 'go']) {
+      await key('ArrowRight')
+      check(name + ' switch to ' + id, await t.ev(`document.querySelector('#${id}').checkVisibility() &&
+        document.querySelectorAll('[role=tabpanel]:not([hidden])').length === 1 &&
+        document.activeElement.getAttribute('aria-controls') === '${id}'`))
+    }
+    await t.ev("document.querySelector('#inside-field').focus()")
+    await key('End')
+    await key(' ')
+    check(name + ' multi-select toggles the last print and keeps the list open', await t.ev(`
+      document.querySelector('#inside').options.length >= 20 &&
+      document.querySelector('#inside').selectedOptions.length === 3 &&
+      document.querySelector('#inside').selectedOptions[2].label === 'Zenith' &&
+      document.querySelector('#inside-field').getAttribute('aria-expanded') === 'true'`))
+    await key('Escape')
+    await t.ev("document.querySelector('#review').focus(); document.querySelector('#review').click()")
+    const box = selector => t.ev(`JSON.stringify(document.querySelector('${selector}').getBoundingClientRect())`)
+    await sleep(350)
+    const frame = await box('#proof'), action = await box('#confirm')
+    await t.ev("document.querySelector('#proof summary').click()")
+    check(name + ' the dialog and its action stay put', frame === await box('#proof') && action === await box('#confirm'))
+    await t.ev("document.querySelector('#confirm').click()")
+    await waitFor(() => t.ev("document.querySelector('#receipt [role=status]').textContent.includes('confirmed')"), 'toast')
+    check(name + ' confirmation returns focus and keeps a badge', await t.ev("document.activeElement.id === 'review' && document.querySelector('#count').textContent === 'Confirmed'"))
+    await t.ev("document.querySelector('#rail').scrollIntoView({block:'center'})")
+    const column = await box('#rail + div')
+    await t.ev("document.querySelector('.mb-rail-toggle').click()")
+    await sleep(400)
+    check(name + ' collapsing the rail leaves the text column in place', column === await box('#rail + div'))
+    await t.ev("document.querySelector('#open').click()")
+    check(name + ' drawer leaves the text column in place', column === await box('#rail + div') && await t.ev("document.querySelector('#drawer').open"))
+    await t.close()
+  }
+}
+
 if (want('contrast')) {
   for (const dark of [false, true]) {
     const t = await tab(`contrast-${dark ? 'dark' : 'light'}`, { dark })

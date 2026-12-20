@@ -86,12 +86,23 @@ function record(vote = notes.get(current.id)?.vote || '') {
 }
 for (const b of votes) b.onclick = () => record(b.getAttribute('aria-pressed') === 'true' ? '' : b.textContent)
 $('thoughts').oninput = () => record()
+function writeNote() {
+  $('review').scrollIntoView({block:'center'})
+  $('thoughts').focus({preventScroll:true})
+}
 function review() {
+  if (!notes.size) {
+    closeCatalog()
+    if (board.hidden) return writeNote()
+    // A mix has no editor. Return to one of its examples before focusing.
+    window.addEventListener('hashchange',writeNote,{once:true})
+    select(byId.get(mix.keys().next().value) ?? current)
+    return
+  }
   const records = $('records')
   records.replaceChildren()
   $('manual').hidden = true
   const output = []
-  if (!notes.size) records.append(make('p','Choose Keep, Refine or Drop, or write a note on any example. Your notes stay in this browser until you copy or download them.'))
   for (const [id,{vote,body,settings}] of notes) {
     const item = byId.get(id)
     const row = make('article','')
@@ -104,7 +115,6 @@ function review() {
     output.push('## ' + item.name + (vote ? ' · ' + vote : '') + '\n' + url + '\n\n' + body)
   }
   const text = output.join('\n\n')
-  $('copy').hidden = $('download').hidden = !notes.size
   $('copy').onclick = () => copy(text)
   downloadURL = URL.createObjectURL(new Blob([text],{type:'text/markdown'}))
   $('download').href = downloadURL
@@ -151,7 +161,8 @@ function syncMix() {
 $('pin').onclick = () => {
   if (!mix.delete(current.id)) mix.set(current.id,values)
   syncMix()
-  notice(mix.has(current.id) ? 'Added to mix' : 'Removed from mix')
+  // The button and Mix count already acknowledge the change visually.
+  $('mix-status').textContent = mix.has(current.id) ? 'Added to mix' : 'Removed from mix'
 }
 $('link').onclick = () => copy(board.hidden ? link(current,values) : $('mix').href)
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-20
+
+Compare four product styles against one design lawbook, try the controls together, read full Ledger rows on a phone and start your first note without an empty dialog.
+
+- Expose semantic stack and cluster gaps, 16px card insets, concentric corners, optical and quiet-zone primitives; ship controls.mjs and controls.css with multiple selection, segmented tabs, a fixed rail track, stable dialogs and dismissible status messages.
+- Add standalone privacy and terms pages, and bind the deployed Git revision to the uncached health probe. The existing MIT license applies.
+
 ## 0.6.1 — 2026-12-19
 
 Interactive menu specimens stay cleanly inside their frames, mobile section tabs stay on a single scannable row, and browsing the component library on a phone happens inline without a blocking modal.

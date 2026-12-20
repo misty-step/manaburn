@@ -49,6 +49,7 @@
 
       <section class="cover" data-view-panel="cover" aria-label="Manaburn design system">
         <header class="cover-header">
+          <a class="law-link" href="laws/">Design laws</a>
           <button type="button" class="cover-light" aria-label="Change appearance">
             <svg aria-hidden="true"><use href="#i-system"/></svg>
           </button>
@@ -75,6 +76,8 @@
           <nav aria-label="More from Manaburn">
             <a href="atlas/">Artwork</a>
             <a href="#kit/inbox">Page examples</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
             <a class="maker" href="https://mistystep.io" target="_blank" rel="noopener noreferrer">By Misty Step</a>
           </nav>
         </footer>
@@ -272,8 +275,12 @@
         <section class="app-page mb-calm om-ledger" data-calm data-view-panel="ledger" aria-labelledby="ledger-h" hidden>
           <div class="om-ledger-head">
             <h1 class="mb-title" id="ledger-h">Ledger</h1>
+            <div class="om-sort">
+              <select id="ledger-sort" aria-label="Sort runs by"></select>
+              <button id="ledger-order" class="mb-pill mb-pill-secondary" type="button"></button>
+            </div>
             <div class="om-filters">
-              <label class="k-field"><span class="mb-meta">Filter</span><input id="ledger-q" type="search" placeholder="Run, title, repository or model" autocomplete="off"></label>
+              <label class="k-field"><span class="mb-meta">Filter</span><input id="ledger-q" type="search" placeholder="Search runs" autocomplete="off"></label>
               <label class="k-field"><span class="mb-meta">Status</span>
                 <select id="ledger-status">
                   <option value="all">All statuses</option>

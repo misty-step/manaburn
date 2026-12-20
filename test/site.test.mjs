@@ -24,7 +24,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   const files = list(dist)
   assert.ok(files.includes('index.html') && files.includes('404.html'))
   const data = new Set(['brand/brand.json', 'brand/BRAND.md'])
-  for (const file of files.filter(path => !data.has(path))) assert.match(file, /^(?:_headers|_redirects|(?:interaction|identity)\.(?:css|mjs)|marks\/(?:family\/(?:studio|spellbook|overmind)-(?:emblem|monogram)|pass|knot|ember|sun|cut|seal|flight)\.svg|library\/(?:index\.html|register-init\.js|(?:library|components|motion|actions|brand|family|showcase)\.(?:mjs|css))|press\/(?:index\.html|print\.css|(?:plates|print|screen|switchyard)\.mjs)|atlas\/(?:(?:index|guide)\.html|atlas\.css|(?:atlas|studies|player|guide|appearance)\.mjs|motion\/[a-z]+\.mjs|(?:art|thumbs)\/[a-z]+-[a-z]+\.webp)|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
+  for (const file of files.filter(path => !data.has(path))) assert.match(file, /^(?:privacy\.html|terms\.html|laws\/(?:index\.html|book\.css|book\.mjs)|_headers|_redirects|(?:interaction|identity)\.(?:css|mjs)|marks\/(?:family\/(?:studio|spellbook|overmind)-(?:emblem|monogram)|pass|knot|ember|sun|cut|seal|flight)\.svg|library\/(?:index\.html|register-init\.js|(?:library|components|motion|actions|brand|family|showcase)\.(?:mjs|css))|press\/(?:index\.html|print\.css|(?:plates|print|screen|switchyard)\.mjs)|atlas\/(?:(?:index|guide)\.html|atlas\.css|(?:atlas|studies|player|guide|appearance)\.mjs|motion\/[a-z]+\.mjs|(?:art|thumbs)\/[a-z]+-[a-z]+\.webp)|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
   assert.ok(files.includes('examples/folio.html') && files.includes('examples/instrument.html'))
   for (const file of files.filter((f) => f.startsWith('examples/') && f.endsWith('.mjs'))) {
     const code = readFileSync(join(dist, file), 'utf8')
@@ -49,7 +49,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
     const path = entry === 'press/' ? '../press/' : entry
     assert.ok(readFileSync(join(dist, page), 'utf8').includes('href="' + path + '"'))
   }
-  assert.deepEqual(wrangler.assets, { directory: './dist', not_found_handling: '404-page' })
+  assert.deepEqual(wrangler.assets, { binding: 'ASSETS', run_worker_first: ['/api/health'], directory: './dist', not_found_handling: '404-page' })
   // The retired Brand Portal survives only as a permanent redirect to the print study.
   assert.ok(!files.some((f) => f.startsWith('portal/')))
   const redirects = readFileSync(join(dist, '_redirects'), 'utf8')

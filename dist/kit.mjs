@@ -1135,7 +1135,15 @@ $('#run-changes').addEventListener('click', () => {
 // ---- Overmind ledger -------------------------------------------------------------------------
 let ledger = table()
 const ledgerCols = $('#ledger-cols')
+const sortKey = $('#ledger-sort')
+const sortOrder = $('#ledger-order')
+function sortRuns(key) {
+  ledger = reduceTable(ledger, { type: 'sort', key })
+  renderLedger()
+  $('#ledger-live').textContent = `Sorted by ${sortKey.selectedOptions[0].text}, ${ledger.dir === 'asc' ? 'ascending' : 'descending'}`
+}
 for (const col of COLUMNS) {
+  sortKey.add(new Option(col.label, col.key))
   const th = el('th')
   th.scope = 'col'
   th.dataset.key = col.key
@@ -1143,18 +1151,22 @@ for (const col of COLUMNS) {
   const b = el('button', null, col.label)
   b.type = 'button'
   b.append(icon('sort'))
-  b.addEventListener('click', () => {
-    ledger = reduceTable(ledger, { type: 'sort', key: col.key })
-    renderLedger()
-    $('#ledger-live').textContent = `Sorted by ${col.label}, ${ledger.dir === 'asc' ? 'ascending' : 'descending'}`
-  })
+  b.addEventListener('click', () => sortRuns(col.key))
   th.append(b)
   ledgerCols.append(th)
 }
 // Page examples wear the package select; sync() after a value is set in script.
+sortKey.onchange = () => sortRuns(sortKey.value)
+sortOrder.onclick = () => sortRuns(ledger.sort)
+const sortField = mountSelect(sortKey)
 let ledgerField = null
 function renderLedger() {
   const list = ledgerRows(ledger)
+  sortKey.value = ledger.sort
+  sortField.sync()
+  const asc = ledger.dir === 'asc'
+  sortOrder.textContent = ledger.sort === 'started' ? (asc ? 'Oldest' : 'Newest') : (asc ? 'Ascending' : 'Descending')
+  sortOrder.setAttribute('aria-label', sortOrder.textContent + (asc ? '. Sort descending' : '. Sort ascending'))
   for (const th of $$('th', ledgerCols)) {
     if (th.dataset.key === ledger.sort) th.setAttribute('aria-sort', ledger.dir === 'asc' ? 'ascending' : 'descending')
     else th.removeAttribute('aria-sort')
@@ -1162,16 +1174,16 @@ function renderLedger() {
   $('#ledger-rows').replaceChildren(...list.map((r) => {
     const tr = el('tr')
     const cell = (text, cls) => el('td', cls, text)
-    const st = el('td')
+    const st = el('td', 'status')
     st.append(el('span', `k-badge ${{ passed: 'is-ok', failed: 'is-bad', review: 'is-warn' }[r.status] ?? ''}`, { passed: 'Passed', failed: 'Failed', review: 'Needs review', running: 'Running' }[r.status]))
-    tr.append(cell(r.id, 'mono'), cell(r.title, 'title'), cell(r.repo, 'mono'), cell(r.model, 'mono'), st, cell(String(r.minutes), 'num'), cell(`$${r.cost.toFixed(2)}`, 'num'), cell(r.started, 'num'))
+    tr.append(cell(r.id, 'mono'), cell(r.title, 'title'), cell(r.repo, 'mono repo'), cell(r.model, 'mono'), st, cell(String(r.minutes), 'num minutes'), cell(`$${r.cost.toFixed(2)}`, 'num'), cell(r.started, 'num started'))
     return tr
   }))
   const t = totals(list)
   const foot = $('#ledger-total')
   const label = el('td', null, `${t.runs} ${t.runs === 1 ? 'run' : 'runs'}`)
   label.colSpan = 5
-  foot.replaceChildren(label, el('td', 'num', String(t.minutes)), el('td', 'num', `$${t.cost.toFixed(2)}`), el('td'))
+  foot.replaceChildren(label, el('td', 'num minutes', String(t.minutes)), el('td', 'num', `$${t.cost.toFixed(2)}`), el('td'))
   $('#ledger-empty').hidden = list.length > 0
   $('.om-table-wrap', $('[data-view-panel=ledger]')).hidden = list.length === 0
   $('#ledger-q').value = ledger.query

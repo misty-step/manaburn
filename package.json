@@ -1,6 +1,6 @@
 {
   "name": "@misty-step/manaburn",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Manaburn, Misty Step’s design system: CSS, type, halftone, and tactile motion.",
   "type": "module",
   "license": "MIT",
@@ -13,6 +13,8 @@
   "exports": {
     "./manaburn.css": "./src/manaburn.css",
     "./primitives.css": "./src/primitives.css",
+    "./controls.css": "./src/controls.css",
+    "./controls.mjs": "./src/controls.mjs",
     "./feedback.css": "./src/feedback.css",
     "./brand/*": "./brand/*",
     "./guide/*": "./guide/*",
@@ -44,6 +46,7 @@
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.mjs",
+    "deploy": "test -z \"$(git status --porcelain)\" && npm run build && git diff --exit-code -- dist && npx wrangler deploy --var RELEASE:$(git rev-parse HEAD)",
     "preview": "node scripts/serve.mjs",
     "check:browser": "node scripts/browser-check.mjs"
   }

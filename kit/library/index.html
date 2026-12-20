@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/feedback.css">
   <link rel="stylesheet" href="../src/navigation.css">
+  <link rel="stylesheet" href="../src/controls.css">
   <link rel="stylesheet" href="../src/flipbook.css">
   <link rel="stylesheet" href="library.css">
   <link rel="stylesheet" href="actions.css">
@@ -103,6 +104,7 @@
             <div class="foot">
               <code id="symbol"></code>
               <button id="pin" class="plain" aria-pressed="false">Add to mix</button>
+              <span class="mb-sr" id="mix-status" role="status"></span>
               <button id="replay" class="plain">Replay</button>
             </div>
           </div>
@@ -128,14 +130,16 @@
   <footer class="mb-studio-footer">
     <div class="mb-studio-row">
       <div class="mb-studio-imprint"><a class="mb-studio-credit" href="https://mistystep.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3.5,26 9.5,6 14.3,6 8.3,26"/><polygon points="11.3,26 17.3,6 22.1,6 16.1,26"/><polygon points="19.1,26 25.1,6 29.5,6 23.5,26"/></svg>© 2026 Misty Step</a></div>
-      <nav aria-label="Manaburn"><a href="./#buttons">Components</a><a href="./#motion-press">Motion</a><a href="../atlas/">Artwork</a><a href="../#kit">Page examples</a></nav>
+      <nav aria-label="Manaburn"><a href="/laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="./#buttons">Components</a><a href="./#motion-press">Motion</a><a href="../atlas/">Artwork</a><a href="../#kit">Page examples</a></nav>
     </div>
   </footer>
-  <dialog class="sheet" id="notebook" aria-labelledby="review-heading">
+  <dialog class="mb-modal" id="notebook" aria-labelledby="review-heading">
     <header><h2 id="review-heading">Your notes</h2><button class="plain" data-close>Close</button></header>
-    <div id="records"></div>
-    <button id="copy" class="mb-pill">Copy all notes</button>
-    <a id="download" class="mb-pill mb-pill-secondary" download="manaburn-notes.md">Download</a>
+    <div id="records" class="mb-modal-body"></div>
+    <div class="note-actions">
+      <button id="copy" class="mb-pill">Copy all notes</button>
+      <a id="download" class="mb-pill mb-pill-secondary" download="manaburn-notes.md">Download</a>
+    </div>
     <textarea aria-label="Select to copy" id="manual" class="mb-input" hidden readonly></textarea>
   </dialog>
   <div id="notice" role="status"></div>

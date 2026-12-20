@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Design laws · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <script type="module" src="/atlas/appearance.mjs"></script>
+  <link rel="stylesheet" href="/src/navigation.css">
+  <link rel="stylesheet" href="/src/controls.css">
+  <script type="module" src="/laws/book.mjs"></script>
+  <link rel="stylesheet" href="/laws/book.css">
+</head>
+<body class="mb-page">
+  <div class="mb-page-main">
+    <header class="mast mb-cluster">
+      <a class="word" href="/"><img src="/src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
+      <a href="/laws/#controls">UI kit</a>
+      <a href="/library/">Library</a>
+      <button id="theme" class="mb-pill mb-icon mb-pill-secondary" aria-label="Theme"></button>
+    </header>
+    <main class="mb-stack" data-gap="regions">
+      <div class="spread">
+        <section class="mb-stack" data-gap="sections">
+          <h1 class="mb-display">Design <em>laws</em></h1>
+          <p class="lead">Change the ink, type and texture. Keep the space between things tied to what they mean.</p>
+          <div class="mb-stack" data-gap="siblings">
+            <h2 class="mb-title">How far apart?</h2>
+            <p>Use the first “yes” on Rogo’s scale.</p>
+            <ol class="scale">
+              <li><span>Parts of one fact?</span><i></i><b>2 px</b></li>
+              <li><span>Label and its field?</span><i></i><b>4 px</b></li>
+              <li><span>Siblings in a group?</span><i></i><b>8 px</b></li>
+              <li><span>Groups in a section?</span><i></i><b>16 px</b></li>
+              <li><span>Sections in a region?</span><i></i><b>24 px</b></li>
+              <li><span>Different page regions?</span><i></i><b>40 px</b></li>
+            </ol>
+          </div>
+          <div class="mb-cluster"><a href="#controls" class="mb-pill">Try the UI kit</a><a class="mb-pill mb-pill-ghost" href="#rules">Layout rules</a></div>
+        </section>
+        <section class="mb-stack" aria-label="Product examples" id="products">
+          <div id="flavors" class="mb-segment" aria-label="Product flavor">
+            <button aria-controls="go" aria-selected="true">Go board</button>
+            <button aria-controls="desk">Cockpit</button>
+            <button aria-controls="diff">Doc diff</button>
+            <button aria-controls="party">Party game</button>
+          </div>
+          <div id="go" class="example">
+            <div class="plate">
+              <div class="board" role="img" aria-label="Nine by nine Go board with a fight on the right side"></div>
+              <div class="scores mb-cluster"><span>Black</span><strong class="mb-figures">08:14</strong><span>White</span><strong class="mb-figures">09:02</strong></div>
+            </div>
+            <p><strong>Go board.</strong> Warm grain and polished stones give the board depth. The clocks sit on solid pine green, away from the grain.</p>
+          </div>
+          <div id="desk" class="example" hidden>
+            <div class="plate">
+              <div class="mb-quiet mb-stack">
+                <div class="mb-cluster between"><span class="mb-meta">OVERMIND</span><span class="mb-badge">3 to review</span></div>
+                <h3 class="mb-title">Today’s edition</h3>
+                <ol class="queue">
+                  <li><time class="mb-figures">10:42</time>Print the field guide</li>
+                  <li><time class="mb-figures">11:05</time>Review the cover</li>
+                  <li><time class="mb-figures">11:18</time>Publish the atlas</li>
+                </ol>
+              </div>
+            </div>
+            <p><strong>Editorial cockpit.</strong> A single serif headline leads the queue. Aligned times speed up scanning; the halftone stops at the reading surface.</p>
+          </div>
+          <div id="diff" class="example" hidden>
+            <div class="plate" data-register="instrument">
+              <div class="mb-card mb-stack">
+                <div class="mb-cluster between"><strong>Supply agreement</strong><span class="mb-badge">v2 / v3</span></div>
+                <p class="mb-meta">§ 4.2 · Payment schedule</p>
+                <p>Payment is due within</p>
+                <del>− 30 calendar days</del>
+                <ins>+ 45 calendar days</ins>
+                <p>of the invoice date.</p>
+              </div>
+            </div>
+            <p><strong>Commercial document diff.</strong> Tight corners and ruled lines keep the contract precise. Plus and minus signs carry the change without color.</p>
+          </div>
+          <div id="party" class="example" hidden>
+            <div class="plate">
+              <div class="mb-card mb-stack" data-gap="sections">
+                <strong>LINEJAM · ROUND 03</strong>
+                <h3>Draw a disco<br>in a teacup!</h3>
+                <div class="mb-cluster between"><b>Team Plum</b><time class="mb-figures">00:45</time></div>
+              </div>
+            </div>
+            <p><strong>Party game.</strong> A tilted prompt, loud ink and oversized dots set the pace. The timer still gets steady, equal-width digits.</p>
+          </div>
+        </section>
+      </div>
+      <section id="rules" class="mb-stack chapter" data-gap="sections">
+        <h2 class="mb-title">Layout rules</h2>
+        <div class="rules">
+          <div class="mb-stack" data-gap="siblings">
+            <div class="figure corners mb-card"><div class="mb-card">16 px inside</div></div>
+            <h3>Keep corners concentric</h3>
+            <p>Pad cards by 16 px. Subtract the padding and border from the outer radius for the inner edge. Stop at zero.</p>
+          </div>
+          <div class="mb-stack" data-gap="siblings">
+            <div class="figure type mb-stack" data-gap="label"><strong>Balance</strong><span class="mb-figures">111.00<br>888.00</span></div>
+            <h3>Make the order obvious</h3>
+            <p>Lead with one heading, use plain body type and mute metadata. Set comparisons in tabular figures so digits line up.</p>
+          </div>
+          <div class="mb-stack" data-gap="siblings">
+            <div class="figure quiet"><span class="mb-quiet" data-calm>Clear of ink</span></div>
+            <h3>Reserve quiet zones</h3>
+            <p>Put text and controls on solid paper. Keep halftone and stipple outside the reading area, even as the field moves.</p>
+          </div>
+          <div class="mb-stack" data-gap="siblings">
+            <div class="figure optical"><span><svg class="mb-optical" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2L22 12 4 22Z"/></svg></span></div>
+            <h3>Align the visible ink</h3>
+            <p>Center the shape, not just its box. Nudge a play triangle toward its point while keeping the full 44 px target.</p>
+          </div>
+        </div>
+        <details><summary>Use the layout primitives</summary>
+          <p>Load manaburn.css and primitives.css. Put <code>mb</code> on the root. Stack vertically with <code>mb-stack</code> or group inline with <code>mb-cluster</code>.</p>
+          <pre>&lt;article class="mb-card mb-stack" data-gap="groups"&gt;
+  &lt;h2 class="mb-title"&gt;Balance&lt;/h2&gt;
+  &lt;div class="mb-cluster mb-figures" data-gap="fact"&gt;
+    &lt;strong&gt;42&lt;/strong&gt;&lt;span&gt;kg&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</pre>
+          <p>In order: fact, label, siblings, groups, sections, regions. Each uses its <code>--mb-gap-*</code> token. Use <code>mb-optical</code> on the triangle and <code>mb-quiet</code> with <code>data-calm</code> over a field.</p>
+        </details>
+      </section>
+      <section id="controls" class="chapter mb-stack" data-gap="sections">
+        <h2 class="mb-title">Try the UI kit</h2>
+        <div class="demos">
+          <div class="mb-stack">
+            <h3>Select &amp; MultiSelect</h3>
+            <p>Plan a print run. Type a title or use the arrow keys to find a print. Choose several for the inside pages.</p>
+            <div class="mb-stack" data-gap="label"><label for="cover">Cover</label><select class="mb-select" id="cover"></select></div>
+            <div class="mb-stack" data-gap="label"><label for="inside">Inside pages</label><select class="mb-select" multiple id="inside"></select></div>
+            <div class="mb-cluster"><button class="mb-pill" id="review">Review prints</button><span class="mb-badge" id="count"></span></div>
+            <p class="mb-meta">Dialog · Confirm to see a toast and update the badge.</p>
+          </div>
+          <div class="mb-stack">
+            <h3>Rail &amp; Drawer</h3>
+            <p>Collapse the rail or open the drawer. The reading column stays put. Switch products above to try SegmentedTabs.</p>
+            <div class="mb-rail-layout">
+              <nav class="mb-rail" id="rail" aria-label="Guide">
+                <a class="mb-rail-item" href="#products" data-icon="grid"><span class="mb-rail-label">Products</span></a>
+                <a class="mb-rail-item" href="#rules" data-icon="book"><span class="mb-rail-label">Rules</span></a>
+                <button class="mb-rail-toggle" data-icon="sidebar"></button>
+              </nav>
+              <div class="mb-stack"><strong>Print guide</strong><p>Choose a cover first, then fill the book.</p></div>
+            </div>
+            <div class="mb-cluster"><button class="mb-pill mb-pill-secondary" id="open">Open drawer</button><a class="mb-pill mb-pill-ghost" href="#products">SegmentedTabs</a></div>
+          </div>
+        </div>
+        <details><summary>Use these controls in your project</summary>
+          <p>Load navigation.css and controls.css after the core styles. Start with labeled native selects, dialogs and buttons. Import only the mounts you need.</p>
+          <pre>import { mountSelect, mountMultiSelect, mountDialog, mountToast,
+  mountDrawer, mountRail, mountSegmentedTabs } from '@misty-step/manaburn/controls.mjs'
+
+mountSelect(document.querySelector('#cover'))
+mountMultiSelect(document.querySelector('#inside'))
+mountDialog(document.querySelector('#review'), document.querySelector('#proof'))</pre>
+          <nav class="mb-cluster"><a href="/laws/book.mjs">Example code</a><a href="/src/controls.mjs">Controls</a><a href="/src/tokens.json">Tokens</a></nav>
+        </details>
+      </section>
+    </main>
+    <dialog class="mb-modal" id="proof" aria-labelledby="proof-title">
+      <header><h2 class="mb-title" id="proof-title">Review prints</h2></header>
+      <div class="mb-modal-body mb-stack">
+        <strong id="selection"></strong>
+        <details><summary>Inside page list</summary><ol id="pages"></ol></details>
+      </div>
+      <footer class="mb-cluster"><button class="mb-pill" id="confirm" data-mb-close>Confirm</button><button class="mb-pill mb-pill-ghost" data-mb-close>Cancel</button></footer>
+    </dialog>
+    <dialog id="drawer" class="mb-drawer" aria-label="Manaburn index">
+      <button class="mb-pill mb-pill-secondary" data-mb-close>Close</button>
+      <a href="#products">Product examples</a><a href="#rules">Layout rules</a><a href="/library/">Component library</a>
+    </dialog>
+    <div id="receipt"></div>
+
+  </div>
+  <footer class="mb-footer">
+    <nav aria-label="Site"><a href="/laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <span class="mb-credit">© 2026 Misty Step</span>
+  </footer>
+</body>
+</html>

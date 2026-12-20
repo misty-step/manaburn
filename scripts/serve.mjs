@@ -4,6 +4,8 @@ import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { health } from './worker.mjs'
 import { build } from './build.mjs'
 
 const types = {
@@ -57,6 +59,13 @@ createServer(async (req, res) => {
   let pathname = '/'
   try {
     pathname = decodeURIComponent(new URL(req.url, 'http://preview.invalid').pathname)
+    if (pathname === '/api/health') {
+      const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      res.end(head ? undefined : JSON.stringify(health(sha)))
+      return
+    }
+    if (['/privacy', '/terms'].includes(pathname)) pathname += '.html'
     const redirect = redirectFor(pathname)
     if (redirect) {
       res.writeHead(Number(redirect[2] ?? 302), { Location: redirect[1], ...headersFor(pathname) }).end()

@@ -41,7 +41,7 @@ Michael Barsky’s six questions describe the space between two things.
 | Is this a new section? | --mb-gap-sections | 24 |
 | Is this a different page region? | --mb-gap-regions | 40 |
 
-A container pairs padding and inner gap at compact 16, regular 24 or roomy 32px. Set data-mb-density on the container or its ancestor. Use a small wrapper inside it for tighter relationships, such as a label with its input. Set the inner corner to max(2px, outer radius minus parent padding). .mb-card .mb-card takes care of the recessed treatment. The legacy numbered scale remains available for existing layouts.
+A container pairs padding and inner gap at compact 16, regular 24 or roomy 32px. Set data-mb-density on the container or its ancestor. Use a small wrapper inside it for tighter relationships, such as a label with its input. Cards always use 16px padding. Set the inner corner to max(0px, outer radius minus padding and border). .mb-card .mb-card takes care of the recessed treatment. The legacy numbered scale remains available for existing layouts.
 
 ## Ink and lettering
 
