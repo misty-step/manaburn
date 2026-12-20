@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — 2026-12-20
+
+Catch tests left in focus and accidental hex colors before merging. Diagnostics point to the exact line and suggest the fix.
+
+- Added the zero-dependency `manaburn-check` CLI and `@misty-step/manaburn/lint` text API. Marked intentional artwork and mask colors with line-scoped CSS comments; no visual changes.
+
 ## 0.8.0 — 2026-12-20
 
 Data-dense studio tables now share one accessible, spring-calibrated primitive: glide rows into place when sorting, resize columns against a full-height live guide without collapsing neighbors, select ranges with Shift or Space while a focus ring glides smoothly across rows, and expand row details with zero header shift.

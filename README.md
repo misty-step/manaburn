@@ -8,7 +8,7 @@ Misty Step’s shared house design system (`@misty-step/manaburn`) for **Scry**,
 
 ## Use it
 
-Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The package ships `src/` only; the playground stays out of your runtime.
+Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#catch-focused-tests-and-stray-colors-in-ci), install the package rather than copying the assets.
 
 Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer` or `type="module"`. Apply `.mb` to the root or to a wrapper for the primitive surface and typography:
 
@@ -80,6 +80,30 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Flipbook (`flipbook.mjs` & `flipbook.css`):** `mountFlipbook(root, { spreads: [{ label, icon, render }], source })` gives any sequence of full-bleed spreads chapter pills, Previous and Next, ArrowLeft / ArrowRight and an optional drawer that shows `source` as plain text. Brand plates (`.mb-spread-pair`, `.mb-plate-paper`, `.mb-plate-slate`, `.mb-plate-mark`, `.mb-plate-swatches` with `createSwatch`, `.mb-plate-type`, `.mb-plate-texture`, `.mb-plate-voice`) lay out marks, palettes, type, textures and voice. Parse your own JSON or Markdown and pass finished nodes and text.
 - **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month; choices size to their own labels and icons, wrap before they clip, and the inverse pill copies each icon), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
 - **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides [64 original icons](https://manaburn.mistystep.io/library/#icons) with SVG export. `manaburn.svg` identifies this library. [Spellbook and Overmind](https://manaburn.mistystep.io/library/#marks) are studies for review. Folio and Instrument are demonstration products.
+
+## Catch focused tests and stray colors in CI
+
+After installing Manaburn, add a script to your app’s `package.json` and run `npm run lint` in CI. The command works with or without Oxlint; it needs only Node, not a plugin or a test runner.
+
+```json
+{ "scripts": { "lint": "oxlint && manaburn-check" } }
+```
+
+Run `npx manaburn-check` on its own, or name files and directories, e.g. `npx manaburn-check src tests`. With no arguments it walks the working directory. It skips symlinks, dependencies, Git metadata and common build outputs (including `dist`, `build`, `.next` and `coverage`). Clean runs are silent (exit 0). Findings go to stderr (exit 1); a missing or unreadable path fails the check (exit 2).
+
+```text
+cart.test.ts:8:3 focused-test: Remove test focus so the full suite runs.
+app.css:5:10 raw-color: Replace #abc with a color token.
+```
+
+- **Focused tests:** Remove `.only` from calls like `test.only()`, `test.only.each()`, `it.only()`, `describe.only()` and `test.describe.only()`, or change `fit()` / `fdescribe()` to `it()` / `describe()`. Checks JS and TS (including JSX, TSX, CJS and ESM) named `*.test.*` or `*.spec.*` or under `test/`, `tests/` or `__tests__/`. This is a spelling check, not name resolution: it recognizes test chains rooted at `test`, `it`, `describe`, `suite`, `context`, `specify`, `bench` or `t`, not arbitrary aliases, unrelated methods like `Children.only()`, or intentional `.skip()` calls.
+- **Raw colors:** Use a token such as `var(--mb-ink)` instead of three- or six-digit hex in CSS declaration values, including gradients and fallbacks. Selectors, comments, strings, URLs, alpha hex, SVG and JSON aren’t checked. Define tokens in `tokens.css`, `manaburn.css`, `tokens.json` or `--mb-*` declarations. For a deliberate exception, add the comment on the **same line** as the color:
+
+```css
+.partner-mark { fill: #0765cb; } /* manaburn-allow-hex */
+```
+
+For editor or script integrations, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. Neither rule executes the source.
 
 ## Design laws and composable controls
 

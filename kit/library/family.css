@@ -5,11 +5,11 @@
   --fm-art: url('../atlas/thumbs/gouache-ending.webp');
 }
 .fm-study[data-product=Spellbook] {
-  --fm-color: light-dark(#196042, #92cfac);
+  --fm-color: light-dark(#196042, #92cfac); /* manaburn-allow-hex */
   --fm-art: url('../atlas/thumbs/tapestry-ending.webp');
 }
 .fm-study[data-product=Overmind] {
-  --fm-color: light-dark(#174f98, #90bfff);
+  --fm-color: light-dark(#174f98, #90bfff); /* manaburn-allow-hex */
   --fm-art: url('../atlas/thumbs/cyanotype-ending.webp');
 }
 .fm-switch.br-choices { grid-template-columns: repeat(3, minmax(0,1fr)); margin-block-end: 16px; }
@@ -96,8 +96,8 @@
   .fm-caption .mb-meta { flex-basis: 100%; margin-block-start: 8px; }
 }
 
-.fm-proof[data-ink=Jade] { --fm-color: light-dark(#196042, #92cfac); }
-.fm-proof[data-ink=Cobalt] { --fm-color: light-dark(#174f98, #90bfff); }
+.fm-proof[data-ink=Jade] { --fm-color: light-dark(#196042, #92cfac); } /* manaburn-allow-hex */
+.fm-proof[data-ink=Cobalt] { --fm-color: light-dark(#174f98, #90bfff); } /* manaburn-allow-hex */
 .fm-proof[data-print=Garden] { --fm-art: url('../atlas/thumbs/tapestry-ending.webp'); }
 .fm-proof[data-print=Ocean] { --fm-art: url('../atlas/thumbs/cyanotype-ending.webp'); }
 .fm-inputs { display:flex; align-items:end; flex-wrap:wrap; gap: 4px 16px; }

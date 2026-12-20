@@ -50,10 +50,10 @@ p{font-size:clamp(16px,1.28vw,20px);text-wrap:pretty;margin-bottom:1em;line-heig
   content:"";display:block;width:21px;height:21px;border-radius:50%;background:var(--pigment);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 24%,transparent);
 }
-#palette [value=source]{--pigment:linear-gradient(120deg,#2838a2 33%,#ebc679 33% 66%,#c4331c 66%)}
-#palette [value=indigo]{--pigment:#2838a2}
-#palette [value=vermilion]{--pigment:#c4331c}
-#palette [value=carbon]{--pigment:#191a20}
+#palette [value=source]{--pigment:linear-gradient(120deg,#2838a2 33%,#ebc679 33% 66%,#c4331c 66%)} /* manaburn-allow-hex */
+#palette [value=indigo]{--pigment:#2838a2} /* manaburn-allow-hex */
+#palette [value=vermilion]{--pigment:#c4331c} /* manaburn-allow-hex */
+#palette [value=carbon]{--pigment:#191a20} /* manaburn-allow-hex */
 #palette input:checked::before{outline:2px solid var(--ink);outline-offset:4px}
 #palette input:hover::before{outline:2px solid var(--red);outline-offset:4px}
 #palette input:focus-visible{outline-offset:-2px}

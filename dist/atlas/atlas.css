@@ -109,7 +109,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .picks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 22px; }
 .picks button { color: var(--mb-muted); font-size: .875rem; }
 .notice:not(:empty) { position: fixed; bottom: 6vh; left: 50%; translate: -50% 0; padding: 14px 22px; background: var(--mb-ink); color: var(--mb-canvas); box-shadow: 0 2px 20px #0003; border-radius: 24px; pointer-events: none; }
-#full { width: 100vw; height: 100dvh; max-height: none; max-width: none; background: #101113; color: #f6f2e6; --mb-line: #ffffff42; }
+#full { width: 100vw; height: 100dvh; max-height: none; max-width: none; background: #101113; color: #f6f2e6; --mb-line: #ffffff42; } /* manaburn-allow-hex */
 #full-art { height: calc(100% - 72px); display: grid; grid-template-rows: minmax(0,1fr) auto; justify-items: center; }
 .full-caption { padding: 10px 4%; gap: 10px; }
 .full-caption span { margin-right: auto; }

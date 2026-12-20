@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { check, supports } from '../src/lint.mjs'
+
+const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
+
+function scan(file) {
+  const stat = lstatSync(file)
+  if (stat.isDirectory()) {
+    for (const entry of readdirSync(file)) {
+      if (!excluded.has(entry)) scan(join(file, entry))
+    }
+  } else if (stat.isFile() && supports(file)) {
+    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'))) {
+      console.error(`${file}:${line}:${column} ${rule}: ${message}`)
+      process.exitCode = 1
+    }
+  }
+}
+
+const paths = process.argv.slice(2)
+try {
+  for (const file of paths.length ? paths : ['.']) scan(file)
+} catch (error) {
+  console.error(`manaburn-check: ${error.message}`)
+  process.exitCode = 2
+}

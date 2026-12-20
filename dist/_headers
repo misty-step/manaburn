@@ -84,6 +84,8 @@
   Content-Type: text/javascript; charset=utf-8
 /src/icons.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/lint.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/motion.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/navigation.mjs
