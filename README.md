@@ -115,6 +115,47 @@ For editor or script integrations, import `{ check }` from `@misty-step/manaburn
 - `mountDialog(trigger, dialog)` uses a named native dialog.mb-modal with header, scrolling .mb-modal-body and footer. Place data-mb-close on dismiss buttons. Override --mb-modal-height and --mb-modal-width to fit the task. `mountToast(emptyContainer).show(message)` announces without taking focus; the timeout pauses on focus and hover. Pair with a visible .mb-badge for lasting feedback. Call destroy() on unmount.
 - Deploy from a clean checkout via `npm run deploy` to bind the reviewed revision to /api/health. Plain static assets still serve all documentation routes.
 
+## Interactive specimens · v2
+
+[Explore the seven live examples](https://manaburn.mistystep.io/specimens/). Keep the existing theme bootstrap, tokens and primitives above. Load `@misty-step/manaburn/instruments.css` for the new layouts. No framework, image service or playground imports are needed.
+
+- **Surface & palette.** Give a `.mb-plate` wrapper `data-mb-pair="alpine"`, `"grove"` or `"orchid"`. The paired inks are `--mb-field` (background), `--mb-figure` (reading ink) and `--mb-spot` (marks, not type). A direct canvas child fills the plate behind the text. Leave the text area quiet. The specimen’s mountain artwork belongs to the gallery, not the package.
+- **Fluid table.** With `table.css` and `table.mjs`, add `cellFocus: true` to `mountTable` for four-way navigation. Click a cell, Shift-click another row or use Shift+↑/↓. Space toggles a row, Enter opens its details. Append `createSparkline(samples, { label })` from the same module to a cell. It accepts finite numbers and defaults to their exact values for screen readers. Omit the option for the original row focus and arrow behavior.
+- **Workflow and system graph.** Use a dedicated empty element for each mount. Supply an acyclic fork/join diagram of unique IDs, short labels and `code` (deterministic), `model` (AI) or `owner` (human) kinds. Each edge points from predecessor to successor. The layout turns vertical in narrow containers. Select a node to inspect it. Use `inspect(id)` on a workflow or `seek(frameIndex)` and `pause()` on a graph. A graph replays observations, never executes actions.
+- **Scrubber.** Event times, limits and window endpoints are integer ticks. The two endpoints are inclusive. Drag the middle to move the window, or focus an endpoint and use the native range keys. Map ticks to dates or units with `format`. The callback receives the initial slice and every new slice.
+- **Print.** Use `mountPrint` from `print.mjs` on a sized canvas with your own tone function. Use `fm` for stipple, `am` for variable dot size or `bayer` for dither. Set `paused: true` for stills. Both stills and moving plates follow OS and root theme changes. Call `refresh()` after local ink changes. [Tone and pitch](guide/cards/print.md).
+- **Signature footer.** Use the markup below on a full-width plane, after the content. Link text stays stationary. Supply your own destinations and always spell out **Terms of Service**.
+
+```js
+import { mountWorkflow, mountSystemGraph, mountScrubber } from '@misty-step/manaburn/instruments.mjs'
+
+const nodes = [
+  { id: 1, kind: 'code', label: 'Measure', detail: 'Three sensors reported.' },
+  { id: 2, kind: 'model', label: 'Summarize', detail: 'A draft is ready.' },
+  { id: 3, kind: 'owner', label: 'Review', detail: 'The ranger approved.' }
+]
+const flow = mountWorkflow(flowBox, { nodes, edges: [[1,2], [1,3]], onInspect: showNode })
+const graph = mountSystemGraph(replayBox, {
+  nodes, edges: [[1,2], [2,3]],
+  frames: [{id:1,time:'14:00'}, {id:2,time:'14:01'}, {id:3,time:'14:02'}]
+})
+const windowPicker = mountScrubber(filterBox, {
+  events: readings, min: 0, max: 23, start: 8, end: 12,
+  format: hour => hour + ':00', onChange: (subset, {start,end}) => showReadings(subset)
+})
+// On removal, call destroy() on each mounted controller.
+```
+
+```html
+<footer class="mb-signature" data-mb-pair="grove">
+  <strong>Field notes</strong>
+  <nav aria-label="Site">
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms of Service</a>
+  </nav>
+</footer>
+```
+
 ## Component and motion library
 
 Open [Manaburn](https://manaburn.mistystep.io/) and choose **Components** or **Motion**. On a phone, use **Browse library**. Try [buttons](https://manaburn.mistystep.io/library/#buttons?result=Error), [accordions](https://manaburn.mistystep.io/library/#accordions), or the [selection spring](https://manaburn.mistystep.io/library/#motion-capsule?feel=Loose). Replay restarts an example with the selected variations. Reset restores its defaults.

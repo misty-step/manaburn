@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../src/theme-init.js"></script>
+  <title>Live specimens · Manaburn</title>
+  <link rel="icon" href="../src/manaburn.svg">
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
+  <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="../src/table.css">
+  <link rel="stylesheet" href="../src/instruments.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="page">
+      <a class="brand" href="../"><img src="../src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
+      <h1>Live specimens</h1>
+      <nav aria-label="Specimens">
+        <a href="#surface">Surface</a><a href="#table">Table</a><a href="#workflow">Flow</a><a href="#scrubber">Scrubber</a><a href="#graph">Graph</a><a href="#print">Print</a><a href="#footer">Footer</a>
+      </nav>
+      <button id="theme" aria-label="Theme"></button>
+    </div>
+  </header>
+  <main class="page">
+    <section id="surface">
+      <h2>Surface &amp; palette</h2>
+      <div class="mb-plate" data-mb-pair="alpine">
+        <canvas aria-hidden="true"></canvas>
+        <div class="edition">
+          <div class="stamp">North Cascades</div>
+          <div class="cover-title">Signal <em>Ridge</em></div>
+          <div class="coordinates">48° 42′ N &nbsp; 121° 06′ W</div>
+        </div>
+      </div>
+      <div class="choices" role="group" aria-label="Palette">
+        <button data-mb-pair="alpine" aria-pressed="true">Alpine</button>
+        <button data-mb-pair="grove" aria-pressed="false">Grove</button>
+        <button data-mb-pair="orchid" aria-pressed="false">Orchid</button>
+        <span class="inks"></span>
+      </div>
+    </section>
+    <section id="table">
+      <h2>Fluid table</h2>
+      <p>Sort by heading, drag a divider or Shift-click a range. Use arrows to move, Space to select and Enter for details.</p>
+      <table class="mb-table" aria-label="Weather stations">
+        <thead><tr>
+          <th class="mb-table-col-expand" data-label="Details"></th>
+          <th data-sort-key="site" data-width="108" data-min-width="102">Station</th>
+          <th data-sort-key="temp" data-sort-type="number" data-width="70" data-min-width="64">°C</th>
+          <th data-width="103" data-min-width="90"><span class="mb-table-head-label">24 hours</span></th>
+          <th data-sort-key="wind" data-sort-type="number" data-width="138" data-min-width="128">Wind (km/h)</th>
+          <th data-sort-key="altitude" data-sort-type="number" data-width="140" data-min-width="130">Height (m)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section id="workflow">
+      <h2>Workflow canvas</h2>
+      <p>Follow a weather alert through two parallel checks. Select a step to inspect it.</p>
+      <div id="fork"></div>
+    </section>
+    <section id="scrubber">
+      <h2>Data scrubber</h2>
+      <p>Drag the window or either edge to filter wind readings. Tab to an edge and adjust with the arrow keys.</p>
+      <div id="window"></div>
+    </section>
+    <section id="graph">
+      <h2>Living system graph</h2>
+      <p>Replay a trail closure. Code applies rules, an AI model drafts the notice and the owner decides.</p>
+      <div id="timeline"></div>
+    </section>
+    <section id="print">
+      <h2>Print surfaces</h2>
+      <div class="mb-plate" data-mb-pair="orchid">
+        <canvas aria-hidden="true"></canvas>
+        <div class="edition">
+          <div class="stamp">Night studies</div>
+          <div class="cover-title">Silk <em>moth</em></div>
+        </div>
+      </div>
+      <div class="choices" role="group" aria-label="Print process">
+        <button data-process="fm" aria-pressed="true">Stipple</button>
+        <button data-process="am" aria-pressed="false">AM halftone</button>
+        <button data-process="bayer" aria-pressed="false">Dither</button>
+      </div>
+    </section>
+    <section id="footer">
+      <h2>Signature footer</h2>
+      <footer class="mb-signature" data-mb-pair="alpine">
+        <strong>Manaburn</strong>
+        <nav aria-label="Manaburn">
+          <a href="../library/">Library</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </footer>
+    </section>
+  </main>
+  <dialog aria-labelledby="usage">
+    <form method="dialog"><h2 id="usage"></h2><button aria-label="Close">×</button></form>
+    <p>Load manaburn.css and primitives.css first.</p>
+    <pre></pre>
+    <button class="mb-pill" id="copy">Copy code</button>
+  </dialog>
+</body>
+</html>

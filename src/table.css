@@ -56,7 +56,7 @@ html:has(.mb-table-wrap) {
   table-layout: auto;
   text-align: start;
   font: var(--mb-body-weight) calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.4 var(--mb-sans);
-  font-variant-numeric: var(--mb-figures);
+  font-variant-numeric: var(--mb-figures, tabular-nums);
   color: var(--mb-ink);
 }
 
@@ -303,7 +303,32 @@ html:has(.mb-table-wrap) {
   outline-offset: -2px;
 }
 
-/* Gliding spring focus ring tracking keyboard row navigation. */
+/* Let the moving ring replace (not duplicate) the browser outline. */
+@media (forced-colors: none) {
+  .mb-table-wrap[data-focus-ring-active] tr.mb-table-row > :is(td, th):focus-visible {
+    outline: none;
+  }
+}
+
+.mb-table-sparkline {
+  inline-size: 84px;
+  max-inline-size: 100%;
+  block-size: 24px;
+  vertical-align: middle;
+  color: var(--mb-accent-text);
+  fill: currentColor;
+}
+
+.mb-table-sparkline polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Gliding spring focus ring tracking row or cell navigation. */
 .mb-table-focus-ring {
   position: absolute;
   inset: 0 auto auto 0;

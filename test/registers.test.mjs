@@ -93,3 +93,14 @@ test('the published package ships no showcase illustrations or photography', () 
   }
   for (const target of Object.values(pkg.exports)) assert.doesNotMatch(target, /kit|atlas|press|examples|library|dist/, target)
 })
+
+test('each illustrated plate pairs reading ink with its own high-contrast field in both themes', () => {
+  for (const name of ['alpine', 'grove', 'orchid']) {
+    const pair = block(`[data-mb-pair="${name}"]`)
+    const [field, figure, spot] = [...pair.matchAll(/light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)/gi)]
+    for (const theme of [1,2]) {
+      assert.ok(contrast(figure[theme], field[theme]) >= 7, name)
+      assert.notEqual(spot[theme], figure[theme])
+    }
+  }
+})

@@ -9,6 +9,7 @@ import {
   columnWidthRules,
   compareCellValues,
   computeSelectionRange,
+  createSparkline,
   nextSortState,
   parseComparable,
   reduceSelection,
@@ -151,4 +152,27 @@ test('table primitive exports cleanly with zero inline styles and full reduced-m
   ]) {
     assert.ok(css.includes(selector), `missing ${selector}`)
   }
+})
+
+test('sparklines scale signed data and center constant or single readings', () => {
+  const doc = {
+    createElementNS(ns, tag) {
+      assert.equal(ns, 'http://www.w3.org/2000/svg')
+      return {
+        tag, attrs: {}, children: [],
+        setAttribute(key, value) { this.attrs[key] = String(value) },
+        append(...nodes) { this.children.push(...nodes) },
+      }
+    },
+  }
+  const trend = createSparkline([-2, 0, 2], { doc })
+  assert.equal(trend.attrs['aria-label'], '-2, 0, 2')
+  assert.equal(trend.children[0].attrs.points, '3,21 42,12 81,3')
+  assert.equal(trend.children[1].attrs.cy, '3')
+  const flat = createSparkline([6, 6], { doc, label: 'Steady at six' })
+  assert.equal(flat.attrs['aria-label'], 'Steady at six')
+  assert.equal(flat.children[0].attrs.points, '3,12 81,12')
+  assert.equal(createSparkline([5], { doc }).children[1].attrs.cx, '42')
+  assert.throws(() => createSparkline([], { doc }), TypeError)
+  assert.throws(() => createSparkline([NaN], { doc }), TypeError)
 })

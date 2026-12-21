@@ -70,6 +70,10 @@
   Content-Type: text/javascript; charset=utf-8
 /skills.mjs
   Content-Type: text/javascript; charset=utf-8
+/specimens/gallery.mjs
+  Content-Type: text/javascript; charset=utf-8
+/specimens/ridge.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/ambient.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/brand.mjs
@@ -83,6 +87,8 @@
 /src/flipbook.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/icons.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/instruments.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/lint.mjs
   Content-Type: text/javascript; charset=utf-8

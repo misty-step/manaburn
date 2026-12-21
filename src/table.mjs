@@ -1,4 +1,4 @@
-import { createIcon } from './icons.mjs'
+import { createIcon, SVG_NS } from './icons.mjs'
 import { pinFrame } from './motion.mjs'
 import { cancelSpringTask, runSprings, snapSpring, springFromRatio, stepSpring } from './springs.mjs'
 
@@ -30,6 +30,34 @@ const reducedMotionQuery = () => (
 const collator = typeof Intl !== 'undefined' && Intl.Collator
   ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
   : null
+
+/** Inline trend with an exact, accessible alternative and a marked last sample. */
+export function createSparkline(values, { label, doc = document } = {}) {
+  if (!values.length || !values.every(Number.isFinite)) {
+    throw new TypeError('Expected one or more finite samples')
+  }
+  const svgNode = tag => doc.createElementNS(SVG_NS, tag)
+  const svg = svgNode('svg')
+  svg.setAttribute('class', 'mb-table-sparkline')
+  svg.setAttribute('viewBox', '0 0 84 24')
+  svg.setAttribute('role', 'img')
+  svg.setAttribute('aria-label', label || values.join(', '))
+  const low = Math.min(...values)
+  const span = Math.max(...values) - low
+  const points = Array.from(values, (v, i) => [
+    values.length === 1 ? 42 : 3 + 78 * i / (values.length - 1),
+    span === 0 ? 12 : 21 - 18 * (v - low) / span,
+  ])
+  const line = svgNode('polyline')
+  line.setAttribute('points', points.join(' '))
+  const dot = svgNode('circle')
+  const [x, y] = points.at(-1)
+  dot.setAttribute('cx', x)
+  dot.setAttribute('cy', y)
+  dot.setAttribute('r', 2.5)
+  svg.append(line, dot)
+  return svg
+}
 
 /** Parse a table cell value for numeric/currency/duration/date comparison. */
 export function parseComparable(raw, type = 'auto') {
@@ -262,6 +290,7 @@ export function mountTable(table, {
   triStateSort = true,
   resizable = true,
   selectable = true,
+  cellFocus = false,
   expandable = true,
   minColumnWidth = DEFAULT_COLUMN_BOUNDS.min,
   maxColumnWidth = DEFAULT_COLUMN_BOUNDS.max,
@@ -747,8 +776,15 @@ export function mountTable(table, {
 
   const ringTop = springFromRatio(focusSpring.k, focusSpring.zeta, 0)
   const ringHeight = springFromRatio(focusSpring.k, focusSpring.zeta, 44)
-  let ringLeft = 0
-  let ringWidth = 0
+  const ringLeft = springFromRatio(focusSpring.k, focusSpring.zeta, 0)
+  const ringWidth = springFromRatio(focusSpring.k, focusSpring.zeta, 0)
+  const axes = [ringTop, ringHeight, ringLeft, ringWidth]
+  let column = Math.max(0, colSpecs.findIndex(spec => !spec.isUtility))
+  const originalTabs = new WeakMap()
+
+  function focusTarget(row) {
+    return cellFocus ? row.cells[Math.min(column, row.cells.length - 1)] ?? row : row
+  }
 
   function paintRing() {
     if (!ringVisible) {
@@ -760,22 +796,19 @@ export function mountTable(table, {
     ring.setAttribute('data-visible', '')
     wrap.setAttribute('data-focus-ring-active', '')
     ringPin.set({
-      transform: `translate3d(${Math.round(ringLeft)}px, ${ringTop.x.toFixed(2)}px, 0)`,
-      inlineSize: `${Math.round(ringWidth)}px`,
+      transform: `translate3d(${ringLeft.x.toFixed(2)}px, ${ringTop.x.toFixed(2)}px, 0)`,
+      inlineSize: `${ringWidth.x.toFixed(2)}px`,
       blockSize: `${Math.max(24, ringHeight.x).toFixed(2)}px`,
       opacity: '1',
     })
   }
 
   const tickRing = (dt) => {
-    const a = stepSpring(ringTop, dt)
-    const b = stepSpring(ringHeight, dt)
-    if (a && b) {
-      snapSpring(ringTop, ringTop.t)
-      snapSpring(ringHeight, ringHeight.t)
-    }
+    let settled = true
+    for (const axis of axes) if (!stepSpring(axis, dt)) settled = false
+    if (settled) for (const axis of axes) snapSpring(axis, axis.t)
     paintRing()
-    return a && b
+    return settled
   }
 
   function syncFocusRing(snap = false) {
@@ -786,18 +819,17 @@ export function mountTable(table, {
       paintRing()
       return
     }
-    const box = offsetWithin(row, scroll)
-    ringLeft = box.left
-    ringWidth = box.width
+    const box = offsetWithin(focusTarget(row), scroll)
+    ringLeft.t = box.left
+    ringWidth.t = box.width
+    ringTop.t = box.top
+    ringHeight.t = box.height
     if (snap || motion.matches || !ring.hasAttribute('data-visible')) {
-      snapSpring(ringTop, box.top)
-      snapSpring(ringHeight, box.height)
+      for (const axis of axes) snapSpring(axis, axis.t)
       cancelSpringTask(tickRing)
       paintRing()
       return
     }
-    ringTop.t = box.top
-    ringHeight.t = box.height
     paintRing()
     runSprings(tickRing)
   }
@@ -807,6 +839,13 @@ export function mountTable(table, {
     const headHeight = thead?.getBoundingClientRect().height ?? 0
     const sRect = scroll.getBoundingClientRect()
     const rRect = row.getBoundingClientRect()
+    if (cellFocus) {
+      const cell = focusTarget(row).getBoundingClientRect()
+      const left = sRect.left + scroll.clientLeft
+      const right = left + scroll.clientWidth
+      if (cell.left < left) scroll.scrollLeft += cell.left - left
+      else if (cell.right > right) scroll.scrollLeft += cell.right - right
+    }
     // Adjust inner scrollport only when the row actually leaves the visible strip below sticky thead.
     if (scroll.scrollHeight > scroll.clientHeight + 1) {
       const visTop = sRect.top + headHeight
@@ -839,7 +878,14 @@ export function mountTable(table, {
       const id = row.dataset.rowId
       const isSelected = selection.selected.has(id)
       const isFocused = id === selection.focusedId
-      row.tabIndex = isFocused ? 0 : -1
+      if (cellFocus) {
+        const target = focusTarget(row)
+        for (const cell of row.cells) {
+          if (!originalTabs.has(cell)) originalTabs.set(cell, cell.getAttribute('tabindex'))
+          const tab = isFocused && cell === target ? 0 : -1
+          if (!cell.hasAttribute('tabindex') || cell.tabIndex !== tab) cell.tabIndex = tab
+        }
+      } else row.tabIndex = isFocused ? 0 : -1
       if (selectable) {
         row.setAttribute('aria-selected', String(isSelected))
         row.toggleAttribute('data-selected', isSelected)
@@ -867,7 +913,7 @@ export function mountTable(table, {
     syncSelectionDom()
     const activeRow = rows.find((r) => r.dataset.rowId === selection.focusedId)
     if (focus && activeRow) {
-      activeRow.focus({ preventScroll: true })
+      focusTarget(activeRow).focus({ preventScroll: true })
       revealRow(activeRow)
     }
     if (showRing) {
@@ -1036,12 +1082,12 @@ export function mountTable(table, {
         }
         return
       }
-      if (!selectable) return
+      if (!selectable && !cellFocus) return
       const row = event.target.closest?.('tr.mb-table-row')
       if (!row || event.target.closest?.('tr.mb-table-detail-row')) return
       const id = row.dataset.rowId
       const checkbox = event.target.closest?.('input[type="checkbox"].mb-table-check, input[type="checkbox"]')
-      if (checkbox) {
+      if (checkbox && selectable) {
         keyboardActive = false
         ringVisible = false
         if (event.shiftKey) {
@@ -1055,15 +1101,14 @@ export function mountTable(table, {
       // Ignore clicks on other interactive controls inside cells (links, action buttons, inputs).
       if (event.target.closest?.('a[href], button, input, select, textarea, label')) return
       keyboardActive = false
-      ringVisible = false
-      if (event.shiftKey) {
-        dispatchSelection({ type: 'range', id }, { announceCount: true })
-      } else if (event.metaKey || event.ctrlKey) {
-        dispatchSelection({ type: 'toggle', id }, { announceCount: true })
-      } else {
-        dispatchSelection({ type: 'click', id }, { announceCount: true })
-      }
-      syncFocusRing(true)
+      if (cellFocus) {
+        const cell = event.target.closest('td, th')
+        if (!cell || cell.parentElement !== row) return
+        column = cell.cellIndex
+      } else ringVisible = false
+      const type = !selectable ? 'focus' : event.shiftKey ? 'range' : event.metaKey || event.ctrlKey ? 'toggle' : 'click'
+      dispatchSelection({ type, id }, { focus: cellFocus, showRing: cellFocus, announceCount: true })
+      if (!cellFocus) syncFocusRing(true)
     })
 
     on(tbody, 'keydown', (event) => {
@@ -1075,6 +1120,14 @@ export function mountTable(table, {
       const id = row.dataset.rowId
       keyboardActive = true
 
+      if (cellFocus && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+        event.preventDefault()
+        const delta = event.key === 'ArrowRight' ? 1 : -1
+        const from = event.target.closest('td, th')?.cellIndex ?? column
+        column = Math.max(0, Math.min(row.cells.length - 1, from + delta))
+        dispatchSelection({ type: 'focus', id }, { focus: true, showRing: true })
+        return
+      }
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
         const delta = event.key === 'ArrowDown' ? 1 : -1
@@ -1133,9 +1186,18 @@ export function mountTable(table, {
       const row = event.target.closest?.('tr.mb-table-row')
       if (!row || event.target.closest?.('tr.mb-table-detail-row')) return
       const id = row.dataset.rowId
-      if (id && id !== selection.focusedId) {
+      const cell = cellFocus && event.target.closest('td, th')
+      const moved = cell === event.target && cell.parentElement === row && cell.cellIndex !== column
+      if (moved) column = cell.cellIndex
+      if (id && (moved || id !== selection.focusedId)) {
         selection = { ...selection, focusedId: id }
         syncSelectionDom()
+      }
+      if (cellFocus) {
+        // Embedded controls keep their own native focus indication.
+        ringVisible = cell === event.target
+        syncFocusRing()
+        return
       }
       const visibleFocus = keyboardActive || row.matches?.(':focus-visible') || event.target.matches?.(':focus-visible')
       if (visibleFocus) {
@@ -1277,6 +1339,15 @@ export function mountTable(table, {
       ringPin.clear()
       guide.remove()
       ring.remove()
+      wrap.removeAttribute('data-focus-ring-active')
+      if (cellFocus) {
+        for (const row of allDataRows()) for (const cell of row.cells) {
+          if (!originalTabs.has(cell)) continue
+          const tab = originalTabs.get(cell)
+          if (tab === null) cell.removeAttribute('tabindex')
+          else cell.setAttribute('tabindex', tab)
+        }
+      }
       live.remove()
       for (const h of resizerHandles) h?.remove()
       for (const { th, btn, textSpan } of createdSortButtons) {

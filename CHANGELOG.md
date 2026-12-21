@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 — 2026-12-21
+
+Explore seven live examples from an illustrated mountain print to a working weather table. Follow a warning through automated checks, AI drafting and a human decision. Drag across time to see which readings were included.
+
+- Add instruments.css and instruments.mjs: paired plates, signature footer, branching workflow, replay timeline and event window. Keep earlier package paths and defaults intact.
+- Extend table.mjs with optional cell focus and sparklines. Refresh paused print inks on theme changes. Add the /specimens/ gallery and headed browser coverage.
+
 ## 0.9.0 — 2026-12-20
 
 Catch tests left in focus and accidental hex colors before merging. Diagnostics point to the exact line and suggest the fix.

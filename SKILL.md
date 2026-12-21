@@ -66,6 +66,10 @@ and call `theme.destroy()` on teardown.
   interruptible selection spring. For custom motion see `spring`, `stepSpring`
   and `snapSpring` in `springs.mjs`. With `prefers-reduced-motion: reduce`,
   settle immediately and keep the field still.
+- [Live specimens](https://manaburn.mistystep.io/specimens/): `instruments.css` for
+  `.mb-plate` and `.mb-signature`; `instruments.mjs` for `mountWorkflow`,
+  `mountScrubber` and `mountSystemGraph`. See `print.mjs` for `mountPrint`
+  and `table.mjs` for `createSparkline` and `mountTable` with `cellFocus`.
 
 ## Verify the rendered product
 

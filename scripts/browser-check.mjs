@@ -119,6 +119,7 @@ if (!url) {
 url = url.replace(/#.*$/, '')
 const cdpPort = 9500 + Math.floor(Math.random() * 400)
 children.push(spawn(process.env.CHROME ?? 'google-chrome', [
+  '--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 MistyStep-QA/1.0',
   ...(process.env.HEADED ? [] : ['--headless=new']),
   `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
   '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--window-size=1300,1000', 'about:blank',
@@ -231,6 +232,71 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+
+if (want('specimens')) {
+  for (const w of [390,1280,1440]) {
+    const name = 'specimens ' + w
+    const t = await tab(name, { w, h: 844, dark: false, reduced: false })
+    const key = async (key, windowsVirtualKeyCode, modifiers = 0) => {
+      for (const type of ['keyDown','keyUp']) await t.send('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode, modifiers })
+    }
+    await t.send('Page.navigate', { url: url + 'specimens/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-plot circle')"), name)
+    const inks = new Set()
+    for (const dark of [false,true]) {
+      await t.media(dark, dark)
+      await sleep(350)
+      const mode = name + (dark ? ' Dark' : ' Light')
+      inks.add(await t.ev("document.querySelector('.inks').textContent"))
+      check(mode + ' fits all seven specimens and spells out Terms of Service', await t.ev(`
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.querySelectorAll('main section').length === 7 &&
+        document.querySelector('footer a[href="/terms"]').textContent === 'Terms of Service' &&
+        !document.querySelector('footer strong').getAnimations().length &&
+        document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
+        [...document.querySelectorAll('.mb-node,footer a')].every(b => b.scrollWidth <= b.clientWidth + 1)
+      `))
+      check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
+      await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
+      await key('ArrowRight', 39)
+      await key('ArrowDown', 40, 8)
+      const focused = await waitFor(() => t.ev(`(() => {
+        const cell = document.activeElement
+        const rect = cell.getBoundingClientRect(), ring = document.querySelector('.mb-table-focus-ring').getBoundingClientRect()
+        return cell.cellIndex === 2 && cell.parentElement.sectionRowIndex === 1 &&
+          document.querySelectorAll('tbody [aria-selected=true]').length === 2 &&
+          Math.abs(rect.left-ring.left)<2 && Math.abs(rect.top-ring.top)<2 && Math.abs(rect.width-ring.width)<2
+      })()`), 'the spring to settle over the selected cell', 2400).catch(() => false)
+      check(mode + ' focus follows both axes and range selection', focused)
+      await key('Enter',13)
+      await sleep(350)
+      check(mode + ' opens details without losing the cell', await t.ev("document.activeElement.parentElement.dataset.expanded === 'true'"))
+      await key('Enter',13)
+      await t.ev("document.querySelector('#fork [data-kind=model]').click()")
+      check(mode + ' inspect a branch', await t.ev("document.querySelector('#fork .mb-inspection').textContent.includes('hikers')"))
+      await t.ev("document.querySelector('.mb-plot input').focus()")
+      const before = await t.ev("document.querySelector('.mb-scrub output').textContent")
+      await key('ArrowRight',39)
+      check(mode + ' keyboard filters readings', before !== await t.ev("document.querySelector('.mb-scrub output').textContent"))
+      await t.ev("document.querySelector('.mb-transport input').focus()")
+      await key('End',35)
+      check(mode + ' seek to the final node with three distinct glyphs', await t.ev(`
+        new Set([...document.querySelectorAll('#timeline .mb-node path')].map(p => p.getAttribute('d'))).size === 3 &&
+        document.querySelector('#timeline [aria-pressed=true]').textContent.includes('Publish')`))
+      await t.ev("document.querySelector('.mb-transport button').click()")
+      check(mode + ' restart playback', await t.ev("document.querySelector('.mb-transport button').textContent === 'Pause' && document.querySelector('.mb-transport input').value === '0'"))
+      await t.ev("document.querySelector('.mb-transport button').click()")
+      const plates = new Set()
+      for (const process of ['am','fm','bayer']) {
+        const image = await t.ev(`document.querySelector('[data-process="${process}"]').click(); document.querySelector('#print canvas').toDataURL()`)
+        plates.add(createHash('sha256').update(image).digest('hex'))
+      }
+      check(mode + ' three distinct print processes', plates.size === 3)
+    }
+    check(name + ' OS change repaints palette', inks.size === 2)
+    await t.close()
+  }
+}
 
 // Registers swap the skin while the structure holds, and the Misty Step footer
 // never starts above the fold on the library or on a short page.
@@ -1784,7 +1850,7 @@ if (want('links')) {
     ['Cantrip', 'https://cantrip.mistystep.io/'],
     ['Book a call', 'https://mistystep.io/book'],
     ['Privacy', 'https://mistystep.io/privacy'],
-    ['Terms', 'https://mistystep.io/terms'],
+    ['Terms of Service', 'https://mistystep.io/terms'],
     ['llms.txt', 'https://mistystep.io/llms.txt'],
   ]
   const attachNewTarget = async (targetId, label) => {
