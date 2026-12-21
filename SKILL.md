@@ -1,0 +1,84 @@
+---
+name: manaburn
+description: Build or review a Misty Step UI with @misty-step/manaburn. Refresh the package, compose a screen, and check both themes and motion on desktop and phone.
+---
+
+# Manaburn
+
+Name the reader, what they need to recognize first and the next action. Bring a
+real example with the longest likely labels. Compare it with a working specimen
+in the [library](https://manaburn.mistystep.io/library/) and read the matching
+card in `guide/start.md`. Use `DESIGN.md` for the design laws. The product owns
+its words, artwork and routes; land shared improvements in Manaburn first.
+
+## Refresh from master
+
+Use the [Manaburn source](https://github.com/misty-step/manaburn/tree/master)
+for this skill and `package.json` for public exports. Choose one delivery path:
+
+- **npm:** In the consumer, run `npm install github:misty-step/manaburn#master`.
+  Check the lockfile revision against `git ls-remote https://github.com/misty-step/manaburn.git refs/heads/master`.
+  If npm reused an old revision, install the same spec with the returned commit
+  in place of `master`. Commit the manifest and lockfile together.
+- **Vendored:** From a fresh checkout of master, replace the consumer’s dedicated
+  asset directory with the complete contents of `src/`. Keep relative paths,
+  including `fonts/`, WOFF2 files and license notices. Record the source commit.
+
+Below, load files like `theme.mjs` as `@misty-step/manaburn/theme.mjs` or
+from that asset directory. Serve browser assets from your own origin.
+
+## Get the first paint right
+
+Put `class="mb"` on `<html>`. In the head, set
+`<meta name="color-scheme" content="light dark">`, then load `theme-init.js`
+as a blocking classic external script **before** `manaburn.css` and
+`primitives.css`, in that order. This restores a saved choice before paint.
+
+System follows OS `prefers-color-scheme` live. In an external module, create
+one controller per document:
+
+```js
+import { createTheme } from '@misty-step/manaburn/theme.mjs'
+const theme = createTheme()
+```
+
+Show the picker’s current choice from `theme.preference`. Call
+`theme.set('light')` or `theme.set('dark')` to persist an override.
+`theme.set('system')` clears it and resumes live updates. Start
+canvas rendering with `theme.resolved`, follow changes with `theme.subscribe`,
+and call `theme.destroy()` on teardown.
+
+## Compose with roles
+
+- Use the complete Light (paper) and Dark (slate) palettes in `manaburn.css`
+  and inspect `tokens.json` for values. Pair `--mb-canvas` and `--mb-surface`
+  with `--mb-ink`, `--mb-muted` and `--mb-line`. Use `--mb-accent` for focus
+  and display details, `--mb-accent-text` for small colored text. Give product
+  overrides both values with `light-dark()` in a later stylesheet.
+- In the default editorial style, lead with Instrument Serif (`.mb-display`),
+  read in IBM Plex Sans (`.mb`) and label details in IBM Plex Mono (`.mb-meta`).
+  Set prose width with `max-inline-size: var(--mb-measure)`.
+- Use `.mb-stack` vertically or `.mb-cluster` across. Choose `data-gap` by
+  relationship: `fact` 2, `label` 4, `siblings` 8, `groups` 16, `sections` 24,
+  `regions` 40 px. Keep text on quiet paper above a halftone field.
+- Give the primary action a native button with `.mb-pill`. For nearby views,
+  add `navigation.css` and use `mountPillBar` from `navigation.mjs` for an
+  interruptible selection spring. For custom motion see `spring`, `stepSpring`
+  and `snapSpring` in `springs.mjs`. With `prefers-reduced-motion: reduce`,
+  settle immediately and keep the field still.
+
+## Verify the rendered product
+
+At **1280px desktop**, **390px phone** and **1440px wide**, in Light and Dark:
+
+1. Finish the task by pointer and keyboard. Check visible focus, 44px targets,
+   readable contrast, full labels and zero horizontal page overflow.
+2. Flip the OS theme while open in System. Override it, change the OS again
+   and reload. Watch for the chosen palette from the first frame. Return to
+   System and confirm live switching resumes.
+3. Reverse a selection mid-motion. Enable reduced motion and repeat. Compare
+   the final state and reading order with the reference.
+
+In the Manaburn checkout, run `node bin/manaburn-check`, `npm test` and
+`HEADED=1 npm run check:browser` with Chrome. These check the system itself;
+repeat the task in the consuming app.
