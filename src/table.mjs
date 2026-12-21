@@ -803,7 +803,14 @@ export function mountTable(table, {
     })
   }
 
-  const tickRing = (dt) => {
+  // A missed frame must not leave the indicator several cells behind the
+  // keyboard. Integrate elapsed time in the same fixed 240 Hz spring steps,
+  // bounded after suspension rather than spending seconds catching up.
+  let lastRingPaint
+  const tickRing = () => {
+    const now = performance.now()
+    const dt = Math.min(.3, (now - lastRingPaint) / 1000)
+    lastRingPaint = now
     let settled = true
     for (const axis of axes) if (!stepSpring(axis, dt)) settled = false
     if (settled) for (const axis of axes) snapSpring(axis, axis.t)
@@ -830,6 +837,7 @@ export function mountTable(table, {
       paintRing()
       return
     }
+    lastRingPaint = performance.now()
     paintRing()
     runSprings(tickRing)
   }
