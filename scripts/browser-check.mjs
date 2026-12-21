@@ -245,9 +245,14 @@ if (want('specimens')) {
     const inks = new Set()
     for (const dark of [false,true]) {
       await t.media(dark, dark)
-      await sleep(350)
       const mode = name + (dark ? ' Dark' : ' Light')
-      inks.add(await t.ev("document.querySelector('.inks').textContent"))
+      // Wait for both the OS signal and the canvas paint, not a fixed delay.
+      const palette = await waitFor(async () => {
+        const value = await t.ev(`matchMedia('(prefers-color-scheme: dark)').matches === ${dark}
+          && document.querySelector('.inks').textContent`)
+        return value && !inks.has(value) && value
+      }, mode + ' palette')
+      inks.add(palette)
       check(mode + ' fits all seven specimens and spells out Terms of Service', await t.ev(`
         document.documentElement.scrollWidth <= innerWidth &&
         document.querySelectorAll('main section').length === 7 &&
@@ -293,7 +298,7 @@ if (want('specimens')) {
       }
       check(mode + ' three distinct print processes', plates.size === 3)
     }
-    check(name + ' OS change repaints palette', inks.size === 2)
+    check(name + ' OS change repaints palette', inks.size === 2, [...inks].join(' → '))
     await t.close()
   }
 }
