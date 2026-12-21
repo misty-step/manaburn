@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 — 2026-12-21
+
+Copy the Signature footer as neatly indented HTML, ready to paste.
+
+- Replace XML serialization with an HTML example and a valid stylesheet comment. Check the snippet against the rendered footer and exercise repeated OS theme changes.
+
 ## 2.0.0 — 2026-12-21
 
 Explore seven live examples from an illustrated mountain print to a working weather table. Follow a warning through automated checks, AI drafting and a human decision. Drag across time to see which readings were included.

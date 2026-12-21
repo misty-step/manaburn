@@ -159,7 +159,16 @@ mountPrint(canvas, {
   tone: (x,y) => Math.max(0, 1 - 2 * Math.hypot(x-.5,y-.5)),
   process: '${$('#print [aria-pressed=true]').dataset.process}', paused: true
 })`,
-  footer: () => new XMLSerializer().serializeToString($('footer')),
+  footer: () => `<!-- @misty-step/manaburn/instruments.css -->
+<footer class="mb-signature" data-mb-pair="alpine">
+  <strong>Manaburn</strong>
+  <nav aria-label="Manaburn">
+    <a href="../library/">Library</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="#top">Back to top ↑</a>
+  </nav>
+</footer>`,
 }
 for (const section of all('section')) {
   const button = document.createElement('button')
@@ -168,7 +177,9 @@ for (const section of all('section')) {
   button.setAttribute('aria-label', 'Code for '+section.querySelector('h2').textContent)
   button.onclick = () => {
     $('#usage').textContent = section.querySelector('h2').textContent
-    $('pre').textContent = "/* @misty-step/manaburn/"+(section.id === 'table' ? 'table' : 'instruments')+".css */\n"+usage[section.id]()
+    const sheet = section.id === 'table' ? 'table' : 'instruments'
+    const prefix = section.id === 'footer' ? '' : `/* @misty-step/manaburn/${sheet}.css */\n`
+    $('pre').textContent = prefix + usage[section.id]()
     $('#copy').textContent = 'Copy code'
     $('dialog').showModal()
   }

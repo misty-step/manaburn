@@ -299,6 +299,17 @@ if (want('specimens')) {
       check(mode + ' three distinct print processes', plates.size === 3)
     }
     check(name + ' OS change repaints palette', inks.size === 2, [...inks].join(' → '))
+    for (const dark of [false,true,false]) {
+      await t.media(dark, false)
+      const expected = [...inks][Number(dark)]
+      await waitFor(() => t.ev(`document.querySelector('.inks').textContent === ${JSON.stringify(expected)}`), name + ' returns to ' + expected)
+    }
+    await t.ev("document.querySelector('#footer .source').click()")
+    const snippet = await t.ev("document.querySelector('dialog[open] pre').textContent")
+    const footer = await t.ev("document.querySelector('#footer footer').outerHTML")
+    const indent = footer.match(/\n( +)<\/footer>$/)[1]
+    check(name + ' footer is copyable HTML matching the specimen', snippet.endsWith(footer.replaceAll('\n' + indent, '\n')))
+    await key('Escape',27)
     await t.close()
   }
 }
