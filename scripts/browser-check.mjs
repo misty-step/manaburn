@@ -262,7 +262,9 @@ if (want('pages')) {
           scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(r))
           const b = box('.pagebar'); if (b && b.bottom > foot.getBoundingClientRect().top + 1) covered++
         }
-        return { look: JSON.stringify(look), own, wide, covered, seen }
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const whole = foot.getBoundingClientRect().top >= box('.shell').bottom - 1
+        return { look: JSON.stringify(look), own, wide, covered, seen, whole }
       })()`)
       // A chosen button keeps its colors under the pointer that chose it.
       await t.ev("scrollTo({ top: 0, behavior: 'instant' })")
@@ -289,6 +291,7 @@ if (want('pages')) {
     list('no page is wider than the screen', odd(page => page.wide <= 0))
     list('the chosen place in the bar is always in view', odd(page => page.seen))
     check(`${label}: a chosen button keeps its colors under the pointer`, all.every(([, page]) => !page.lost.length), all.flatMap(([path, page]) => page.lost.map(l => path + ' ' + l)).slice(0, 3).join(' | '))
+    list('the last view shows the whole ending, clear of the navigation', odd(page => page.whole))
     list('no bar ever covers the ending', odd(page => page.covered === 0))
     // The front page: the name over the valley, two ways in, the same bar and ending.
     await t.send('Page.navigate', { url })
