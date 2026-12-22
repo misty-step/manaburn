@@ -558,3 +558,94 @@ export function mountFilmstrip(root, { initial = 0, onSelect }) {
     },
   }
 }
+
+/** A single position in a distribution. Every bin keeps its horizontal
+ * space. The native range moves between observations, skipping empty bins. */
+export function mountHistogram(root, { bins, label, initial, onSelect, onPreview }) {
+  if (!Array.isArray(bins) || !bins.length || bins.some(bin =>
+    !Number.isSafeInteger(bin?.count) || bin.count < 0 || !bin.label?.trim()))
+    throw new RangeError('Provide labelled bins with non-negative integer counts')
+  const positions = bins.flatMap(({count}, i) => count ? [i] : [])
+  const start = initial ?? positions[0]
+  if (!positions.includes(start)) throw new RangeError('Choose a nonempty bin')
+  if (!label?.trim() || typeof onSelect !== 'function') throw new TypeError('Provide a label and onSelect')
+
+  const plot = element('div', 'mb-histogram')
+  const rangeInput = range(label, 0, positions.length - 1, positions.indexOf(start))
+  const chart = svg('svg', {
+    viewBox:'0 0 ' + bins.length*10 + ' 50', preserveAspectRatio:'none', 'aria-hidden':true,
+  })
+  const marker = svg('rect', { class:'mb-bin-marker', width:10, height:50, rx:1 })
+  chart.append(marker)
+  const peak = bins.reduce((max, bin) => Math.max(bin.count, max), 0)
+  const bars = bins.map(({count}, i) => {
+    const height = count && Math.max(2, count / peak * 44)
+    const bar = svg('rect', { x:i*10 + 1, y:50 - height, width:8, height, rx:.8, class:'mb-bin' })
+    chart.append(bar)
+    return bar
+  })
+  plot.append(chart, rangeInput)
+  const controller = new AbortController()
+  const { signal } = controller
+  let current, preview, pointer
+  function update(index) {
+    if (signal.aborted) return
+    const at = positions.indexOf(index)
+    if (at < 0) throw new RangeError('Choose a nonempty bin')
+    if (current !== undefined) bars[current].removeAttribute('data-selected')
+    current = index
+    bars[index].setAttribute('data-selected', '')
+    marker.setAttribute('x', index*10)
+    rangeInput.value = String(at)
+    rangeInput.setAttribute('aria-valuetext', bins[index].label)
+  }
+  function choose(index) {
+    update(index)
+    onSelect(index)
+  }
+  function point(event) {
+    const { left, width } = plot.getBoundingClientRect()
+    const unit = Math.max(0, Math.min(1, (event.clientX - left) / Math.max(1, width)))
+    const x = unit * bins.length - .5
+    return positions.reduce((a,b) => Math.abs(b-x) < Math.abs(a-x) ? b : a)
+  }
+  function hover(index) {
+    if (preview === index) return
+    if (preview !== undefined) bars[preview].removeAttribute('data-preview')
+    preview = index
+    if (index !== undefined) bars[index].setAttribute('data-preview', '')
+    onPreview?.(index)
+  }
+  function release(event) {
+    if (pointer !== event.pointerId) return
+    pointer = undefined
+    plot.removeAttribute('data-drag')
+    hover(undefined)
+  }
+  rangeInput.addEventListener('input', () => choose(positions[Number(rangeInput.value)]), { signal })
+  plot.addEventListener('pointerdown', event => {
+    if (pointer !== undefined || event.button !== 0 || !event.isPrimary) return
+    event.preventDefault()
+    pointer = event.pointerId
+    plot.setPointerCapture(pointer)
+    plot.setAttribute('data-drag', '')
+    rangeInput.focus({preventScroll:true})
+    hover(undefined)
+    choose(point(event))
+  }, { signal })
+  plot.addEventListener('pointermove', event => {
+    if (pointer === undefined) {
+      if (event.pointerType !== 'touch') hover(point(event))
+    } else if (event.pointerId === pointer) {
+      const next = point(event)
+      if (next !== current) choose(next)
+    }
+  }, { signal })
+  plot.addEventListener('pointerleave', () => hover(undefined), { signal })
+  for (const name of ['pointerup','pointercancel','lostpointercapture'])
+    plot.addEventListener(name, release, { signal })
+  rangeInput.addEventListener('keydown', () => hover(undefined), { signal })
+  update(start)
+  root.replaceChildren(plot)
+  return { update, destroy() { controller.abort(); plot.remove() } }
+}
