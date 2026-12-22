@@ -79,7 +79,7 @@ export function mountPrint(canvas, { tone, process = 'am', pitch = 5, seed = 1, 
     refresh()
   }, { signal })
   const theme = new MutationObserver(refresh)
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh, { signal })
   const size = new ResizeObserver(resize)
   size.observe(canvas)

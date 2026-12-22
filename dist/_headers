@@ -40,6 +40,8 @@
   Content-Type: text/javascript; charset=utf-8
 /examples/instrument.mjs
   Content-Type: text/javascript; charset=utf-8
+/glyphs/glyphs.mjs
+  Content-Type: text/javascript; charset=utf-8
 /identity.mjs
   Content-Type: text/javascript; charset=utf-8
 /inbox.mjs
@@ -76,6 +78,8 @@
   Content-Type: text/javascript; charset=utf-8
 /settings.mjs
   Content-Type: text/javascript; charset=utf-8
+/shell/shell.mjs
+  Content-Type: text/javascript; charset=utf-8
 /skills.mjs
   Content-Type: text/javascript; charset=utf-8
 /specimens/gallery.mjs
@@ -86,6 +90,8 @@
   Content-Type: text/javascript; charset=utf-8
 /src/brand.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/color.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/controls.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/craft.mjs
@@ -95,6 +101,8 @@
 /src/field.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/flipbook.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/glyphs.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/icons.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -107,6 +115,8 @@
 /src/motion.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/navigation.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/palette.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/popover.mjs
   Content-Type: text/javascript; charset=utf-8

@@ -29,6 +29,7 @@ function createBench(ctx, out) {
     for (let i = 0; i < length; i++) { y += .35 * (next() - y); data[i] = y * (1 - i / length) ** 3.2 }
   }
   const room = ctx.createConvolver(), wet = ctx.createGain(); room.buffer = air; wet.gain.value = .5; room.connect(wet); wet.connect(out)
+  let water
   const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), grain = random(7)
   hiss.getChannelData(0).forEach((_, i, data) => { data[i] = grain() })
 
@@ -50,6 +51,18 @@ function createBench(ctx, out) {
       const source = ctx.createBufferSource(), band = ctx.createBiquadFilter(), gain = ctx.createGain()
       source.buffer = hiss; source.loop = true; band.type = 'bandpass'; band.frequency.value = f; shape(gain.gain, t, v, .001, decay)
       source.connect(band); band.connect(gain); gain.connect(place(pan, 0)); source.start(t, t * 7.3 % .8); source.stop(t + decay + .06)
+    },
+    /** One stream of water, made on first use. It sinks back to silence unless the hand keeps moving. */
+    flow(t, level, pan, tone) {
+      if (!water) {
+        const source = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner(), send = ctx.createGain(); let into = source
+        source.buffer = hiss; source.loop = true; gain.gain.value = 0; send.gain.value = .5
+        const bands = [1, 2.7].map(over => { const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 1.1 * over; into.connect(band); band.connect(gain); return { band, over } })
+        gain.connect(side); side.connect(out); side.connect(send); send.connect(room); source.start(); water = { gain, side, bands }
+      }
+      for (const { band, over } of water.bands) band.frequency.setTargetAtTime((240 + 900 * tone) * over, t, .08)
+      water.side.pan.setTargetAtTime(clamp(pan, -.8, .8), t, .06)
+      water.gain.gain.cancelScheduledValues(t); water.gain.gain.setTargetAtTime(level * .34, t, .045); water.gain.gain.setTargetAtTime(0, t + .09, .22)
     },
   }
 }
@@ -134,6 +147,13 @@ export function createSound({ kind = 'app', key = kind, semis = 0 } = {}, env = 
         const asked = env.performance.now(), mine = waiting = {}
         ctx.resume().then(() => { if (waiting === mine && ctx && active() && env.performance.now() - asked < 400) sing(); if (waiting === mine) waiting = null }, () => {})
       }
+      return true
+    },
+    /** Water under the hand: `level` 0 to 1 from how fast it moves, `tone` low to high. It fades by itself. */
+    flow(level, { pan = 0, tone = .5 } = {}) {
+      if (!active() || env.document?.hidden || !wake()) return false
+      if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return false }
+      bench.flow(ctx.currentTime, clamp(level, 0, 1), pan, clamp(tone, 0, 1))
       return true
     },
     /** Peak output right now, 0 when silent: for a live meter. */

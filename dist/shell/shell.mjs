@@ -1,0 +1,26 @@
+// One theme controller, one palette and one flock of birds for every page.
+import { createTheme } from '/src/theme.mjs'
+import { createPaletteStore } from '/src/palette.mjs'
+import { createIcon } from '/src/icons.mjs'
+import { mountGlyph } from '/src/glyphs.mjs'
+
+export const theme = createTheme()
+export const store = createPaletteStore()
+
+const button = document.querySelector('.shell-theme'), NEXT = { system: 'light', light: 'dark', dark: 'system' }
+const NAME = { system: 'matches your device', light: 'light', dark: 'dark' }
+function draw() {
+  const now = theme.preference
+  button.setAttribute('aria-label', `Theme: ${NAME[now]}. Switch to ${now === 'dark' ? 'your device’s setting' : NEXT[now]}`)
+  button.title = `Theme: ${NAME[now]}`
+  button.replaceChildren(createIcon(now, { size: 18 }))
+}
+if (button) {
+  button.addEventListener('click', () => theme.set(NEXT[theme.preference]))
+  theme.subscribe(draw); draw()
+}
+const index = document.querySelector('#shell-index')
+index?.addEventListener('click', event => { if (event.target.closest('a')) index.hidePopover() })
+
+const sky = document.querySelector('#shell-flock')
+if (sky) mountGlyph(sky, { form: 'murmur', count: 520, energy: .5, tempo: .7 })

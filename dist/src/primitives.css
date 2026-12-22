@@ -1137,3 +1137,14 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   background: var(--mb-canvas);
   padding: var(--mb-quiet-inset);
 }
+
+/* Living glyphs (glyphs.mjs). The three inks are ordinary colors, so a palette or a parent can dye them. */
+.mb-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--mb-ink);
+  outline-color: var(--mb-accent);
+  text-decoration-color: var(--mb-accent-secondary);
+  touch-action: pan-y;
+}

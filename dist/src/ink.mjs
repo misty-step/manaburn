@@ -191,7 +191,7 @@ export function mountInk(canvas, { paint, quiet, waiting, motion = SALT_MURMUR }
   }
   const sizes = new win.ResizeObserver(resize), themes = new win.MutationObserver(recolor), signal = life.signal
   sizes.observe(canvas)
-  themes.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-palette', 'data-register', 'class'] })
+  themes.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye', 'data-mb-palette', 'data-register', 'class'] })
   win.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor, { signal })
   reduced.addEventListener('change', wake, { signal })
   canvas.addEventListener('webglcontextlost', event => event.preventDefault(), { signal })

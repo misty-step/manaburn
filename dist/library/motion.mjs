@@ -301,7 +301,7 @@ function field(stage, { form, effect }, signal, select) {
   announce()
   const updateTheme = () => { field.setTheme(theme(), center()); announce() }
   const observer = new MutationObserver(updateTheme)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   system.addEventListener('change', updateTheme, { signal })
   reduced.addEventListener('change', announce, { signal })
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })

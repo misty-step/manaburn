@@ -23,8 +23,10 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   const dist = join(root, 'dist')
   const files = list(dist)
   assert.ok(files.includes('index.html') && files.includes('404.html'))
-  const data = new Set(['brand/brand.json', 'brand/BRAND.md', 'IDENTITY.md', 'CHANGELOG.md'])
-  for (const file of files.filter(path => !data.has(path))) assert.match(file, /^(?:craft\/(?:index\.html|craft\.css|(?:craft|letters|press)\.mjs|specimen\/(?:index\.html|specimen\.(?:css|mjs)))|specimens\/(?:index\.html|gallery\.(?:css|mjs)|ridge\.mjs)|privacy\.html|terms\.html|laws\/(?:index\.html|book\.css|book\.mjs)|table-behaviors\/(?:index\.html|demo\.(?:css|mjs))|_headers|_redirects|(?:interaction|identity)\.(?:css|mjs)|marks\/(?:family\/(?:studio|spellbook|overmind)-(?:emblem|monogram)|pass|knot|ember|sun|cut|seal|flight)\.svg|library\/(?:index\.html|register-init\.js|(?:library|components|motion|actions|brand|family|showcase)\.(?:mjs|css))|press\/(?:index\.html|print\.css|(?:plates|print|screen|switchyard)\.mjs)|atlas\/(?:(?:index|guide)\.html|atlas\.css|(?:atlas|studies|player|guide|appearance)\.mjs|motion\/[a-z]+\.mjs|(?:art|thumbs)\/[a-z]+-[a-z]+\.webp)|rider-(?:day|night)\.webp|404\.(?:html|css)|index\.html|share-theme\.js|kit\.(?:css|mjs)|design\.mjs|skills\.mjs|inbox\.mjs|ledger\.mjs|settings\.mjs|src\/.+|examples\/.+)$/, file)
+  // Pages, their code and their pictures. Anything else has to be named here on purpose.
+  const data = new Set(['brand/brand.json', 'brand/BRAND.md', 'IDENTITY.md', 'CHANGELOG.md', '_headers', '_redirects'])
+  for (const file of files.filter(path => !data.has(path) && !path.startsWith('src/'))) assert.match(file, /^[a-z0-9/-]+\.(?:html|css|mjs|js|svg|webp)$/, file)
+  assert.ok(!files.some(file => /^shell\/.+\.html$/.test(file)), 'shell fragments are stamped into pages, not served')
   assert.ok(files.includes('examples/folio.html') && files.includes('examples/instrument.html'))
   for (const file of files.filter((f) => f.startsWith('examples/') && f.endsWith('.mjs'))) {
     const code = readFileSync(join(dist, file), 'utf8')
@@ -54,6 +56,22 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   assert.ok(!files.some((f) => f.startsWith('portal/')))
   const redirects = readFileSync(join(dist, '_redirects'), 'utf8')
   for (const from of ['/portal', '/portal/', '/portal/*']) assert.match(redirects, new RegExp('^' + from.replace('*', '\\*') + ' /library/#print 301$', 'm'))
-  const index = readFileSync(join(dist, 'index.html'), 'utf8')
-  assert.ok(index.includes('id="kit"'), 'the site root reaches the playground at /#kit')
+})
+
+test('every page wears the same navigation and closing footer, stamped in before it loads', () => {
+  const dist = join(root, 'dist'), bare = new Set(['craft/specimen/index.html'])
+  const strip = html => html.replaceAll(' aria-current="page"', '')
+  const part = (html, tag, name) => strip(html.match(new RegExp(`<${tag} class="[^"]+" data-shell="${name}">[\\s\\S]*?</${tag}>`))?.[0] ?? '')
+  const pages = list(dist).filter(file => file.endsWith('.html') && !bare.has(file))
+  const home = readFileSync(join(dist, 'index.html'), 'utf8')
+  for (const file of pages) {
+    const html = readFileSync(join(dist, file), 'utf8')
+    for (const [tag, name] of [['header', 'nav'], ['footer', 'footer']]) {
+      assert.ok(part(html, tag, name), `${file} has the shared ${name}`)
+      assert.equal(part(html, tag, name), part(home, tag, name), `${file} ${name}`)
+    }
+    assert.match(html, /<a href="\/terms"(?: aria-current="page")?>Terms of Service<\/a>/, file)
+    assert.match(html, /id="content"/, `${file} gives the skip link a target`)
+    assert.match(html, /<html[^>]* id="top"/, `${file} gives Back to top a target`)
+  }
 })

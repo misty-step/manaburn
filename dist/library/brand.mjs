@@ -221,7 +221,7 @@ function glyphs(stage, { shape, weight }, signal) {
   picks.firstChild.click()
   const update = () => field.setTheme(theme(), [print.clientWidth, 0])
   const observer = new MutationObserver(update)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   system.addEventListener('change', update, { signal })
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })
 }
@@ -292,7 +292,7 @@ function imagery(stage, values, signal) {
   poke.onclick = () => print?.poke(.4, .43)
   const refresh = () => print?.refresh()
   const theme = new MutationObserver(refresh)
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh, { signal })
   reduced.addEventListener('change', sync, { signal })
   signal.addEventListener('abort', () => { request++; theme.disconnect(); print?.destroy() })

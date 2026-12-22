@@ -21,6 +21,20 @@ async function files(dir) {
   return out
 }
 
+/** Stamp the shared head, navigation and footer into a page, and mark where the reader is. */
+async function dress(out) {
+  const parts = {}
+  for (const name of ['head', 'nav', 'footer']) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
+  for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
+    const page = await readFile(file, 'utf8')
+    if (!page.includes('<!-- shell:')) continue
+    const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')
+    const here = html => html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
+    await writeFile(file, page.replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
+  }
+  for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
+}
+
 export async function build(out = join(root, 'dist')) {
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
@@ -42,6 +56,7 @@ export async function build(out = join(root, 'dist')) {
   if (await stat(examplesDir).then((s) => s.isDirectory(), () => false)) {
     await cp(examplesDir, join(out, 'examples'), { recursive: true })
   }
+  await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
     .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()
   const headers = [
