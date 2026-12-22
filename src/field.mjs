@@ -7,8 +7,6 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
  *   0. organic  — original Studio drifting metaballs, lens swell & circular ripples
  *   1. currents — curl-noise ink streamlines, velocity-driven wake swirl & vortex eddies
  *   2. caustics — Voronoi ridge optical caustics, gravitational tethers & shock fission
- *   3. bloom   — layered petals and unfurling ink
- *   4. cinders  — updrafts of ash, crosswind & ballistic sparks
  *
  * Palette (paper or slate) and behavior are independent: any change sweeps a
  * dithered seam from the control that triggered it and can be interrupted mid-sweep.
@@ -18,7 +16,7 @@ import { snapSpring, spring, stepSpring } from './springs.mjs'
  * motion. Without WebGL2 the CSS halftone shows through.
  */
 
-export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics', 'bloom', 'cinders'])
+export const FIELD_FORMS = Object.freeze(['organic', 'currents', 'caustics'])
 export const FIELD_TEXTURES = Object.freeze(['halftone', 'still', 'dots', 'hatch', 'off'])
 
 export const FIELD_BEHAVIORS = Object.freeze({
@@ -49,27 +47,11 @@ export const FIELD_BEHAVIORS = Object.freeze({
     poke: 'Faceted shock-front scatter and re-heal',
     summary: 'Luminous optical caustic ridges that gather toward the pointer and fracture then re-coalesce on poke.',
   }),
-  bloom: Object.freeze({
-    id: 'bloom',
-    index: 3,
-    label: 'Bloom',
-    motion: 'Interleaved petals unfurl',
-    pointer: 'Petals turn toward the pointer',
-    poke: 'A new flower opens at the tap',
-    summary: 'Petals open in overlapping layers. Bend them toward the pointer or tap to plant a flower.',
-  }),
-  cinders: Object.freeze({
-    id: 'cinders',
-    index: 4,
-    label: 'Cinders',
-    motion: 'Sparks rise through layers of ash',
-    pointer: 'A crosswind bends the trails',
-    poke: 'A spray of sparks rises and falls',
-    summary: 'Sparks leave fine trails of ash. Brush them aside or tap to throw a fresh spray into the air.',
-  }),
 })
 
-export const fieldName = name => name === 'orbits' ? 'bloom' : name
+// Retired forms open as their closest relative, so saved links keep working.
+const RETIRED = { orbits: 'caustics', bloom: 'caustics', cinders: 'currents' }
+export const fieldName = name => Object.hasOwn(RETIRED, name) ? RETIRED[name] : name
 const FORM_INDEX = Object.fromEntries(FIELD_FORMS.map((name, index) => [name, index]))
 const formIndexOf = (name) => {
   if (!Object.hasOwn(FORM_INDEX, name)) throw new RangeError('Unknown field form: ' + name)
@@ -186,66 +168,11 @@ vec2 caustics(vec2 p,float t){
  float ac=clamp(glint*.72,0.,1.);
  return vec2(v,ac);}
 
-// Nested whorls with staggered tips and fine folds down each petal.
-vec2 flower(vec2 q,float phase){
- float r=length(q),a=atan(q.y,q.x+.00001);
- vec2 ink=vec2(0.);
- for(int i=0;i<4;i++){
-  float j=float(i);
-  float v=(a+.44*j+.08*sin(phase+j)+.61*r)*(6.+floor(uCount)-j);
-  float fold=.5+.5*cos(v);
-  float edge=(1.-.215*j)*(.61+.37*sqrt(fold))*(.93+.07*sin(phase-j));
-  float inside=1.-smoothstep(edge-.025,edge,r);
-  float grain=.5+.5*cos(5.*v+6.*r);
-  float line=1.-smoothstep(.0,.07,abs(edge-r));
-  ink=mix(ink,vec2(.02+.57*(1.-fold)+.25*grain+.62*line,.05*fold+.28*j*line),inside);}
- return mix(ink,vec2(.2,.95),1.-smoothstep(.09,.14,r));}
-vec2 bloom(vec2 p,float t){
- vec2 d=p-uPtr;
- p+=d*min(1.,uPres)*exp(-10.*dot(d,d)/(uLensR*uLensR))*.6;
- vec2 ink=flower((p-vec2(.5*uAsp,.5))*2.04,t*.87);
- for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
-  float size=.02+.36*smoothstep(0.,1.5,R.z)*uRipR;
-  ink+=uRipS*flower((p-R.xy)/size,t)*(1.-smoothstep(.75,1.85,R.z));}
- return ink;}
-
-// 5: Cinders. Stagger height and updraft speed by column. Each head and taper
-// fit inside one cell, so each layer needs just one spark sample per point.
-vec2 ash(vec2 p,float t,float scale){
- vec2 q=vec2(p.x-.17*p.y+.028*sin(p.y*6.-t*.53),p.y)*scale;
- vec2 column=h22(vec2(floor(q.x),scale));
- q.y+=column.x-t*(.32+.34*column.y);
- vec2 seed=h22(floor(q)+scale);
- vec2 d=fract(q)-vec2(.22+.56*seed.x,.6+.21*seed.y);
- d.x+=d.y*(.34-seed.x*.65)*d.y;
- float heat=smoothstep(.04,.72,seed.y);
- float taper=smoothstep(-.56,0.,d.y)*(1.-smoothstep(0.,.08,d.y));
- float trail=taper*(1.-smoothstep(.008,.065+.06*taper,abs(d.x)));
- float head=1.-smoothstep(.02,.13,length(d));
- return (.28+.72*heat)*vec2(trail,head+.36*trail);}
-vec2 cinders(vec2 p,float t){
- vec2 dp=(p-uPtr)/uLensR;
- float wind=min(uPres,1.6)*exp(-dot(dp,dp)*18.);
- vec2 q=p-wind*vec2(.12+.13*uVel.x,.045+.06*uVel.y);
- float scale=1.65+.34*uCount;
- vec2 ink=ash(q,t,scale)+.68*ash(q+vec2(2.,0.),t*.81,scale*1.79);
- for(int i=0;i<4;i++){vec4 R=uRip[i];if(R.w<=0.)continue;
-  vec2 d=(p-R.xy)/uRipR;
-  float age=R.z;
-  for(int k=-2;k<=2;k++){
-   float j=float(k);
-   vec2 v=vec2(j*.135,.69-.077*j*j+.1*sin(j*4.));
-   float spark=length(d-age*(v-vec2(0.,.39*age)));
-   ink.y+=uRipS*(1.-smoothstep(.009,.047,spark))*(1.-smoothstep(.4,1.7,age));}}
- return min(ink,vec2(1.));}
-
 vec2 evalForm(int id,vec2 p,float t,float rp,out float isSec){
  isSec=id==2?1.:0.;
  if(id==0)return organic(p,t,rp);
  if(id==1)return currents(p,t);
- if(id==2)return caustics(p,t);
- if(id==3)return bloom(p,t);
- return cinders(p,t);}
+ return caustics(p,t);}
 
 void main(){
  vec2 cell=floor(gl_FragCoord.xy/uSub);vec2 loc=fract(gl_FragCoord.xy/uSub)-.5;

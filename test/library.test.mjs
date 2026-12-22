@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { marks, faces, pairing, markURL } from '../dist/identity.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -6,6 +6,7 @@ import { actions } from '../dist/library/actions.mjs'
 import { components } from '../dist/library/components.mjs'
 import { brandExamples } from '../dist/library/brand.mjs'
 import { motions } from '../dist/library/motion.mjs'
+import { GLYPHS } from '../src/glyphs.mjs'
 
 test('each library example and variation has a stable, unambiguous link', () => {
   const entries = [...actions, ...components, ...brandExamples, ...motions]
@@ -27,7 +28,7 @@ test('each library example and variation has a stable, unambiguous link', () => 
       }
     }
   }
-  for (const id of ['icons','field-glyphs','marks','family','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery','segment','capsule','drawer','route']) assert.ok(ids.has(id), id)
+  for (const id of ['icons','field-glyphs','marks','custom-palette','identity-kit','motion-glyph','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery','segment','capsule','drawer','route']) assert.ok(ids.has(id), id)
 })
 
 test('each cover mark has a file and a lettering treatment in the library', () => {
@@ -40,14 +41,17 @@ test('each cover mark has a file and a lettering treatment in the library', () =
   assert.ok(existsSync(new URL('../dist/marks/cut.svg', import.meta.url)))
 })
 
-test('product studies keep the kit mark and both downloadable proposals for each product', () => {
-  const { controls: [products, marks] } = brandExamples.find(e => e.id === 'family')
-  assert.deepEqual(products.options, ['Studio', 'Spellbook', 'Overmind'])
-  assert.deepEqual(marks.options, ['Kit', 'Emblem', 'Monogram'])
-  for (const product of products.options) {
-    for (const mark of marks.options.slice(1)) {
-      const file = (product + '-' + mark).toLowerCase() + '.svg'
-      assert.ok(existsSync(new URL('../dist/marks/family/' + file, import.meta.url)), file)
-    }
+test('the library shows invented products only, and nothing of the retired studies is served', () => {
+  const dir = new URL('../dist/library/', import.meta.url)
+  for (const file of readdirSync(dir)) {
+    assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8').replace(/© 2026 Misty Step/g, ''), /spellbook|overmind|chrondle|\bscry\b|misty step|\b(?:bloom|cinders)\b/i, file)
   }
+  assert.ok(!existsSync(new URL('../dist/marks/family', import.meta.url)))
+})
+
+test('living glyphs offer every form and stay silent until asked', () => {
+  const { controls: [form, energy], mount } = motions.find(e => e.id === 'motion-glyph')
+  assert.deepEqual(form.options, Object.values(GLYPHS).map(({ label }) => label))
+  assert.ok(energy.options.length > 1)
+  assert.match(String(mount), /createSound\(\{ kind: 'app'/)
 })

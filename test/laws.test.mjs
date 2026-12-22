@@ -29,7 +29,7 @@ test('the release probe reports the deployed revision without caching; other pat
 })
 
 test('legal pages and kit are reachable from the cover and library', () => {
-  for (const path of ['kit/index.html','kit/library/index.html']) {
+  for (const path of ['kit/index.html','dist/library/index.html']) {
     assert.match(read(path), /href="\/?laws\/"/)
     for (const slug of ['privacy', 'terms']) {
       assert.ok(read(path).includes('href="/' + slug + '"'))

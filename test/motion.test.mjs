@@ -220,14 +220,18 @@ test('flow state machine tracks failure retries honestly and resets cycle counte
   assert.equal(flow.snapshot().interrupted, 0)
 })
 
-test('package exports familiar drawn icons and companion brand marks', () => {
+test('package exports familiar drawn icons and example product marks', () => {
   assert.ok(ICON_NAMES.length >= 20)
   for (const required of ['system', 'light', 'dark', 'search', 'back', 'check', 'x', 'alert', 'arrow', 'out']) {
     assert.ok(required in ICONS, required)
   }
-  for (const mark of ['spellbook', 'overmind', 'folio', 'instrument']) {
-    assert.ok(mark in PRODUCT_MARKS, mark)
-    assert.ok(PRODUCT_MARKS[mark].shapes.length >= 3)
+  assert.ok(Object.keys(PRODUCT_MARKS).length >= 6)
+  for (const [id, { label, summary, shapes }] of Object.entries(PRODUCT_MARKS)) {
+    assert.ok(label && summary, id)
+    // One family: a few solid shapes in palette colors, with the accent among them.
+    assert.ok(shapes.length >= 2 && shapes.length <= 4, id)
+    assert.ok(shapes.every(([, { fill }]) => /^var\(--mb-(?:ink|muted|accent)\)$/.test(fill)), id)
+    assert.ok(shapes.some(([, { fill }]) => fill === 'var(--mb-accent)'), id)
   }
 })
 

@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#2b65bf">
-  <path id="turn" d="M3 32A29 29 0 0 1 32 3h17L38 14h-6a18 18 0 0 0-18 18v5L3 48Z"/>
-  <use href="#turn" transform="rotate(180 32 32)"/>
-  <path d="M16 54 54 16v11L27 54Z"/>
-</svg>
