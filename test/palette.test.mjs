@@ -61,3 +61,12 @@ test('a saved palette is on the first frame, then one live sheet owns it', () =>
   assert.deepEqual(heard.slice(2), [undefined])
   env.data.set(PALETTE_KEY, '{broken'); assert.equal(createPaletteStore(browser('{broken')).palette, null)
 })
+
+test('fields wear the edge the checker measures, and the tuner keeps it findable', async () => {
+  const { cssLines, IDENTITIES } = await import('../src/design.mjs')
+  for (const file of ['primitives.css', 'table.css']) assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), /(input|select|check)[^{}]*\{[^}]*(border|inset[^;]*): [^;]*color-mix\(in srgb, var\(--mb-ink\)/)
+  for (const { values } of Object.values(IDENTITIES)) {
+    const edge = cssLines(values).find(line => line.startsWith('--mb-line-strong')).match(/#[0-9A-F]{6}/g)
+    for (const [i, side] of ['L', 'D'].entries()) for (const back of ['canvas', 'surface']) assert.ok(contrast(edge[i], values[back + side]) >= 3, `${edge[i]} on ${values[back + side]}`)
+  }
+})

@@ -23,6 +23,15 @@ export function textAccent(accent, backgrounds, ink) {
   return ink
 }
 
+/** A field's edge: the text color, faded until it is only as strong as an edge must be (3:1). */
+export function fieldEdge(ink, backgrounds) {
+  for (let t = 0.54; t > 0; t -= 0.02) {
+    const c = mix(ink, backgrounds[0], t)
+    if (backgrounds.every((bg) => contrast(c, bg) >= 3)) return c
+  }
+  return ink
+}
+
 // ---- Expressive accents (12 WCAG-verified editorial pairs) -----------------
 // `light`/`dark` drive marks, rules, focus and display type (>= 3:1);
 // `text` carries the same hue at >= 4.5:1 on both paper and slate.
@@ -243,6 +252,7 @@ export function cssLines(design) {
   if (any('textL', 'textD')) add('ink', pair(d, 'text'))
   if (any('textL', 'textD', 'canvasL', 'canvasD', 'surfaceL', 'surfaceD')) {
     add('muted', `light-dark(${mix(d.textL, d.canvasL, 0.36)}, ${mix(d.textD, d.canvasD, 0.36)})`)
+    add('line-strong', `light-dark(${fieldEdge(d.textL, [d.canvasL, d.surfaceL])}, ${fieldEdge(d.textD, [d.canvasD, d.surfaceD])})`)
     add('cta-bg', `light-dark(${d.textL}, ${d.textD})`)
     add('cta-fg', `light-dark(${d.surfaceL}, ${d.canvasD})`)
   }

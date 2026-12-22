@@ -16,8 +16,8 @@
 .shelf { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(8px,1.2vw,18px); }
 .pot { position: relative; padding-top: 14px; }
 /* The open top of the pot. It rocks when the pot is pulled about. */
-.mouth { position: absolute; inset: 0 0 auto; z-index: 1; height: 30px; border-radius: 50%; background: color-mix(in oklab,var(--paint) 86%,var(--on)); box-shadow: 0 0 0 1px color-mix(in srgb,var(--mb-ink) 34%,transparent), inset 0 5px 0 -1px color-mix(in oklab,var(--paint) 70%,var(--on)); pointer-events: none; }
-.jar { position: relative; height: clamp(290px,43vh,440px); overflow: hidden; border-radius: 6px 6px 34px 34px / 6px 6px 26px 26px; background: var(--paint); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--mb-ink) 34%,transparent); color: var(--on); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mouth { position: absolute; inset: 0 0 auto; z-index: 1; height: 30px; border-radius: 50%; background: color-mix(in oklab,var(--paint) 86%,var(--on)); box-shadow: 0 0 0 1px var(--mb-line-strong), inset 0 5px 0 -1px color-mix(in oklab,var(--paint) 70%,var(--on)); pointer-events: none; }
+.jar { position: relative; height: clamp(290px,43vh,440px); overflow: hidden; border-radius: 6px 6px 34px 34px / 6px 6px 26px 26px; background: var(--paint); box-shadow: inset 0 0 0 1px var(--mb-line-strong); color: var(--on); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .night .jar { height: clamp(130px,18vh,180px); }
 .jar:active { cursor: grabbing; }
 .mb .jar:focus-visible { outline: 3px solid var(--mb-accent-text); outline-offset: 4px; }
@@ -35,8 +35,8 @@
 .mb .pot-codes .mb-input { min-width: 0; padding: 0 6px; font: 400 .8125rem/1 var(--mb-mono); letter-spacing: -.02em; }
 .mb .pot-codes input[type=color] { flex: none; appearance: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .pot-codes input[type=color]::-webkit-color-swatch-wrapper { padding: 6px; }
-.pot-codes input[type=color]::-webkit-color-swatch { border: 1px solid color-mix(in srgb,var(--mb-ink) 40%,transparent); border-radius: 50%; }
-.pot-codes input[type=color]::-moz-color-swatch { border: 1px solid color-mix(in srgb,var(--mb-ink) 40%,transparent); border-radius: 50%; }
+.pot-codes input[type=color]::-webkit-color-swatch { border: 1px solid var(--mb-line-strong); border-radius: 50%; }
+.pot-codes input[type=color]::-moz-color-swatch { border: 1px solid var(--mb-line-strong); border-radius: 50%; }
 .night-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
 .night-head p { color: var(--mb-muted); }
 .night-head button { margin-inline-start: auto; }

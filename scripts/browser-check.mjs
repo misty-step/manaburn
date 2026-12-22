@@ -21,6 +21,7 @@
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
+//   edges    four unreadable colors: every word and every field edge on every page still clears its floor, as the checker says
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
 // and always: no console, CSP or page errors.
 //   npm run check:browser [-- <url>]   HEADED=1 opens a visible Chrome   ONLY=render,links,…
@@ -2618,7 +2619,24 @@ const contrastScan = `(() => {
     checked++
     if (ratio < (large ? 3 : 4.5)) fails.push(node.textContent.trim().slice(0, 24) + ' ' + ratio.toFixed(2) + ':1 @' + size.toFixed(1) + 'px')
   }
-  return { checked, fails }
+  // The edge a field really paints, against the field and against the page around it: 3:1.
+  const edgeOf = (el) => {
+    const css = getComputedStyle(el)
+    if (el.matches('.mb-switch-track, .k-switch-track')) return css.backgroundColor
+    if (parseFloat(css.borderTopWidth) > 0 && css.borderTopStyle !== 'none') return css.borderTopColor
+    return css.boxShadow === 'none' ? null : css.boxShadow
+  }
+  let edges = 0
+  for (const el of document.querySelectorAll('input:not([type=range], [type=radio], [type=color], [type=file]), select, textarea, .mb-select-trigger, .mb-switch-track, .k-switch-track')) {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.matches(':disabled, :focus, :disabled + *') || (el.type === 'checkbox' && getComputedStyle(el).appearance !== 'none')) continue
+    let wearer = el
+    while (wearer && !edgeOf(wearer)) wearer = wearer.parentElement
+    const track = el.matches('.mb-switch-track, .k-switch-track'), outside = background(wearer.parentElement), inside = track ? outside : background(wearer), edge = over(parse(edgeOf(wearer)), inside)
+    const ratio = Math.min(...[inside, outside].map((bg) => { const [a, b] = [lum(edge), lum(bg)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05) }))
+    edges++
+    if (ratio < 3) fails.push('edge of ' + (el.id || el.name || el.className || el.type) + ' ' + ratio.toFixed(2) + ':1')
+  }
+  return { checked, edges, fails }
 })()`
 if (want('laws')) {
   for (const w of [390, 1280]) for (const dark of [false, true]) {
@@ -3005,23 +3023,30 @@ if (want('glyphs')) {
   }
 }
 
-if (want('contrast')) {
+if (want('edges')) {
   // Four colors nobody could read as given. Every page has to stay readable anyway, hints and rail labels included.
   for (const code of ['777777-777777-777777-777777', 'FFFF00-FFFF66-FFEE00-EEFF00']) for (const dark of [false, true]) {
     const t = await tab(`contrast-${code.slice(0, 6)}-${dark}`, { dark, reduced: true }), fails = []
     await t.send('Page.navigate', { url: url + 'palettes/#p=' + code })
     await waitFor(() => t.ev("!!localStorage.getItem('manaburn.palette')"), 'the palette')
-    let n = 0
-    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/']) {
+    let n = 0, edges = 0
+    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/', 'specimens/']) {
       await t.send('Page.navigate', { url: url + path })
       await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
       await sleep(350)
       const r = await t.ev(contrastScan)
-      n += r.checked; fails.push(...r.fails.map((f) => `${path}: ${f}`))
+      n += r.checked; edges += r.edges; fails.push(...r.fails.map((f) => `${path}: ${f}`))
+      if (path !== 'palettes/') continue
+      // The number in the table is the number on the paper.
+      const told = await t.ev("(() => { const shown = [...document.querySelectorAll('.ratio[data-role=line-strong]')].map((td) => td.textContent); return ['light', 'dark'].map((mode, i) => { const rgb = (c) => c.match(/\\d+(\\.\\d+)?/g).slice(0, 3).map(Number), lum = (c) => rgb(c).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, k) => s + v * [.2126, .7152, .0722][k], 0), half = document.querySelector('.half[data-mode=' + mode + ']'), field = getComputedStyle(half.querySelector('[name=name]')), edge = lum(field.boxShadow), least = Math.min(...[field.backgroundColor, getComputedStyle(half).backgroundColor].map((bg) => { const [a, b] = [edge, lum(bg)].sort((x, y) => y - x); return (a + .05) / (b + .05) })); return [shown[i], (Math.floor(least * 10) / 10).toFixed(1)] }) })()")
+      check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: the edge ratio shown is the edge painted`, told.every(([shown, painted]) => shown === painted && Number(painted) >= 3), told.join(' / '))
     }
-    check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: every page stays readable`, n > 300 && !fails.length, `${n} text runs${fails.length ? '; ' + fails.slice(0, 6).join('; ') : ''}`)
+    check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: every page and field edge stays readable`, n > 300 && edges > 12 && !fails.length, `${n} text runs, ${edges} edges${fails.length ? '; ' + fails.slice(0, 6).join('; ') : ''}`)
     await t.close()
   }
+}
+
+if (want('contrast')) {
   for (const dark of [false, true]) {
     const t = await tab(`contrast-${dark ? 'dark' : 'light'}`, { dark })
     await t.open()

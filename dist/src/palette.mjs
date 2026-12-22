@@ -70,7 +70,7 @@ function roles(seeds) {
   // Table heads, hovered rows and side panels tint the paper a little. Quiet words are read there too.
   const tints = backs.map(back => mix(back, ink, .05))
   return {
-    canvas, surface, ink, muted: on('muted', mix(ink, canvas, .36), tints), line: mix(canvas, ink, .17), 'line-strong': on('line-strong', mix(canvas, ink, .46)),
+    canvas, surface, ink, muted: on('muted', mix(ink, canvas, .36), tints), line: mix(canvas, ink, .17), 'line-strong': on('line-strong', mix(canvas, ink, .46), tints),
     accent: on('accent', seeds.accent), 'accent-text': on('accent-text', seeds.accent, tints), 'accent-secondary': on('accent-secondary', seeds.second),
     'cta-bg': ink, 'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
   }

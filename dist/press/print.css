@@ -20,7 +20,7 @@ main canvas, #source { display: block; width: 100%; height: auto; }
 #palette input{appearance:none;cursor:pointer;margin:0;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 #palette input::before{
   content:"";display:block;width:21px;height:21px;border-radius:50%;background:var(--pigment);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--mb-ink) 24%,transparent);
+  box-shadow:0 0 0 1px var(--mb-line-strong);
 }
 #palette [value=source]{--pigment:linear-gradient(120deg,#2838a2 33%,#ebc679 33% 66%,#c4331c 66%)} /* manaburn-allow-hex */
 #palette [value=indigo]{--pigment:#2838a2} /* manaburn-allow-hex */
@@ -54,7 +54,7 @@ dialog { width: 100%; max-width: min(620px,92vw); max-height: 90dvh; padding: 18
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 dialog > p { margin: 16px 0; }
 #why { font-size: .9375rem; color: var(--mb-muted); }
-textarea { display: block; width: 100%; height: clamp(10rem,30vh,25rem); margin: 16px 0; padding: 14px; resize: vertical; border: 1px solid var(--mb-line); border-radius: 8px; background: var(--mb-surface); color: inherit; font: 400 1rem/1.45 var(--mb-sans); }
+textarea { display: block; width: 100%; height: clamp(10rem,30vh,25rem); margin: 16px 0; padding: 14px; resize: vertical; border: 1px solid var(--mb-line-strong); border-radius: 8px; background: var(--mb-surface); color: inherit; font: 400 1rem/1.45 var(--mb-sans); }
 #list { margin-top: 20px; }
 #list details { padding: 8px 0; border-top: 1px solid var(--mb-line); }
 #list summary { min-height: 44px; font-weight: 500; line-height: 44px; cursor: pointer; }
