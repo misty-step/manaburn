@@ -1,4 +1,4 @@
-.page :is(h3,p,figure), dialog :is(h3,p) { margin: 0; }
+:where(.page) :is(h3,p,figure), dialog :is(h3,p) { margin: 0; }
 :is(main,dialog) h3 { font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
 :is(main,dialog) svg:not(.mb-sr) { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .mb button:disabled { opacity: .55; cursor: default; }
@@ -16,7 +16,7 @@
 .mb .expand { position: absolute; right: 14px; bottom: 14px; background: var(--mb-surface); color: var(--mb-ink); }
 [data-kind='motion'] .expand { top: 14px; bottom: auto; }
 .transport { display: flex; gap: 12px; width: min(310px,90%); padding: 0 18px; border-radius: 30px; background: var(--mb-surface); color: var(--mb-ink); font: 500 .9rem var(--mb-sans); box-shadow: 0 1px 4px #0002; }
-.transport input { flex: 1; min-width: 0; margin: 0; accent-color: var(--mb-accent); cursor: pointer; }
+.transport .mb-range { flex: 1; min-width: 0; }
 .mb .transport button { min-width: 54px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .mb-footer-illustrated { width: 100%; }
 .mb-footer-illustrated > header { padding-top: 2cqi; gap: 2px; }
@@ -74,6 +74,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .plate img, .trio img, .duet img, .live { border-radius: var(--frame); overflow: clip; }
 .plate figcaption { margin-top: 12px; color: var(--mb-muted); font-size: .875rem; }
 .prose > blockquote { padding-left: 1em; border-left: 2px solid var(--mb-accent); font: 400 clamp(25px,2.4vw,34px)/1.25 var(--mb-display); }
+.prose > * + blockquote, .prose > blockquote + p { margin-top: 28px; }
 :is(.trio,.duet,.guide .part > .plate) { margin-top: 32px; }
 .trio, .duet { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .duet { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px clamp(22px,3vw,50px); }

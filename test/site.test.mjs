@@ -71,7 +71,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
 
 test('every page wears the same navigation and closing footer, stamped in before it loads', () => {
   const dist = join(root, 'dist'), bare = new Set(['craft/specimen/index.html'])
-  const strip = html => html.replaceAll(' aria-current="page"', '')
+  const strip = html => html.replace(/ aria-current="(?:page|true)"/g, '')
   const part = (html, tag, name) => strip(html.match(new RegExp(`<${tag} class="[^"]+" data-shell="${name}">[\\s\\S]*?</${tag}>`))?.[0] ?? '')
   const pages = list(dist).filter(file => file.endsWith('.html') && !bare.has(file))
   const home = readFileSync(join(dist, 'index.html'), 'utf8')

@@ -34,7 +34,7 @@
 .mb .shell-end-top { display: grid; grid-template-columns: 1.25fr 1fr; align-items: end; gap: 40px; padding: clamp(56px,8vw,120px) var(--side) 0; border-top: 1px solid var(--mb-line); }
 .mb .shell-end .shell-word { font: 400 clamp(5rem,15.5vw,15rem)/.9 'Instrument Serif', serif; letter-spacing: -.05em; margin-inline-start: -.04em; }
 .mb .shell-end nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
-.mb .shell-end nav h2 { padding-bottom: 8px; font: 400 1.5rem/1.1 var(--mb-display); color: var(--mb-accent-text); }
+.mb .shell-end nav h2 { padding-bottom: 8px; font: 400 1.5rem/1.1 'Instrument Serif', serif; color: var(--mb-accent-text); }
 .mb .shell-end nav a { display: flex; align-items: center; min-height: 44px; font: 500 1rem/1.2 var(--mb-sans); }
 .mb .shell-end a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .mb .shell-end .shell-word:hover { text-decoration: none; color: var(--mb-accent-text); }

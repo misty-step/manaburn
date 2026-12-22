@@ -16,7 +16,8 @@ function wear(id) {
   if (id === 'site') delete root.dataset.mbPalette; else root.dataset.mbPalette = id
 }
 wear(/^[a-z]+$/.test(query.get('palette') ?? '') ? query.get('palette') : 'cobalt')
-$('#back').hidden = window.top !== window
+// Only the craft page's frame shows this. Its own address leads there.
+if (window.top === window) location.replace('../#play')
 document.body.dataset.kind = kind
 createTheme()
 
@@ -42,7 +43,7 @@ const ink = mountInk($('#ink'), {
   paint: g => paint(g), waiting: () => waiting || performance.now() < demo,
   quiet: () => [...document.querySelectorAll('[data-quiet]')].filter(node => node.offsetWidth).map(node => { const b = box(node); return { x: b.x - 4, y: b.y - 2, w: b.w + 8, h: b.h + 4 } }),
 })
-$('#back').dataset.quiet = $('header p').dataset.quiet = $('#sound').dataset.quiet = ''
+$('header p').dataset.quiet = $('#sound').dataset.quiet = ''
 
 /** A button that sinks, ripples the ink under it and sounds its own note. */
 function button(text, { step, act, name = 'mb-pill', label, primary }) {

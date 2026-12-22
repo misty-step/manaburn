@@ -1,5 +1,6 @@
 import { plates } from './plates.mjs'
 import { screen } from './screen.mjs'
+import { mountRange } from '../src/range.mjs'
 import { createSwitchyard } from './switchyard.mjs'
 
 const $ = id => document.getElementById(id)
@@ -56,6 +57,7 @@ function paintTrain() {
   if (!train) train = createSwitchyard()
   train(g, time / 8000)
   playhead.value = time
+  slide()
   $('seconds').textContent = (time / 1000).toFixed(1) + ' s'
   playhead.setAttribute('aria-valuetext', (time / 1000).toFixed(1) + ' of 8 seconds')
 }
@@ -148,6 +150,8 @@ $('strength').oninput = () => {
   $('amount').textContent = $('strength').value + '%'
   paint()
 }
+const sliders = ['strength', 'fine', 'scale', 'time'].map(id => mountRange($(id)))
+const slide = () => { for (const slider of sliders) slider.sync() }
 let pending
 function controls(coarse) {
   const adaptive = $('adaptive').checked
@@ -158,6 +162,7 @@ function controls(coarse) {
   $('fine-size').textContent = $('fine').value + ' px'
   $('size').textContent = $('scale').value + ' px'
   $('amount').textContent = $('strength').value + '%'
+  slide()
 }
 function adjust() {
   controls()

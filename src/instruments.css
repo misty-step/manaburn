@@ -103,7 +103,8 @@
 }
 .mb-inspection strong { flex: none; font-weight: 600; }
 .mb-inspection span { color: var(--mb-muted); }
-.mb-transport input { flex: 1; min-inline-size: 0; height: 44px; margin: 0; accent-color: var(--mb-accent); cursor: ew-resize; }
+.mb-transport .mb-range { flex: 1; min-inline-size: 0; }
+.mb-transport input { cursor: ew-resize; }
 .mb-transport output { font: .9rem var(--mb-mono); }
 .mb-transport .mb-pill { min-width: 88px; }
 @container (width < 700px) {

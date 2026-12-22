@@ -255,13 +255,27 @@ if (want('pages')) {
         const look = { size: css.fontSize, face: css.fontFamily.split(',')[0], ink: css.color, paper: getComputedStyle(document.documentElement).backgroundColor, sentence: getComputedStyle(at('.opening > p')).fontSize, nav: Math.round(box('.shell').height) }
         const own = { left: Math.round(h1.getBoundingClientRect().left), top: Math.round(h1.getBoundingClientRect().top), bar: bar ? [Math.round(bar.top), Math.round(bar.height)].join() : 'none', section: section ? getComputedStyle(section).fontSize : '' }
         const wide = document.documentElement.scrollWidth - innerWidth
+        const pill = at('.pagebar .choice [aria-current]')?.getBoundingClientRect(), strip = box('.pagebar .choice')
+        const seen = !pill || pill.left >= strip.left - 1 && pill.right <= strip.right + 1
         const foot = at('.shell-end'); let covered = 0
         for (let y = document.documentElement.scrollHeight - innerHeight * 2; y <= document.documentElement.scrollHeight; y += 120) {
           scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(r))
           const b = box('.pagebar'); if (b && b.bottom > foot.getBoundingClientRect().top + 1) covered++
         }
-        return { look: JSON.stringify(look), own, wide, covered }
+        return { look: JSON.stringify(look), own, wide, covered, seen }
       })()`)
+      // A chosen button keeps its colors under the pointer that chose it.
+      await t.ev("scrollTo({ top: 0, behavior: 'instant' })")
+      const chosen = '.page .choice :is([aria-current],[aria-pressed=true],[aria-selected=true]), .page .modes [aria-pressed=true], .pagebar .choice [aria-current], #grades [aria-pressed=true]'
+      page.lost = []
+      for (let i = 0; i < await t.ev(`document.querySelectorAll('${chosen}').length`); i++) {
+        const read = () => t.ev(`(() => { const s = getComputedStyle(document.querySelectorAll('${chosen}')[${i}]); return s.color + ' on ' + s.backgroundColor })()`)
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 }); await sleep(200)
+        const before = await read()
+        const [x, y] = await t.ev(`(() => { const el = document.querySelectorAll('${chosen}')[${i}]; if (!el.closest('.pagebar')) el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`)
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await sleep(200)
+        if (await read() !== before) page.lost.push(before + ' became ' + await read())
+      }
       looks.set(path, page)
     }
     const all = [...looks], main = JSON.stringify(all[0][1].look), side = w > 820 ? 48 : 16, section = all.find(([, page]) => page.own.section)[1].own.section
@@ -273,6 +287,8 @@ if (want('pages')) {
     list('every page opens at the same height', odd(page => page.own.bar === 'none' || Math.abs(page.own.top - all[0][1].own.top) <= 2))
     list('sections share one heading size', odd(page => !page.own.section || page.own.section === section))
     list('no page is wider than the screen', odd(page => page.wide <= 0))
+    list('the chosen place in the bar is always in view', odd(page => page.seen))
+    check(`${label}: a chosen button keeps its colors under the pointer`, all.every(([, page]) => !page.lost.length), all.flatMap(([path, page]) => page.lost.map(l => path + ' ' + l)).slice(0, 3).join(' | '))
     list('no bar ever covers the ending', odd(page => page.covered === 0))
     // The front page: the name over the valley, two ways in, the same bar and ending.
     await t.send('Page.navigate', { url })

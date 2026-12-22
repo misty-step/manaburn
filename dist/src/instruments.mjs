@@ -1,4 +1,5 @@
 import { SVG_NS } from './icons.mjs'
+import { mountRange } from './range.mjs'
 
 /** DOM-free on import. Products supply labels, relationships and events. */
 const element = (tag, className, text) => {
@@ -121,7 +122,9 @@ export function mountSystemGraph(root, { frames, interval = 1600, ...options }) 
   const bar = element('div', 'mb-transport')
   const play = element('button', 'mb-pill', 'Play')
   play.type = 'button'
-  const slider = range('Timeline', 0, frames.length - 1, 0)
+  const slider = range('Timeline', 0, frames.length - 1, 0), track = element('span', 'mb-range')
+  track.append(slider)
+  const ink = mountRange(slider)
   const time = element('output')
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   let timer
@@ -133,6 +136,7 @@ export function mountSystemGraph(root, { frames, interval = 1600, ...options }) 
   function display(index) {
     const frame = frames[index]
     slider.value = index
+    ink.sync()
     time.textContent = frame.time
     slider.setAttribute('aria-valuetext', frame.time)
     if (index === frames.length - 1) pause()
@@ -163,12 +167,13 @@ export function mountSystemGraph(root, { frames, interval = 1600, ...options }) 
     play.textContent = 'Pause'
     timer = setInterval(() => seek(slider.valueAsNumber + 1), interval)
   }
-  bar.append(play, slider, time)
+  bar.append(play, track, time)
   root.firstElementChild.append(bar)
   media.addEventListener('change', pause)
   document.addEventListener('visibilitychange', pause)
   return { seek(index) { pause(); seek(index) }, pause, destroy() {
     pause()
+    ink.destroy()
     media.removeEventListener('change', pause)
     document.removeEventListener('visibilitychange', pause)
     graph.destroy()

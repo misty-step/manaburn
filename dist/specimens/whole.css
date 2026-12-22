@@ -57,7 +57,7 @@
 .grades { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #grades { display: flex; }
 .mb #grades button { width: 44px; font: 500 1rem var(--mb-mono); }
-.mb #grades button:hover:enabled { color: var(--mb-accent-text); }
+.mb #grades button:not([aria-pressed='true']):hover:enabled { color: var(--mb-accent-text); }
 .mb #grades [aria-pressed='true'] { background: var(--mb-ink); color: var(--mb-canvas); }
 
 /* Loud, round and heavy, for someone who is six. */

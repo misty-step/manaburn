@@ -25,6 +25,16 @@ index?.addEventListener('click', event => { if (event.target.closest('a')) index
 const sky = document.querySelector('#shell-flock')
 if (sky) mountGlyph(sky, { form: 'murmur', count: 520, energy: .5, tempo: .7 })
 
+// A row of choices too long for a phone keeps the chosen one in view.
+for (const row of document.querySelectorAll('.pagebar .choice')) {
+  const show = () => {
+    const here = row.querySelector('[aria-current]')
+    if (here && row.scrollWidth > row.clientWidth) row.scrollTo({ left: here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2, behavior: 'instant' })
+  }
+  new MutationObserver(show).observe(row, { subtree: true, attributeFilter: ['aria-current'] })
+  show()
+}
+
 // In a bar that lists this page's sections, the one being read is marked.
 const part = jump => document.getElementById(decodeURIComponent(jump.hash.slice(1)))
 const jumps = [...document.querySelectorAll('.pagebar .choice > a[href^="#"]')].filter(part)
@@ -34,8 +44,6 @@ if (jumps.length) {
       if (jump !== here) jump.removeAttribute('aria-current')
       else if (!jump.hasAttribute('aria-current')) {
         jump.setAttribute('aria-current', 'true')
-        const row = jump.parentElement
-        row.scrollTo({ left: jump.offsetLeft - (row.clientWidth - jump.offsetWidth) / 2, behavior: 'instant' })
       }
     }
   }

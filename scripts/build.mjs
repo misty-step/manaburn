@@ -68,7 +68,9 @@ async function dress(out) {
   for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
     const page = await readFile(file, 'utf8')
     const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')
-    const here = html => html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
+    const above = route.replace(/[^/]+$/, '')
+    const here = html => html.includes(`href="${route}"`) ? html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
+      : above === '/' ? html : html.replaceAll(`href="${above}"`, `href="${above}" aria-current="true"`)
     await writeFile(file, page.replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
   }
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))

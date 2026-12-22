@@ -77,7 +77,7 @@ function size() {
 const paged = () => `specimen/?${state.kind}&palette=${state.palette}`
 let ready
 function load() {
-  $('#full').href = paged(); $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on, or silent if your device asks for less motion.'
+  $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on, or silent if your device asks for less motion.'
   sound.kind = state.kind
   ready = new Promise(done => frame.addEventListener('load', () => {
     page().tune(state.motion); page().flatten(flat.getAttribute('aria-pressed') === 'true'); agree()
@@ -100,7 +100,7 @@ choose($('#views'), setView)
 $('#swatches').append(...[['site', OWN], ...Object.entries(PALETTES)].map(([id, [name]]) => h('button', { type: 'button', 'data-value': id, 'data-mb-palette': id !== 'site' && id, hidden: id === 'site' && !store.palette, 'aria-label': name, title: name }, h('i'))))
 choose($('#swatches'), setPalette)
 function setPalette(id) {
-  state.palette = id; press($('#swatches'), id); pick(id); $('#full').href = paged(); drawTokens(); clearResults(); remember()
+  state.palette = id; press($('#swatches'), id); pick(id); drawTokens(); clearResults(); remember()
   page()?.wear(id)
 }
 // Your palette is chosen the moment you make one, and steps aside when you clear it.
