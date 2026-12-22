@@ -137,8 +137,8 @@ async function sound({ win, main, doc }) {
     const first = says(), a = await listen(), icon = toggle.querySelector('path:last-child')?.getAttribute('d')
     toggle.click(); await new Promise(done => win.setTimeout(done, 60)); const second = says(), swapped = icon !== (toggle.querySelector('path:last-child')?.getAttribute('d')), b = await listen(); toggle.click()
     const honest = first !== second && swapped && first === a > 0 && second === b > 0, [on, off] = first ? [a, b] : [b, a]
-    const quiet = win.matchMedia('(prefers-reduced-motion: reduce)').matches, right = 'mbSoundChosen' in toggle.dataset || first === (toggle.dataset.mbSound === 'game' && !quiet)
-    return { pass: honest && right, measures: { on, off, first }, detail: !honest ? `Says on: ${count(on, 'tone')}. Says off: ${count(off, 'tone')}.` : !right ? `Starts ${first ? 'loud' : 'silent'}, which is wrong here.` : `Starts ${first ? 'on' : 'silent'}. On plays, off is silent.` }
+    const quiet = win.matchMedia('(prefers-reduced-motion: reduce)').matches, chosen = 'mbSoundChosen' in toggle.dataset, right = chosen || first === (toggle.dataset.mbSound === 'game' && !quiet)
+    return { pass: honest && right, measures: { on, off, first }, detail: !honest ? `Says on: ${count(on, 'tone')}. Says off: ${count(off, 'tone')}.` : !right ? `Starts ${first ? 'loud' : 'silent'}, which is wrong here.` : `${chosen ? '' : `Starts ${first ? 'on' : 'silent'}. `}On plays, off is silent.` }
   } finally { undo.forEach(run => run()); delete toggle.dataset.craftTrial }
 }
 

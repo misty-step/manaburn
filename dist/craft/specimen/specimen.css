@@ -3,6 +3,8 @@ body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overfl
 #ink { position: fixed; inset: 0; width: 100%; height: 100%; color: var(--mb-accent); outline-color: var(--mb-accent-secondary); pointer-events: none; }
 [data-mb-palette='slate'] #ink { color: var(--mb-ink); outline-color: var(--mb-accent); }
 [data-mb-palette='cobalt'] #ink { color: light-dark(var(--mb-ink), var(--mb-accent)); outline-color: light-dark(var(--mb-accent), var(--mb-accent-secondary)); }
+/* Rows carry small text on the ink, so orange deepens there. */
+[data-mb-palette='signal'] [data-kind='app'] #ink { color: light-dark(var(--mb-accent-text), var(--mb-accent)); }
 header, main { position: relative; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(16px, 3vw, 44px); }
 header p { margin: 0; }
@@ -28,7 +30,7 @@ b, h1, .row strong { font-weight: 600; letter-spacing: -.015em; }
 h1 { margin: 0; font: 600 clamp(1.45rem, 2.9vw, 2.6rem)/1.12 var(--mb-sans); text-wrap: balance; }
 .clues ul { list-style: none; margin: 10px 0 0; padding: 0; color: var(--mb-muted); }
 .clues li { line-height: 1.4; }
-.scrub { touch-action: none; cursor: grab; margin: 0 8px; border-radius: 12px; }
+.scrub { touch-action: none; cursor: grab; user-select: none; margin: 0 8px; border-radius: 12px; }
 .scrub:active { cursor: grabbing; }
 .scrub:hover { box-shadow: inset 0 -3px 0 var(--mb-line-strong); }
 .mb .scrub:focus-visible { outline-offset: -4px; }
@@ -47,7 +49,7 @@ h1 { margin: 0; font: 600 clamp(1.45rem, 2.9vw, 2.6rem)/1.12 var(--mb-sans); tex
 .lead p { margin: 8px 0 0; }
 .lead p[data-tone='bad'], .foot p[data-tone='bad'] { color: var(--mb-accent-text); }
 .rows { display: grid; grid-auto-rows: minmax(84px, 1fr); max-height: 620px; border-top: 1.5px solid var(--mb-line-strong); }
-.row { position: relative; border-bottom: 1.5px solid var(--mb-line-strong); touch-action: pan-y; cursor: grab; }
+.row { position: relative; border-bottom: 1.5px solid var(--mb-line-strong); touch-action: pan-y; cursor: grab; user-select: none; }
 .row[data-status]:not([data-status='open']) { cursor: default; }
 .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: clamp(8px, 1.6vw, 22px); }
 .face p { margin: 0; line-height: 1.3; }

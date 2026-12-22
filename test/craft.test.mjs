@@ -21,7 +21,7 @@ test('every palette fills every role in CSS and tokens.json, in Light and Dark',
 })
 
 test('palette pairs stay readable: ink 7:1, text 4.5:1, edges and accents 3:1', () => {
-  const pairs = [['ink', 7], ['muted', 4.5], ['accent-text', 4.5], ['line-strong', 3], ['accent', 3]].flatMap(([role, need]) => [[role, 'canvas', need], [role, 'surface', need]]).concat([['cta-fg', 'cta-bg', 4.5], ['accent-secondary', 'canvas', 3]])
+  const pairs = [['ink', 7], ['muted', 4.5], ['accent-text', 4.5], ['line-strong', 3], ['accent', 3]].flatMap(([role, need]) => [[role, 'canvas', need], [role, 'surface', need]]).concat([['cta-fg', 'cta-bg', 4.5], ['accent-secondary', 'canvas', 4.5]])
   for (const [name, schemes] of Object.entries({ ...tokens.palettes })) for (const [scheme, colors] of Object.entries(schemes)) for (const [a, b, need] of pairs) {
     const ratio = contrast(rgb(colors[a]), rgb(colors[b])); assert.ok(ratio >= need, `${name} ${scheme}: ${a} on ${b} is ${ratio.toFixed(2)}`)
   }

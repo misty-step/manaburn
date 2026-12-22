@@ -1,7 +1,8 @@
 /* Expressive palettes. Load after manaburn.css, then set data-mb-palette on
    <html> or on any .mb wrapper. Each family fills the same roles in Light and
    Dark and follows the system live, exactly like the default paper and slate.
-   Text pairs meet 4.5:1 (ink 7:1); --mb-line-strong and --mb-accent meet 3:1.
+   Text pairs and --mb-accent-secondary meet 4.5:1 (ink 7:1); --mb-line-strong
+   and --mb-accent meet 3:1.
    test/palettes.test.mjs holds these values to tokens.json and to those ratios. */
 
 /* Cool paper and vermilion. The neutral one. */
@@ -29,7 +30,7 @@
   --mb-line-strong: light-dark(#0A0A0A, #DCFF00);
   --mb-accent: light-dark(#5B12F0, #DCFF00);
   --mb-accent-text: light-dark(#4B0BD6, #DCFF00);
-  --mb-accent-secondary: light-dark(#D6206A, #9A6BFF);
+  --mb-accent-secondary: light-dark(#C2185B, #9A6BFF);
   --mb-cta-bg: light-dark(#5B12F0, #DCFF00);
   --mb-cta-fg: light-dark(#FFFFFF, #0A0A0A);
 }
