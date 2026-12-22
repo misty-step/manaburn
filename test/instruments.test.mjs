@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
+import { mountViewport, eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
 
 test('consumer imports work without a browser', () => {
   for (const mount of [mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph]) assert.equal(typeof mount, 'function')
@@ -28,4 +28,14 @@ test('playback rejects bad observations before replacing the host', () => {
   const frames = [{ time: 0 }, { time: 'Late' }]
   for (const options of [{frames: []}, {frames: [{}]}, {initial: 2}, {interval: 0}, {interval: 2 ** 31}])
     assert.throws(() => mountPlayback(null, { frames, ...options }), RangeError)
+})
+
+test('viewports require finite positions, positive dimensions and a named control before mounting', () => {
+  const view = { x: -.5, y: .5, width: 2, height: .5 }
+  const options = { view, onMove() {}, label: 'Overview' }
+  for (const change of [{ x: Infinity }, { y: NaN }, { width: -1 }, { height: 0 }]) {
+    assert.throws(() => mountViewport(null, { ...options, view: { ...view, ...change } }), RangeError)
+  }
+  assert.throws(() => mountViewport(null, { ...options, label: ' ' }), /label/)
+  assert.throws(() => mountViewport(null, { ...options, onMove: null }), /onMove/)
 })

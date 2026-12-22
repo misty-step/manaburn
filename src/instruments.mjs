@@ -334,3 +334,85 @@ export function mountScrubber(root, { events, min = 0, max, start = min, end = m
   update()
   return { destroy() { observer.disconnect(); box.remove() } }
 }
+
+function checkedViewport(box) {
+  if (!box || ![box.x, box.y, box.width, box.height].every(Number.isFinite) ||
+      box.width <= 0 || box.height <= 0) throw new RangeError('Expected a finite viewport with positive dimensions')
+  return { ...box }
+}
+
+/** Overlay a caller-rendered overview. Coordinates are fractions of the whole
+ * graphic. The owner reports what is actually visible, including overscroll. */
+export function mountViewport(root, { label, view, onMove }) {
+  let box = checkedViewport(view)
+  if (!label?.trim() || typeof onMove !== 'function') throw new TypeError('Pass a label and onMove to the viewport')
+  const button = element('button', 'mb-viewport')
+  button.type = 'button'
+  button.setAttribute('aria-label', label)
+  button.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight Home')
+  const plane = svg('svg', { 'aria-hidden': 'true', width: '100%', height: '100%' })
+  const ring = svg('rect', { rx: 2 })
+  plane.append(ring)
+  button.append(plane)
+  const events = new AbortController()
+  const { signal } = events
+  const unit = n => Math.max(0, Math.min(1, n))
+  const send = (x, y, source) => onMove({ x: unit(x), y: unit(y) }, source)
+  const aim = (event, source) => {
+    const area = plane.getBoundingClientRect()
+    if (area.width && area.height) send((event.clientX - area.left) / area.width,
+      (event.clientY - area.top) / area.height, source)
+  }
+  let pointer = null
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointer !== null || !event.isPrimary) return
+    button.setPointerCapture(event.pointerId)
+    pointer = event.pointerId
+  }, { signal })
+  button.addEventListener('pointermove', event => {
+    if (pointer === event.pointerId) aim(event, 'drag')
+  }, { signal })
+  button.addEventListener('pointerup', event => {
+    if (pointer !== event.pointerId) return
+    pointer = null
+    aim(event, 'release')
+  }, { signal })
+  for (const name of ['pointercancel', 'lostpointercapture']) {
+    button.addEventListener(name, event => {
+      if (pointer === event.pointerId) pointer = null
+    }, { signal })
+  }
+  button.addEventListener('click', event => {
+    if (event.detail === 0) send(.5, .5, 'center')
+  }, { signal })
+  button.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    let x = unit(box.x + box.width / 2), y = unit(box.y + box.height / 2)
+    const dx = Math.min(.5, box.width / 2), dy = Math.min(.5, box.height / 2)
+    switch (event.key) {
+      case 'ArrowUp': y -= dy; break
+      case 'ArrowDown': y += dy; break
+      case 'ArrowLeft': x -= dx; break
+      case 'ArrowRight': x += dx; break
+      case 'Home': x = y = .5; break
+      default: return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    send(x, y, event.key === 'Home' ? 'center' : 'step')
+  }, { signal })
+  function update(next) {
+    if (signal.aborted) return
+    box = checkedViewport(next)
+    for (const key of ['x', 'y', 'width', 'height']) ring.setAttribute(key, (box[key] * 100) + '%')
+  }
+  function destroy() {
+    events.abort()
+    if (pointer !== null && button.hasPointerCapture(pointer)) button.releasePointerCapture(pointer)
+    pointer = null
+    button.remove()
+  }
+  update(view)
+  root.replaceChildren(button)
+  return { update, destroy }
+}

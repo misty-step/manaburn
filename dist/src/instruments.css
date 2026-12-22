@@ -196,3 +196,31 @@
   .mb .mb-node { transition: none; transform: none; }
   .mb-signature a::after { transition: none; }
 }
+
+/* The caller sizes the overlay to the graphic beneath it. */
+button.mb-viewport {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--mb-accent-text);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.mb-viewport svg { display: block; overflow: hidden; pointer-events: none; }
+.mb-viewport rect {
+  fill: var(--mb-accent);
+  fill-opacity: .16;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.mb-viewport:active { cursor: grabbing; }
+.mb-viewport:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (forced-colors: active) {
+  .mb-viewport rect { stroke: Highlight; fill: Highlight; }
+}

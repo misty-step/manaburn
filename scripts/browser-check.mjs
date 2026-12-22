@@ -396,6 +396,30 @@ if (want('specimens')) {
         host.remove()
         return started && held && !host.childElementCount && seen.join('/') === 'May1/August2/March0/May1'
       })()`))
+      check(mode + ' viewport tracks its owner, handles arrows and releases listeners', await t.ev(`(async () => {
+        const { mountViewport } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const nav = mountViewport(host, {
+          label: 'Overview', view: { x: -.25, y: 0, width: .5, height: 1 },
+          onMove: ({ x, y }, source) => seen.push([x, y, source].join(','))
+        })
+        const control = host.querySelector('button')
+        const rectangle = host.querySelector('rect')
+        const arrow = key => control.dispatchEvent(new KeyboardEvent('keydown', {key, cancelable:true, bubbles:true}))
+        control.focus()
+        const first = rectangle.getAttribute('x') === '-25%' && !arrow('ArrowRight')
+        nav.update({ x:.5, y:.25, width:.25, height:.25 })
+        arrow('ArrowUp')
+        arrow('Home')
+        const focused = control === document.activeElement && rectangle.getAttribute('width') === '25%'
+        nav.destroy()
+        arrow('ArrowUp')
+        control.click()
+        const gone = !host.childNodes.length
+        host.remove()
+        return first && focused && gone && seen.join('/') === '0.25,0.5,step/0.625,0.25,step/0.5,0.5,center'
+      })()`))
       check(mode + ' optional playback steps pause, describe and retain focus at an endpoint', await t.ev(`(async () => {
         const { mountPlayback } = await import('/src/instruments.mjs')
         const host = document.body.appendChild(document.createElement('div'))
