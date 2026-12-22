@@ -147,7 +147,7 @@ const nodes = [
 const flow = mountWorkflow(flowBox, { nodes, edges: [[1,2], [1,3]], onInspect: showNode })
 const player = mountPlayback(chartControls, {
   frames: [{ time: 'March', value: 14 }, { time: 'April', value: 27 }],
-  label: 'Month', interval: 900, initial: 0,
+  label: 'Month', interval: 900, initial: 0, steps: true,
   onFrame: frame => drawChart(frame.value)
 })
 
@@ -161,6 +161,8 @@ const windowPicker = mountScrubber(filterBox, {
 })
 // On removal, call destroy() on each mounted controller.
 ```
+
+Set `steps: true` to let a reader go back or forward one observation at a time. Either control pauses playback. At an endpoint the button stays focused and reports its disabled state. For short or repeated time labels, set a frame’s `description` to the full value the slider should announce.
 
 ```html
 <footer class="mb-signature" data-mb-pair="grove">

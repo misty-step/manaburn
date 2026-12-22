@@ -116,7 +116,7 @@ export function mountWorkflow(root, { nodes, edges, onInspect, label = 'Workflow
 }
 
 /** Drive any view through ordered observations. Time is a label, not a duration. */
-export function mountPlayback(root, { frames, initial = 0, interval = 1600, label = 'Timeline', onFrame }) {
+export function mountPlayback(root, { frames, initial = 0, interval = 1600, label = 'Timeline', steps = false, onFrame }) {
   if (!frames?.length || frames.some(frame => frame?.time == null))
     throw new RangeError('Provide a time for each frame')
   if (!Number.isInteger(interval) || interval <= 0 || interval > 2147483647)
@@ -135,7 +135,28 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
   const time = element('output')
   time.setAttribute('aria-live', 'off')
   track.append(slider)
-  bar.append(button, track, time)
+  function stepButton(delta, name) {
+    const control = element('button', 'mb-pill mb-pill-ghost mb-icon')
+    control.type = 'button'
+    control.setAttribute('aria-label', name)
+    const icon = svg('svg', {width:18, height:18, viewBox:'0 0 24 24', 'aria-hidden':'true'})
+    icon.append(svg('path', {
+      d: delta < 0 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7',
+      fill:'none', stroke:'currentColor', 'stroke-width':2, 'stroke-linecap':'round', 'stroke-linejoin':'round',
+    }))
+    control.append(icon)
+    control.onclick = () => {
+      const index = slider.valueAsNumber + delta
+      if (index >= 0 && index <= last) seek(index)
+    }
+    return control
+  }
+  const previous = steps && stepButton(-1, 'Previous step')
+  const next = steps && stepButton(1, 'Next step')
+  if (steps) {
+    bar.classList.add('mb-steppable')
+    bar.append(previous, button, next, track, time)
+  } else bar.append(button, track, time)
   root.replaceChildren(bar)
   const rail = mountRange(slider)
   const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -152,7 +173,12 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
     slider.value = index
     rail.sync()
     time.textContent = frame.time
-    slider.setAttribute('aria-valuetext', frame.time)
+    slider.setAttribute('aria-valuetext', frame.description ?? frame.time)
+    // Retain keyboard focus when a step reaches an end.
+    if (steps) {
+      previous.setAttribute('aria-disabled', String(index === 0))
+      next.setAttribute('aria-disabled', String(index === last))
+    }
     if (index === last) pause()
     try { onFrame?.(frame, index) } catch (error) { pause(); throw error }
   }

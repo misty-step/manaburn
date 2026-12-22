@@ -396,6 +396,30 @@ if (want('specimens')) {
         host.remove()
         return started && held && !host.childElementCount && seen.join('/') === 'May1/August2/March0/May1'
       })()`))
+      check(mode + ' optional playback steps pause, describe and retain focus at an endpoint', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const player = mountPlayback(host, {
+          frames: [{ time:'01' }, { time:'02', description:'Two readings' }, { time:'03' }],
+          steps:true, onFrame: frame => seen.push(frame.time)
+        })
+        const [back, play, forward] = host.querySelectorAll('button')
+        const slider = host.querySelector('input')
+        back.click()
+        player.play()
+        forward.focus()
+        forward.click()
+        const manual = play.textContent === 'Play' && slider.getAttribute('aria-valuetext') === 'Two readings'
+        forward.click()
+        forward.click()
+        const end = forward.getAttribute('aria-disabled') === 'true' && forward === document.activeElement
+        back.click()
+        player.destroy()
+        forward.click()
+        host.remove()
+        return manual && end && seen.join('/') === '01/02/03/02'
+      })()`))
       check(mode + ' playback finishes at the last observation and returns to Play', await t.ev(`(async () => {
         const { mountPlayback } = await import('/src/instruments.mjs')
         const host = document.createElement('div')
