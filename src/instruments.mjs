@@ -571,7 +571,6 @@ export function mountHistogram(root, { bins, label, initial, onSelect, onPreview
   if (!label?.trim() || typeof onSelect !== 'function') throw new TypeError('Provide a label and onSelect')
 
   const plot = element('div', 'mb-histogram')
-  const rangeInput = range(label, 0, positions.length - 1, positions.indexOf(start))
   const chart = svg('svg', {
     viewBox:'0 0 ' + bins.length*10 + ' 50', preserveAspectRatio:'none', 'aria-hidden':true,
   })
@@ -584,6 +583,91 @@ export function mountHistogram(root, { bins, label, initial, onSelect, onPreview
     chart.append(bar)
     return bar
   })
+  return mountPlot(root, {plot, chart, positions, start, label, bins, onSelect, onPreview,
+    select(index, previous) {
+      if (previous !== undefined) bars[previous].removeAttribute('data-selected')
+      bars[index].setAttribute('data-selected', '')
+      marker.setAttribute('x', index*10)
+    },
+    preview(index, previous) {
+      if (previous !== undefined) bars[previous].removeAttribute('data-preview')
+      if (index !== undefined) bars[index].setAttribute('data-preview', '')
+    },
+  })
+}
+
+/** Equal-width intervals, first series on the baseline. Vertical edges keep
+ * each interval's measured value intact, even when its neighbours are zero. */
+export function stackAreas(bins) {
+  const count = bins?.[0]?.values?.length
+  if (!Array.isArray(bins) || !count || Array.from(bins).some(bin =>
+    !Array.isArray(bin?.values) || bin.values.length !== count ||
+    Array.from(bin.values).some(value => !Number.isFinite(value) || value < 0)))
+    throw new RangeError('Provide aligned series with finite non-negative values')
+  const heights = bins.map(() => 0)
+  const bands = Array.from({length:count}, (_, j) => {
+    const lower = heights.slice()
+    const upper = bins.map(({values}, i) => heights[i] += values[j])
+    return {lower, upper}
+  })
+  const peak = heights.reduce((max, y) => Math.max(max, y), 0)
+  if (!Number.isFinite(peak)) throw new RangeError('Series total is too large')
+  const paths = bands.map(({ lower, upper }) => {
+    let d = 'M0 ' + (peak - upper[0])
+    for (let i = 1; i < upper.length; i++) {
+      if (upper[i] !== upper[i-1]) d += 'H' + i + 'V' + (peak - upper[i])
+    }
+    d += 'H' + lower.length + 'V' + (peak - lower.at(-1))
+    for (let i = lower.length - 1; i > 0; i--) {
+      if (lower[i] !== lower[i-1]) d += 'H' + i + 'V' + (peak - lower[i-1])
+    }
+    return d + 'H0Z'
+  })
+  return { paths, peak }
+}
+
+/** Inspect a value across several series. Zero is an observation too. */
+export function mountStackedArea(root, {bins, label, initial = 0, onSelect, onPreview}) {
+  const { paths, peak } = stackAreas(bins)
+  if (!Number.isInteger(initial) || initial < 0 || initial >= bins.length)
+    throw new RangeError('Choose an existing interval')
+  if (!label?.trim() || typeof onSelect !== 'function' || bins.some(b => !b.label?.trim()))
+    throw new TypeError('Provide a label for the control, each interval and an onSelect function')
+  const plot = element('div', 'mb-stacked-area')
+  const height = peak || 1
+  const chart = svg('svg', {viewBox:'0 0 ' + bins.length + ' ' + height, preserveAspectRatio:'none', 'aria-hidden':true})
+  const defaults = ['accent-secondary', 'accent', 'muted', 'ink']
+  const bands = paths.map((d,i) => {
+    const fallback = 'var(--mb-' + defaults[i % defaults.length] + ',currentColor)'
+    const path = svg('path', {d, 'data-series':i, fill:'var(--mb-series-' + i + ',' + fallback + ')'})
+    chart.append(path)
+    return path
+  })
+  function cursor(name) {
+    const line = svg('line', {class:name, y1:0, y2:height, 'vector-effect':'non-scaling-stroke'})
+    chart.append(line)
+    return index => {
+      const x = index === undefined ? -1 : index + .5
+      line.setAttribute('x1', x)
+      line.setAttribute('x2', x)
+    }
+  }
+  const preview = cursor('mb-area-preview')
+  preview()
+  const picker = mountPlot(root, {plot, chart, bins, start:initial, positions:bins.map((_,i) => i),
+    label, onSelect, onPreview, select:cursor('mb-area-mark'), preview})
+  return { ...picker, peak, highlight(series) {
+    if (series !== undefined && (!Number.isInteger(series) || !bands[series]))
+      throw new RangeError('Unknown series')
+    bands.forEach((band,i) => {
+      if (series === undefined || series === i) band.removeAttribute('data-muted')
+      else band.setAttribute('data-muted', '')
+    })
+  } }
+}
+
+function mountPlot(root, {plot, chart, positions, start, label, bins, onSelect, onPreview, select, preview:showPreview}) {
+  const rangeInput = range(label, 0, positions.length - 1, positions.indexOf(start))
   plot.append(chart, rangeInput)
   const controller = new AbortController()
   const { signal } = controller
@@ -592,10 +676,8 @@ export function mountHistogram(root, { bins, label, initial, onSelect, onPreview
     if (signal.aborted) return
     const at = positions.indexOf(index)
     if (at < 0) throw new RangeError('Choose a nonempty bin')
-    if (current !== undefined) bars[current].removeAttribute('data-selected')
+    select(index, current)
     current = index
-    bars[index].setAttribute('data-selected', '')
-    marker.setAttribute('x', index*10)
     rangeInput.value = String(at)
     rangeInput.setAttribute('aria-valuetext', bins[index].label)
   }
@@ -607,13 +689,13 @@ export function mountHistogram(root, { bins, label, initial, onSelect, onPreview
     const { left, width } = plot.getBoundingClientRect()
     const unit = Math.max(0, Math.min(1, (event.clientX - left) / Math.max(1, width)))
     const x = unit * bins.length - .5
+    if (positions.length === bins.length) return Math.max(0, Math.min(positions.length-1, Math.ceil(x - .5)))
     return positions.reduce((a,b) => Math.abs(b-x) < Math.abs(a-x) ? b : a)
   }
   function hover(index) {
     if (preview === index) return
-    if (preview !== undefined) bars[preview].removeAttribute('data-preview')
+    showPreview(index, preview)
     preview = index
-    if (index !== undefined) bars[index].setAttribute('data-preview', '')
     onPreview?.(index)
   }
   function release(event) {
