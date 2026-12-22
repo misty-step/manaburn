@@ -68,7 +68,7 @@ test('the page shell keeps the Misty Step footer below the fold, even on a short
   assert.match(shell, /flex-direction: column;/)
   assert.match(shell, /min-block-size: 100dvh;/)
   assert.match(primitives, /\.mb-page > \.mb-page-main \{\s*flex: 1 0 auto;\s*min-block-size: var\(--mb-page-fold, 100dvh\);/)
-  for (const file of ['kit/404.html', 'kit/library/index.html']) {
+  for (const file of ['kit/library/index.html']) {
     const html = read(file)
     assert.match(html, /<body class="[^"]*\bmb-page\b/, file)
     const main = html.indexOf('mb-page-main'), foot = html.indexOf('<footer class="mb-studio-footer">')

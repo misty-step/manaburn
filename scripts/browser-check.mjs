@@ -7,7 +7,7 @@
 //   loading  enter Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
-//   footers standalone illustrations, theme overrides, credit and return path
+//   footers the shared nav and ending on every reading page, in both themes, and the way back to top
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
@@ -252,7 +252,7 @@ if (want('craft')) {
     await t.ev("document.querySelector('#sound').click()"); const muted = await icons()
     await inFrame("d.querySelector('#sound').click()"); const loudAgain = await icons()
     await inFrame("d.querySelector('#sound').click()"); const mutedAgain = await icons()
-    check(name + ': a mute in the header or the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
+    check(name + ': a mute beside the palettes or in the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
     const sayings = [await speaker()]; for (const target of ['#sounds button', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
     check(name + ': a muted card asks, then turns sound on', sayings.join() === ['false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on', 'true|on|Sound is on.|Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on'].join(), sayings.join())
     // Back to nobody having chosen, for the checks below.
@@ -262,6 +262,18 @@ if (want('craft')) {
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
+
+    check(name + ': each family opens on the palette page with both sides', await t.ev(`[...document.querySelectorAll('.kin a')].length === 6 &&
+      [...document.querySelectorAll('.kin a')].every(a => /^\\/palettes\\/#p=([0-9A-F]{6}-){3}[0-9A-F]{6}~([0-9A-F]{6}-){3}[0-9A-F]{6}$/.test(a.getAttribute('href'))) &&
+      document.querySelector('.kin a').getAttribute('href').startsWith('/palettes/#p=EEF0F3-0C0D10-D23F1E-1F4FD8~0C0D10-F3F4F6-FF6A45-8FB4FF')`))
+    // A site palette repaints the letters, the frame and the table, then lets go again.
+    const look = () => t.ev(`(() => { const d = document.querySelector('#frame').contentDocument; return [getComputedStyle(document.querySelector('.cell .face')).backgroundColor, d.defaultView.getComputedStyle(d.documentElement).backgroundColor, document.querySelector('#tokens .color span').textContent, document.querySelector('.cell canvas').toDataURL().length > 2000 && document.querySelector('.cell canvas').toDataURL()].join('|') })()`)
+    const plain = await look()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B', dark: { paper: '#102A2A', ink: '#F6E7C8', accent: '#FF8FB0', second: '#7FE0C8' } }))"); await sleep(700)
+    const dyed = await look(), [face, framed, token] = dyed.split('|'), paperNow = dark ? 'rgb(16, 42, 42)' : 'rgb(246, 231, 200)'
+    check(name + ': a site palette repaints letters, frame and table', face !== plain.split('|')[0] && framed === paperNow && token === '#F6E7C8' && dyed.split('|')[3] !== plain.split('|')[3], [face, framed, token].join(' '))
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(700)
+    check(name + ': clearing it brings the six palettes back', (await look()).split('|').slice(0, 3).join() === plain.split('|').slice(0, 3).join())
 
     // The number answers a real drag, and the picture follows.
     await t.ev("document.querySelector('#stage').scrollIntoView({ block: 'center' })"); await sleep(200)
@@ -325,6 +337,28 @@ if (want('specimens')) {
     }
     await t.send('Page.navigate', { url: url + 'specimens/' })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-plot circle')"), name)
+    // Four products, each answering its own controls.
+    const cloth = () => t.ev("document.querySelector('#cloth').toDataURL()")
+    const woven = await cloth(); await t.ev("document.querySelector('#chapters li:last-child button').click()"); await sleep(1300)
+    const guide = await t.ev("[document.querySelector('#guide-play').getAttribute('aria-label'), document.querySelector('#chapters [aria-current]').textContent, document.querySelector('#guide-now').textContent].join('|')")
+    await t.ev("document.querySelector('#guide-play').click()")
+    check(name + ' the guide jumps to a chapter, plays and weaves', /^Pause\|5Why it stops1:04\|6:0[6-9]$/.test(guide) && woven !== await cloth(), guide)
+    await t.ev("document.querySelector('#lamp').scrollIntoView({ block: 'center' }); for (let i = 0; i < 9; i++) document.querySelector('#dark-less').click(); document.querySelector('#dark-go').click()"); await sleep(300)
+    const exposing = await t.ev("[document.querySelector('#dark-go').textContent, document.querySelector('#dark-more').disabled].join()")
+    await waitFor(() => t.ev("/^Print 1 done. 2.0 s/.test(document.querySelector('#dark-log').textContent)"), 'the exposure', 6000)
+    check(name + ' the timer counts down, locks its dials and logs the print', exposing === 'Stop,true' && await t.ev("document.querySelector('#dark-count').textContent === '1 print' && !document.querySelector('#dark-more').disabled"), exposing)
+    await t.ev("document.querySelector('#read-book').value = 'Pea and the Comet'; document.querySelector('#read-form button').click()")
+    const grown = await t.ev("[document.querySelectorAll('.ring').length, document.querySelector('#read-count').textContent, document.querySelector('#read-last').textContent].join('|')")
+    await t.ev("document.querySelector('#read-undo').click()")
+    check(name + ' the worm grows a ring for a book and gives it back', grown === '14|14|Last one: Pea and the Comet' && await t.ev("document.querySelectorAll('.ring').length === 13"), grown)
+    await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    const covered = await t.ev("document.querySelector('#rota-title').textContent"); await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    check(name + ' the rota fills and reopens', covered === 'Every shift is covered' && await t.ev("document.querySelector('#rota-title').textContent === '5 shifts need someone'"), covered)
+    // One site palette dyes all four, and clearing it gives each its own colors back.
+    const papers = () => t.ev("[...document.querySelectorAll('.screen')].map(n => getComputedStyle(n).backgroundColor)"), own = await papers()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' }))"); await sleep(200)
+    const shared = await papers(), ridge = await t.ev("document.querySelector('.inks').textContent"); await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(200)
+    check(name + ' a site palette dyes all four products and the plates', new Set(own).size === 4 && shared.filter(paper => paper === 'rgb(246, 231, 200)').length === 3 && ridge.includes('#f6e7c8') && (await papers()).join() === own.join(), shared.join(' '))
     const inks = new Set()
     for (const dark of [false,true]) {
       await t.media(dark, dark)
@@ -336,13 +370,13 @@ if (want('specimens')) {
         return value && !inks.has(value) && value
       }, mode + ' palette')
       inks.add(palette)
-      check(mode + ' fits all seven specimens and spells out Terms of Service', await t.ev(`
+      check(mode + ' fits every specimen and spells out Terms of Service', await t.ev(`
         document.documentElement.scrollWidth <= innerWidth &&
-        document.querySelectorAll('main section').length === 7 &&
-        document.querySelector('footer a[href="/terms"]').textContent === 'Terms of Service' &&
-        !document.querySelector('footer strong').getAnimations().length &&
+        document.querySelectorAll('main section').length === 8 && document.querySelectorAll('.screen').length === 4 &&
+        document.querySelector('.shell-end a[href="/terms"]').textContent === 'Terms of Service' &&
+        !document.querySelector('#footer strong').getAnimations().length &&
         document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
-        [...document.querySelectorAll('.mb-node,footer a')].every(b => b.scrollWidth <= b.clientWidth + 1)
+        [...document.querySelectorAll('.mb-node,#footer a,.screen button')].every(b => b.scrollWidth <= b.clientWidth + 1)
       `))
       check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
       await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
@@ -1325,7 +1359,9 @@ if (want('atlas')) {
     await t.send('Page.navigate', { url: url + 'atlas/' })
     const ready = () => waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#strip button')"), 'the visual atlas')
     await ready()
+    await t.ev("document.querySelector('#primary .save').scrollIntoView({ block: 'center' })")
     await t.click('#primary .save')
+    await t.ev('scrollTo(0, 0)')
     await t.click('#compare')
     await waitFor(() => t.ev("!!document.querySelector('#secondary img')"), 'comparison')
     const pair = await t.ev("location.hash === '#woodblock/scene/cyanotype' && document.documentElement.scrollWidth <= document.documentElement.clientWidth")
@@ -1413,35 +1449,26 @@ if (want('cover')) {
 }
 
 if (want('footers')) {
+  const PAGES = ['craft/', 'specimens/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'privacy', 'terms', 'examples/folio.html', 'examples/instrument.html']
   for (const [w, h] of [[390, 844], [1440, 900]]) {
-    for (const id of ['folio', 'instrument']) {
-      const t = await tab(`footer-${id}-${w}`, { w, h, reduced: true })
-      await t.open('#kit/brand')
-      await t.ev(`document.querySelector('.brand-footers a[href="examples/${id}.html#footer"]').click()`)
-      const painted = (file) => waitFor(() => t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art')
-        return art?.complete && art.naturalWidth > 0 && art.currentSrc.endsWith('/${file}.webp')
-      })()`), file)
-      await painted(id)
-      await t.ev('document.fonts.ready.then(() => true)')
-      const fits = await t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art').getBoundingClientRect()
-        const credit = document.querySelector('#footer .mb-credit a')
-        return art.width === document.documentElement.clientWidth && art.bottom <= innerHeight + 2 &&
-          art.top > 0 && credit.href === 'https://mistystep.io/' && credit.offsetHeight >= 44
+    const t = await tab(`footers-${w}`, { w, h, reduced: true })
+    for (const path of PAGES) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && /Theme:/.test(document.querySelector('#theme')?.getAttribute('aria-label'))"), path)
+      const end = await t.ev(`(async () => {
+        const wide = document.documentElement.scrollWidth <= innerWidth, below = document.querySelector('.shell-end').getBoundingClientRect().top > innerHeight / 2
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const foot = document.querySelector('.shell-end'), links = [...foot.querySelectorAll('nav a, .shell-legal a')].map(a => a.getBoundingClientRect())
+        return { wide, below, one: document.querySelectorAll('#theme, .shell, .shell-end').length === 3, reached: Math.abs(foot.getBoundingClientRect().bottom - innerHeight) < 2, touch: links.every(r => r.height >= 44), terms: foot.querySelector('a[href="/terms"]').textContent }
       })()`)
-      check(`${id} ${w}px: the entire lower edge and credit are visible from Brand kit`, fits)
-      if (id === 'folio') {
-        await t.media(true, true)
-        await painted('folio-night')
-        await t.click('#theme')
-        await painted('folio')
-        check(`Folio ${w}px: Light overrides the system night print`, await t.ev("document.documentElement.dataset.mbTheme === 'light'"))
-      }
-      await t.ev("document.querySelector('#footer a[href=\"#top\"]').click()")
-      await waitFor(() => t.ev("location.hash === '#top' && scrollY === 0"), 'return to top')
-      await t.close()
+      check(`footers ${w}px ${path}: one shell, a reachable ending and 44px links`, end.wide && end.below && end.one && end.reached && end.touch && end.terms === 'Terms of Service', JSON.stringify(end))
+      await t.ev("document.querySelector('.shell-legal a[href=\"#top\"]').click()")
+      await waitFor(() => t.ev('scrollY === 0'), path + ' back to top')
     }
+    const art = () => t.ev("getComputedStyle(document.querySelector('.shell-valley'), '::before').backgroundImage"), day = await art()
+    await t.media(true, true); const night = await art(); await t.ev("document.querySelector('#theme').click()")
+    check(`footers ${w}px: the valley follows the device, and a chosen Light wins`, day.includes('rider-day') && night.includes('rider-night') && await art() === day)
+    await t.close()
   }
 }
 

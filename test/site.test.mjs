@@ -75,3 +75,9 @@ test('every page wears the same navigation and closing footer, stamped in before
     assert.match(html, /<html[^>]* id="top"/, `${file} gives Back to top a target`)
   }
 })
+
+test('the labs, specimens and examples belong to no one product', () => {
+  const pages = ['craft', 'specimens', 'laws', 'table-behaviors', 'press', 'atlas'].flatMap(dir => list(join(root, 'kit', dir)).map(file => `kit/${dir}/${file}`))
+    .concat(list(join(root, 'examples')).map(file => 'examples/' + file), 'kit/404.html').filter(file => /\.(?:html|mjs)$/.test(file))
+  for (const file of pages) assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /chrondle|overmind|spellbook|\bscry\b|cantrip|linejam/i, file)
+})
