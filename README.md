@@ -130,13 +130,14 @@ For editor or script integrations, import `{ check }` from `@misty-step/manaburn
 
 - **Surface & palette.** Give a `.mb-plate` wrapper `data-mb-pair="alpine"`, `"grove"` or `"orchid"`. The paired inks are `--mb-field` (background), `--mb-figure` (reading ink) and `--mb-spot` (marks, not type). A direct canvas child fills the plate behind the text. Leave the text area quiet. The specimen’s mountain artwork belongs to the gallery, not the package.
 - **Fluid table.** With `table.css` and `table.mjs`, add `cellFocus: true` to `mountTable` for four-way navigation. Click a cell, Shift-click another row or use Shift+↑/↓. Space toggles a row, Enter opens its details. Append `createSparkline(samples, { label })` from the same module to a cell. It accepts finite numbers and defaults to their exact values for screen readers. Omit the option for the original row focus and arrow behavior.
+- **Playback.** Use `mountPlayback` for a map, chart or any changing view. Each observation needs a `time` label. The player starts paused, reports the initial frame and stops at the end. Dragging, using the arrow keys, switching tabs or changing the motion preference pauses it. Call `play()`, `pause()`, `seek(index)` or `destroy()` on the returned controller.
 - **Workflow and system graph.** Use a dedicated empty element for each mount. Supply an acyclic fork/join diagram of unique IDs, short labels and `code` (deterministic), `model` (AI) or `owner` (human) kinds. Each edge points from predecessor to successor. The layout turns vertical in narrow containers. Select a node to inspect it. Use `inspect(id)` on a workflow or `seek(frameIndex)` and `pause()` on a graph. A graph replays observations, never executes actions.
 - **Scrubber.** Event times, limits and window endpoints are integer ticks. The two endpoints are inclusive. Drag the middle to move the window, or focus an endpoint and use the native range keys. Map ticks to dates or units with `format`. The callback receives the initial slice and every new slice.
 - **Print.** Use `mountPrint` from `print.mjs` on a sized canvas with your own tone function. Use `fm` for stipple, `am` for variable dot size or `bayer` for dither. Set `paused: true` for stills. Both stills and moving plates follow OS and root theme changes. Call `refresh()` after local ink changes. [Tone and pitch](guide/cards/print.md).
 - **Signature footer.** Use the markup below on a full-width plane, after the content. Link text stays stationary. Supply your own destinations and always spell out **Terms of Service**.
 
 ```js
-import { mountWorkflow, mountSystemGraph, mountScrubber } from '@misty-step/manaburn/instruments.mjs'
+import { mountWorkflow, mountPlayback, mountSystemGraph, mountScrubber } from '@misty-step/manaburn/instruments.mjs'
 
 const nodes = [
   { id: 1, kind: 'code', label: 'Measure', detail: 'Three sensors reported.' },
@@ -144,6 +145,12 @@ const nodes = [
   { id: 3, kind: 'owner', label: 'Review', detail: 'The ranger approved.' }
 ]
 const flow = mountWorkflow(flowBox, { nodes, edges: [[1,2], [1,3]], onInspect: showNode })
+const player = mountPlayback(chartControls, {
+  frames: [{ time: 'March', value: 14 }, { time: 'April', value: 27 }],
+  label: 'Month', interval: 900, initial: 0,
+  onFrame: frame => drawChart(frame.value)
+})
+
 const graph = mountSystemGraph(replayBox, {
   nodes, edges: [[1,2], [2,3]],
   frames: [{id:1,time:'14:00'}, {id:2,time:'14:01'}, {id:3,time:'14:02'}]

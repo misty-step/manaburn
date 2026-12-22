@@ -1,3 +1,4 @@
+import { mountRange } from './range.mjs'
 import { SVG_NS } from './icons.mjs'
 
 /** DOM-free on import. Products supply labels, relationships and events. */
@@ -114,65 +115,103 @@ export function mountWorkflow(root, { nodes, edges, onInspect, label = 'Workflow
   return { inspect, destroy() { observer.disconnect(); box.remove() } }
 }
 
-/** A replay is an ordered list of observations, not a workflow executor. */
-export function mountSystemGraph(root, { frames, interval = 1600, ...options }) {
-  if (!frames?.length || frames.some(f => !options.nodes.some(n => n.id === f.id)))
-    throw new RangeError('Connect each frame to an existing node')
+/** Drive any view through ordered observations. Time is a label, not a duration. */
+export function mountPlayback(root, { frames, initial = 0, interval = 1600, label = 'Timeline', onFrame }) {
+  if (!frames?.length || frames.some(frame => frame?.time == null))
+    throw new RangeError('Provide a time for each frame')
+  if (!Number.isInteger(interval) || interval <= 0 || interval > 2147483647)
+    throw new RangeError('Expected a positive interval in milliseconds')
+  const last = frames.length - 1
+  function validate(index) {
+    if (!Number.isInteger(index) || index < 0 || index > last) throw new RangeError('Unknown frame')
+  }
+  validate(initial)
   const bar = element('div', 'mb-transport')
-  const play = element('button', 'mb-pill', 'Play')
-  play.type = 'button'
-  const slider = range('Timeline', 0, frames.length - 1, 0)
+  const button = element('button', 'mb-pill', 'Play')
+  button.type = 'button'
+  const track = element('span', 'mb-range')
+  const slider = range(label, 0, last, initial)
+  button.disabled = slider.disabled = last === 0
   const time = element('output')
+  time.setAttribute('aria-live', 'off')
+  track.append(slider)
+  bar.append(button, track, time)
+  root.replaceChildren(bar)
+  const rail = mountRange(slider)
   const media = matchMedia('(prefers-reduced-motion: reduce)')
-  let timer
+  let timer = null
+  let disposed = false
   function pause() {
+    if (timer === null) return
     clearInterval(timer)
     timer = null
-    play.textContent = 'Play'
+    button.textContent = 'Play'
   }
   function display(index) {
     const frame = frames[index]
     slider.value = index
+    rail.sync()
     time.textContent = frame.time
     slider.setAttribute('aria-valuetext', frame.time)
-    if (index === frames.length - 1) pause()
-    options.onFrame?.(frame, index)
+    if (index === last) pause()
+    try { onFrame?.(frame, index) } catch (error) { pause(); throw error }
   }
-  let seeking = true
-  const graph = mountWorkflow(root, { ...options, initial: frames[0].id, onInspect(node) {
-    if (seeking) return
-    pause()
-    const index = frames.findIndex(f => f.id === node.id)
-    if (index >= 0) display(index)
-    options.onInspect?.(node)
-  } })
   function seek(index) {
-    if (!Number.isInteger(index) || !frames[index]) throw new RangeError('Unknown frame')
-    const frame = frames[index]
-    seeking = true
-    graph.inspect(frame.id, frame.detail)
-    seeking = false
+    if (disposed) return
+    validate(index)
+    pause()
     display(index)
   }
-  seek(0)
-  slider.oninput = () => { pause(); seek(slider.valueAsNumber) }
-  play.onclick = () => {
-    if (timer) return pause()
-    if (slider.valueAsNumber === frames.length - 1) seek(0)
-    if (frames.length < 2) return
-    play.textContent = 'Pause'
-    timer = setInterval(() => seek(slider.valueAsNumber + 1), interval)
+  function play() {
+    if (disposed || timer !== null || last === 0 || document.hidden) return
+    button.textContent = 'Pause'
+    timer = setInterval(() => display(slider.valueAsNumber + 1), interval)
+    if (slider.valueAsNumber === last) display(0)
   }
-  bar.append(play, slider, time)
-  root.firstElementChild.append(bar)
+  slider.onpointerdown = pause
+  slider.onkeydown = event => {
+    if (/^(Arrow(Left|Right|Up|Down)|Home|End|Page(Up|Down))$/.test(event.key)) pause()
+  }
+  slider.oninput = () => seek(slider.valueAsNumber)
+  button.onclick = () => timer === null ? play() : pause()
   media.addEventListener('change', pause)
   document.addEventListener('visibilitychange', pause)
-  return { seek(index) { pause(); seek(index) }, pause, destroy() {
+  function destroy() {
+    if (disposed) return
+    disposed = true
     pause()
     media.removeEventListener('change', pause)
     document.removeEventListener('visibilitychange', pause)
-    graph.destroy()
-  } }
+    rail.destroy()
+    bar.remove()
+  }
+  try { display(initial) } catch (error) { destroy(); throw error }
+  return { seek, play, pause, destroy }
+}
+
+/** A replay is an ordered list of observations, not a workflow executor. */
+export function mountSystemGraph(root, { frames, interval, ...options }) {
+  if (!frames?.length || frames.some(f => !options.nodes.some(n => n.id === f.id)))
+    throw new RangeError('Connect each frame to an existing node')
+  let seeking = true
+  const graph = mountWorkflow(root, { ...options, initial: frames[0].id, onInspect(node) {
+    if (seeking) return
+    replay.pause()
+    const index = frames.findIndex(f => f.id === node.id)
+    if (index >= 0) replay.seek(index)
+    options.onInspect?.(node)
+  } })
+  const controls = element('div')
+  root.firstElementChild.append(controls)
+  let replay
+  try {
+    replay = mountPlayback(controls, { frames, interval, onFrame(frame, index) {
+      seeking = true
+      try { graph.inspect(frame.id, frame.detail) } finally { seeking = false }
+      options.onFrame?.(frame, index)
+    } })
+  } catch (error) { graph.destroy(); throw error }
+  return { ...replay, destroy() { replay.destroy(); graph.destroy() } }
 }
 
 export function eventsInWindow(events, start, end) {

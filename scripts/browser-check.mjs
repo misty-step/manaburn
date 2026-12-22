@@ -374,6 +374,43 @@ if (want('specimens')) {
       await t.ev("document.querySelector('.mb-transport button').click()")
       check(mode + ' restart playback', await t.ev("document.querySelector('.mb-transport button').textContent === 'Pause' && document.querySelector('.mb-transport input').value === '0'"))
       await t.ev("document.querySelector('.mb-transport button').click()")
+      check(mode + ' an independent player seeks, stops on input, and tears down', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const playback = mountPlayback(host, {
+          frames: [{ time: 'March' }, { time: 'May' }, { time: 'August' }],
+          initial: 1, label: 'Month', onFrame: (frame, index) => seen.push(frame.time + index)
+        })
+        const slider = host.querySelector('input')
+        const started = slider.value === '1' && slider.getAttribute('aria-valuetext') === 'May'
+        playback.seek(2)
+        playback.play()
+        slider.value = 1
+        slider.dispatchEvent(new Event('input'))
+        const held = host.querySelector('button').textContent === 'Play'
+          && host.querySelector('output').textContent === 'May'
+        playback.destroy()
+        playback.play()
+        playback.seek(0)
+        host.remove()
+        return started && held && !host.childElementCount && seen.join('/') === 'May1/August2/March0/May1'
+      })()`))
+      check(mode + ' playback finishes at the last observation and returns to Play', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.createElement('div')
+        const seen = []
+        const player = mountPlayback(host, {
+          frames: [{ time: 0 }, { time: 1 }, { time: 3 }], interval: 20,
+          onFrame: frame => seen.push(frame.time)
+        })
+        player.play()
+        await new Promise(resolve => setTimeout(resolve, 160))
+        const stopped = host.querySelector('button').textContent === 'Play'
+          && host.querySelector('input').getAttribute('aria-valuetext') === '3'
+        player.destroy()
+        return stopped && seen.join(',') === '0,1,3'
+      })()`))
       const plates = new Set()
       for (const process of ['am','fm','bayer']) {
         const image = await t.ev(`document.querySelector('[data-process="${process}"]').click(); document.querySelector('#print canvas').toDataURL()`)

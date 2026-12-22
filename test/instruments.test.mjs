@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
+import { eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
 
 test('consumer imports work without a browser', () => {
-  for (const mount of [mountWorkflow, mountScrubber, mountSystemGraph]) assert.equal(typeof mount, 'function')
+  for (const mount of [mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph]) assert.equal(typeof mount, 'function')
   assert.match(import.meta.resolve('@misty-step/manaburn/instruments.css'), /instruments\.css$/)
 })
 
@@ -22,4 +22,10 @@ test('scrubbing includes both endpoints and keeps coincident readings in source 
   assert.deepEqual(eventsInWindow(events,10,11), [events[0],events[1],events[3]])
   assert.deepEqual(eventsInWindow(events,1,7), [])
   assert.throws(() => mountScrubber(null,{events,max:4,start:2,end:1}), RangeError)
+})
+
+test('playback rejects bad observations before replacing the host', () => {
+  const frames = [{ time: 0 }, { time: 'Late' }]
+  for (const options of [{frames: []}, {frames: [{}]}, {initial: 2}, {interval: 0}, {interval: 2 ** 31}])
+    assert.throws(() => mountPlayback(null, { frames, ...options }), RangeError)
 })
