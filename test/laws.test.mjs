@@ -28,8 +28,8 @@ test('the release probe reports the deployed revision without caching; other pat
   assert.equal(await (await worker.fetch(new Request('https://example.test/'), env)).text(), 'asset')
 })
 
-test('legal pages and kit are reachable from the cover and library', () => {
-  for (const path of ['kit/index.html','kit/library/index.html']) {
+test('legal pages and kit are reachable from the tuner and library', () => {
+  for (const path of ['dist/tune/index.html', 'dist/library/index.html']) {
     assert.match(read(path), /href="\/?laws\/"/)
     for (const slug of ['privacy', 'terms']) {
       assert.ok(read(path).includes('href="/' + slug + '"'))

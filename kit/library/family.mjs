@@ -1,6 +1,4 @@
 import { createProductMark, PRODUCT_MARKS } from '../src/brand.mjs'
-import { SKILLS } from '../skills.mjs'
-import { inbox, detail, STATUS } from '../inbox.mjs'
 
 const products = {
   Studio: {
@@ -61,18 +59,17 @@ function disclosure(title, meta, body) {
 }
 
 function skills() {
-  return ['design', 'verify'].map(name => {
-    const skill = SKILLS.find(item => item.name === name)
-    return disclosure('/' + name, skill.shelf, skill.summary)
-  })
+  return [
+    disclosure('/design', 'Craft', 'Shape a page before building it.'),
+    disclosure('/verify', 'Craft', 'Check the result on the real page.'),
+  ]
 }
 
 function runs() {
-  return inbox().runs.slice(0, 2).map(run => {
-    const evidence = detail(run)
-    return disclosure(run.title, STATUS[run.status].label,
-      [run.repo, run.time, evidence.duration, evidence.cost].join(' · '))
-  })
+  return [
+    disclosure('Fix the login redirect', 'Needs review', '4 minutes'),
+    disclosure('Update the price table', 'Running', '2 minutes'),
+  ]
 }
 
 function mount(stage, { product, mark, type }) {

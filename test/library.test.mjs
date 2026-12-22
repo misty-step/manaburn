@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { marks, faces, pairing, markURL } from '../dist/identity.mjs'
+import { marks, faces, pairing, markURL } from '../dist/tune/identity.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { actions } from '../dist/library/actions.mjs'

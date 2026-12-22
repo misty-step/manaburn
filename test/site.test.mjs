@@ -47,9 +47,7 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   assert.deepEqual(wrangler.routes, [{ pattern: 'manaburn.mistystep.io', custom_domain: true }])
   for (const entry of ['library/', 'press/', 'atlas/']) {
     assert.ok(files.includes(entry + 'index.html'))
-    const page = entry === 'press/' ? 'atlas/index.html' : 'index.html'
-    const path = entry === 'press/' ? '../press/' : entry
-    assert.ok(readFileSync(join(dist, page), 'utf8').includes('href="' + path + '"'))
+    assert.ok(readFileSync(join(dist, 'index.html'), 'utf8').includes('href="/' + entry + '"'))
   }
   assert.deepEqual(wrangler.assets, { binding: 'ASSETS', run_worker_first: ['/api/health'], directory: './dist', not_found_handling: '404-page' })
   // The retired Brand Portal survives only as a permanent redirect to the print study.

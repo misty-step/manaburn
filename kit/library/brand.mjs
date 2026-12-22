@@ -1,5 +1,5 @@
 import { family, proof } from './family.mjs'
-import { marks as directions, faces, pairing, markURL, imprint } from '../identity.mjs'
+import { marks as directions, faces, pairing, markURL, imprint } from '../tune/identity.mjs'
 import { createProductMark, createFieldGlyph, PRODUCT_MARKS } from '../src/brand.mjs'
 import { createIcon, ICON_NAMES } from '../src/icons.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'

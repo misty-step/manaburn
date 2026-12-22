@@ -129,17 +129,6 @@ function checkLocal(file, value) {
   assert.ok(statSync(path, { throwIfNoEntry: false }), `${file}: missing ${value}`)
 }
 
-const VERIFIED_EXTERNAL_LINKS = new Set([
-  'https://chrondle.app/',
-  'https://linejam.mistystep.io/',
-  'https://cantrip.mistystep.io/',
-  'https://mistystep.io',
-  'https://mistystep.io/book',
-  'https://mistystep.io/privacy',
-  'https://mistystep.io/terms',
-  'https://mistystep.io/llms.txt',
-])
-
 test('all browser assets are self-contained and use no inline JS, style, handlers or markup injection', () => {
   // dist/ is the published site: kit at the root, the package under /src/.
   for (const file of walk('dist')) {
@@ -147,11 +136,10 @@ test('all browser assets are self-contained and use no inline JS, style, handler
     if (!['.html', '.svg', '.css', '.js', '.mjs'].includes(ext)) continue
     const code = read(file)
     const withoutXmlNamespace = code.replaceAll('xmlns="http://www.w3.org/2000/svg"', '')
-    // The standalone examples and library have one external destination, the studio credit.
+    // The shared footer carries the one external destination, the studio credit.
     // All subresources remain local.
     let externalScan = withoutXmlNamespace
-    const destinations = file === 'dist/index.html' ? VERIFIED_EXTERNAL_LINKS
-      : ['dist/library/index.html', 'dist/table-behaviors/index.html', 'dist/404.html'].includes(file) || /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
+    const destinations = code.includes('data-shell="footer"') || /^dist\/examples\/(folio|instrument)\.html$/.test(file) ? new Set(['https://mistystep.io']) : null
     if (destinations) {
       const seenExternal = []
       externalScan = withoutXmlNamespace.replace(/<a\b([^>]*\bhref\s*=\s*["']https:\/\/[^"']+["'][^>]*)>/gi, (full, attrs) => {
@@ -189,7 +177,7 @@ test('all browser assets are self-contained and use no inline JS, style, handler
 })
 
 test('the external theme bootstrap blocks the parser before all stylesheets', () => {
-  for (const [file, tag] of [['kit/index.html', '<script src="src/theme-init.js"></script>'], ['kit/404.html', '<script src="/src/theme-init.js"></script>']]) {
+  for (const [file, tag] of [['kit/index.html', '<script src="/src/theme-init.js"></script>'], ['kit/tune/index.html', '<script src="/src/theme-init.js"></script>'], ['kit/404.html', '<script src="/src/theme-init.js"></script>']]) {
     const html = read(file)
     assert.ok(html.indexOf(tag) > html.indexOf('<head>'), file)
     assert.ok(html.indexOf(tag) < html.indexOf('rel="stylesheet"'), file)
@@ -213,13 +201,9 @@ test('keyboard focus uses the real segment labels and their contrasting selected
   assert.match(rules[".mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover"], /color: var\(--mb-ink\);/)
 })
 
-test('the playground preloads both marks without unused font preloads', () => {
-  const html = read('kit/index.html')
-  const documentHead = html.slice(0, html.indexOf('</head>'))
-  for (const asset of ['mark.svg', 'mark-dark.svg']) {
-    assert.ok(documentHead.includes(`<link rel="preload" href="src/${asset}" as="image" type="image/svg+xml">`))
-  }
-  assert.doesNotMatch(documentHead, /<link\b[^>]*rel="preload"[^>]*as="font"/i)
+test('the tuner loads its fonts from CSS without preloading ones a page may not use', () => {
+  const html = read('kit/tune/index.html')
+  assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /<link\b[^>]*rel="preload"[^>]*as="font"/i)
 })
 
 test('package exports resolve without installs, build steps or dependencies', () => {
@@ -239,13 +223,13 @@ test('package exports resolve without installs, build steps or dependencies', ()
 })
 
 test('the browser owns page links without stage link interception or per-link allowlists', () => {
-  const html = read('dist/index.html')
-  const kitJs = read('dist/kit.mjs')
+  const html = read('dist/tune/index.html')
+  const kitJs = read('dist/tune/kit.mjs')
   for (const attr of ['data-external', 'data-standalone', 'data-noop']) {
-    assert.ok(!html.includes(attr), `dist/index.html must not carry per-link attribute ${attr}`)
-    assert.ok(!kitJs.includes(attr), `dist/kit.mjs must not recognize per-link attribute ${attr}`)
+    assert.ok(!html.includes(attr), `dist/tune/index.html must not carry per-link attribute ${attr}`)
+    assert.ok(!kitJs.includes(attr), `dist/tune/kit.mjs must not recognize per-link attribute ${attr}`)
   }
-  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'dist/kit.mjs must not whitelist individual links')
+  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'dist/tune/kit.mjs must not whitelist individual links')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-go\s*=/i, 'anchors must use native href destinations, not data-go interception')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-example\s*=/i, 'anchors must not imitate navigation with data-example')
   assert.doesNotMatch(kitJs, /closest\([^)]*a\[href\]/, 'stage click handler must not intercept a[href]')
@@ -253,7 +237,7 @@ test('the browser owns page links without stage link interception or per-link al
 })
 
 test('buttons and interactive links use plain labels with zero decorative arrow icons or glyphs', () => {
-  for (const file of ['dist/index.html', 'dist/404.html', 'dist/examples/folio.html', 'dist/examples/instrument.html']) {
+  for (const file of ['dist/index.html', 'dist/tune/index.html', 'dist/404.html', 'dist/examples/folio.html', 'dist/examples/instrument.html']) {
     const html = read(file)
     assert.doesNotMatch(html, /#i-arrow|#i-out|id="i-arrow"|id="i-out"/, `${file} must not ship decorative arrow symbols`)
     for (const [, inner] of html.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)>/gi)) {

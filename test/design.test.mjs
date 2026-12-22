@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, contrast, css, cssLines, decode, encode, exportJSON,
-  fieldFor, hashFor, isKitHash, keysIn, linkThemeEnv, load, navigateHash, normalize, open, reduce, routeView, save, session, shown,
-  exportConsumerCode, exportDesign, springFor, surfaceDesign, viewHash,
-} from '../kit/design.mjs'
-import { FIELD_FORMS } from '../src/field.mjs'
+  ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, baseFor, contrast, css, cssLines, decode, dressFor, encode, exportJSON,
+  fieldFor, hashFor, isKitHash, keysIn, load, navigateHash, normalize, open, rebase, reduce, routeView, save, session, shown,
+  exportConsumerCode, exportDesign, springFor, viewHash,
+} from '../kit/tune/design.mjs'
+import { FIELD_FORMS, fieldName } from '../src/field.mjs'
+import { createPalette } from '../src/palette.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
 const variation = {
@@ -34,7 +35,7 @@ test('a share link reproduces the view and every setting, and nothing else', () 
       assert.deepEqual(decode(encode(design)).design ?? DEFAULTS, design, `${key}=${value}`)
     }
   }
-  assert.equal(encode(DEFAULTS), '#kit', 'the defaults on Studio need no parameters')
+  assert.equal(encode(DEFAULTS), '#kit', 'the defaults on the front page need no parameters')
   assert.equal(encode(DEFAULTS, 'inbox'), '#kit?v=2&view=inbox')
   assert.deepEqual(decode('#kit?v=2&view=inbox'), { design: null, view: 'inbox', theme: null })
   assert.deepEqual(decode('#kit'), { design: null, view: null, theme: null })
@@ -268,7 +269,8 @@ test('shared themes travel (including default Studio/view + System), follow live
   assert.deepEqual(openedDefault.edits, DEFAULTS)
   assert.equal(openedDefault.theme, 'system')
 
-  const linkTheme = createTheme(linkThemeEnv(openedDefault.theme, env))
+  const linkTheme = createTheme(env)
+  linkTheme.borrow(openedDefault.theme)
   assert.equal(linkTheme.preference, 'system')
   assert.equal(linkTheme.resolved, 'light', 'System follows receiving device OS, not saved dark')
   assert.equal(root.dataset.mbTheme, undefined)
@@ -291,7 +293,8 @@ test('shared themes travel (including default Studio/view + System), follow live
   const darkLink = encode(normalize({ accentD: '#66FFCC' }), 'advisory', 'dark')
   const openedDark = open(darkLink, store)
   const { env: lightEnv, store: lightStore, root: lightRoot, setOS: setLightOS } = mockBrowser({ dark: false, savedTheme: 'light', savedKit })
-  const darkLinkTheme = createTheme(linkThemeEnv(openedDark.theme, lightEnv))
+  const darkLinkTheme = createTheme(lightEnv)
+  darkLinkTheme.borrow(openedDark.theme)
   assert.equal(darkLinkTheme.preference, 'dark')
   assert.equal(darkLinkTheme.resolved, 'dark')
   assert.equal(lightRoot.dataset.mbTheme, 'dark')
@@ -310,17 +313,17 @@ test('shared themes travel (including default Studio/view + System), follow live
   lightEnv.dispatchEvent(Object.assign(new Event('storage'), { key: THEME_KEY, newValue: 'dark', storageArea: lightStore }))
   assert.equal(darkLinkTheme.preference, 'light')
   assert.equal(lightRoot.dataset.mbTheme, 'light')
-  darkLinkTheme.destroy()
 
   // Bare #kit resume restores saved usual theme and saved personal design.
   const resumed = open('#kit', lightStore)
   assert.equal(resumed.theme, null)
   assert.equal(resumed.view, 'settings')
   assert.deepEqual(resumed.edits, normalize({ radius: 6 }))
-  const usualTheme = createTheme(lightEnv)
-  assert.equal(usualTheme.preference, 'light')
-  assert.equal(lightRoot.dataset.mbTheme, 'light')
-  usualTheme.destroy()
+  lightStore.setItem(THEME_KEY, 'dark')
+  darkLinkTheme.borrow(resumed.theme)
+  assert.equal(darkLinkTheme.preference, 'dark', 'the saved choice is back')
+  assert.equal(lightRoot.dataset.mbTheme, 'dark')
+  darkLinkTheme.destroy()
 
   // Old first-preview link opens in System without modifying saved usual theme.
   const oldOpened = open(OLD_LINK, store)
@@ -417,43 +420,69 @@ test('native #kit/<view> routes preserve design, theme scope and return cleanly 
   assert.equal(store.getItem(THEME_KEY), 'dark')
 })
 
-test('the illustrated root carries edits through the kit and preserves legacy Studio links', () => {
+test('a visit without a hash opens the first page, and links to the retired cover still open', () => {
   const storage = memory({})
-  const cover = open('', storage)
-  assert.equal(cover.view, 'cover')
-  assert.equal(hashFor(cover, 'system'), '#kit/cover')
-  const tuned = reduce(cover, { type: 'set', values: { form: 'currents' } })
-  save(storage, tuned)
-  assert.equal(open('#kit', storage).view, 'studio')
-  assert.equal(open('#kit', storage).edits.form, 'currents')
-  const link = encode(tuned.edits, tuned.view, 'dark')
-  const shared = open(link)
-  assert.equal(shared.theme, 'dark')
-  assert.equal(shared.view, 'cover')
-  const studio = navigateHash(shared, '#kit/studio', storage).state
-  assert.equal(studio.view, 'studio')
-  assert.deepEqual(navigateHash(studio, '', storage).state.edits, tuned.edits)
-})
-
-test('the cover keeps Ridge and paper without overwriting a saved or shared product design', () => {
-  const storage = memory({})
-  const edits = normalize({ ...variation, displayFace:'mono', accentL:'#0B63B8', form:'currents' })
+  const edits = normalize({ ...variation, form: 'currents' })
   save(storage, session(DEFAULTS, edits, 'inbox'))
-  for (const hash of ['', '#kit/cover', encode(edits,'cover','dark')]) {
-    const cover = open(hash, storage)
-    const look = surfaceDesign(cover)
-    assert.equal(look.displayFace, DEFAULTS.displayFace)
-    assert.equal(look.accentL, DEFAULTS.accentL)
-    assert.equal(look.canvasL, DEFAULTS.canvasL)
-    assert.equal(look.form, cover.theme === null ? DEFAULTS.form : 'currents')
-    const inbox = navigateHash(cover, '#kit/inbox', storage).state
-    assert.deepEqual(surfaceDesign(inbox), edits)
-    assert.deepEqual(load(storage).edits, edits)
+  for (const hash of ['', '#']) {
+    const first = open(hash, storage)
+    assert.equal(first.view, 'studio')
+    assert.deepEqual(first.edits, edits, 'saved edits come along')
+    assert.equal(hashFor(first, 'system'), '#kit')
   }
+  assert.equal(open('#kit', storage).view, 'inbox')
+  assert.equal(routeView('#kit/cover'), null)
+  assert.deepEqual(open('#kit/cover', storage).edits, edits)
+  const shared = open('#kit?v=2&view=cover&theme=dark&radius=6', storage)
+  assert.equal(shared.view, 'studio')
+  assert.equal(shared.theme, 'dark')
+  assert.deepEqual(shared.edits, normalize({ radius: 6 }))
 })
 
-test('Orbits links still select Bloom and keep the other controls', () => {
+const NIGHT = createPalette({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })
+const MOSS = createPalette({ paper: '#E6EDE4', ink: '#14231A', accent: '#3B6E3A', second: '#7A3B6E' })
+
+test('the tuner starts from the site palette, and every reset returns to it', () => {
+  const dyed = baseFor(NIGHT)
+  assert.equal(baseFor(null), DEFAULTS)
+  assert.deepEqual([dyed.canvasL, dyed.canvasD, dyed.textL, dyed.accentL, dyed.accentD], [NIGHT.light.canvas, NIGHT.dark.canvas, NIGHT.light.ink, NIGHT.light.accent, NIGHT.dark.accent])
+  for (const key of KEYS.filter((k) => !keysIn('color').includes(k))) assert.equal(dyed[key], DEFAULTS[key], key)
+  let s = open('#kit', memory(), NIGHT)
+  assert.deepEqual(s.edits, dyed)
+  assert.equal(dressFor(s, NIGHT), 'palette')
+  assert.equal(dressFor(open('#kit', memory()), null), 'house')
+  s = reduce(s, { type: 'set', values: { accentL: '#167048', radius: 4 } })
+  assert.equal(reduce(s, { type: 'reset', key: 'accentL' }).edits.accentL, dyed.accentL)
+  assert.deepEqual(reduce(s, { type: 'reset' }).edits, dyed)
+})
+
+test('a new site palette moves only the colors nobody changed, also after a reload', () => {
+  const storage = memory()
+  const s = reduce(open('#kit', storage, NIGHT), { type: 'set', values: { accentL: '#167048', radius: 4 }, undoable: true })
+  save(storage, s)
+  for (const next of [rebase(s, baseFor(MOSS)), open('#kit', storage, MOSS)]) {
+    assert.equal(next.edits.accentL, '#167048')
+    assert.equal(next.edits.radius, 4)
+    assert.equal(next.edits.canvasL, MOSS.light.canvas)
+    assert.equal(next.edits.accentD, MOSS.dark.accent)
+  }
+  assert.equal(open('#kit', storage).edits.canvasL, DEFAULTS.canvasL, 'without a palette the page returns to the house colors')
+  assert.equal(rebase(s, s.base), s)
+})
+
+test('a shared link keeps its own colors on a site with another palette', () => {
+  for (const hash of [encode(normalize({ radius: 6 }), 'studio', 'light'), encode(variation, 'ledger', 'dark'), OLD_LINK, '#kit?v=2&theme=dark']) {
+    const opened = open(hash, memory(), NIGHT)
+    assert.deepEqual(opened.edits, open(hash, memory()).edits, hash)
+    assert.equal(dressFor(opened, NIGHT), 'own', hash)
+  }
+  // Sharing dyed colors carries them to a visitor who has no palette at all.
+  const mine = open('#kit', memory(), NIGHT)
+  assert.deepEqual(open(encode(mine.edits, 'studio', 'light'), memory()).edits, baseFor(NIGHT))
+})
+
+test('links to a renamed field still open and keep the other controls', () => {
   const { design } = decode('#kit?v=2&form=orbits&cell=8')
-  assert.equal(design.form, 'bloom')
+  assert.equal(design.form, FIELD_FORMS.includes(fieldName('orbits')) ? fieldName('orbits') : 'auto')
   assert.equal(design.cell, 8)
 })

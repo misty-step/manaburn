@@ -5,11 +5,11 @@ import { test } from 'node:test'
 import { createTheme, THEME_KEY } from '../src/theme.mjs'
 
 const boot = readFileSync(new URL('../src/theme-init.js', import.meta.url), 'utf8')
-const shareBoot = readFileSync(new URL('../kit/share-theme.js', import.meta.url), 'utf8')
+const shareBoot = readFileSync(new URL('../kit/tune/share-theme.js', import.meta.url), 'utf8')
 
 test('shared themes win over storage before the first stylesheet without persisting', () => {
-  const html = readFileSync(new URL('../kit/index.html', import.meta.url), 'utf8')
-  const at = html.indexOf('<script src="share-theme.js"></script>')
+  const html = readFileSync(new URL('../kit/tune/index.html', import.meta.url), 'utf8')
+  const at = html.indexOf('<script src="/tune/share-theme.js"></script>')
   assert.ok(html.indexOf('src/theme-init.js') < at && at < html.indexOf('rel="stylesheet"'))
   for (const [hash, expected] of [
     ['#kit?v=2&theme=system', undefined], ['#kit?v=2&view=inbox&theme=dark', 'dark'],
@@ -150,10 +150,25 @@ test('head bootstrap resolves stored choice synchronously and ignores invalid or
   assert.doesNotThrow(() => runInNewContext(boot, env.window))
 })
 
-test('the matching cover paints before modules load without fetching art on product routes', () => {
-  for (const hash of ['', '#kit/cover', '#kit?v=2&view=cover&theme=dark', '#kit', '#kit/studio', '#kit?v=2&view=brand']) {
-    const { document, root } = browser()
-    runInNewContext(shareBoot, { document, URLSearchParams, location: { hash } })
-    assert.equal('coverBoot' in root.dataset, !hash || hash.includes('cover'), hash)
-  }
+test('a borrowed theme lasts for the page and never touches the saved choice', () => {
+  const { window, storage, root, os } = browser({ saved: 'dark' })
+  root.dataset.mbThemeBorrowed = 'light'
+  const theme = createTheme(window)
+  assert.equal(theme.preference, 'light', 'the head script can borrow before the first paint')
+  theme.set('system')
+  assert.equal(theme.resolved, 'light')
+  os(true)
+  assert.equal(theme.resolved, 'dark')
+  theme.set('light')
+  assert.equal(storage.getItem(THEME_KEY), 'dark')
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: THEME_KEY, newValue: 'system', storageArea: storage }))
+  assert.equal(theme.preference, 'light', 'other tabs do not disturb it')
+  const changes = []
+  theme.subscribe(({ preference }) => changes.push(preference))
+  theme.borrow(null)
+  assert.deepEqual(changes, ['dark'])
+  assert.equal(root.dataset.mbThemeBorrowed, undefined)
+  theme.set('light')
+  assert.equal(storage.getItem(THEME_KEY), 'light', 'choices are saved again')
+  theme.destroy()
 })
