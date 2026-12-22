@@ -224,3 +224,15 @@ button.mb-viewport {
 @media (forced-colors: active) {
   .mb-viewport rect { stroke: Highlight; fill: Highlight; }
 }
+
+.mb-image-frame { position: relative; display: block; overflow: hidden; }
+.mb-image-frame > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform-origin: 0 0;
+}

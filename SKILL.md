@@ -75,7 +75,8 @@ and call `theme.destroy()` on teardown.
   `.mb-plate` and `.mb-signature`; `instruments.mjs` for `mountWorkflow`,
   `mountScrubber` and `mountSystemGraph`. For a chart or map with its own
   rendering, use `mountPlayback` from the same module. Pair a miniature view
-  with `mountViewport` for pointer and keyboard panning. See `print.mjs` for `mountPrint`
+  with `mountViewport` for pointer and keyboard panning. Use `mountImageFrame` inside
+  a sized `.mb-image-frame` to follow a region of a photograph or a scan. See `print.mjs` for `mountPrint`
   and `table.mjs` for `createSparkline` and `mountTable` with `cellFocus`.
 
 ## Verify the rendered product

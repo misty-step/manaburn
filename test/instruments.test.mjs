@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mountViewport, eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
+import { imageFrame, mountImageFrame, mountViewport, eventsInWindow, workflowColumns, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph } from '@misty-step/manaburn/instruments.mjs'
 
 test('consumer imports work without a browser', () => {
-  for (const mount of [mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph]) assert.equal(typeof mount, 'function')
+  for (const mount of [mountImageFrame, mountWorkflow, mountScrubber, mountPlayback, mountSystemGraph]) assert.equal(typeof mount, 'function')
   assert.match(import.meta.resolve('@misty-step/manaburn/instruments.css'), /instruments\.css$/)
 })
 
@@ -38,4 +38,23 @@ test('viewports require finite positions, positive dimensions and a named contro
   }
   assert.throws(() => mountViewport(null, { ...options, label: ' ' }), /label/)
   assert.throws(() => mountViewport(null, { ...options, onMove: null }), /onMove/)
+})
+
+test('a region is centered until an edge would expose empty space', () => {
+  const size = { width: 120, height: 80 }
+  const box = { x: .375, y: .375, width: .25, height: .25 }
+  assert.deepEqual(imageFrame(size, 2, box, { padding: 0 }), { x: -180, y: -80, scale: 4 })
+  assert.deepEqual(imageFrame(size, 2, { ...box, x: 0, y: .75 }, { maxZoom: 1.5 }), { x: 0, y: -40, scale: 2 })
+  for (const width of [44, 600]) for (const height of [48, 330]) for (const aspect of [.45, 1, 3]) {
+    for (const x of [0, .2, .5, .95]) for (const y of [0, .2, .5, .95]) {
+      const crop = imageFrame({width, height}, aspect, {x, y, width: .05, height: .05})
+      assert.ok(crop.x <= 0 && crop.y <= 0)
+      assert.ok(crop.x + width * crop.scale >= width - 1e-6)
+      assert.ok(crop.y + width * crop.scale / aspect >= height - 1e-6)
+    }
+  }
+  assert.throws(() => imageFrame(size, 0, box), RangeError)
+  assert.throws(() => imageFrame(size, 1, box, { padding: .5 }), RangeError)
+  assert.throws(() => imageFrame(size, 1, box, { maxZoom: .5 }), RangeError)
+  assert.throws(() => imageFrame(size, 1, { ...box, width: 0 }), RangeError)
 })

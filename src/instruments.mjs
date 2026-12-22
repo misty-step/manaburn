@@ -416,3 +416,69 @@ export function mountViewport(root, { label, view, onMove }) {
   root.replaceChildren(button)
   return { update, destroy }
 }
+
+/** Cover a frame with an image while keeping a selected rectangle in view.
+ * The image starts at the frame's width and keeps its own aspect ratio. */
+export function imageFrame({ width, height }, aspect, region, { padding = .1, maxZoom = 8 } = {}) {
+  const box = checkedViewport(region)
+  if (![width, height, aspect, padding, maxZoom].every(Number.isFinite) || Math.min(width, height, aspect) <= 0 ||
+      padding < 0 || padding >= .5 || maxZoom < 1) throw new RangeError('Expected positive dimensions, padding below .5 and zoom of at least one')
+  const cover = Math.max(1, height * aspect / width)
+  const fit = Math.min(1 / box.width, height * aspect / (width * box.height)) * (1 - 2 * padding)
+  const scale = Math.max(cover, Math.min(maxZoom * cover, fit))
+  const pan = (edge, span, center) => Math.min(0, Math.max(edge - span, edge / 2 - center * span))
+  return {
+    x: pan(width, width * scale, box.x + box.width / 2),
+    y: pan(height, width * scale / aspect, box.y + box.height / 2),
+    scale,
+  }
+}
+
+/** The caller owns the image, its alt text and the size of .mb-image-frame. */
+export function mountImageFrame(image, { region, padding, maxZoom }) {
+  const host = image.parentElement
+  if (!host || image.tagName !== 'IMG') throw new TypeError('Mount a framed image inside its container')
+  let box = checkedViewport(region)
+  const options = { padding, maxZoom }
+  imageFrame({ width: 1, height: 1 }, 1, box, options)
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  let size = { width: host.clientWidth, height: host.clientHeight }
+  let target, animation, destroyed = false
+  function paint(move = false) {
+    if (destroyed || !image.naturalWidth || !image.naturalHeight || !size.width || !size.height) return
+    const result = imageFrame(size, image.naturalWidth / image.naturalHeight, box, options)
+    const transform = 'translate(' + result.x + 'px,' + result.y + 'px) scale(' + result.scale + ')'
+    if (transform === target) return
+    const glide = move && target && !media.matches
+    const from = glide ? getComputedStyle(image).transform : transform
+    animation?.cancel()
+    animation = image.animate([{ transform: from }, { transform }], {
+      duration: glide ? 320 : 0, fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)',
+    })
+    target = transform
+    image.setAttribute('data-mb-framed', '')
+  }
+  const observer = new ResizeObserver(([entry]) => { size = entry.contentRect; paint() })
+  const loaded = () => paint()
+  const settle = () => { if (media.matches) animation?.finish() }
+  observer.observe(host)
+  image.addEventListener('load', loaded)
+  media.addEventListener('change', settle)
+  paint()
+  return {
+    update(region) {
+      if (destroyed) return
+      box = checkedViewport(region)
+      paint(true)
+    },
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      observer.disconnect()
+      image.removeEventListener('load', loaded)
+      media.removeEventListener('change', settle)
+      animation?.cancel()
+      image.removeAttribute('data-mb-framed')
+    },
+  }
+}

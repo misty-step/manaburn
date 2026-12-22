@@ -396,6 +396,39 @@ if (want('specimens')) {
         host.remove()
         return started && held && !host.childElementCount && seen.join('/') === 'May1/August2/March0/May1'
       })()`))
+      check(mode + ' frames the requested area of an image and releases the original', await t.ev(`(async () => {
+        const { mountImageFrame } = await import('/src/instruments.mjs')
+        const style = new CSSStyleSheet()
+        style.replaceSync('.mb-frame-test { width:120px; height:100px } .mb-frame-test.narrow { width:80px }')
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, style]
+        const host = document.body.appendChild(document.createElement('div'))
+        host.className = 'mb-image-frame mb-frame-test'
+        const img = host.appendChild(new Image())
+        img.alt = 'Emblem'
+        const frame = mountImageFrame(img, {region:{x:0, y:0, width:.25, height:.25}, padding:0})
+        try {
+          img.src = '/marks/family/overmind-emblem.svg'
+          await img.decode()
+          const draw = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+          await draw()
+          const rect = el => el.getBoundingClientRect()
+          const start = rect(img)
+          if (Math.abs(start.left - rect(host).left) > 1 || Math.abs(start.width - 400) > 1) return false
+          frame.update({x:.75,y:.75,width:.25,height:.25})
+          await Promise.all(img.getAnimations().map(animation => animation.finished))
+          const end = rect(img)
+          if (Math.abs(end.right - rect(host).right) > 1 || Math.abs(end.bottom - rect(host).bottom) > 1) return false
+          host.classList.add('narrow')
+          await draw()
+          if (Math.abs(rect(img).width - 320) > 1) return false
+          frame.destroy()
+          return !img.getAnimations().length && img.alt === 'Emblem' && !img.hasAttribute('style') && !img.hasAttribute('data-mb-framed')
+        } finally {
+          frame.destroy()
+          host.remove()
+          document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== style)
+        }
+      })()`))
       check(mode + ' viewport tracks its owner, handles arrows and releases listeners', await t.ev(`(async () => {
         const { mountViewport } = await import('/src/instruments.mjs')
         const host = document.body.appendChild(document.createElement('div'))
