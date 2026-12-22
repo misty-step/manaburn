@@ -5,6 +5,7 @@
 1. **Cohesive Navigation & Signature Cinematic Footer Everywhere**
    - Unify every page of Manaburn under one consistent top navigation bar and one generous, cinematic signature footer (including a properly spelled "Terms of Service" link) with crisp OS `prefers-color-scheme` Light and Dark parity.
    - Clarify top-level information architecture so Live Specimens and interactive craft labs are directly discoverable from primary navigation rather than hidden solely behind `/craft/`.
+   - A new page gets the shared bar and footer without anyone asking. The frame is the default, never a marker a page has to remember: a page that arrives without it does not build. The few that stand alone on purpose (embedded specimens and product examples) say so in one visible list.
 
 2. **General-Purpose Design System Showcase**
    - Present Manaburn as a versatile, expressive design system for any ambitious web product — replace narrow Misty-Step-only product marks, odd brand flipbook items, and repetitive `Chrondle`-only examples with rich, diverse, realistic example interfaces spanning distinct domains and visual moods.
