@@ -114,7 +114,7 @@ $('#tuner').addEventListener('submit', event => event.preventDefault())
 const calm = () => { $('#still').hidden = !reduced.matches }; reduced.addEventListener('change', calm); calm()
 
 /* ---- Five sounds, drawn from their own samples ---- */
-const hearing = () => { $('#hear').textContent = sound.on ? 'Turn sound off' : 'Turn sound on'; $('#heard').textContent = sound.on ? '' : 'Sound is off.' }
+const hearing = () => { $('#hear').textContent = sound.on ? 'Turn sound off' : 'Turn sound on'; $('#heard').textContent = sound.on ? 'Sound is on.' : 'Sound is off.' }
 $('#hear').addEventListener('click', () => { sound.set(!sound.on); sound.play('confirm', { v: .8 }) }); sound.subscribe(hearing); hearing()
 for (const [name, title, when] of [['tap', 'Press', 'You touch something'], ['settle', 'Settle', 'It comes to rest'], ['confirm', 'Confirm', 'Your choice is in'], ['chime', 'Chime', 'Good news arrives'], ['error', 'Error', 'That didn’t work']]) {
   const wave = svg('svg', { viewBox: '0 0 160 64', preserveAspectRatio: 'none', 'aria-hidden': 'true' })
