@@ -101,6 +101,8 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
   :is(.opening,.part-head) > .acts { grid-column: 1 / -1; grid-row: 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mb :is(.choice > *,.pagebar .tools > *,.plain,.round) { transition: color .16s, background-color .16s, transform .18s var(--mb-ease-out); }
+  .mb :is(.pagebar .tools > *,.plain,.round) { transition: color .16s, background-color .16s, transform .18s var(--mb-ease-out); }
+  /* A marker's paper and ink change together. Faded apart on a busy page, the label vanishes. */
+  .mb .choice > * { transition: transform .18s var(--mb-ease-out); }
   .mb :is(.choice > *,.pagebar .tools > *,.plain,.round):active { transform: scale(.95); }
 }
