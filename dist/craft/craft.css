@@ -180,6 +180,7 @@ footer nav { display: flex; flex-wrap: wrap; margin-inline: -12px; border-top: 1
   #tokens td::before { content: attr(data-side); display: block; margin-bottom: 4px; color: var(--mb-muted); font-size: .875rem; }
   .color { flex-wrap: wrap; gap: 6px 8px; }
   .color small { flex-basis: 100%; }
+  .codes pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   footer nav { display: grid; grid-template-columns: 1fr 1fr; }
   footer nav a { justify-content: start; }
 }
