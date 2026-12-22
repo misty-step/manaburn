@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Twelve living glyphs made of moving ink. Stroke them, press them, pour one into the next.">
   <script src="/src/theme-init.js"></script>
   <title>Glyphs · Manaburn</title>
   <link rel="icon" href="/src/manaburn.svg">
@@ -15,7 +16,53 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content"><div id="grid"></div></main>
+  <main id="content" class="glyphs">
+    <section class="stage" aria-labelledby="name">
+      <canvas id="stage"></canvas>
+      <div class="stage-foot">
+        <div class="stage-name" aria-live="polite">
+          <h1 id="name">Signal</h1>
+          <p><span id="motion"></span><br><strong id="meaning"></strong></p>
+        </div>
+        <div class="stage-hands">
+          <label for="energy">Energy</label>
+          <span class="mb-range"><input id="energy" type="range" min="0" max="100" value="40"></span>
+          <span class="hear"><button id="sound" class="mb-pill mb-pill-secondary mb-icon"></button><span id="sound-name" aria-hidden="true">Sound off</span></span>
+        </div>
+      </div>
+    </section>
+    <nav class="choices" id="choices" aria-label="Glyphs"></nav>
+
+    <section class="work" aria-labelledby="work-name">
+      <h2 id="work-name">Small enough to work</h2>
+      <div class="work-button">
+        <button class="mb-pill" id="job" type="button"><canvas data-size="24"></canvas><span id="job-text">Sort the seed drawer</span></button>
+        <p>24 px, in a button that is busy</p>
+      </div>
+      <div class="work-bar">
+        <form id="note"><canvas data-size="48"></canvas><input class="mb-input" id="note-text" aria-label="Field note" placeholder="Type a field note" autocomplete="off"><button class="mb-pill" type="submit">Keep</button></form>
+        <p id="note-said" role="status">48 px, listening as you type</p>
+      </div>
+      <div class="work-empty">
+        <div id="sightings"><canvas data-size="96"></canvas><h3>No sightings yet</h3><p>The hide opens at dawn. The first bird of the day lands here.</p></div>
+        <ol id="birds" hidden></ol>
+        <button class="mb-pill mb-pill-secondary" id="sight" type="button">Add a heron</button>
+        <p>96 px, keeping an empty page company</p>
+      </div>
+    </section>
+
+    <section class="code" aria-labelledby="code-name">
+      <h2 id="code-name">Put it on your page</h2>
+      <div><pre tabindex="0" aria-label="Code for this glyph"><code id="snippet"></code></pre>
+      <p class="code-act"><button class="mb-pill" id="copy" type="button">Copy code</button> <span id="copied" role="status"></span></p></div>
+    </section>
+
+    <section class="water" id="water" aria-labelledby="water-name">
+      <div class="mb-field" id="field"><canvas></canvas></div>
+      <div class="water-words"><h2 id="water-name">Or fill the whole page</h2>
+        <div id="fields" role="group" aria-label="Page-sized fields"><button type="button" value="organic">Organic</button><button type="button" value="currents">Currents</button><button type="button" value="caustics">Caustics</button></div></div>
+    </section>
+  </main>
   <!-- shell:footer -->
 </body>
 </html>
