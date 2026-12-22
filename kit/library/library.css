@@ -20,7 +20,7 @@ body:has(#title:empty) .pagebar::after {
 }
 .tools,.bar,.paging,.foot,.settings,.verdict,.verdict div,.mb-modal header { display: flex; align-items: center; }
 .tools { gap: clamp(16px,2.6vw,40px); }
-.filter.mb-segment { --mb-seg-width: 111px; --mb-tap: 38px; background: var(--mb-canvas); }
+.filter.mb-segment { --mb-seg-width: 111px; --mb-tap: 38px; flex: none; flex-wrap: nowrap; background: var(--mb-canvas); }
 @media (pointer:coarse) { .filter.mb-segment { --mb-tap:44px; } }
 #mix[aria-current],#pin[aria-pressed=true] { color: var(--mb-accent-text); }
 #total { font: 500 .8125rem/1 var(--mb-mono); border-radius: 30px; background: var(--mb-canvas); padding: 5px 7px; }
