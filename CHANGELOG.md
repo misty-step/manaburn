@@ -1,12 +1,25 @@
 # Changelog
 
-## 2.0.1 — 2026-12-21
+Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
+
+## 0.11.0 — 2026-12-22
+
+Touch, tune, hear and check Manaburn at [/craft/](https://manaburn.mistystep.io/craft/). Flip the letters of its name through five palettes, play a game or an app made of living ink, change nine motion settings while it moves and watch five checks press, mute and repaint the page.
+
+- Add palettes.css: Slate, Volt, Claret, Moss, Signal and Cobalt, each with a Light and a Dark side that follows the device. Contrast is tested pair by pair. Every palette and register gains `--mb-line-strong` for control edges.
+- Add ink.mjs: `mountInk` and `mountPress`, with nine tunable values that start from the Salt Murmur study.
+- Add sound.mjs: five sounds computed as they play, from the Amber Relay study. Games start with sound on and apps start silent behind one speaker icon. A person’s own choice always wins, and a device set to reduced motion starts silent.
+- Add craft.mjs: `checkCraft` measures press, hover and focus, sound, Light and Dark, and layout on any page you serve.
+- Add IDENTITY.md. Return to v0 version numbers.
+- The site may now frame its own pages. Other sites still cannot.
+
+## 0.10.1 — 2026-12-21 (tagged v2.0.1)
 
 Copy the Signature footer as neatly indented HTML, ready to paste.
 
 - Replace XML serialization with an HTML example and a valid stylesheet comment. Check the snippet against the rendered footer and exercise repeated OS theme changes.
 
-## 2.0.0 — 2026-12-21
+## 0.10.0 — 2026-12-21 (tagged v2.0.0)
 
 Explore seven live examples from an illustrated mountain print to a working weather table. Follow a warning through automated checks, AI drafting and a human decision. Drag across time to see which readings were included.
 

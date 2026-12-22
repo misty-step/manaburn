@@ -1358,8 +1358,8 @@ body:has(.kit-stage[data-view='cover']) .mb-field canvas.ready {
   .entrance svg { transition: rotate 440ms var(--mb-ease-out); }
   .entrance { transition: background-color 280ms,color 280ms,box-shadow 170ms,transform 230ms var(--mb-ease-out); }
   .entrance:is(:hover,:focus-visible) { transform: translateY(-3px); }
-  .entrance:first-child:is(:hover,:focus-visible) svg { rotate: 90deg; }
-  .entrance:last-child:is(:hover,:focus-visible) path { animation: sound 720ms ease-in-out 2; }
+  .entrance:last-child:is(:hover,:focus-visible) svg { rotate: 90deg; }
+  .entrance:first-child:is(:hover,:focus-visible) path { animation: sound 720ms ease-in-out 2; }
   .entrance path:nth-child(2n) { animation-delay: -240ms !important; }
   .entrance path:nth-child(3) { animation-delay: -420ms !important; }
   .cover .entrance[data-opening] svg { animation: mark-arrival 750ms ease-in-out infinite alternate; }

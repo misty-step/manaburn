@@ -14,6 +14,7 @@ Start with a real task and the longest plausible content. Open [lite](lite.md) f
 | The complete index | [Drawer](cards/drawer.md) |
 | Moving between views | [Route shell](cards/route.md) |
 | Drawing one image in ink | [Print](cards/print.md) |
+| Palette, tactile ink, sound and checks | [Craft](https://manaburn.mistystep.io/craft/) |
 | Living fields behind a page | [Field](cards/field.md) |
 
 The package owns shared craft. The product supplies the subject, assets, names, copy, routes and state. Check its brand/brand.json and BRAND.md before borrowing a color or a mark. Keep the package free of app code. Never import the playground into a product.

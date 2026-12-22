@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 /atlas/appearance.mjs
@@ -25,6 +25,14 @@
 /atlas/player.mjs
   Content-Type: text/javascript; charset=utf-8
 /atlas/studies.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/craft.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/letters.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/press.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/specimen/specimen.mjs
   Content-Type: text/javascript; charset=utf-8
 /design.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -80,6 +88,8 @@
   Content-Type: text/javascript; charset=utf-8
 /src/controls.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/craft.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/design.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/field.mjs
@@ -87,6 +97,8 @@
 /src/flipbook.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/icons.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/ink.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/instruments.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -103,6 +115,8 @@
 /src/range.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/select.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/sound.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
   Content-Type: text/javascript; charset=utf-8

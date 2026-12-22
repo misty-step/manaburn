@@ -50,6 +50,11 @@ and call `theme.destroy()` on teardown.
 
 ## Compose with roles
 
+- For a product with its own temperament, load `palettes.css` and set
+  `data-mb-palette` to `slate`, `volt`, `claret`, `moss`, `signal` or `cobalt`.
+  Try them, the nine motion values and the sounds on the
+  [craft page](https://manaburn.mistystep.io/craft/). See the README for
+  `ink.mjs` and `sound.mjs`: games start with sound on, apps start silent.
 - Use the complete Light (paper) and Dark (slate) palettes in `manaburn.css`
   and inspect `tokens.json` for values. Pair `--mb-canvas` and `--mb-surface`
   with `--mb-ink`, `--mb-muted` and `--mb-line`. Use `--mb-accent` for focus
@@ -82,6 +87,9 @@ At **1280px desktop**, **390px phone** and **1440px wide**, in Light and Dark:
    System and confirm live switching resumes.
 3. Reverse a selection mid-motion. Enable reduced motion and repeat. Compare
    the final state and reading order with the reference.
+
+Call `checkCraft()` from `craft.mjs` on the running page: press, hover and
+focus, sound, both themes and layout. Fix what fails, then look for yourself.
 
 In the Manaburn checkout, run `node bin/manaburn-check`, `npm test` and
 `HEADED=1 npm run check:browser` with Chrome. These check the system itself;

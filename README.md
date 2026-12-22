@@ -115,7 +115,16 @@ For editor or script integrations, import `{ check }` from `@misty-step/manaburn
 - `mountDialog(trigger, dialog)` uses a named native dialog.mb-modal with header, scrolling .mb-modal-body and footer. Place data-mb-close on dismiss buttons. Override --mb-modal-height and --mb-modal-width to fit the task. `mountToast(emptyContainer).show(message)` announces without taking focus; the timeout pauses on focus and hover. Pair with a visible .mb-badge for lasting feedback. Call destroy() on unmount.
 - Deploy from a clean checkout via `npm run deploy` to bind the reviewed revision to /api/health. Plain static assets still serve all documentation routes.
 
-## Interactive specimens · v2
+## Craft: palettes, tactile ink, sound and checks
+
+[Play with all of it](https://manaburn.mistystep.io/craft/).
+
+- **Palettes.** Load `palettes.css` after `manaburn.css` and `primitives.css`, then set `data-mb-palette` to `slate`, `volt`, `claret`, `moss`, `signal` or `cobalt` on `<html>` or any `.mb` wrapper. Values are in `tokens.json` under `palettes`. Use `--mb-line-strong` for edges a person must find, like an input; `--mb-line` is for quiet rules.
+- **Ink.** `mountInk(canvas, { paint, quiet, waiting })` from `ink.mjs` gathers springy dots into anything you draw. Call `touch(x, y)` for a ripple and `set({ stiffness: 400 })` to retune it live. `MOTION_PARAMETERS` lists the nine values with their ranges; `SALT_MURMUR` holds the defaults. `mountPress(button, () => ink.motion)` gives a button the same spring.
+- **Sound.** `createSound({ kind })` from `sound.mjs` starts on for a `game` and silent for an `app`. `mountSoundToggle(button, sound)` is the whole setting: one speaker icon. Play `tap`, `settle`, `confirm`, `chime` or `error`. A saved choice always wins; reduced motion starts silent. Pass a different `key` for each product that shares an origin.
+- **Checks.** Run `await checkCraft()` from `craft.mjs` on your own page during development, or pass a same-origin frame’s window. Click the page once first so the browser allows sound. Mark the main action `data-craft-primary` and make its `pointerdown` play a sound. Rules inside stylesheets from another origin can’t be read. The checks catch flat, silent or broken controls; they don’t replace a person looking.
+
+## Interactive specimens
 
 [Explore the seven live examples](https://manaburn.mistystep.io/specimens/). Keep the existing theme bootstrap, tokens and primitives above. Load `@misty-step/manaburn/instruments.css` for the new layouts. No framework, image service or playground imports are needed.
 

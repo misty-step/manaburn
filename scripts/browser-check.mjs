@@ -1,6 +1,7 @@
 // Real-browser behaviour check for the playground, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Motion over a cold, throttled connection and check visual stability
@@ -232,6 +233,60 @@ const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+
+if (want('craft')) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+    const name = `craft ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
+    await t.send('Page.navigate', { url: url + 'craft/' })
+    await waitFor(() => t.ev("!!document.querySelector('#frame')?.contentWindow.specimen && document.querySelectorAll('#sounds path').length === 5"), name)
+    await sleep(1200)
+    const inFrame = code => t.ev(`(w => { const d = w.document; return ${code} })(document.querySelector('#frame').contentWindow)`)
+    check(name + ': fits, with six palettes, nine settings and quiet page sound', await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.family').length === 6 &&
+      document.querySelectorAll('#sliders input').length === 9 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false'`))
+    const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
+    const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
+    check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
+
+    // The number answers a real drag, and the picture follows.
+    await t.ev("document.querySelector('#stage').scrollIntoView({ block: 'center' })"); await sleep(200)
+    const at = await t.ev(`(() => { const f = document.querySelector('#frame').getBoundingClientRect(), d = document.querySelector('#frame').contentDocument, r = d.querySelector('.scrub').getBoundingClientRect(), k = f.width / d.defaultView.innerWidth; return [f.x + (r.x + r.width / 2) * k, f.y + (r.y + r.height / 2) * k] })()`)
+    const mouse = (type, dx = 0) => t.send('Input.dispatchMouseEvent', { type, x: at[0] + dx, y: at[1], button: 'left', buttons: 1, clickCount: 1 })
+    let loud = 0; await mouse('mousePressed')
+    // Keep dragging until the speaker has woken; a cold audio device can take a second.
+    for (let i = 1; i <= 24 || !reduced && !loud && i < 200; i++) { await mouse('mouseMoved', i <= 24 ? i * 3 : 72 + i % 2 * 9); loud = Math.max(loud, await inFrame('w.specimen.sound.level()')); await sleep(16) }
+    await mouse('mouseReleased', 64)
+    const year = await inFrame("Number(d.querySelector('.scrub').getAttribute('aria-valuenow'))")
+    check(name + ': dragging moves the year', year > 1900 && await inFrame(`d.querySelector('[data-craft-primary]').textContent === 'Guess ${year}'`), String(year))
+    check(name + (reduced ? ': a game starts silent under reduced motion' : ': a game starts with sound that is really playing'), reduced ? loud === 0 && !await inFrame('w.specimen.sound.on') : loud > .002 && await inFrame('w.specimen.sound.on'), loud.toFixed(4))
+    if (!reduced) {
+      // Let the last note finish leaving the speakers, then press while muted.
+      await inFrame("d.querySelector('#sound').click()"); await waitFor(async () => await inFrame('w.specimen.sound.level()') < .0005, name + ' to fall silent', 3000)
+      await inFrame("d.querySelector('[data-craft-primary]').dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true }))")
+      let leak = 0; for (let i = 0; i < 20; i++) { leak = Math.max(leak, await inFrame('w.specimen.sound.level()')); await sleep(16) }
+      check(name + ': mute is silence', leak < .0005, leak.toFixed(5)); await inFrame("d.querySelector('[data-craft-primary]').dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true }))")
+      await inFrame("d.querySelector('#sound').click()")
+    }
+    const tuned = await t.ev(`(() => { for (const input of document.querySelectorAll('#sliders input')) { input.value = input.max; input.dispatchEvent(new Event('input', { bubbles: true })) } const m = document.querySelector('#frame').contentWindow.specimen.ink.motion; return [...document.querySelectorAll('#sliders input')].every(i => m[i.id.slice(2)] === Number(i.max)) })()`)
+    await t.ev("document.querySelector('#tuner button').click()")
+    check(name + ': nine settings reach the ink and reset together', tuned && await t.ev("document.querySelector('#frame').contentWindow.specimen.ink.motion.stiffness === 260"))
+
+    // Colors follow the device while the page is open, and a palette reaches the frame.
+    await t.ev("document.querySelector('.family[data-value=moss]').click()")
+    const paper = () => inFrame("w.getComputedStyle(d.documentElement).backgroundColor"), first = await paper(); await t.media(!dark, reduced); await sleep(150); const second = await paper(); await t.media(dark, reduced)
+    check(name + ': palette follows the device in the frame', new Set([first, second]).size === 2 && [first, second].includes('rgb(216, 221, 213)') && [first, second].includes('rgb(13, 17, 14)'), first + ' / ' + second)
+
+    const verdict = async () => waitFor(() => t.ev("/^(All|\\d+ of)/.test(document.querySelector('#verdict').textContent) && document.querySelector('#verdict').textContent"), name + ' verdict', 40000)
+    for (const kind of ['game', 'app']) {
+      await t.ev(`document.querySelector('#kinds [data-value=${kind}]').click()`); await waitFor(() => inFrame(`w.specimen?.kind === '${kind}'`), kind); await sleep(300)
+      check(`${name}: ${kind} starts ${kind === 'game' && !reduced ? 'on' : 'silent'}`, await inFrame("d.querySelector('#sound').getAttribute('aria-pressed')") === String(kind === 'game' && !reduced))
+      await t.ev("document.querySelector('#run').click()"); const good = await verdict()
+      check(`${name}: ${kind} passes its craft checks`, good === 'All 10 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))
+    }
+    await sleep(700); await t.ev("document.querySelector('#flat').click()"); await sleep(100); const bad = await verdict()
+    check(name + ': a flattened page fails every check', bad === '10 of 10 checks fail.', bad)
+    await t.close()
+  }
+}
 
 if (want('specimens')) {
   for (const w of [390,1280,1440]) {
@@ -1031,7 +1086,7 @@ if (want('loading')) {
         for (const e of list.getEntries()) shifts.push(e.value)
       }).observe({type:'layout-shift',buffered:true})
     ` })
-    await t.click('.entrance:last-child')
+    await t.click('.valley a[href="library/#motion-press"]')
     await waitFor(() => t.ev("!!document.querySelector('#stage .mo-study')"), 'cold motion example')
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)

@@ -66,7 +66,7 @@ createServer(async (req, res) => {
       return
     }
     if (['/privacy', '/terms'].includes(pathname)) pathname += '.html'
-    if (['/table-behaviors', '/library', '/laws', '/atlas', '/press'].includes(pathname)) {
+    if (['/craft', '/table-behaviors', '/library', '/laws', '/atlas', '/press'].includes(pathname)) {
       res.writeHead(301, { Location: pathname + '/', ...headersFor(pathname) }).end()
       return
     }

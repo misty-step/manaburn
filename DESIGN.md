@@ -1,5 +1,5 @@
 ---
-version: "2.2"
+version: "0.11"
 arms: 1
 name: "Manaburn"
 description: "Warm archival paper and deep slate planes, editorial Instrument Serif + IBM Plex typography, vermilion editorial accent, ink-pill actions, and tactile interactive halftone field — with full System/Light/Dark theme support everywhere."
@@ -199,3 +199,12 @@ Data-dense studio tables share one first-class primitive (`table.mjs` and `table
 ## Live specimens
 
 The gallery is a working field notebook for product designers and developers. Let a reader try the material before reading code. A single illustrated plate sets the ink pair; the readings, branching checks and human decision share a recognizable setting. Keep type off the print, reserve spot ink for marks, orient paths to the available width and preserve shape as well as color for each actor. Use the single theme button from the atlas. On phones keep the timeline and its outcome together. Anchor the closing type to the page and animate only the link rule, never the letters.
+
+## Craft
+
+The craft page is the front door to how Manaburn feels, anchored on the owner’s pick, slate-prism. Its name is the demonstration: eight letters, five palettes, each printed by its own process and turned on its own spring. The page around them stays neutral so all the color belongs to the palettes. One live frame carries the playground and the checks, so what a reader tunes is exactly what gets measured.
+
+- **Palettes** replace color, never structure. Paper and slate stay the default. Choose one per product, by temperament. Never mix two inside one task.
+- **Motion** comes from nine numbers taken from Salt Murmur: dot spacing, stiffness, damping, ripple speed, width and fade, push, kick and waiting swell. Buttons share the ink’s spring. Reduced motion keeps every state and drops the travel.
+- **Sound** comes from Amber Relay: a clean key on a five-note scale, so any run of touches stays in tune. It answers a touch and never plays unasked. Never let sound be the only signal.
+- **Checks** measure the running page and must be able to fail. “Flatten it” proves that they do.

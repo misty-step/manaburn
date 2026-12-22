@@ -59,6 +59,17 @@
           "alpha": 0.14901960784313725
         }
       },
+      "line-strong": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5801843,
+            0.0248139,
+            89.87934
+          ],
+          "hex": "#807A6A"
+        }
+      },
       "accent": {
         "$value": {
           "colorSpace": "oklch",
@@ -159,6 +170,17 @@
           ],
           "hex": "#ECE8DE",
           "alpha": 0.12156862745098039
+        }
+      },
+      "line-strong": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5491879,
+            0.0163766,
+            254.67573
+          ],
+          "hex": "#6B727B"
         }
       },
       "accent": {

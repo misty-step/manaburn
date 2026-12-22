@@ -1,0 +1,80 @@
+html, body { height: 100%; }
+body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+#ink { position: fixed; inset: 0; width: 100%; height: 100%; color: var(--mb-accent); outline-color: var(--mb-accent-secondary); pointer-events: none; }
+[data-mb-palette='slate'] #ink { color: var(--mb-ink); outline-color: var(--mb-accent); }
+[data-mb-palette='cobalt'] #ink { color: light-dark(var(--mb-ink), var(--mb-accent)); outline-color: light-dark(var(--mb-accent), var(--mb-accent-secondary)); }
+header, main { position: relative; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(16px, 3vw, 44px); }
+header p { margin: 0; }
+b, h1, .row strong { font-weight: 600; letter-spacing: -.015em; }
+#name { font-size: 1.125rem; }
+#line { margin-left: 8px; color: var(--mb-muted); }
+.mb .icon { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: background-color var(--mb-tint-time), color var(--mb-tint-time); }
+.mb .icon:hover { background: var(--mb-ink); color: var(--mb-canvas); }
+.mb .icon:active { background: var(--mb-accent-text); color: var(--mb-canvas); }
+
+.mb .mb-pill { min-height: 56px; padding-inline: 26px; font-size: 1.0625rem; font-weight: 600; touch-action: manipulation; user-select: none; }
+.mb .mb-pill:hover { background: color-mix(in oklab, var(--mb-cta-bg), var(--mb-ink) 22%); }
+.mb .mb-pill:active { background: color-mix(in oklab, var(--mb-cta-bg), var(--mb-ink) 36%); }
+/* mountPress owns the movement; CSS keeps the color. */
+@media (prefers-reduced-motion: no-preference) { .mb .mb-pill, .mb .mb-pill:active { transform: none; } }
+.mb .mb-pill.quiet { background: var(--mb-surface); color: var(--mb-ink); box-shadow: inset 0 0 0 1.5px var(--mb-line-strong); }
+.mb .mb-pill.quiet:hover { box-shadow: inset 0 0 0 2.5px var(--mb-ink); }
+.mb .mb-pill.quiet:active { background: var(--mb-ink); color: var(--mb-canvas); }
+
+/* Game: the number is the page. */
+[data-kind='game'] main { display: grid; grid-template-rows: auto minmax(120px, 1fr) auto; }
+.clues { padding: 6px clamp(16px, 3vw, 44px) 0; max-width: 780px; min-height: 9.4rem; }
+h1 { margin: 0; font: 600 clamp(1.45rem, 2.9vw, 2.6rem)/1.12 var(--mb-sans); text-wrap: balance; }
+.clues ul { list-style: none; margin: 10px 0 0; padding: 0; color: var(--mb-muted); }
+.clues li { line-height: 1.4; }
+.scrub { touch-action: none; cursor: grab; margin: 0 8px; border-radius: 12px; }
+.scrub:active { cursor: grabbing; }
+.scrub:hover { box-shadow: inset 0 -3px 0 var(--mb-line-strong); }
+.mb .scrub:focus-visible { outline-offset: -4px; }
+.foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px clamp(16px, 3vw, 44px) clamp(16px, 3vh, 32px); }
+.foot > :last-child { text-align: right; }
+.foot p { margin: 0; font-weight: 500; }
+.range { color: var(--mb-muted); }
+.acts { display: flex; gap: 10px; }
+.acts .step { width: 64px; padding: 0; }
+.acts .go { min-width: 176px; }
+
+/* App: each row fills with ink as you decide. */
+[data-kind='app'] main { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 6px clamp(16px, 3vw, 44px) clamp(16px, 3vh, 32px); }
+.lead { min-height: 7.4rem; }
+[data-kind='app'] h1 { font: 400 clamp(2.6rem, 5.4vw, 5rem)/1 var(--mb-display); letter-spacing: -.03em; }
+.lead p { margin: 8px 0 0; }
+.lead p[data-tone='bad'], .foot p[data-tone='bad'] { color: var(--mb-accent-text); }
+.rows { display: grid; grid-auto-rows: minmax(84px, 1fr); max-height: 620px; border-top: 1.5px solid var(--mb-line-strong); }
+.row { position: relative; border-bottom: 1.5px solid var(--mb-line-strong); touch-action: pan-y; cursor: grab; }
+.row[data-status]:not([data-status='open']) { cursor: default; }
+.face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: clamp(8px, 1.6vw, 22px); }
+.face p { margin: 0; line-height: 1.3; }
+.row strong { display: block; font-size: 1.1875rem; }
+.row em { display: flex; align-items: center; gap: 6px; font-style: normal; font-weight: 600; }
+.end { display: flex; gap: 10px; font-weight: 600; flex: none; }
+.face.over { color: var(--mb-canvas); pointer-events: none; }
+.row .mb-pill { min-height: 48px; padding-inline: 22px; font-size: 1rem; }
+
+@media (max-width: 760px) {
+  #line { font-size: .9375rem; }
+  .clues { min-height: 10.5rem; }
+  .foot { grid-template-columns: 1fr auto; gap: 10px 16px; }
+  .acts { grid-row: 1; grid-column: 1 / -1; }
+  .acts .go { flex: 1; min-width: 0; }
+  .row .mb-pill { padding-inline: 16px; }
+  .end { gap: 8px; }
+}
+@media (max-height: 620px) {
+  .clues { min-height: 5.6rem; }
+  .clues ul { display: none; }
+}
+
+/* "Flatten it" on the craft page: every fault the checks exist to catch. */
+.flat.mb :is(button, .scrub), .flat.mb :is(button, .scrub):is(:hover, :active, :focus-visible, [data-craft-state]) {
+  background: var(--mb-surface) !important; color: var(--mb-line) !important; box-shadow: none !important; outline: none !important;
+  transform: none !important; translate: none !important; scale: none !important; transition: none !important;
+}
+.flat.mb .mb-pill { min-height: 34px !important; }
+.flat.mb .scrub { background: none !important; }

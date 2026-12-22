@@ -13,11 +13,11 @@ const css = read('src/manaburn.css')
 const colors = {
   light: {
     canvas: '#ECE7DB', surface: '#F3EFE5', ink: '#1B1A16', muted: '#5E5A4F',
-    line: '#1B1A1626', accent: '#D23F1E', 'accent-text': '#BB381B', 'cta-bg': '#1B1A16', 'cta-fg': '#F3EFE5',
+    line: '#1B1A1626', 'line-strong': '#807A6A', accent: '#D23F1E', 'accent-text': '#BB381B', 'cta-bg': '#1B1A16', 'cta-fg': '#F3EFE5',
   },
   dark: {
     canvas: '#0E1115', surface: '#13171C', ink: '#ECE8DE', muted: '#9AA2AB',
-    line: '#ECE8DE1F', accent: '#E85B3A', 'accent-text': '#E85B3A', 'accent-secondary': '#7EA2FF', 'cta-bg': '#ECE8DE', 'cta-fg': '#0E1115',
+    line: '#ECE8DE1F', 'line-strong': '#6B727B', accent: '#E85B3A', 'accent-text': '#E85B3A', 'accent-secondary': '#7EA2FF', 'cta-bg': '#ECE8DE', 'cta-fg': '#0E1115',
   },
 }
 
@@ -232,7 +232,7 @@ test('package exports resolve without installs, build steps or dependencies', ()
     assert.ok(statSync(join(root, file.replace(/\*$/, '')), { throwIfNoEntry: false }), key)
   }
   assert.equal(pkg.name, '@misty-step/manaburn')
-  assert.deepEqual(pkg.files, ['src', 'brand', 'guide', 'DESIGN.md'], 'the kit stays out of the consumer package')
+  assert.deepEqual(pkg.files, ['src', 'brand', 'guide', 'DESIGN.md', 'IDENTITY.md'], 'the kit stays out of the consumer package')
   for (const entry of ['theme.mjs', 'springs.mjs', 'field.mjs', 'manaburn.css', 'primitives.css', 'tokens.json', 'mark.svg', 'theme-init.js']) {
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }
