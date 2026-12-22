@@ -1062,6 +1062,20 @@ if (want('navigation')) {
     await sleep(450)
     check(name+' flipbook turns by button and arrow key, one spread at a time', second.startsWith('02') && (await folio()).startsWith('01')
       && await t.ev("document.querySelectorAll('.mb-flipbook-stage > *').length === 1") && await fits())
+    if (w === 390) {
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const y = await t.ev(`(() => {
+        const stage = document.querySelector('.mb-flipbook-stage')
+        stage.scrollIntoView({ block: 'start', behavior: 'instant' })
+        return Math.round(stage.getBoundingClientRect().top + 140)
+      })()`)
+      for (const [type,x] of [['touchStart', 290], ['touchMove', 214], ['touchMove', 125], ['touchEnd', 0]]) {
+        await t.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y, id: 1 }] : [] })
+      }
+      await sleep(450)
+      check(name+' one horizontal swipe turns one spread', (await folio()).startsWith('02') && await fits())
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    }
     await t.ev("document.querySelector('.mb-flipbook-stage').focus({ preventScroll: true })")
     await t.ev("scrollTo(0, document.querySelector('.mb-flipbook').getBoundingClientRect().top + scrollY + 400)")
     await sleep(200)

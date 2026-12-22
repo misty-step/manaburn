@@ -22,7 +22,50 @@ const make = (tag, className, ...children) => {
   node.append(...children)
   return node
 }
-const typing = target => target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog')
+/** Bind a reader's own Previous/Next action without taking over its layout.
+ * Use touch-action: pan-y pinch-zoom on the swipe area. Keep explicit buttons
+ * for people who cannot swipe, and handle boundaries in the reader. */
+export function mountPageTurns(root, { onTurn, swipeArea = root }) {
+  const controller = new AbortController()
+  const { signal } = controller
+  const dialog = 'dialog, [role="dialog"], [role="alertdialog"]'
+  const controls = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="tablist"], [role="listbox"], [role="menu"]'
+  const reserved = event => event.defaultPrevented || event.target.closest(controls) ||
+    event.target.closest(dialog) !== root.closest(dialog)
+  root.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.isComposing || reserved(event)) return
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    if (typeof step === 'number') {
+      event.preventDefault()
+      onTurn(step)
+    }
+  }, { signal })
+
+  let start
+  const cancel = () => { start = null }
+  swipeArea.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && !reserved(event) ? event.touches[0] : null
+  }, { signal, passive: true })
+  swipeArea.addEventListener('touchcancel', cancel, { signal })
+  swipeArea.addEventListener('touchmove', event => {
+    if (!start || event.touches.length !== 1) return cancel()
+    const point = event.touches[0]
+    // Once vertical scrolling wins, a diagonal finish must not turn the page.
+    if (Math.abs(point.clientY - start.clientY) > Math.max(12, Math.abs(point.clientX - start.clientX))) cancel()
+  }, { signal, passive: true })
+  swipeArea.addEventListener('touchend', event => {
+    const from = start
+    cancel()
+    if (!from || event.touches.length || reserved(event)) return
+    const to = event.changedTouches[0]
+    if (from.identifier !== to?.identifier) return
+    const dx = to.clientX - from.clientX
+    if (Math.abs(dx) < Math.max(44, 2 * Math.abs(to.clientY - from.clientY))) return
+    if (event.cancelable) event.preventDefault()
+    onTurn(dx < 0 ? 1 : -1)
+  }, { signal, passive: false })
+  return { destroy: () => controller.abort() }
+}
 
 export function mountFlipbook(root, {
   spreads = [],
@@ -126,13 +169,7 @@ export function mountFlipbook(root, {
     onChange?.(i, spreads[i])
   }
 
-  root.addEventListener('keydown', event => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
-    if (!step || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
-    if (chapters.contains(event.target) || typing(event.target)) return
-    event.preventDefault()
-    go(index + step, step)
-  }, { signal })
+  const pageTurns = mountPageTurns(root, { swipeArea: stage, onTurn: step => go(index + step, step) })
 
   if (count) render(index, 0, false)
   return {
@@ -142,6 +179,7 @@ export function mountFlipbook(root, {
     getIndex: () => index,
     destroy() {
       controller.abort()
+      pageTurns.destroy()
       swapper.cancel()
       pill.destroy()
       drawer?.destroy()

@@ -14,7 +14,7 @@
 }
 .mb-flipbook-bar { display: flex; justify-content: center; padding: var(--mb-space-3) var(--mb-space-3) 0; }
 .mb-flipbook-chapters { --mb-seg-width: 0px; background: var(--mb-canvas); }
-.mb-flipbook-stage { position: relative; display: grid; min-block-size: var(--mb-spread-height); min-inline-size: 0; overflow: hidden; }
+.mb-flipbook-stage { touch-action: pan-y pinch-zoom; position: relative; display: grid; min-block-size: var(--mb-spread-height); min-inline-size: 0; overflow: hidden; }
 .mb-flipbook-stage:focus-visible { outline-offset: -3px; }
 .mb-flipbook-stage > * { grid-area: 1 / 1; min-inline-size: 0; }
 .mb-flipbook-turns {
