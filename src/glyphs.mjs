@@ -76,7 +76,7 @@ const PLACE = {
   drop(o, i, s, t, e) {
     const k = i % 3, x0 = (s[0] * 2 - 1) * .72, y = fract(s[1] + t * (.07 + .05 * e)) * 2 - 1, lens = -.3, focus = .22 + .09 * sin(t * .6) - .3 * x0 * x0 + (k - 1) * .07
     if (i % 6 === 5) { const w = s[2] * TAU; o[0] = .8 * cos(w); o[1] = lens + (.17 + .02 * sin(t * 1.4 + 3 * w)) * sin(w) * (1 - .25 * cos(w) ** 2); o[2] = .4 + .4 * s[3]; o[3] = 0; return }
-    o[0] = y < lens ? x0 : x0 * (focus - y) / (focus - lens); o[1] = y * .96; const crowd = clamp(.4 / (.12 + abs(y - focus)), .5, 1.7)
+    o[0] = y < lens ? x0 : x0 * (focus - y) / (focus - lens) * (y > focus ? .55 : 1); o[1] = y * .96; const crowd = clamp(.4 / (.12 + abs(y - focus)), .5, 1.7)
     o[2] = (.3 + .4 * s[4]) * (y < lens ? .8 : crowd) * ease(1, .8, abs(y)); o[3] = y < lens ? 0 : k
   },
   murmur(o, i, s, t, e) {
