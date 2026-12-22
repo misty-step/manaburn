@@ -131,7 +131,7 @@ function app() {
   }
   // Ink follows the finger. Let go early and it runs back.
   function drag(item, event) {
-    if (event.target.closest('button') || waiting || item.status !== 'open' || !event.isTrusted) return
+    if (event.target.closest('button') || item.status !== 'open' || !event.isTrusted) return
     item.node.setPointerCapture(event.pointerId); ink.touch(event.clientX, event.clientY); play('tap', { i: item.i, v: .85, pan: pan(event.clientX) })
     const start = event.clientX, life = new AbortController(), { signal } = life; let mark = 0; item.dragging = true
     item.node.addEventListener('pointermove', next => {
@@ -140,18 +140,20 @@ function app() {
     }, { signal })
     for (const type of ['pointerup', 'pointercancel']) item.node.addEventListener(type, () => { life.abort(); item.dragging = false; const at = item.x.x; if (type === 'pointerup' && at > 55) ship(item); else if (type === 'pointerup' && at < -26) hold(item); else run(item, 0) }, { signal })
   }
+  // Each row decides for itself, so one still shipping never blocks the next.
   function ship(item) {
-    if (waiting || item.status !== 'open') return
+    if (item.status !== 'open') return
     if (!item.ok) { message = `${item.name} failed a check, so it can’t ship. Hold it for now.`; play('error'); if (item.x.x < 30 && !reduced.matches) item.x.x = 34; run(item, 0); return draw() }
     const held = item.node.contains(document.activeElement)
-    waiting = true; item.status = 'shipping'; message = `Shipping ${item.name}`; play('confirm', { v: .7 }); run(item, 100); draw(); if (held) follow(item, 'ship')
+    item.status = 'shipping'; message = `Shipping ${item.name}`; play('confirm', { v: .7 }); run(item, 100); draw(); if (held) follow(item, 'ship')
     setTimeout(() => {
       // The last row has nowhere to go but the message, then Start again.
       const waited = document.activeElement === note
-      waiting = false; item.status = 'live'; message = `${item.name} is live.`; play('chime'); const b = box(item.node); ink.touch(b.cx, b.cy, 1.8); draw(); if (waited) follow(item, 'ship')
+      const news = `${item.name} is live.`; item.status = 'live'; if (!/failed/.test(message)) message = news
+      play('chime'); const b = box(item.node); ink.touch(b.cx, b.cy, 1.8); draw(); say(news); if (waited) follow(item, 'ship')
     }, 1100)
   }
-  function hold(item) { if (waiting || item.status !== 'open') return; const held = item.node.contains(document.activeElement); item.status = 'held'; message = `${item.name} is on hold.`; play('settle'); run(item, 0); draw(); if (held) follow(item, 'hold') }
+  function hold(item) { if (item.status !== 'open') return; const held = item.node.contains(document.activeElement); item.status = 'held'; message = `${item.name} is on hold.`; play('settle'); run(item, 0); draw(); if (held) follow(item, 'hold') }
   /** Keyboard focus goes to the same action on the next open row. */
   function follow(from, action) {
     const next = [...list.slice(from.i + 1), ...list.slice(0, from.i)].find(item => item.status === 'open')
@@ -162,13 +164,13 @@ function app() {
     return x > .5 ? [{ ...b, w: b.w * Math.min(1, x / 100), tint: item.status === 'live' ? 1 : 0 }] : x < -.5 ? [{ ...b, x: b.x + b.w * (1 + x / 100), w: -b.w * x / 100, v: .5 }] : []
   })
   function draw() {
-    const left = list.filter(item => item.status === 'open').length
-    title.textContent = left ? `${left} to decide` : waiting ? 'Last one' : 'All decided'; note.textContent = message || 'Drag a row right to ship, left to hold.'; note.dataset.tone = /failed/.test(message) ? 'bad' : ''
+    const left = list.filter(item => item.status === 'open').length, busy = list.filter(item => item.status === 'shipping').length; waiting = busy > 0
+    title.textContent = left ? `${left} to decide` : busy ? `Last ${busy > 1 ? busy : 'one'}` : 'All decided'; note.textContent = message || 'Drag a row right to ship, left to hold.'; note.dataset.tone = /failed/.test(message) ? 'bad' : ''
     for (const item of list) {
       item.node.dataset.status = item.status; const open = item.status === 'open', last = !left && !waiting && item.i === 3
       // Putting a button back where it already is would still drop its focus.
       if (!open) item.end.replaceChildren(last ? again : h('span', { 'data-quiet': true, text: done[item.status] })); else if (!item.ship.isConnected) item.end.replaceChildren(item.ship, item.hold)
-      item.word.textContent = last ? '' : done[item.status] ?? 'Ship'; for (const node of [item.ship, item.hold]) node.setAttribute('aria-disabled', waiting)
+      item.word.textContent = last ? '' : done[item.status] ?? 'Ship'
     }
     if (message) say(message); ink.retarget()
   }

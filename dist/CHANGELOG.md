@@ -2,6 +2,10 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.11.2 — 2026-12-22
+
+In the release queue on [/craft/](https://manaburn.mistystep.io/craft/), you can decide the next app while the last one is still shipping. Ship and Hold answer Enter, a click or a drag right away.
+
 ## 0.11.1 — 2026-12-22
 
 On [/craft/](https://manaburn.mistystep.io/craft/) the speaker icon now mutes the whole page, a muted sound card offers to turn sound on, and Ship and Hold keep your keyboard place.

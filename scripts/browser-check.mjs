@@ -296,11 +296,12 @@ if (want('craft')) {
       await t.ev(`document.querySelector('#kinds [data-value=${kind}]').click()`); await waitFor(() => inFrame(`w.specimen?.kind === '${kind}'`), kind); await sleep(300)
       if (kind === 'app') {
         await t.ev("localStorage.removeItem('manaburn.sound.craft')")
-        // Enter on Ship and Hold keeps the keyboard in the queue.
+        // Enter on Ship and Hold keeps the keyboard in the queue, and the next row answers while the last one ships.
         const focused = () => inFrame("d.activeElement.getAttribute('aria-label') || d.activeElement.tagName")
         const enter = async label => { await inFrame(`d.querySelector('[aria-label="${label}"]').focus()`); for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined }); await sleep(100); return focused() }
-        const trail = [await enter('Ship Reader')]; await sleep(1300); trail.push(await focused(), await enter('Hold Quiz'), await enter('Hold Parlor'), await enter('Ship Recorder')); await sleep(1300); trail.push(await focused())
-        check(name + ': Ship and Hold keep keyboard focus', trail.join() === 'Ship Quiz,Ship Quiz,Hold Parlor,Hold Recorder,P,BUTTON', trail.join())
+        const trail = [await enter('Ship Reader'), await enter('Hold Quiz')], during = await inFrame("[...d.querySelectorAll('.row')].map(n => n.dataset.status).join()"); await sleep(1300); trail.push(await focused(), await enter('Hold Parlor'), await enter('Ship Recorder')); await sleep(1300); trail.push(await focused())
+        check(name + ': Ship and Hold keep keyboard focus', trail.join() === 'Ship Quiz,Hold Parlor,Hold Parlor,Hold Recorder,P,BUTTON', trail.join())
+        check(name + ': a row can be decided while another ships', during === 'shipping,held,open,open', during)
         // Nobody has chosen again, so the app's own default shows.
         await t.ev("localStorage.removeItem('manaburn.sound.craft'); location.reload()"); await sleep(500)
         await waitFor(() => inFrame("w.specimen?.kind === 'app'"), 'app'); await sleep(1000)
