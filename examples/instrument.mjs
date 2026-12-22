@@ -1,14 +1,16 @@
-import { createTheme } from '../src/theme.mjs'
-import { IDENTITIES, mountSurface } from '../src/design.mjs'
+import { mix } from '../src/color.mjs'
+import { fieldFor, IDENTITIES, mountSurface } from '../src/design.mjs'
 import { createFlowMachine, createSwapper, mountSegment } from '../src/motion.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { createCadenceMark, createFieldGlyph, createProductMark } from '../src/brand.mjs'
+import { createPalette, decodePalette } from '../src/palette.mjs'
 
 const identity = IDENTITIES.instrument
-const theme = createTheme()
+const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)')
+const resolved = () => root.dataset.mbTheme ?? (night.matches ? 'dark' : 'light')
 const surface = mountSurface({
   design: identity.values,
-  theme: theme.resolved,
+  theme: resolved(),
   fieldBox: document.querySelector('.mb-field'),
   canvas: document.querySelector('.mb-field canvas'),
   calmBox: () => document.querySelector('[data-calm]'),
@@ -18,52 +20,46 @@ const surface = mountSurface({
 const brandSlot = document.getElementById('brand-slot')
 brandSlot.prepend(createProductMark('instrument', { size: 28 }))
 
-// Theme button cycling System -> Light -> Dark with drawn SVG icon
-const themeBtn = document.getElementById('theme')
-const NAMES = { system: 'System', light: 'Light', dark: 'Dark' }
-const NEXT = { system: 'light', light: 'dark', dark: 'system' }
-function paintTheme({ preference, resolved }) {
-  themeBtn.replaceChildren(createIcon(preference))
-  themeBtn.setAttribute('aria-label', `Theme: ${NAMES[preference]}${preference === 'system' ? `, now ${NAMES[resolved]}` : ''}. Switch to ${NAMES[NEXT[preference]]}.`)
+// The page decides light or dark and may carry a palette of its own. The field follows both.
+function follow() {
+  const seeds = decodePalette(root.dataset.mbDye), { light, dark } = seeds ? createPalette(seeds) : {}
+  surface.field?.setColors(seeds ? { canvas: [light.canvas, dark.canvas], ink: [light.ink, mix(dark.ink, dark.canvas, .35)], accent: [light.accent, dark.accent] } : fieldFor(surface.current()).colors)
+  surface.setTheme(resolved(), [innerWidth, 0])
 }
-paintTheme(theme)
-theme.subscribe((t) => {
-  paintTheme(t)
-  const r = themeBtn.getBoundingClientRect()
-  surface.setTheme(t.resolved, [r.left + r.width / 2, r.top + r.height / 2])
-})
-themeBtn.addEventListener('click', () => theme.set(NEXT[theme.preference]))
+follow()
+new MutationObserver(follow).observe(root, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
+night.addEventListener('change', follow)
 
-// Interruptible Day / Week / Month spring selection + telemetry panel swap
+// Interruptible Day / Week / Month spring selection + panel swap
 const WINDOWS = [
   {
     label: 'Day',
     nodes: 18,
-    metrics: [['P95 latency', '42 ms'], ['Error rate', '0.04%']],
+    metrics: [['Slowest reading', '42 ms'], ['Missed readings', '0.04%']],
     items: [
-      ['edge-iad-04 · shader pass', 'Passed · 11 ms'],
-      ['worker-sjc-02 · static assets', 'Passed · 19 ms'],
-      ['verify-lon-01 · browser walk', 'Running · 38 s'],
+      ['Ash weir · water level', 'Passed · 11 ms'],
+      ['Mill bridge · flow', 'Passed · 19 ms'],
+      ['Otter bend · clarity', 'Running · 38 s'],
     ],
   },
   {
     label: 'Week',
     nodes: 18,
-    metrics: [['P95 latency', '48 ms'], ['Error rate', '0.11%']],
+    metrics: [['Slowest reading', '48 ms'], ['Missed readings', '0.11%']],
     items: [
-      ['edge-iad-04 · shader pass', 'Passed · 99.9%'],
-      ['worker-sjc-02 · static assets', 'Passed · 100%'],
-      ['verify-lon-01 · browser walk', 'Needs review · 2 retries'],
+      ['Ash weir · water level', 'Passed · 99.9%'],
+      ['Mill bridge · flow', 'Passed · 100%'],
+      ['Otter bend · clarity', 'Needs review · 2 retries'],
     ],
   },
   {
     label: 'Month',
     nodes: 20,
-    metrics: [['P95 latency', '51 ms'], ['Error rate', '0.08%']],
+    metrics: [['Slowest reading', '51 ms'], ['Missed readings', '0.08%']],
     items: [
-      ['edge-iad-04 · shader pass', 'Passed · 1,420 runs'],
-      ['worker-sjc-02 · static assets', 'Passed · 1,420 runs'],
-      ['verify-lon-01 · browser walk', 'Passed · 99.4%'],
+      ['Ash weir · water level', 'Passed · 1,420 runs'],
+      ['Mill bridge · flow', 'Passed · 1,420 runs'],
+      ['Otter bend · clarity', 'Passed · 99.4%'],
     ],
   },
 ]
@@ -87,7 +83,7 @@ const flow = createFlowMachine({
     statusLine.textContent = snap.message
     if (snap.status === 'waiting') {
       probeBtn.setAttribute('aria-busy', 'true')
-      probeBtn.replaceChildren(createCadenceMark(), document.createTextNode('Probing'))
+      probeBtn.replaceChildren(createCadenceMark(), document.createTextNode('Checking'))
       stateSlot.hidden = true
       probesEl.hidden = false
     } else if (snap.status === 'done') {
@@ -97,7 +93,7 @@ const flow = createFlowMachine({
       probesEl.hidden = false
     } else if (snap.status === 'error') {
       probeBtn.removeAttribute('aria-busy')
-      probeBtn.textContent = 'Run probe'
+      probeBtn.textContent = 'Check gauges'
       const notice = document.createElement('p')
       notice.className = 'mb-notice mb-notice-bad'
       const span = document.createElement('span')
@@ -106,7 +102,7 @@ const flow = createFlowMachine({
       const retry = document.createElement('button')
       retry.className = 'mb-pill'
       retry.type = 'button'
-      retry.textContent = 'Retry probe'
+      retry.textContent = 'Check again'
       retry.addEventListener('click', () => startProbe(false))
       const glyph = createFieldGlyph('caustics', { size: 32, dot: 0.55, sharp: true })
       const row = document.createElement('div')
@@ -117,7 +113,7 @@ const flow = createFlowMachine({
       swapper.play({ direction: 0, duration: identity.values.timing })
     } else {
       probeBtn.removeAttribute('aria-busy')
-      probeBtn.textContent = 'Run probe'
+      probeBtn.textContent = 'Check gauges'
       stateSlot.hidden = true
       stateSlot.replaceChildren()
       probesEl.hidden = false
@@ -168,9 +164,9 @@ renderWindow(0, false)
 function startProbe(shouldFail) {
   clearTimeout(timer)
   const win = WINDOWS[seg.getIndex()] ?? WINDOWS[0]
-  const { gen } = flow.begin(`Probing ${win.nodes} active telemetry nodes (${win.label})…`)
+  const { gen } = flow.begin(`Checking ${win.nodes} gauges (${win.label})…`)
   timer = setTimeout(() => {
-    if (shouldFail) flow.fail(gen, `Node worker-sjc-02 timed out after 800ms (${win.label}, ${win.nodes} nodes). Retry to recover.`)
+    if (shouldFail) flow.fail(gen, `Mill bridge did not answer (${win.label}, ${win.nodes} nodes). Check again.`)
     else flow.succeed(gen, `All ${win.nodes} nodes healthy (${win.label}).`)
   }, 850)
 }
@@ -178,7 +174,7 @@ probeBtn.addEventListener('click', () => startProbe(false))
 failBtn.addEventListener('click', () => startProbe(true))
 cancelBtn.addEventListener('click', () => {
   clearTimeout(timer)
-  flow.cancel('Probe cancelled mid-flight.')
+  flow.cancel('Check cancelled.')
 })
 
 

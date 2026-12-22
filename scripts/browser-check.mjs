@@ -2596,7 +2596,7 @@ if (want('table')) {
     const name = 'table ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h, dark, reduced: false })
     await t.send('Page.navigate', { url: url + 'table-behaviors/' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#runs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#repairs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(200)
 
@@ -2611,52 +2611,52 @@ if (want('table')) {
 
     // Fit, footer below fold, and 44px mobile touch targets.
     check(name + ' fits viewport with footer below the fold and 44px controls', await t.ev(`(() => {
-      const foot = document.querySelector('body > .mb-studio-footer')
+      const foot = document.querySelector('body > .shell-end')
       const scrollOk = document.documentElement.scrollWidth <= innerWidth
       const footBelow = foot && foot.getBoundingClientRect().top >= innerHeight - 1
-      const targets = [...document.querySelectorAll('#runs-table .mb-table-sort, #runs-table .mb-table-expand, #runs-table .mb-table-check-wrap')]
+      const targets = [...document.querySelectorAll('#repairs-table .mb-table-sort, #repairs-table .mb-table-expand, #repairs-table .mb-table-check-wrap')]
       const targetOk = targets.length > 0 && targets.every(el => el.getBoundingClientRect().height >= 43.5)
       return scrollOk && footBelow && targetOk
     })()`))
 
     // 1. Gliding sort: tri-state aria-sort, row reordering, FLIP animation, and reduced-motion snap.
-    const origOrder = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
+    const origOrder = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(40)
-    const midSortAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const midSortAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
     await sleep(360)
     const asc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
-      last: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
+      last: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const desc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const cleared = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      order: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
+      order: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
     })`)
     check(name + ' gliding sort cycles ascending, descending, and original order with aria-sort and spring FLIP',
-      midSortAnims && asc.aria === 'ascending' && asc.first === 'SB-4131' && asc.last === 'RS-4149'
-      && desc.aria === 'descending' && desc.first === 'RS-4149'
+      midSortAnims && asc.aria === 'ascending' && asc.first === 'RB-372' && asc.last === 'RB-386'
+      && desc.aria === 'descending' && desc.first === 'RB-386'
       && cleared.aria === 'none' && JSON.stringify(cleared.order) === JSON.stringify(origOrder),
       JSON.stringify({ midSortAnims, asc, desc, clearedAria: cleared.aria }))
 
     // Reduced motion sorts immediately with zero running FLIP animations.
     await t.media(dark, true)
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
-    const reducedAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
-    const reducedFirst = await t.ev(`document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId`)
+    const reducedAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const reducedFirst = await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId`)
     // Clear back to original order before further checks.
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click(); document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
     await t.media(dark, false)
-    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'SB-4131', `${reducedAnims} ${reducedFirst}`)
+    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'RB-372', `${reducedAnims} ${reducedFirst}`)
 
     // 2. Bounded column resize with full-height live guide (desktop pointer drag + keyboard).
     if (w === 1280) {
@@ -2719,10 +2719,10 @@ if (want('table')) {
     }
 
     // 3. Shift-range selection & gliding focus ring without scroll jump.
-    await t.ev(`document.querySelectorAll('#runs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
+    await t.ev(`document.querySelectorAll('#repairs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
     await sleep(60)
     const rowPts = await t.ev(`[1, 4].map(i => {
-      const td = document.querySelectorAll('#runs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
+      const td = document.querySelectorAll('#repairs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
       const r = td.getBoundingClientRect()
       return [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]
     })`)
@@ -2735,12 +2735,12 @@ if (want('table')) {
     await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rowPts[1][0], y: rowPts[1][1], button: 'left', clickCount: 1, modifiers: 8 })
     await sleep(80)
     const rangeSel = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       indeterminate: document.querySelector('.mb-table-check-all').indeterminate,
       summary: document.querySelector('#tb-summary').textContent,
     })`)
     check(name + ' Shift+Click selects a contiguous row range and marks select-all indeterminate',
-      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'OM-4187' && rangeSel.selected[3] === 'VN-4172'
+      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'RB-409' && rangeSel.selected[3] === 'RB-401'
       && rangeSel.indeterminate && rangeSel.summary.startsWith('4 of 12'),
       JSON.stringify(rangeSel))
 
@@ -2748,7 +2748,7 @@ if (want('table')) {
     await t.ev(`document.querySelector('#tb-clear-sel').click()`)
     await sleep(50)
     const scrollBeforeKeys = await t.ev(`window.scrollY`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row').focus({ preventScroll: true })`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row').focus({ preventScroll: true })`)
     await key('ArrowDown')
     await key('ArrowDown')
     await sleep(260)
@@ -2769,11 +2769,11 @@ if (want('table')) {
     await key('ArrowDown', { shift: true })
     await sleep(80)
     const afterSpaceShift = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       scrollY: window.scrollY,
     })`)
     check(name + ' keyboard navigation glides the focus ring and Space / Shift+Arrow select without scroll jumps',
-      afterArrows.rowId === 'SC-4181' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
+      afterArrows.rowId === 'RB-407' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
       && afterArrows.topDelta <= 2 && afterArrows.heightDelta <= 2
       && Math.abs(afterArrows.scrollY - scrollBeforeKeys) <= 2
       && Math.abs(afterSpaceShift.scrollY - scrollBeforeKeys) <= 2
@@ -2781,28 +2781,28 @@ if (want('table')) {
       JSON.stringify({ scrollBeforeKeys, afterArrows, afterSpaceShift }))
 
     // 4. Zero-jump row expand: header alignment stays 0px identical before, during and after expand/collapse.
-    const thRects = () => t.ev(`[...document.querySelectorAll('#runs-table thead th')].map(th => {
+    const thRects = () => t.ev(`[...document.querySelectorAll('#repairs-table thead th')].map(th => {
       const r = th.getBoundingClientRect()
       return [Math.round(r.left * 10) / 10, Math.round(r.width * 10) / 10]
     })`)
     const maxDrift = (a, b) => Math.max(...a.map((p, i) => Math.max(Math.abs(p[0] - b[i][0]), Math.abs(p[1] - b[i][1]))))
     const headersBefore = await thRects()
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(80)
     const headersMid = await thRects()
     await sleep(280)
     const headersOpen = await thRects()
     const expandedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      detailHeight: Math.round(document.querySelector('#runs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      detailHeight: Math.round(document.querySelector('#repairs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
       overflow: document.documentElement.scrollWidth > innerWidth,
     })`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(340)
     const headersClosed = await thRects()
     const collapsedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      hidden: document.querySelector('#runs-body > tr.mb-table-detail-row').hidden,
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      hidden: document.querySelector('#repairs-body > tr.mb-table-detail-row').hidden,
     })`)
     check(name + ' zero-jump row expand keeps header alignment identical before, during and after toggle',
       maxDrift(headersBefore, headersMid) <= 0.5

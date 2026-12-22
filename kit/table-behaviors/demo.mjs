@@ -2,186 +2,66 @@ import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
 import { mountTable } from '../src/table.mjs'
 
-const RUNS = Object.freeze([
+const REPAIRS = Object.freeze([
   {
-    id: 'MB-4192',
-    task: 'Table sorting and resize',
-    project: 'Manaburn',
-    status: 'In progress',
-    statusKey: 'running',
-    duration: '14m',
-    minutes: 14,
-    cost: 1.84,
-    updated: 'Dec 20, 19:28',
-    updatedIso: '2026-12-20T19:28',
-    owner: 'Design systems · v0.8',
-    verdict: 'Desktop and mobile checks ready',
-    summary: 'Adds smooth column sorting, bounded divider resizing with a live guide, shift-range selection, and steady row expansion.',
+    id: 'RB-412', task: 'Mantel clock loses an hour a day', trade: 'Clocks', status: 'On the bench', statusKey: 'running',
+    minutes: 74, cost: 18.40, updated: 'Dec 20, 19:28', updatedIso: '2026-12-20T19:28', owner: 'Noor · bench 2', next: 'Test it overnight',
+    summary: 'The mainspring was tired and the third wheel was dry. New spring fitted, pivots cleaned and oiled.',
   },
   {
-    id: 'OM-4187',
-    task: 'History window pagination',
-    project: 'Overmind',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '22m',
-    minutes: 22,
-    cost: 3.12,
-    updated: 'Dec 20, 17:45',
-    updatedIso: '2026-12-20T17:45',
-    owner: 'Operations · v1.4',
-    verdict: 'Verified across desktop and phone',
-    summary: 'Loads older history pages incrementally so long activity timelines stay responsive without fetching full archives up front.',
+    id: 'RB-409', task: 'Concertina with two silent keys', trade: 'Instruments', status: 'Ready', statusKey: 'passed',
+    minutes: 52, cost: 6.15, updated: 'Dec 20, 17:45', updatedIso: '2026-12-20T17:45', owner: 'Tomasz · bench 4', next: 'Call Mrs Adair',
+    summary: 'Two reeds had slipped out of tune with the bellows. Reset in wax and played through a full scale.',
   },
   {
-    id: 'SC-4181',
-    task: 'Review log priority order',
-    project: 'Scry',
-    status: 'In review',
-    statusKey: 'review',
-    duration: '31m',
-    minutes: 31,
-    cost: 4.65,
-    updated: 'Dec 20, 16:12',
-    updatedIso: '2026-12-20T16:12',
-    owner: 'Quality · v2.1',
-    verdict: 'Awaiting final editorial sign-off',
-    summary: 'Places urgent items ahead of routine notes while preserving chronological order within each priority tier.',
+    id: 'RB-407', task: 'Waxed jacket, torn at the pocket', trade: 'Textiles', status: 'Quote sent', statusKey: 'review',
+    minutes: 35, cost: 4.80, updated: 'Dec 20, 16:12', updatedIso: '2026-12-20T16:12', owner: 'Ines · table', next: 'Waiting for a yes',
+    summary: 'The tear runs into the lining. A patch from the inside hem will hide it. Rewaxing is extra.',
   },
   {
-    id: 'SB-4176',
-    task: 'Guide archive cleanup',
-    project: 'Spellbook',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '9m',
-    minutes: 9,
-    cost: 1.15,
-    updated: 'Dec 20, 14:50',
-    updatedIso: '2026-12-20T14:50',
-    owner: 'Documentation · v3.0',
-    verdict: 'All 48 guide links confirmed',
-    summary: 'Retires outdated draft notes past their expiry window and refreshes the public reference index.',
+    id: 'RB-404', task: 'Bicycle lamp, bad switch', trade: 'Electrics', status: 'Ready', statusKey: 'passed',
+    minutes: 19, cost: 2.30, updated: 'Dec 20, 14:50', updatedIso: '2026-12-20T14:50', owner: 'Noor · bench 2', next: 'Shelf C, blue tag',
+    summary: 'Corroded contact inside the switch. Filed clean and fitted with a new spring washer.',
   },
   {
-    id: 'VN-4172',
-    task: 'Quarterly cohort summary',
-    project: 'Venture',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '46m',
-    minutes: 46,
-    cost: 6.40,
-    updated: 'Dec 20, 12:30',
-    updatedIso: '2026-12-20T12:30',
-    owner: 'Analytics · v1.2',
-    verdict: 'Figures and totals reconciled',
-    summary: 'Compares quarterly retention and payback figures side by side in aligned tabular columns.',
+    id: 'RB-401', task: 'Oak chair, split back rail', trade: 'Furniture', status: 'Ready', statusKey: 'passed',
+    minutes: 96, cost: 11.25, updated: 'Dec 20, 12:30', updatedIso: '2026-12-20T12:30', owner: 'Bram · workshop', next: 'Collect after Friday',
+    summary: 'Steamed the rail open, glued it with hide glue and clamped it for a day. The split is hard to find now.',
   },
   {
-    id: 'CH-4168',
-    task: 'Daily puzzle midnight sync',
-    project: 'Chrondle',
-    status: 'Needs fix',
-    statusKey: 'failed',
-    duration: '19m',
-    minutes: 19,
-    cost: 2.78,
-    updated: 'Dec 20, 10:15',
-    updatedIso: '2026-12-20T10:15',
-    owner: 'Games · v2.6',
-    verdict: 'Time-zone rollover case under repair',
-    summary: 'Prevents duplicate streak entries when players submit right across the midnight date changeover.',
+    id: 'RB-398', task: 'Film camera, shutter sticks at 1/30', trade: 'Cameras', status: 'Needs a part', statusKey: 'failed',
+    minutes: 41, cost: 22.60, updated: 'Dec 20, 10:15', updatedIso: '2026-12-20T10:15', owner: 'Lena · bench 1', next: 'Spring due Tuesday',
+    summary: 'The slow-speed spring has lost its bend. A donor body is on its way from Leeds.',
   },
   {
-    id: 'OM-4161',
-    task: 'Preview link privacy check',
-    project: 'Overmind',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '38m',
-    minutes: 38,
-    cost: 5.24,
-    updated: 'Dec 19, 22:04',
-    updatedIso: '2026-12-19T22:04',
-    owner: 'Security · v1.4',
-    verdict: 'Audit clean on shared previews',
-    summary: 'Keeps shared review links neutral and free of private account identifiers before external sharing.',
+    id: 'RB-393', task: 'Stand mixer hums but won’t turn', trade: 'Electrics', status: 'Ready', statusKey: 'passed',
+    minutes: 63, cost: 14.95, updated: 'Dec 19, 22:04', updatedIso: '2026-12-19T22:04', owner: 'Noor · bench 2', next: 'Paid and packed',
+    summary: 'Stripped worm gear. Replaced it, cleared the old grease and ran it under load for ten minutes.',
   },
   {
-    id: 'MB-4154',
-    task: 'Mobile menu containment',
-    project: 'Manaburn',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '17m',
-    minutes: 17,
-    cost: 2.08,
-    updated: 'Dec 19, 19:33',
-    updatedIso: '2026-12-19T19:33',
-    owner: 'Design systems · v0.7',
-    verdict: 'Verified at 390px and 1280px',
-    summary: 'Keeps phone navigation tabs on one scannable row and replaces modal menus with inline disclosure.',
+    id: 'RB-390', task: 'Leather satchel, broken buckle', trade: 'Textiles', status: 'Ready', statusKey: 'passed',
+    minutes: 28, cost: 5.40, updated: 'Dec 19, 19:33', updatedIso: '2026-12-19T19:33', owner: 'Ines · table', next: 'Shelf A, red tag',
+    summary: 'Cast brass buckle to match the other side. Restitched by hand through the old holes.',
   },
   {
-    id: 'RS-4149',
-    task: 'Storage engine comparison',
-    project: 'Research',
-    status: 'In review',
-    statusKey: 'review',
-    duration: '52m',
-    minutes: 52,
-    cost: 7.90,
-    updated: 'Dec 19, 16:40',
-    updatedIso: '2026-12-19T16:40',
-    owner: 'Research · v0.4',
-    verdict: 'Checking latency percentiles',
-    summary: 'Benchmarks five storage backends on cold startup speed, write cost, and repeatable snapshot recovery.',
+    id: 'RB-386', task: 'Accordion bellows, slow leak', trade: 'Instruments', status: 'Quote sent', statusKey: 'review',
+    minutes: 118, cost: 38.75, updated: 'Dec 19, 16:40', updatedIso: '2026-12-19T16:40', owner: 'Tomasz · bench 4', next: 'Owner is deciding',
+    summary: 'Four corners have worn through. New gussets will cost less than half of a new set of bellows.',
   },
   {
-    id: 'SC-4143',
-    task: 'Live log detail drawer',
-    project: 'Scry',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '26m',
-    minutes: 26,
-    cost: 3.45,
-    updated: 'Dec 19, 13:18',
-    updatedIso: '2026-12-19T13:18',
-    owner: 'Quality · v2.1',
-    verdict: 'Keyboard return and Escape verified',
-    summary: 'Streams new output lines into the side drawer without stealing keyboard focus or jumping scroll position.',
+    id: 'RB-381', task: 'Barometer stuck on “Change”', trade: 'Clocks', status: 'Ready', statusKey: 'passed',
+    minutes: 57, cost: 9.10, updated: 'Dec 19, 13:18', updatedIso: '2026-12-19T13:18', owner: 'Lena · bench 1', next: 'Posted to Whitby',
+    summary: 'The chain had jumped its pulley. Reseated it and checked the reading against the workshop gauge.',
   },
   {
-    id: 'VN-4138',
-    task: 'Weekly channel digest',
-    project: 'Venture',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '11m',
-    minutes: 11,
-    cost: 1.42,
-    updated: 'Dec 19, 09:55',
-    updatedIso: '2026-12-19T09:55',
-    owner: 'Analytics · v1.2',
-    verdict: 'Numeric sort and badges verified',
-    summary: 'Highlights marketing channels above target payback periods with clear text labels in both themes.',
+    id: 'RB-377', task: 'Picture frame, missing corner', trade: 'Furniture', status: 'Ready', statusKey: 'passed',
+    minutes: 44, cost: 7.20, updated: 'Dec 19, 09:55', updatedIso: '2026-12-19T09:55', owner: 'Bram · workshop', next: 'Shelf B, green tag',
+    summary: 'Pressed a mould from the opposite corner, cast the missing leaves and toned them with bronze powder.',
   },
   {
-    id: 'SB-4131',
-    task: 'Offline font license audit',
-    project: 'Spellbook',
-    status: 'Complete',
-    statusKey: 'passed',
-    duration: '6m',
-    minutes: 6,
-    cost: 0.72,
-    updated: 'Dec 18, 21:10',
-    updatedIso: '2026-12-18T21:10',
-    owner: 'Publishing · v3.0',
-    verdict: 'All self-hosted font notices verified',
-    summary: 'Confirms every shipped typeface carries its open font license locally with zero third-party requests.',
+    id: 'RB-372', task: 'Wind-up tin robin', trade: 'Toys', status: 'Ready', statusKey: 'passed',
+    minutes: 12, cost: 0.85, updated: 'Dec 18, 21:10', updatedIso: '2026-12-18T21:10', owner: 'Lena · bench 1', next: 'Tell Edie it hops',
+    summary: 'One bent tab was catching the cam. Straightened it. The robin hops again.',
   },
 ])
 
@@ -207,8 +87,8 @@ const make = (tag, attrs = {}, ...children) => {
   return node
 }
 
-const tableEl = $('runs-table')
-const tbody = $('runs-body')
+const tableEl = $('repairs-table')
+const tbody = $('repairs-body')
 const workbench = $('tb-workbench')
 const summary = $('tb-summary')
 const widthNote = $('tb-width-note')
@@ -223,13 +103,13 @@ const emptyQuery = $('tb-empty-query')
 
 function buildRows() {
   const frag = document.createDocumentFragment()
-  for (const run of RUNS) {
-    const tr = make('tr', { class: 'mb-table-row', 'data-row-id': run.id })
+  for (const repair of REPAIRS) {
+    const tr = make('tr', { class: 'mb-table-row', 'data-row-id': repair.id })
 
     const cb = make('input', {
       type: 'checkbox',
       class: 'mb-table-check',
-      'aria-label': `Select ${run.task}`,
+      'aria-label': `Select ${repair.task}`,
     })
     const checkCell = make('td', { class: 'mb-table-cell-check' },
       make('label', { class: 'mb-table-check-wrap' }, cb),
@@ -239,30 +119,30 @@ function buildRows() {
       type: 'button',
       class: 'mb-table-expand',
       'aria-expanded': 'false',
-      'aria-label': `Toggle details for ${run.task}`,
+      'aria-label': `Toggle details for ${repair.task}`,
     }, createIcon('chevron'))
     const expandCell = make('td', { class: 'mb-table-cell-expand' }, expandBtn)
 
-    const statusBadge = make('span', { class: BADGE_CLASS[run.statusKey] ?? 'mb-badge' },
-      createIcon(BADGE_ICON[run.statusKey] ?? 'info'),
-      run.status,
+    const statusBadge = make('span', { class: BADGE_CLASS[repair.statusKey] ?? 'mb-badge' },
+      createIcon(BADGE_ICON[repair.statusKey] ?? 'info'),
+      repair.status,
     )
 
     tr.append(
       checkCell,
       expandCell,
-      make('td', { class: 'tb-task-title' }, run.task),
-      make('td', {}, run.project),
-      make('td', { 'data-sort-value': run.status }, statusBadge),
-      make('td', { class: 'mb-table-mono' }, run.id),
-      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': String(run.minutes) }, run.duration),
-      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': String(run.cost) }, `$${run.cost.toFixed(2)}`),
-      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': run.updatedIso }, run.updated),
+      make('td', { class: 'tb-task-title' }, repair.task),
+      make('td', {}, repair.trade),
+      make('td', { 'data-sort-value': repair.status }, statusBadge),
+      make('td', { class: 'mb-table-mono' }, repair.id),
+      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': String(repair.minutes) }, `${repair.minutes}m`),
+      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': String(repair.cost) }, `$${repair.cost.toFixed(2)}`),
+      make('td', { class: 'mb-table-mono', 'data-align': 'end', 'data-sort-value': repair.updatedIso }, repair.updated),
     )
 
     const detailRow = make('tr', {
       class: 'mb-table-detail-row',
-      'data-detail-for': run.id,
+      'data-detail-for': repair.id,
       hidden: '',
       inert: '',
       'aria-hidden': 'true',
@@ -274,19 +154,19 @@ function buildRows() {
               make('div', { class: 'tb-detail-grid' },
                 make('div', { class: 'tb-detail-block' },
                   make('span', { class: 'mb-meta' }, 'Summary'),
-                  make('p', {}, run.summary),
+                  make('p', {}, repair.summary),
                 ),
                 make('div', { class: 'tb-detail-block' },
-                  make('span', { class: 'mb-meta' }, 'Team & version'),
-                  make('span', { class: 'tb-detail-value' }, run.owner),
+                  make('span', { class: 'mb-meta' }, 'Repairer'),
+                  make('span', { class: 'tb-detail-value' }, repair.owner),
                 ),
                 make('div', { class: 'tb-detail-block' },
-                  make('span', { class: 'mb-meta' }, 'Review status'),
-                  make('span', { class: 'tb-detail-value' }, run.verdict),
+                  make('span', { class: 'mb-meta' }, 'Next step'),
+                  make('span', { class: 'tb-detail-value' }, repair.next),
                 ),
                 make('div', { class: 'tb-detail-block' },
                   make('span', { class: 'mb-meta' }, 'Totals'),
-                  make('span', { class: 'tb-detail-value' }, `${run.duration} · $${run.cost.toFixed(2)}`),
+                  make('span', { class: 'tb-detail-value' }, `${repair.minutes}m · $${repair.cost.toFixed(2)}`),
                 ),
               ),
             ),
@@ -311,17 +191,17 @@ function updateChrome() {
       .filter((tr) => tr.classList.contains('mb-table-row') && !tr.hidden)
       .map((tr) => tr.dataset.rowId),
   )
-  const visibleRuns = RUNS.filter((r) => visibleIds.has(r.id))
+  const visible = REPAIRS.filter((r) => visibleIds.has(r.id))
   const selCount = state.selected.filter((id) => visibleIds.has(id)).length
   const expCount = state.expanded.filter((id) => visibleIds.has(id)).length
 
   summary.textContent = selCount > 0
-    ? `${selCount} of ${visibleRuns.length} selected`
-    : `${visibleRuns.length} ${visibleRuns.length === 1 ? 'release' : 'releases'}`
+    ? `${selCount} of ${visible.length} selected`
+    : `${visible.length} ${visible.length === 1 ? 'repair' : 'repairs'}`
 
-  const totalMin = visibleRuns.reduce((sum, r) => sum + r.minutes, 0)
-  const totalCost = visibleRuns.reduce((sum, r) => sum + r.cost, 0)
-  $('foot-count').textContent = `${visibleRuns.length} ${visibleRuns.length === 1 ? 'release' : 'releases'}`
+  const totalMin = visible.reduce((sum, r) => sum + r.minutes, 0)
+  const totalCost = visible.reduce((sum, r) => sum + r.cost, 0)
+  $('foot-count').textContent = `${visible.length} ${visible.length === 1 ? 'repair' : 'repairs'}`
   $('foot-duration').textContent = `${totalMin}m`
   $('foot-cost').textContent = `$${totalCost.toFixed(2)}`
   $('foot-selected').textContent = `${selCount} selected`
@@ -359,10 +239,10 @@ function applyFilter() {
   const query = filterInput.value.trim().toLowerCase()
   const terms = query.split(/\s+/).filter(Boolean)
   let shown = 0
-  for (const run of RUNS) {
-    const match = terms.every((t) => `${run.id} ${run.task} ${run.project} ${run.status} ${run.owner}`.toLowerCase().includes(t))
-    const row = tbody.querySelector(`tr.mb-table-row[data-row-id="${run.id}"]`)
-    const detail = tbody.querySelector(`tr.mb-table-detail-row[data-detail-for="${run.id}"]`)
+  for (const repair of REPAIRS) {
+    const match = terms.every((t) => `${repair.id} ${repair.task} ${repair.trade} ${repair.status} ${repair.owner}`.toLowerCase().includes(t))
+    const row = tbody.querySelector(`tr.mb-table-row[data-row-id="${repair.id}"]`)
+    const detail = tbody.querySelector(`tr.mb-table-detail-row[data-detail-for="${repair.id}"]`)
     if (row) row.hidden = !match
     if (detail) {
       if (!match) detail.hidden = true

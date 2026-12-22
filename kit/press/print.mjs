@@ -1,4 +1,3 @@
-import '../atlas/appearance.mjs'
 import { plates } from './plates.mjs'
 import { screen } from './screen.mjs'
 import { createSwitchyard } from './switchyard.mjs'
@@ -316,7 +315,8 @@ plates.forEach((p, i) => {
 })
 $('prev').onclick = () => jump(index() - 1)
 $('next').onclick = () => jump(index() + 1)
-window.addEventListener('hashchange', selectPlate)
+// The skip link and Back to top move the page, not the print.
+window.addEventListener('hashchange', () => { if (!['#top', '#content'].includes(location.hash)) selectPlate() })
 window.addEventListener('keydown', e => {
   if (
     document.querySelector('dialog[open]') ||
