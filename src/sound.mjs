@@ -106,7 +106,12 @@ export function createSound({ kind = 'app', key = kind, semis = 0 } = {}, env = 
     const now = ctx.currentTime; master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(active() ? LEVEL : 0, now, .012)
   }
   return {
-    kind,
+    get kind() { return kind },
+    /** For a page that shows a game and an app in turn. A person's own choice still wins. */
+    set kind(next) {
+      if (next !== 'game' && next !== 'app') throw new RangeError('A Manaburn sound is for a game or an app')
+      if (next !== kind) { kind = next; hush(); tell() }
+    },
     get on() { return active() },
     get chosen() { return choice !== null },
     /** `null` returns to the default for this kind of page. `remember: false` keeps the change to this visit. */

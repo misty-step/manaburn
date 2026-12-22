@@ -26,7 +26,8 @@ const box = node => { const r = node.getBoundingClientRect(); return { x: r.x, y
 const pan = x => clamp(x / innerWidth * 2 - 1, -1, 1) * .7
 
 let flat = false, paint = () => [], waiting = false, demo = 0
-const speaker = createSound({ kind, semis: kind === 'game' ? 0 : -5 })
+// The same remembered choice as the craft page, so a mute there holds here too.
+const speaker = createSound({ kind, key: 'craft', semis: kind === 'game' ? 0 : -5 })
 const play = (name, options) => { if (!flat) speaker.play(name, options) }
 mountSoundToggle($('#sound'), speaker)
 const ink = mountInk($('#ink'), {
@@ -40,7 +41,7 @@ function button(text, { step, act, name = 'mb-pill', label, primary }) {
   const node = h('button', { type: 'button', class: name, text, 'aria-label': label, 'data-craft-primary': primary, onclick: act })
   mountPress(node, () => ink.motion)
   node.addEventListener('pointerdown', event => { ink.touch(event.clientX, event.clientY, .8); play('tap', { i: step, v: .85, pan: pan(event.clientX) }) })
-  node.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.repeat) { const b = box(node); ink.touch(b.cx, b.cy, .8); play('tap', { i: step, v: .85 }) } })
+  node.addEventListener('keydown', event => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); else if (event.key === 'Enter') { const b = box(node); ink.touch(b.cx, b.cy, .8); play('tap', { i: step, v: .85 }) } })
   return node
 }
 const say = text => { if ($('#live').textContent !== text) $('#live').textContent = text }
@@ -95,7 +96,7 @@ function game() {
   function draw() {
     const [now, ...before] = s.clues.slice(0, s.shown).reverse()
     clue.textContent = now; older.replaceChildren(...before.map(text => h('li', { text })))
-    go.textContent = s.over ? 'Next year' : `Guess ${s.value}`; go.disabled = waiting; less.disabled = more.disabled = waiting || s.over
+    go.textContent = s.over ? 'Next year' : `Guess ${s.value}`; go.setAttribute('aria-disabled', waiting); less.disabled = more.disabled = s.over; for (const step of [less, more]) step.setAttribute('aria-disabled', waiting)
     range.textContent = `${s.lo} to ${s.hi}`; note.textContent = s.note || 'Drag the number'; note.dataset.tone = /than|was/.test(s.note) ? 'bad' : ''
     for (const [key, value] of [['valuemin', s.lo], ['valuemax', s.hi], ['valuenow', s.value]]) scrub.setAttribute('aria-' + key, value)
     if (s.note) say(s.note); ink.retarget()
@@ -106,8 +107,8 @@ function game() {
 /* ---- Release queue ---- */
 function app() {
   document.title = 'Release queue · Manaburn'; $('#name').textContent = 'Release queue'; $('#line').textContent = 'Example data'
-  const title = h('h1', { 'data-quiet': true }), note = h('p', { 'data-quiet': true }), rows = h('div', { class: 'rows' }), done = { shipping: 'Shipping', live: 'Live', held: 'On hold' }
-  const again = button('Start again', { step: 2, name: 'mb-pill quiet', act: () => { play('settle'); deal() } }); $('main').append(h('div', { class: 'lead' }, title, note), rows)
+  const title = h('h1', { 'data-quiet': true }), note = h('p', { 'data-quiet': true, tabindex: '-1' }), rows = h('div', { class: 'rows' }), done = { shipping: 'Shipping', live: 'Live', held: 'On hold' }
+  const again = button('Start again', { step: 2, name: 'mb-pill quiet', act: () => { const held = document.activeElement === again; play('settle'); deal(); if (held) list[0].ship.focus() } }); $('main').append(h('div', { class: 'lead' }, title, note), rows)
   let list = [], message = ''
   
   function deal() {
@@ -142,10 +143,20 @@ function app() {
   function ship(item) {
     if (waiting || item.status !== 'open') return
     if (!item.ok) { message = `${item.name} failed a check, so it can’t ship. Hold it for now.`; play('error'); if (item.x.x < 30 && !reduced.matches) item.x.x = 34; run(item, 0); return draw() }
-    waiting = true; item.status = 'shipping'; message = `Shipping ${item.name}`; play('confirm', { v: .7 }); run(item, 100); draw()
-    setTimeout(() => { waiting = false; item.status = 'live'; message = `${item.name} is live.`; play('chime'); const b = box(item.node); ink.touch(b.cx, b.cy, 1.8); draw() }, 1100)
+    const held = item.node.contains(document.activeElement)
+    waiting = true; item.status = 'shipping'; message = `Shipping ${item.name}`; play('confirm', { v: .7 }); run(item, 100); draw(); if (held) follow(item, 'ship')
+    setTimeout(() => {
+      // The last row has nowhere to go but the message, then Start again.
+      const waited = document.activeElement === note
+      waiting = false; item.status = 'live'; message = `${item.name} is live.`; play('chime'); const b = box(item.node); ink.touch(b.cx, b.cy, 1.8); draw(); if (waited) follow(item, 'ship')
+    }, 1100)
   }
-  function hold(item) { if (waiting || item.status !== 'open') return; item.status = 'held'; message = `${item.name} is on hold.`; play('settle'); run(item, 0); draw() }
+  function hold(item) { if (waiting || item.status !== 'open') return; const held = item.node.contains(document.activeElement); item.status = 'held'; message = `${item.name} is on hold.`; play('settle'); run(item, 0); draw(); if (held) follow(item, 'hold') }
+  /** Keyboard focus goes to the same action on the next open row. */
+  function follow(from, action) {
+    const next = [...list.slice(from.i + 1), ...list.slice(0, from.i)].find(item => item.status === 'open')
+    ;(next ? next[action] : again.isConnected ? again : note).focus()
+  }
   paint = () => list.flatMap(item => {
     const b = box(item.node), x = item.x.x
     return x > .5 ? [{ ...b, w: b.w * Math.min(1, x / 100), tint: item.status === 'live' ? 1 : 0 }] : x < -.5 ? [{ ...b, x: b.x + b.w * (1 + x / 100), w: -b.w * x / 100, v: .5 }] : []
@@ -155,7 +166,9 @@ function app() {
     title.textContent = left ? `${left} to decide` : waiting ? 'Last one' : 'All decided'; note.textContent = message || 'Drag a row right to ship, left to hold.'; note.dataset.tone = /failed/.test(message) ? 'bad' : ''
     for (const item of list) {
       item.node.dataset.status = item.status; const open = item.status === 'open', last = !left && !waiting && item.i === 3
-      item.end.replaceChildren(...open ? [item.ship, item.hold] : last ? [again] : [h('span', { 'data-quiet': true, text: done[item.status] })]); item.word.textContent = last ? '' : done[item.status] ?? 'Ship'; item.ship.disabled = item.hold.disabled = waiting
+      // Putting a button back where it already is would still drop its focus.
+      if (!open) item.end.replaceChildren(last ? again : h('span', { 'data-quiet': true, text: done[item.status] })); else if (!item.ship.isConnected) item.end.replaceChildren(item.ship, item.hold)
+      item.word.textContent = last ? '' : done[item.status] ?? 'Ship'; for (const node of [item.ship, item.hold]) node.setAttribute('aria-disabled', waiting)
     }
     if (message) say(message); ink.retarget()
   }

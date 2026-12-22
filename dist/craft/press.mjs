@@ -2,7 +2,9 @@
 // processes. A single WebGL canvas prints each palette in turn and the letters
 // copy it, so eight moving pictures cost one small drawing per frame.
 export const PROCESSES = ['volt', 'claret', 'moss', 'signal', 'cobalt']
-const PACE = [1.15, .35, .22, .9, .5]
+// Six palettes on five printers: Slate shares the stipple in its own colors.
+export const SHEETS = [...PROCESSES, 'slate']
+const PACE = [1.15, .35, .22, .9, .5, .16]
 const VERTEX = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`
 const FRAGMENT = `#version 300 es
@@ -74,15 +76,15 @@ export function mountPress(host, { inks, cells }) {
   gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const slot = gl.getAttribLocation(program, 'a'); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, 2, gl.FLOAT, false, 0, 0)
   const u = Object.fromEntries(['R', 'C', 'D', 'T', 'G', 'S', 'K', 'cB', 'cI', 'cA', 'W', 'P', 'Q'].map(name => [name, gl.getUniformLocation(program, name)]))
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)'); let turn = 0, owed = 10, raf = 0, near = false, last = 0, clock = 21
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)'); let turn = 0, owed = 12, raf = 0, near = false, last = 0, clock = 21
   function print(at) {
-    const id = PROCESSES[at], targets = cells().filter(cell => cell.id === id); if (!targets.length) return
+    const id = SHEETS[at], printer = id === 'slate' ? 'moss' : id, targets = cells().filter(cell => cell.id === id); if (!targets.length) return
     const W = targets[0].canvas.clientWidth, H = targets[0].canvas.clientHeight, D = Math.min(devicePixelRatio || 1, 2), low = H < 210; if (!W || !H) return
     const wide = Math.round(W * D), high = Math.round(H * D); if (plate.width !== wide || plate.height !== high) { plate.width = wide; plate.height = high }
     // Small cells print a larger sheet scaled down, so the pattern still reads.
     const k = low ? 1.5 : 1, [paper, key, second] = inks(id)
     gl.viewport(0, 0, wide, high); gl.uniform2f(u.R, W * k, H * k); gl.uniform2f(u.C, W * k * .5, H * k * (low ? .26 : .2)); gl.uniform1f(u.D, D / k); gl.uniform1f(u.T, clock * PACE[at]); gl.uniform1f(u.G, 1); gl.uniform1f(u.S, 1)
-    gl.uniform1f(u.K, key[0] + key[1] + key[2] > 1.6 ? 0 : .35); gl.uniform3fv(u.cB, paper); gl.uniform3fv(u.cI, key); gl.uniform3fv(u.cA, second); gl.uniform1fv(u.W, PROCESSES.map(name => Number(name === id))); gl.uniform3f(u.P, 0, 0, 0)
+    gl.uniform1f(u.K, key[0] + key[1] + key[2] > 1.6 ? 0 : .35); gl.uniform3fv(u.cB, paper); gl.uniform3fv(u.cI, key); gl.uniform3fv(u.cA, second); gl.uniform1fv(u.W, PROCESSES.map(name => Number(name === printer))); gl.uniform3f(u.P, 0, 0, 0)
     // Keep the middle calm, where the letter sits.
     gl.uniform4f(u.Q, 0, H * k * (low ? .5 : .47), W * k, H * k * (low ? .26 : .33)); gl.drawArrays(gl.TRIANGLES, 0, 3)
     for (const { canvas, mirror } of targets) {
@@ -92,10 +94,10 @@ export function mountPress(host, { inks, cells }) {
   }
   function frame(now) {
     raf = 0; clock += reduced.matches ? 0 : Math.min(.1, (now - last) / 1000); last = now
-    print(turn); turn = (turn + 1) % PROCESSES.length; if (owed) owed--
+    print(turn); turn = (turn + 1) % SHEETS.length; if (owed) owed--
     if (near && !gl.isContextLost() && (!reduced.matches || owed)) raf = requestAnimationFrame(frame)
   }
-  const go = () => { if (!raf && near) { last = performance.now(); raf = requestAnimationFrame(frame) } }, redraw = () => { owed = 10; go() }
+  const go = () => { if (!raf && near) { last = performance.now(); raf = requestAnimationFrame(frame) } }, redraw = () => { owed = 12; go() }
   new IntersectionObserver(([entry]) => { near = entry.isIntersecting; redraw() }).observe(host); new ResizeObserver(redraw).observe(host); reduced.addEventListener('change', redraw)
   return redraw
 }

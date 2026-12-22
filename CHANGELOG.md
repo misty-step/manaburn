@@ -2,6 +2,14 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.11.1 — 2026-12-22
+
+On [/craft/](https://manaburn.mistystep.io/craft/) the speaker icon now mutes the whole page, a muted sound card offers to turn sound on, and Ship and Hold keep your keyboard place.
+
+- sound.mjs: `sound.kind` can be set, for a page that shows a game and an app in turn.
+- The craft page and its specimens share one remembered sound choice.
+- Add Slate letters, so the word and the palette cards show the same six. Offer the install command, say what Manaburn is at the top, give sliders spoken units and keep only the phone preview on phones.
+
 ## 0.11.0 — 2026-12-22
 
 Touch, tune, hear and check Manaburn at [/craft/](https://manaburn.mistystep.io/craft/). Flip the letters of its name through five palettes, play a game or an app made of living ink, change nine motion settings while it moves and watch five checks press, mute and repaint the page.

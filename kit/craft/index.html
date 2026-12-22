@@ -26,6 +26,7 @@
   <main>
     <section class="mast" aria-labelledby="title">
       <h1 class="mb-sr" id="title">Manaburn craft</h1>
+      <p class="wide what">Manaburn is Misty Step's design system. v0.11.1.</p>
       <div id="cells" role="group" aria-label="The word manaburn. Press a letter to change its palette."></div>
       <div class="wide lead">
         <p class="big">Every product gets its own look. They all feel this good to touch.</p>
@@ -46,10 +47,10 @@
         <form id="tuner" aria-labelledby="tuner-title">
           <div class="tuner-head"><h3 id="tuner-title">Motion</h3><button type="reset" class="plain" title="Back to the Salt Murmur defaults">Reset</button></div>
           <div id="sliders"></div>
-          <p id="still" hidden>Your device asks for less motion, so the ink holds still.</p>
+          <p id="still" hidden>Your device asks for less motion, so nothing animates. Sliders still change the settings, but only dot spacing shows until motion is allowed.</p>
         </form>
       </div>
-      <p class="note"><span id="sound-note">Games start with sound on.</span> The speaker icon in the frame turns it on or off.</p>
+      <p class="note"><span id="sound-note">Games start with sound on, or silent if your device asks for less motion.</span> Either speaker icon, above or in the frame, mutes this whole page.</p>
       <div class="listen"><h3>Five sounds, computed as they play</h3><p id="heard" role="status"></p><button type="button" class="mb-pill mb-pill-secondary" id="hear"></button></div>
       <div id="sounds"></div>
     </section>
@@ -69,6 +70,7 @@
     <section id="use" class="wide" aria-labelledby="use-title">
       <div class="head"><h2 id="use-title">Use it</h2><p>Three stylesheets and three modules in one package, with no dependencies. Take only the ones you need.</p></div>
       <div class="codes">
+        <figure class="install"><figcaption><b>Install</b> Once, from GitHub. Then import what you need.</figcaption><pre tabindex="0">npm install github:misty-step/manaburn</pre><button type="button" class="plain">Copy</button></figure>
         <figure><figcaption><b>Color</b> Load the palettes, then name one.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;manaburn.css"&gt;
 &lt;link rel="stylesheet" href=&quot;primitives.css"&gt;
 &lt;link rel="stylesheet" href=&quot;palettes.css"&gt;
@@ -81,7 +83,7 @@ const ink = mountInk(canvas, {
   paint: g =&gt; g.fillText('1969', 40, 300),
 })
 mountPress(button, () =&gt; ink.motion)</pre><button type="button" class="plain">Copy</button></figure>
-        <figure><figcaption><b>Sound</b> On for a game, silent for an app.</figcaption><pre tabindex="0">import { createSound, mountSoundToggle }
+        <figure><figcaption><b>Sound</b> On for a game. Silent for an app, or with reduced motion.</figcaption><pre tabindex="0">import { createSound, mountSoundToggle }
   from '@misty-step/manaburn/sound.mjs'
 
 const sound = createSound({ kind: 'app' })
@@ -108,8 +110,8 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
           <div><dt>Versions stay at v0</dt><dd>until the owner graduates it: a minor release may change things, a patch only fixes.</dd></div>
         </dl>
         <div class="release">
-          <p class="version">v0.11.0</p>
-          <p>Released <time datetime="2026-12-22">22 December 2026</time>. This is the release that added this page, six palettes, tactile ink, five sounds and the craft checks.</p>
+          <p class="version">v0.11.1</p>
+          <p>Released <time datetime="2026-12-22">22 December 2026</time>. It makes the speaker icon mute the whole page, answers muted sound cards and keeps keyboard focus in the app.</p>
           <p class="files"><a href="../CHANGELOG.md">Every release</a><a href="../IDENTITY.md">IDENTITY.md</a></p>
         </div>
       </div>

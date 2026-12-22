@@ -242,11 +242,23 @@ if (want('craft')) {
     await sleep(1200)
     const inFrame = code => t.ev(`(w => { const d = w.document; return ${code} })(document.querySelector('#frame').contentWindow)`)
     check(name + ': fits, with six palettes, nine settings and quiet page sound', await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.family').length === 6 &&
-      document.querySelectorAll('#sliders input').length === 9 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false'`))
+      document.querySelectorAll('#sliders input').length === 9 && document.querySelector('#sound').getAttribute('aria-pressed') === '${!reduced}'`))
     check(name + ': every color shows its token, both hex values and contrast', await t.ev(`[...document.querySelectorAll('#tokens tbody tr')].length === 11 && [...document.querySelectorAll('#tokens tbody tr :is(code, .color span, small)')].every(n => n.checkVisibility() && n.getBoundingClientRect().right <= innerWidth) && document.querySelectorAll('#tokens small').length > 8`))
     const speaker = () => t.ev("[document.querySelector('#sound').getAttribute('aria-pressed'), localStorage.getItem('manaburn.sound.craft'), document.querySelector('#heard').textContent, document.querySelector('#hear').textContent].join('|')")
-    const sayings = [await speaker()]; for (const target of ['#sounds button', '#hear', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
-    check(name + ': hearing a sound never changes the setting', sayings.join() === ['false||Sound is off.|Turn sound on', 'false||Nothing played. Sound is off.|Turn sound on', 'true|on|Sound is on.|Turn sound off', 'true|on|Sound is on.|Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Nothing played. Sound is off.|Turn sound on'].join(), sayings.join())
+    // One speaker for the page: header and frame agree, and a mute in either reaches both.
+    const icons = async () => (await t.ev("document.querySelector('#sound').getAttribute('aria-pressed')")) + ' ' + (await inFrame("d.querySelector('#sound').getAttribute('aria-pressed')"))
+    check(name + ': both speakers start alike', await icons() === `${!reduced} ${!reduced}`, await icons())
+    if (reduced) await t.ev("document.querySelector('#sound').click()")
+    await t.ev("document.querySelector('#sound').click()"); const muted = await icons()
+    await inFrame("d.querySelector('#sound').click()"); const loudAgain = await icons()
+    await inFrame("d.querySelector('#sound').click()"); const mutedAgain = await icons()
+    check(name + ': a mute in the header or the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
+    const sayings = [await speaker()]; for (const target of ['#sounds button', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
+    check(name + ': a muted card asks, then turns sound on', sayings.join() === ['false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on', 'true|on|Sound is on.|Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on'].join(), sayings.join())
+    // Back to nobody having chosen, for the checks below.
+    await t.ev("localStorage.removeItem('manaburn.sound.craft'); location.reload()"); await sleep(500)
+    await waitFor(() => t.ev("!!document.querySelector('#frame')?.contentWindow.specimen && document.querySelectorAll('#sounds path').length === 5"), name)
+    await sleep(1200)
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
@@ -282,6 +294,17 @@ if (want('craft')) {
     const verdict = async () => waitFor(() => t.ev("/^(All|\\d+ of)/.test(document.querySelector('#verdict').textContent) && document.querySelector('#verdict').textContent"), name + ' verdict', 40000)
     for (const kind of ['game', 'app']) {
       await t.ev(`document.querySelector('#kinds [data-value=${kind}]').click()`); await waitFor(() => inFrame(`w.specimen?.kind === '${kind}'`), kind); await sleep(300)
+      if (kind === 'app') {
+        await t.ev("localStorage.removeItem('manaburn.sound.craft')")
+        // Enter on Ship and Hold keeps the keyboard in the queue.
+        const focused = () => inFrame("d.activeElement.getAttribute('aria-label') || d.activeElement.tagName")
+        const enter = async label => { await inFrame(`d.querySelector('[aria-label="${label}"]').focus()`); for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : undefined }); await sleep(100); return focused() }
+        const trail = [await enter('Ship Reader')]; await sleep(1300); trail.push(await focused(), await enter('Hold Quiz'), await enter('Hold Parlor'), await enter('Ship Recorder')); await sleep(1300); trail.push(await focused())
+        check(name + ': Ship and Hold keep keyboard focus', trail.join() === 'Ship Quiz,Ship Quiz,Hold Parlor,Hold Recorder,P,BUTTON', trail.join())
+        // Nobody has chosen again, so the app's own default shows.
+        await t.ev("localStorage.removeItem('manaburn.sound.craft'); location.reload()"); await sleep(500)
+        await waitFor(() => inFrame("w.specimen?.kind === 'app'"), 'app'); await sleep(1000)
+      }
       check(`${name}: ${kind} starts ${kind === 'game' && !reduced ? 'on' : 'silent'}`, await inFrame("d.querySelector('#sound').getAttribute('aria-pressed')") === String(kind === 'game' && !reduced))
       await t.ev("document.querySelector('#run').click()"); const good = await verdict()
       check(`${name}: ${kind} passes its craft checks`, good === 'All 10 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))

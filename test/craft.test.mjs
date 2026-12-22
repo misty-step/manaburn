@@ -9,6 +9,15 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 const tokens = JSON.parse(read('src/tokens.json')), css = read('src/palettes.css')
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
 
+test('a page that changes kind keeps a person\'s own choice', () => {
+  const sound = createSound({ kind: 'app', key: null }), heard = []
+  sound.subscribe(on => heard.push(on))
+  sound.kind = 'game'; assert.equal(sound.on, true)
+  sound.set(false); sound.kind = 'app'; sound.kind = 'game'
+  assert.equal(sound.on, false); assert.deepEqual(heard, [true, false, false, false])
+  assert.throws(() => { sound.kind = 'toy' }, RangeError)
+})
+
 test('every palette fills every role in CSS and tokens.json, in Light and Dark', () => {
   assert.deepEqual(Object.keys(tokens.palettes), ['slate', 'volt', 'claret', 'moss', 'signal', 'cobalt'])
   for (const [name, { light, dark }] of Object.entries(tokens.palettes)) {

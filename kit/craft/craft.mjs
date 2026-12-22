@@ -7,7 +7,7 @@ import { createSound, mountSoundToggle, renderSound } from '../src/sound.mjs'
 import { runSprings, snapSpring, spring, stepSpring } from '../src/springs.mjs'
 import { createTheme } from '../src/theme.mjs'
 import { LETTERS } from './letters.mjs'
-import { mountPress, PROCESSES } from './press.mjs'
+import { mountPress, SHEETS } from './press.mjs'
 
 const $ = selector => document.querySelector(selector), clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), system = matchMedia('(prefers-color-scheme: dark)')
@@ -36,13 +36,13 @@ mountSoundToggle($('#sound'), sound)
 
 /* ---- The word: each letter flips to the next palette on that palette's own spring ---- */
 {
-  const FEEL = { volt: [260, 11], claret: [218, 28], moss: [46, 10.5], signal: [588, 32], cobalt: [80, 9.3] }, START = [0, 1, 2, 3, 4, 2, 0, 1], host = $('#cells')
-  const probes = Object.fromEntries(PROCESSES.map(id => [id, h('i', { class: 'probe', 'data-mb-palette': id, hidden: true })])); host.after(...Object.values(probes))
+  const FEEL = { volt: [260, 11], claret: [218, 28], moss: [46, 10.5], signal: [588, 32], cobalt: [80, 9.3], slate: [260, 21] }, START = [0, 1, 2, 3, 4, 2, 0, 1], host = $('#cells')
+  const probes = Object.fromEntries(SHEETS.map(id => [id, h('i', { class: 'probe', 'data-mb-palette': id, hidden: true })])); host.after(...Object.values(probes))
   let inks = {}
-  const read = () => { inks = Object.fromEntries(PROCESSES.map(id => { const now = getComputedStyle(probes[id]); return [id, [now.backgroundColor, now.color, now.outlineColor].map(color => rgb(color).map(v => v / 255))] })) }
+  const read = () => { inks = Object.fromEntries(SHEETS.map(id => { const now = getComputedStyle(probes[id]); return [id, [now.backgroundColor, now.color, now.outlineColor].map(color => rgb(color).map(v => v / 255))] })) }
   const cells = [...'manaburn'].map((letter, i) => {
     const canvas = h('canvas', { 'aria-hidden': 'true' }), ghost = svg('path', { class: 'ghost' }), path = svg('path', {})
-    const face = h('span', { class: 'face' }, canvas, svg('svg', { viewBox: '-97.5 -160 195 230', 'aria-hidden': 'true' }, ghost, path)), pin = pinFrame(face), angle = spring(80, 9), at = n => PROCESSES[((START[i] + n) % 5 + 5) % 5]
+    const face = h('span', { class: 'face' }, canvas, svg('svg', { viewBox: '-97.5 -160 195 230', 'aria-hidden': 'true' }, ghost, path)), pin = pinFrame(face), angle = spring(80, 9), at = n => SHEETS[((START[i] + n) % 6 + 6) % 6]
     const cell = { canvas, mirror: i > 4, id: at(0) }; let step = 0
     const wear = id => { cell.id = face.dataset.mbPalette = id; for (const shape of [ghost, path]) shape.setAttribute('d', LETTERS[id][letter]) }
     const name = () => cell.button.setAttribute('aria-label', `${letter}, ${PALETTES[at(step)][0]}`)
@@ -79,10 +79,19 @@ function size() {
 const paged = () => `specimen/?${state.kind}&palette=${state.palette}`
 let ready
 function load() {
-  $('#full').href = paged(); $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on.'
-  ready = new Promise(done => frame.addEventListener('load', () => { page().tune(state.motion); page().flatten(flat.getAttribute('aria-pressed') === 'true'); done() }, { once: true }))
+  $('#full').href = paged(); $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on, or silent if your device asks for less motion.'
+  sound.kind = state.kind
+  ready = new Promise(done => frame.addEventListener('load', () => {
+    page().tune(state.motion); page().flatten(flat.getAttribute('aria-pressed') === 'true'); agree()
+    // The speaker in the frame sets the same choice. A craft check's trial press does not.
+    frame.contentDocument.querySelector('#sound').addEventListener('click', event => { if (!('craftTrial' in event.currentTarget.dataset)) sound.set(page().sound.on) })
+    done()
+  }, { once: true }))
   frame.contentWindow.location.replace(new URL(paged(), location.href))
 }
+// One speaker for the whole page: the frame always follows the header.
+const agree = () => page()?.sound.set(sound.chosen ? sound.on : null, { remember: false })
+sound.subscribe(agree)
 const press = (group, value) => { for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === value)) }
 function remember() { const next = new URLSearchParams({ kind: state.kind, palette: state.palette }); history.replaceState(null, '', `?${next}${location.hash}`) }
 function setView(view) { state.view = view; press($('#views'), view); size() }
@@ -98,10 +107,11 @@ function setPalette(id) {
 }
 
 /* ---- Nine ways to change the feel ---- */
+const SPOKEN = { px: 'pixels', 'px/s': 'pixels per second', '/s': 'per second' }
 const sliders = MOTION_PARAMETERS.map(({ key, label, min, max, step, unit, hint }) => {
   const input = h('input', { type: 'range', id: 'm-' + key, min, max, step, value: SALT_MURMUR[key], 'aria-describedby': 'h-' + key }), output = h('output', { for: 'm-' + key })
   $('#sliders').append(h('div', { class: 'slider', title: hint }, h('label', { for: 'm-' + key, text: label }), output, h('span', { class: 'mb-range' }, input), h('span', { class: 'mb-sr', id: 'h-' + key, text: hint })))
-  const range = mountRange(input), draw = () => { output.textContent = `${input.valueAsNumber}${unit && ' ' + unit}`; range.sync() }
+  const range = mountRange(input), draw = () => { output.textContent = `${input.valueAsNumber}${unit && ' ' + unit}`; input.setAttribute('aria-valuetext', unit ? `${input.valueAsNumber} ${SPOKEN[unit]}` : `${input.valueAsNumber} on a scale of ${min} to ${max}`); range.sync() }
   let shown = 0
   input.addEventListener('input', () => {
     draw(); state.motion[key] = input.valueAsNumber; const now = performance.now(), show = now - shown > 420 && (key === 'swell' ? 'swell' : 'ripple'); if (show) shown = now
@@ -114,12 +124,25 @@ $('#tuner').addEventListener('submit', event => event.preventDefault())
 const calm = () => { $('#still').hidden = !reduced.matches }; reduced.addEventListener('change', calm); calm()
 
 /* ---- Five sounds, drawn from their own samples ---- */
-const hearing = () => { $('#hear').textContent = sound.on ? 'Turn sound off' : 'Turn sound on'; $('#heard').textContent = sound.on ? 'Sound is on.' : 'Sound is off.' }
+// A muted card says so on its face and becomes the way to turn sound on.
+let asking = null
+function ask(card) {
+  if (asking) { asking.classList.remove('ask'); asking.querySelector('b').textContent = asking.dataset.title; asking.querySelector('span span').textContent = asking.dataset.when }
+  asking = card; $('#hear').classList.toggle('ask', Boolean(card)); if (!card) return
+  card.classList.add('ask'); card.querySelector('b').textContent = 'Turn sound on'; card.querySelector('span span').textContent = `Press again to hear ${card.dataset.title}`
+  $('#heard').textContent = 'Sound is off. Press the card again to turn it on.'
+}
+const hearing = () => { ask(null); $('#hear').textContent = sound.on ? 'Turn sound off' : 'Turn sound on'; $('#heard').textContent = sound.on ? 'Sound is on.' : 'Sound is off.' }
 $('#hear').addEventListener('click', () => { sound.set(!sound.on); sound.play('confirm', { v: .8 }) }); sound.subscribe(hearing); hearing()
 for (const [name, title, when] of [['tap', 'Press', 'You touch something'], ['settle', 'Settle', 'It comes to rest'], ['confirm', 'Confirm', 'Your choice is in'], ['chime', 'Chime', 'Good news arrives'], ['error', 'Error', 'That didn’t work']]) {
   const wave = svg('svg', { viewBox: '0 0 160 64', preserveAspectRatio: 'none', 'aria-hidden': 'true' })
-  // Hearing one never changes the person's setting. While sound is off it stays off and says so.
-  $('#sounds').append(h('button', { type: 'button', onclick: () => { if (sound.on) sound.play(name); else $('#heard').textContent = 'Nothing played. Sound is off.' } }, wave, h('span', {}, h('b', { text: title }), h('span', { text: when }))))
+  // A first press never changes the person's setting. Only pressing "Turn sound on" does.
+  $('#sounds').append(h('button', { type: 'button', 'data-title': title, 'data-when': when, onclick: event => {
+    const card = event.currentTarget
+    if (!sound.on && card !== asking) return ask(card)
+    if (!sound.on) sound.set(true)
+    sound.play(name)
+  } }, wave, h('span', {}, h('b', { text: title }), h('span', { text: when }))))
   renderSound(name).then(buffer => {
     const data = buffer.getChannelData(0); let end = data.length; while (end > 1 && Math.abs(data[end - 1]) < .004) end--
     const bars = Array.from({ length: 40 }, (_, i) => data.subarray(Math.floor(i / 40 * end), Math.floor((i + 1) / 40 * end)).reduce((top, v) => Math.max(top, Math.abs(v)), 0)), top = Math.max(...bars)
@@ -189,5 +212,7 @@ for (const button of document.querySelectorAll('.codes button')) button.addEvent
   setTimeout(() => { button.textContent = 'Copy' }, 1600)
 })
 
+// A desktop screen shrunk onto a phone has 12px targets, so phones only offer the phone view.
+small.addEventListener('change', () => { if (small.matches && !running) setView('phone') })
 new ResizeObserver(size).observe(stage)
 press($('#kinds'), state.kind); press($('#views'), state.view); press($('#swatches'), state.palette); press($('#families'), state.palette); size(); drawTokens(); load()
