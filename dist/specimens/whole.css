@@ -87,6 +87,7 @@
 .rota header p { font-weight: 500; }
 .rota h3 { margin-top: 4px; font: 600 clamp(2rem, 4.2vw, 3.75rem)/1 var(--mb-sans); letter-spacing: -.045em; }
 #rota-note { min-height: 1.5em; font-size: 1.125rem; }
+.mb .days:focus-visible { outline-offset: -2px; }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow-x: auto; }
 .rota #hill { grid-column: 1 / -1; height: 110px; }
 .day { display: flex; flex-direction: column; background: var(--mb-surface); border-left: 1px solid var(--mb-line); }

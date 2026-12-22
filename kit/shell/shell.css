@@ -28,7 +28,7 @@
 .mb .shell .shell-index a[aria-current] { box-shadow: inset 0 0 0 1px var(--mb-line-strong); }
 .shell-first, .shell-narrow { display: none; }
 .mb :is(.shell-main a:not([aria-current]),.shell-index a,.shell-more,.shell-theme):hover { background-color: color-mix(in srgb,var(--mb-ink) 9%,transparent); }
-.mb :is(.shell,.shell-end) :focus-visible { outline: 2px solid var(--mb-accent-text); outline-offset: 2px; }
+.mb :is(.shell,.shell-end) :focus-visible { outline: 2px solid var(--mb-accent-text); outline-offset: 4px; }
 
 /* The ending is one scene: it fills the screen under the bar, so its last view shows all of it. */
 .mb .shell-end { position: relative; z-index: 1; display: flex; flex-direction: column; height: calc(100dvh - var(--shell)); min-height: 560px; max-height: 1080px; width: auto; max-width: none; margin: 0; padding: 0; overflow: clip; background: var(--mb-canvas); border: 0; }

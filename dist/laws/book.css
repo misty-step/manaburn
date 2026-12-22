@@ -59,6 +59,10 @@ main :is(p,h3) { margin: 0; }
 #party time { font: 500 1.25rem var(--mb-mono); }
 .rules { grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--mb-gap-sections); }
 main h3 { font: 600 1.0625rem/1.35 var(--mb-sans); }
+.runs { list-style: none; margin: var(--mb-gap-siblings) 0 0; padding: 0; }
+.runs li { border-top: var(--mb-hairline); }
+.runs b { min-width: 4rem; font: 500 .875rem var(--mb-mono); }
+.runs time { margin-inline-start: auto; color: var(--mb-muted); font: 400 .875rem var(--mb-mono); white-space: nowrap; }
 .demos h3 { font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
 .rules p, .demos p:not(.mb-meta) { color: var(--mb-muted); }
 .figure { height: 160px; background: var(--mb-surface); border: 1px solid var(--mb-line); border-radius: var(--frame); display: grid; place-items: center; margin-bottom: var(--mb-gap-siblings); }

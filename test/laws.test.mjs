@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { ROOM } from '../src/craft.mjs'
 import worker from '../scripts/worker.mjs'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
@@ -17,6 +18,17 @@ test('each semantic relationship is available directly on inline and vertical gr
   assert.match(core, /--mb-card-padding: 16px;/)
   assert.match(primitives, /\.mb-card \{\s+padding: var\(--mb-card-padding\)/)
   assert.match(primitives, /\.mb-quiet \{[^}]*background: var\(--mb-canvas\)/)
+})
+
+test('whatever lights up gets one shared allowance, and gives it back so the words stay in line', () => {
+  const css = Object.fromEntries(['manaburn', 'primitives', 'navigation', 'controls', 'instruments'].map(name => [name, read(`src/${name}.css`)]))
+  assert.match(css.manaburn, new RegExp(`--mb-room: ${ROOM.fill}px;`))
+  assert.match(css.primitives, new RegExp(`:focus-visible \\{[^}]*outline-offset: ${ROOM.ring}px`))
+  for (const [file, rule] of [['primitives', '.mb-lit,'], ['primitives', '.mb-tabs a, .mb-tabs button {'], ['primitives', '.mb-accordion > details > summary {'], ['primitives', ':is(.mb-footer, .mb-footer-illustrated) a {'], ['primitives', '.mb-studio-footer a {'], ['navigation', ':is(.mb-drawer, .mb-capsule) a {'], ['controls', '.mb-modal-body {'], ['instruments', '.mb-signature nav a {']]) {
+    const block = css[file].split(rule)[1]?.split('}')[0] ?? ''
+    assert.match(block, /margin-inline: calc\(-1 \* var\(--mb-room\)\)/, rule)
+    assert.match(block, /padding(?:-inline)?: [^;]*var\(--mb-room\)/, rule)
+  }
 })
 
 test('the release probe reports the deployed revision without caching; other paths are assets', async () => {

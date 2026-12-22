@@ -18,10 +18,10 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: var(--side);
   background: var(--mb-surface); border-bottom: 1px solid var(--mb-line); font: 500 .9375rem/1.3 var(--mb-sans);
 }
-.pagebar .tools { display: flex; align-items: center; gap: clamp(12px,2vw,32px); }
+.pagebar .tools { display: flex; align-items: center; gap: clamp(16px,2vw,32px); }
 .mb .pagebar .tools :is(a,button) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
-  border: 0; background: none; font: inherit; color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: calc(44px + 2 * var(--mb-room)); min-height: 44px; margin-inline: calc(-1 * var(--mb-room)); padding: 0 var(--mb-room);
+  border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 .mb .pagebar .tools :is(a,button):is(:hover,[aria-current],[aria-pressed='true']) { color: var(--mb-accent-text); }
 
@@ -60,7 +60,6 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
 .part-head > p { font-size: 1.0625rem; line-height: 1.45; }
 .panel-title { margin: 0; font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
 .page :is(.opening,.part-head) a:not([class]) { font-weight: 500; text-underline-offset: 4px; }
-.page :is(.opening,.part-head) a:not([class]):hover { color: var(--mb-accent-text); }
 
 /* A stage, and the settings beside it. */
 .bench { display: grid; grid-template-columns: minmax(0,1fr) clamp(230px,20vw,310px); gap: 24px clamp(22px,3vw,50px); align-items: start; }
@@ -68,10 +67,10 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding-bottom: 10px; border-bottom: 1px solid var(--mb-line); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 66px; padding-block: 8px; border-bottom: 1px solid var(--mb-line); font-size: .9375rem; }
 .mb .plain {
-  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
-  border: 0; background: none; font: 500 .9375rem/1.3 var(--mb-sans); color: var(--mb-ink); text-decoration: none; cursor: pointer;
+  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: calc(44px + 2 * var(--mb-room)); min-height: 44px; margin-inline: calc(-1 * var(--mb-room)); padding: 0 var(--mb-room);
+  border: 0; border-radius: 8px; background: none; font: 500 .9375rem/1.3 var(--mb-sans); color: var(--mb-ink); text-decoration: none; cursor: pointer;
 }
-.acts > .plain { margin-inline: 6px; }
+.mb .acts > .plain { margin-inline: calc(6px - var(--mb-room)); }
 .mb .plain:is(:hover,[aria-pressed='true']) { color: var(--mb-accent-text); }
 .mb .round { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--mb-line-strong); border-radius: 50%; background: none; cursor: pointer; }
 .mb .round:hover { background: var(--mb-surface); color: var(--mb-accent-text); }
@@ -86,7 +85,6 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
 .prose li + li { margin-top: .5em; }
 .prose h3 { margin: 24px 0 8px; font: 600 1.0625rem/1.35 var(--mb-sans); }
 .prose a { font-weight: 500; text-underline-offset: 4px; }
-.prose a:hover { color: var(--mb-accent-text); }
 .prose code { font: .85em var(--mb-mono); overflow-wrap: anywhere; }
 .notes-page .part { padding-block-start: clamp(36px,4vw,56px); }
 .opening + .prose.part { padding-block-start: 12px; }

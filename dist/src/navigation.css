@@ -29,7 +29,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   display: flex;
   align-items: center;
   min-block-size: var(--mb-tap);
-  padding-block: var(--mb-gap-siblings);
+  margin-inline: calc(-1 * var(--mb-room));
+  padding: var(--mb-gap-siblings) var(--mb-room);
   border-block-end: var(--mb-hairline);
   text-decoration: none;
 }

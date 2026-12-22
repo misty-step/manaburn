@@ -3,6 +3,7 @@
 // protocol and fails on any promise unit tests cannot see:
 //   pages    every page shares its heading, side, bar and paper; no bar covers the ending; the front page and old links
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
+//   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Motion over a cold, throttled connection and check visual stability
@@ -410,12 +411,51 @@ if (want('craft')) {
       }
       check(`${name}: ${kind} starts ${kind === 'game' && !reduced ? 'on' : 'silent'}`, await inFrame("d.querySelector('#sound').getAttribute('aria-pressed')") === String(kind === 'game' && !reduced))
       await t.ev("document.querySelector('#run').click()"); const good = await verdict()
-      check(`${name}: ${kind} passes its craft checks`, good === 'All 10 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))
+      check(`${name}: ${kind} passes its craft checks`, good === 'All 12 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))
     }
     await sleep(700); await t.ev("document.querySelector('#flat').click()"); await sleep(100); const bad = await verdict()
-    check(name + ': a flattened page fails every check', bad === '10 of 10 checks fail.', bad)
+    check(name + ': a flattened page fails every check', bad === '12 of 12 checks fail.', bad)
     await t.close()
   }
+}
+
+if (want('room')) {
+  const PAGES = ['', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
+  // Closed until someone opens them: [page, name, how to open, what must then be on screen].
+  const OPENED = [
+    ['', 'site index', '.shell-more', '.shell-index:popover-open'],
+    ['laws/', 'drawer', '#open', '#drawer[open]'],
+    ['laws/', 'dialog', '#review', '#proof[open]'],
+    ['library/?capsule#capsule', 'capsule', '.cp-capsule-trigger', '#cp-capsule:popover-open'],
+    ['library/?menu#menu', 'menu', '#stage [aria-haspopup]', '.mb-menu:popover-open'],
+    ['library/?select#select', 'select', '#stage .mb-select-trigger', '.mb-listbox:popover-open'],
+  ]
+  const probe = (within = 'document') => `import('/src/craft.mjs').then(({ checkCraft }) => checkCraft(window, { only: ['room'], within: ${within} })).then(([{ pass, detail }]) => ({ pass, detail }))`
+  await Promise.all([[1280, false], [1280, true], [390, false], [390, true]].map(async ([w, dark]) => {
+    const name = `room ${w}px ${dark ? 'Dark' : 'Light'}`, t = await tab(name, { w, h: w === 390 ? 844 : 900, dark, reduced: true })
+    const visit = async path => { const asked = Date.now(); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`document.readyState === 'complete' && location.pathname === ${JSON.stringify('/' + path.replace(/[?#].*/, ''))} && performance.timeOrigin >= ${asked - 50}`), `${name} ${path}`); await sleep(250) }
+    const tight = []
+    for (const path of PAGES) { await visit(path); const { pass, detail } = await t.ev(probe()); if (pass !== true) tight.push(`/${path}: ${detail}`) }
+    check(`${name}: every highlight on ${PAGES.length} pages clears its words`, !tight.length, tight.join(' | ')); tight.length = 0
+    await visit('library/'); const parts = await t.ev("[...document.querySelectorAll('#entries a')].map(a => a.getAttribute('href'))")
+    for (const part of parts) {
+      await t.ev(`location.hash = '${part}'`); await sleep(120)
+      const { pass, detail } = await t.ev(probe("document.querySelector('#stage')")); if (pass === false) tight.push(`${part}: ${detail}`)
+    }
+    check(`${name}: so does every one of ${parts.length} components`, parts.length > 30 && !tight.length, tight.join(' | ')); tight.length = 0
+    for (const [path, label, trigger, open] of OPENED) {
+      await visit(path); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(trigger)})`), `${name} ${label}`)
+      await t.ev(`document.querySelector(${JSON.stringify(trigger)}).click()`); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(open)})`), `${name} ${label} open`); await sleep(150)
+      const { pass, detail } = await t.ev(probe(`document.querySelector(${JSON.stringify(open)})`)); if (pass !== true) tight.push(`${label}: ${detail}`)
+    }
+    check(`${name}: so does each open menu, drawer and dialog`, !tight.length, tight.join(' | '))
+    // The check must be able to fail: strip the room from one row and from a sentence link's highlight.
+    await visit('laws/')
+    await t.ev("document.querySelector('.runs a').classList.remove('mb-lit', 'mb-lit-row'), (s => { s.replaceSync('.runs a:hover{background:gold}'); document.adoptedStyleSheets = [s] })(new CSSStyleSheet()), document.querySelector('.runs a').id = 'bare'")
+    const caught = await t.ev(probe())
+    check(`${name}: a row without room is caught and named`, caught.pass === false && /Tight highlight on “0\.13\.0/.test(caught.detail), caught.detail)
+    await t.close()
+  }))
 }
 
 if (want('specimens')) {
@@ -2945,7 +2985,7 @@ if (want('table')) {
 if (want('palettes')) {
   for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, true]]) {
     const name = `palettes ${w}px ${dark ? 'Dark' : 'Light'}`, t = await tab(name, { w, h, dark, reduced })
-    const visit = async path => { await t.send('Page.navigate', { url: 'about:blank' }); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`), path); await sleep(500) }
+    const visit = async path => { const asked = Date.now(); await t.send('Page.navigate', { url: 'about:blank' }); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`), path); await sleep(500) }
     // What the page really paints: a probe takes each token's color.
     const token = (role, at = 'body') => t.ev(`(() => { const probe = document.createElement('i'); document.querySelector('${at}').append(probe); const sheet = new CSSStyleSheet(); sheet.replaceSync('i.probe { color: var(--mb-${role}) !important }'); probe.className = 'probe'; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; const c = getComputedStyle(probe).color; probe.remove(); document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet); return c })()`)
     const swatches = async () => [await token('canvas'), await token('ink'), await token('accent')].join(' ')

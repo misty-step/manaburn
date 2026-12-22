@@ -187,10 +187,6 @@
 .cp-results .cp-result:focus-visible { outline-offset: -2px; }
 .cp-results .cp-result:is(:hover,:focus-visible), .cp-search .cp-clear:hover { color: var(--mb-accent-text); }
 .cp-no-results { padding-block: var(--mb-space-3); color: var(--mb-muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .cp-result-copy { transition: translate var(--mb-lift-time) var(--mb-ease-out); }
-  .cp-result:is(:hover,:focus-visible) .cp-result-copy { translate: 4px; }
-}
 .cp-sailing { display: grid; gap: var(--mb-space-1); }
 .cp-sailing .mb-title { font-variant-numeric: tabular-nums; }
 

@@ -43,6 +43,8 @@ html:has(.mb-modal:modal) { overflow: hidden; }
 .mb-modal-body {
   flex: 1;
   min-block-size: min(5rem, 25dvh);
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

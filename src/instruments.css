@@ -150,7 +150,9 @@
 .mb-signature nav a {
   display: inline-flex;
   min-height: var(--mb-tap);
-  min-width: var(--mb-tap);
+  min-width: calc(var(--mb-tap) + 2 * var(--mb-room));
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
   align-items: center;
   position: relative;
   text-decoration: none;
@@ -159,7 +161,7 @@
 .mb-signature a::after {
   content: '';
   position: absolute;
-  inset: auto 0 4px;
+  inset: auto var(--mb-room, 0px) 4px;
   height: 3px;
   background: currentColor;
   transform-origin: left;

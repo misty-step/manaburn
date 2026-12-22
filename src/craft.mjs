@@ -15,6 +15,7 @@
 export const CRAFT_CHECKS = Object.freeze([
   ['press', 'Press', 'The main button moves the moment you touch it'],
   ['states', 'Hover and focus', 'Every control answers a pointer and the keyboard'],
+  ['room', 'Room', 'What lights up leaves space around its words'],
   ['sound', 'Sound', 'The speaker icon tells the truth'],
   ['theme', 'Light and Dark', 'Both follow the device and stay readable'],
   ['layout', 'Layout', 'Nothing spills, hides or crowds'],
@@ -121,6 +122,100 @@ async function states({ win, on, kit }) {
   }
 }
 
+/** Space a highlight must leave beside its content, in px: a fill, a fill on a link inside a sentence, a focus ring. */
+export const ROOM = Object.freeze({ fill: 8, sentence: 4, ring: 4 })
+const SENTENCE = ':is(p,dd,td,blockquote,figcaption):not(nav *) > a:not([class])'
+
+async function room({ win, on, kit, doc, within }) {
+  const px = value => parseFloat(value) || 0, shown = color => kit.rgba(color)[3] > 0, style = (node, piece) => win.getComputedStyle(node, piece), before = doc.activeElement
+  const still = new win.CSSStyleSheet(); still.replaceSync('*,*::before,*::after{transition:none!important}'); doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, still]
+  /** Words and small icons, line by line, as far as they are visible. */
+  const words = root => {
+    const found = [], walk = doc.createTreeWalker(root, 5)
+    const add = (box, from) => {
+      let { left, right, top, bottom } = box
+      for (let at = from; at && at !== root; at = at.parentElement) if (style(at).overflowX !== 'visible') { const cut = at.getBoundingClientRect(); left = Math.max(left, cut.left); right = Math.min(right, cut.right) }
+      if (right - left > .5 && bottom - top > .5) found.push({ left, right, top, bottom })
+    }
+    for (let node = root; node; node = walk.nextNode()) {
+      if (node.nodeType === 3) {
+        if (!node.data.trim() || !kit.seen(node.parentElement)) continue
+        const range = doc.createRange(); range.setStart(node, node.data.search(/\S/)); range.setEnd(node, node.data.trimEnd().length)
+        for (const box of range.getClientRects()) add(box, node.parentElement)
+      } else if (node.matches('svg') && kit.seen(node)) { const box = node.getBoundingClientRect(); if (box.width <= 32) add(box, node.parentElement) }
+      else if (node.matches('select,textarea,input:not([type=hidden],[type=range],[type=checkbox],[type=radio],[type=color],[type=file])') && kit.seen(node)) {
+        const box = node.getBoundingClientRect(), now = style(node)
+        add({ top: box.top, bottom: box.bottom, left: box.left + px(now.borderLeftWidth) + px(now.paddingLeft), right: box.right - px(now.borderRightWidth) - px(now.paddingRight) }, node.parentElement)
+      }
+    }
+    return found
+  }
+  /** What a node paints, and how far each layer reaches past its own box on the left and right. */
+  const paint = (node, piece) => {
+    const now = style(node, piece), layers = {}
+    if (piece && (now.content === 'none' || now.content === 'normal' || now.position !== 'absolute')) return layers
+    const shadows = now.boxShadow === 'none' ? [] : now.boxShadow.split(/,(?![^(]*\))/).map(text => { const [x, , blur, spread] = text.replace(/\w+\([^)]*\)/, '').match(/-?[\d.]+px/g).map(px); return { x, blur, spread, inset: text.includes('inset'), color: text.match(/\w+\([^)]*\)/)[0] } }).filter(shadow => shown(shadow.color))
+    const halo = shadows.filter(shadow => !shadow.inset && !shadow.blur && shadow.color === now.backgroundColor)
+    if (shown(now.backgroundColor) || now.backgroundImage !== 'none' && !/ [0-3]px$/.test(now.backgroundSize)) layers.fill = { look: now.backgroundColor + now.backgroundImage, left: Math.max(0, ...halo.map(({ x, spread }) => spread - x)), right: Math.max(0, ...halo.map(({ x, spread }) => spread + x)) }
+    if (now.outlineStyle !== 'none' && px(now.outlineWidth) && shown(now.outlineColor)) layers.ring = { look: now.outline + now.outlineOffset, left: px(now.outlineOffset), right: px(now.outlineOffset) }
+    const inner = shadows.find(shadow => shadow.inset && !shadow.x && !shadow.blur && shadow.spread >= 1)
+    if (inner) layers.edge = { look: now.boxShadow, left: -inner.spread, right: -inner.spread }
+    return layers
+  }
+  const boxes = (node, piece) => {
+    if (!piece) return style(node).display === 'inline' ? [...node.getClientRects()] : [node.getBoundingClientRect()]
+    const now = style(node, piece), box = node.getBoundingClientRect(), left = box.left + node.clientLeft + px(now.left), top = box.top + node.clientTop + px(now.top)
+    return [{ left, top, right: left + px(now.width), bottom: top + px(now.height) }]
+  }
+  /** The least space between any line of content and the painted edge beside it. A highlight cut off by its container only counts as far as it shows. */
+  const gap = (node, piece, layer) => {
+    const cuts = [], rolls = style(node).overflowX !== 'visible'; let least = Infinity
+    const before = rolls && node.scrollLeft > 1, after = rolls && node.scrollLeft + node.clientWidth < node.scrollWidth - 1
+    for (let at = node.parentElement; at && at !== doc.body; at = at.parentElement) { const flow = style(at).overflowX; if (flow !== 'visible') cuts.push({ edge: at.getBoundingClientRect(), scrolls: /auto|scroll/.test(flow) }) }
+    cuts.push({ edge: { left: 0, right: doc.documentElement.clientWidth } })
+    const lines = words(node)
+    for (const box of boxes(node, piece)) {
+      if (box.right - box.left < 8 || box.bottom - box.top < 8) continue
+      for (const line of lines) {
+        if (line.bottom <= box.top + 2 || line.top >= box.bottom - 2 || line.right <= box.left || line.left >= box.right) continue
+        let left = box.left - layer.left, right = box.right + layer.right
+        for (const { edge, scrolls } of cuts) {
+          if (edge.left <= line.left && !(scrolls && box.left < edge.left - 1)) left = Math.max(left, edge.left)
+          if (edge.right >= line.right && !(scrolls && box.right > edge.right + 1)) right = Math.min(right, edge.right)
+        }
+        // A line that runs on past the edge is being scrolled, so that side has no gap to judge.
+        if (!before && line.left >= box.left - 1) least = Math.min(least, line.left - left)
+        if (!after && line.right <= box.right + 1) least = Math.min(least, right - line.right)
+      }
+    }
+    return least
+  }
+  const all = [...new Set([...kit.controls(), ...[...doc.querySelectorAll('label,tr,[role=option],[role^=menuitem],[role=button],[tabindex]')].filter(kit.seen)])].filter(node => within.contains(node)), tight = new Map(), moved = new Set(); let lit = 0, least = Infinity
+  try {
+    for (const node of all) {
+      const parts = [node, ...[...node.querySelectorAll(':not(svg *)')].slice(0, 12)]
+      const look = () => parts.map(part => [null, '::before', '::after'].map(piece => paint(part, piece))), rest = look(), from = words(node)[0]
+      for (const state of ['hover', 'focus-visible', 'active']) {
+        if (state === 'focus-visible') { if (node.matches('label,tr:not([tabindex])')) continue; node.focus({ preventScroll: true, focusVisible: true }); node.dataset.craftState = state } else on.force(node, 'hover', state)
+        look().forEach((pieces, i) => pieces.forEach((layers, j) => { for (const [kind, layer] of Object.entries(layers)) {
+          if (layer.look === rest[i][j][kind]?.look) continue
+          const space = gap(parts[i], [null, '::before', '::after'][j], layer), need = kind !== 'fill' ? ROOM.ring : parts[i].matches(SENTENCE) ? ROOM.sentence : ROOM.fill
+          if (space === Infinity) continue
+          lit++; least = Math.min(least, space)
+          if (space < need - .5) tight.set(parts[i], Math.min(space, tight.get(parts[i]) ?? Infinity))
+        } }))
+        const to = state === 'hover' && words(node)[0]; if (to && from && Math.abs(to.left - from.left) > 1 && Math.abs(to.right - from.right) > 1) moved.add(node)
+        on.clear(); delete node.dataset.craftState; if (state === 'focus-visible') node.blur()
+      }
+    }
+  } finally { doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter(sheet => sheet !== still); before?.focus?.({ preventScroll: true }) }
+  const worst = [...tight].sort((a, b) => a[1] - b[1])
+  return {
+    pass: lit ? !worst.length && !moved.size : null, measures: { lit, least: lit ? least : null, tight: worst.map(([node, space]) => ({ node, space })), moved: [...moved] },
+    detail: [worst.length && `Tight highlight on ${worst.slice(0, 2).map(([node, space]) => `${list([node])} (${Math.max(0, Math.round(space))}px)`).join(', ')}${worst.length > 2 ? ` and ${worst.length - 2} more` : ''}.`, moved.size && `Text moves on ${list([...moved])}.`].filter(Boolean).join(' ') || (lit ? `At least ${Math.floor(least + .5)}px beside every highlight.` : 'Nothing here lights up.'),
+  }
+}
+
 async function sound({ win, main, doc }) {
   const toggle = doc.querySelector('[data-mb-sound]')
   if (!toggle || !main) return { pass: null, detail: 'This page has no sound.' }
@@ -178,20 +273,20 @@ async function layout({ win, kit, main, doc }) {
   return { pass: all.length > 0 && !faults.length, measures: { spill, small: small.length, cut: cut.length, crowded: crowded.length }, detail: faults.join(' ') || `${count(targets.length, 'control')}, smallest ${Math.round(Math.min(...targets.map(node => Math.min(box.get(node).width, box.get(node).height))))}px. Nothing cut off.` }
 }
 
-const RUN = { press, states, sound, theme, layout }
+const RUN = { press, states, room, sound, theme, layout }
 
 /**
  * Run the checks in order. `only` picks some by id; `onResult` hears each as it
  * lands. Every result is { id, name, pass, detail, measures }, where pass is
- * null if the check does not apply.
+ * null if the check does not apply. `within` keeps the room check to one part of the page.
  */
-export async function checkCraft(win = globalThis, { only, onResult } = {}) {
+export async function checkCraft(win = globalThis, { only, onResult, within = win.document } = {}) {
   const doc = win.document, kit = tools(win), on = mirrorStates(win), results = []
   const main = () => [...doc.querySelectorAll('[data-craft-primary]'), ...doc.querySelectorAll('.mb-pill'), ...doc.querySelectorAll('button')].find(node => !node.disabled && kit.seen(node))
   try {
     for (const { id, name: label } of CRAFT_CHECKS) {
       if (only && !only.includes(id)) continue
-      const result = { id, name: label, ...await RUN[id]({ win, doc, kit, on, main: main() }) }
+      const result = { id, name: label, ...await RUN[id]({ win, doc, kit, on, within, main: main() }) }
       results.push(result); onResult?.(result)
     }
   } finally { on.destroy() }

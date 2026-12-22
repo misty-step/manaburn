@@ -82,3 +82,5 @@ h1 { margin: 0; font: 600 clamp(1.45rem, 2.9vw, 2.6rem)/1.12 var(--mb-sans); tex
 }
 .flat.mb .mb-pill { min-height: 34px !important; }
 .flat.mb .scrub { background: none !important; }
+.flat.mb .icon { width: 26px !important; }
+.flat.mb .icon:is(:hover, [data-craft-state~='hover']) { background: color-mix(in srgb, var(--mb-ink) 16%, var(--mb-surface)) !important; }

@@ -88,8 +88,12 @@ At **1280px desktop**, **390px phone** and **1440px wide**, in Light and Dark:
 3. Reverse a selection mid-motion. Enable reduced motion and repeat. Compare
    the final state and reading order with the reference.
 
+Give anything that lights up `.mb-lit` (`.mb-lit-row` for a list row), or pad your
+own component by `--mb-room` and pull its margin back by the same amount. Never
+put a hover background on bare text.
+
 Call `checkCraft()` from `craft.mjs` on the running page: press, hover and
-focus, sound, both themes and layout. Fix what fails, then look for yourself.
+focus, room around highlights, sound, both themes and layout. Fix what fails, then look for yourself.
 
 In the Manaburn checkout, run `node bin/manaburn-check`, `npm test` and, on a
 Boat box, `HEADED=1 npm run check:browser`. Anywhere else the browser check

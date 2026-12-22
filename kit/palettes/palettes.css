@@ -111,7 +111,7 @@
   .half .mb-table-sparkline { width: 34px; }
   .half .mb-switch { gap: 8px; font-size: .9375rem; line-height: 1.25; }
   .pot-codes { flex-direction: column; align-items: center; }
-  .mb .pot-codes .mb-input { font-size: 1rem; padding: 0 2px; text-align: center; letter-spacing: -.02em; }
+  .mb .pot-codes .mb-input { font-size: 1rem; padding: 0 6px; text-align: center; letter-spacing: -.02em; }
   .half canvas { height: 96px; }
   .night-head button { margin-inline-start: 0; }
   .ratio { width: 22%; padding-inline: 10px; }

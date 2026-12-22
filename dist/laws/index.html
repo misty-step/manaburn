@@ -55,7 +55,7 @@
     </nav>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#products">Spacing</a><a href="#rules">Layout rules</a><a href="#controls">Controls</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#products">Spacing</a><a href="#rules">Layout rules</a><a href="#room">Highlights</a><a href="#controls">Controls</a></nav></div>
   <main id="content" class="page">
     <header class="opening">
       <h1>Design laws</h1>
@@ -162,6 +162,39 @@
   &lt;/div&gt;
 &lt;/article&gt;</pre>
         <p>In order: fact, label, siblings, groups, sections, regions. Each uses its <code>--mb-gap-*</code> token. Use <code>mb-optical</code> on the triangle and <code>mb-quiet</code> with <code>data-calm</code> over a field.</p>
+      </details>
+    </section>
+    <section id="room" class="part">
+      <div class="part-head"><h2>Room to light up</h2><p>Hover, press or tab through these. A highlight reaches 8 px past the words on each side, and the words stay put.</p></div>
+      <div class="demos">
+        <div>
+          <h3>Recent releases</h3>
+          <ul class="runs">
+            <li><a class="mb-lit mb-lit-row" href="/changelog/#v0.13.0"><b>0.13.0</b><span>Room around highlights</span><time datetime="2026-12-22">22 Dec</time></a></li>
+            <li><a class="mb-lit mb-lit-row" href="/changelog/#v0.12.0"><b>0.12.0</b><span>Any four colors</span><time datetime="2026-12-22">22 Dec</time></a></li>
+            <li><a class="mb-lit mb-lit-row" href="/changelog/#v0.11.2"><b>0.11.2</b><span>Pages that keep their place</span><time datetime="2026-12-22">22 Dec</time></a></li>
+          </ul>
+        </div>
+        <div class="mb-stack">
+          <h3>Links and buttons</h3>
+          <p>In a sentence, <a href="/library/#links">a plain link</a> takes 4 px, about the width of a space, so it never covers the next word.</p>
+          <div class="mb-cluster" data-gap="groups"><a class="mb-lit" href="/library/">Browse the library</a><button type="button">Plain button</button></div>
+        </div>
+      </div>
+      <details><summary>Use it, and catch it when it slips</summary>
+        <p>Add <code>mb-lit</code> to a link or button that lights up, and <code>mb-lit-row</code> when it spans a list. For your own component, pad the sides by <code>--mb-room</code> and take the same amount off the margin.</p>
+        <pre>&lt;button class="mb-lit mb-lit-row"&gt;Night print&lt;/button&gt;
+
+.my-row {
+  padding-inline: var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-room));
+}</pre>
+        <p>Then run the check on your page. It hovers, presses and focuses everything on screen and names each highlight that sits too close.</p>
+        <pre>import { checkCraft } from '@misty-step/manaburn/craft.mjs'
+
+const [room] = await checkCraft(window, { only: ['room'] })
+if (room.pass === false) throw new Error(room.detail)
+// Tight highlight on “Night print” (0px).</pre>
       </details>
     </section>
     <section id="controls" class="part">

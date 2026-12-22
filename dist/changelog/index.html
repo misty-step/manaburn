@@ -49,12 +49,18 @@
     </nav>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.12.1">0.12.1</a><a href="#v0.12.0">0.12.0</a><a href="#v0.11.2">0.11.2</a><a href="#v0.11.1">0.11.1</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.13.0">0.13.0</a><a href="#v0.12.1">0.12.1</a><a href="#v0.12.0">0.12.0</a><a href="#v0.11.2">0.11.2</a></nav></div>
   <main id="content" class="page notes-page">
     <header class="opening">
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header>
+    <section class="part prose" id="v0.13.0">
+      <div class="part-head"><h2>0.13.0</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
+      <p>Things that light up now leave <a href="/laws/#room">room around their words</a>, and the words stay in line with what is above and below.</p>
+      <ul><li>Add <code>.mb-lit</code> for a link or button that lights up, and <code>.mb-lit-row</code> for a row that spans its list. The highlight, the press and the focus ring reach 8 px past the words. <code>--mb-room</code> holds that distance for your own components.</li><li>A plain link in a paragraph, table cell or caption lights up with 4 px on each side, about the width of a space. This is new: it had no highlight before.</li><li>Tabs, accordions, drawer and capsule links, dialog bodies and every footer had little or no room. They now use <code>--mb-room</code>; their words have not moved.</li><li>Focus rings sit 4 px out instead of 3.</li><li><code>checkCraft</code> has a sixth check, <code>room</code>. It hovers, presses and focuses everything on screen and names each highlight that sits too close or moves its words. Run it alone with <code>checkCraft(window, { only: ['room'] })</code>.</li></ul>
+      <p><strong>If you upgrade:</strong> a component of your own that pads these links itself should drop that padding, or set <code>--mb-room: 0px</code> on the wrapper.</p>
+    </section>
     <section class="part prose" id="v0.12.1">
       <div class="part-head"><h2>0.12.1</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
       <p>For people working on Manaburn itself: the browser check no longer opens Chrome on your own computer. Outside a Boat box it stops before anything starts and prints the command that runs it on one. To allow it on your computer for one run, use <code>npm run check:browser -- --on-this-computer</code>. Nothing changes in the package.</p>

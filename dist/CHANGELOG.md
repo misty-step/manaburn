@@ -2,6 +2,18 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.13.0 — 2026-12-22
+
+Things that light up now leave [room around their words](https://manaburn.mistystep.io/laws/#room), and the words stay in line with what is above and below.
+
+- Add `.mb-lit` for a link or button that lights up, and `.mb-lit-row` for a row that spans its list. The highlight, the press and the focus ring reach 8 px past the words. `--mb-room` holds that distance for your own components.
+- A plain link in a paragraph, table cell or caption lights up with 4 px on each side, about the width of a space. This is new: it had no highlight before.
+- Tabs, accordions, drawer and capsule links, dialog bodies and every footer had little or no room. They now use `--mb-room`; their words have not moved.
+- Focus rings sit 4 px out instead of 3.
+- `checkCraft` has a sixth check, `room`. It hovers, presses and focuses everything on screen and names each highlight that sits too close or moves its words. Run it alone with `checkCraft(window, { only: ['room'] })`.
+
+**If you upgrade:** a component of your own that pads these links itself should drop that padding, or set `--mb-room: 0px` on the wrapper.
+
 ## 0.12.1 — 2026-12-22
 
 For people working on Manaburn itself: the browser check no longer opens Chrome on your own computer. Outside a Boat box it stops before anything starts and prints the command that runs it on one. To allow it on your computer for one run, use `npm run check:browser -- --on-this-computer`. Nothing changes in the package.
