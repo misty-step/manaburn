@@ -69,8 +69,8 @@
   <div>
   <div class="pagebar">
     <div class="filter mb-segment" role="tablist" aria-label="Library">
-      <button id="all" role="tab" aria-selected="true" aria-controls="library-panel">Components</button>
-      <button id="motion" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">Motion</button>
+      <button id="all" type="button" role="tab" aria-selected="true" aria-controls="library-panel">Components</button>
+      <button id="motion" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">Motion</button>
     </div>
     <div class="tools" role="group" aria-label="Library tools">
       <a id="mix" href="#mix">Mix <span id="total">0</span></a>
@@ -88,23 +88,21 @@
         <div class="resources"><a href="/specimens/">Whole pages</a><a href="/glyphs/">Glyphs</a><a href="/palettes/">Palettes</a></div>
       </nav>
     </aside>
-    <main id="content" tabindex="-1">
-      <div class="head">
-        <div class="bar">
-          <button id="browse" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Browse library</button>
-          <div class="paging">
-            <span id="folio" class="folio-count"></span>
-            <button id="link" class="plain">Copy link</button>
-            <button id="prev" aria-label="Previous example" class="round"></button>
-            <button id="next" aria-label="Next example" class="round"></button>
-          </div>
-        </div>
-        <div id="mobile-catalog" hidden></div>
+    <main id="content" class="page" tabindex="-1">
+      <header class="opening">
         <h1 id="title" tabindex="-1"></h1>
-      </div>
-      <p id="lede"></p>
+        <p id="lede"></p>
+        <div class="acts">
+          <button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Browse library</button>
+          <span id="folio" class="folio-count"></span>
+          <button id="link" type="button" class="plain">Copy link</button>
+          <button id="prev" type="button" aria-label="Previous example" class="round"></button>
+          <button id="next" type="button" aria-label="Next example" class="round"></button>
+        </div>
+      </header>
+      <div id="mobile-catalog" hidden></div>
       <div id="board" hidden></div>
-      <div class="workbench">
+      <div class="workbench bench">
         <div class="specimen">
           <div class="mount">
             <div id="stage" role="region" aria-labelledby="title"></div>
@@ -117,12 +115,12 @@
           </div>
         </div>
         <section id="inspector" aria-label="Example settings">
-          <div class="settings"><h2>Variations</h2><button class="plain" id="reset">Reset</button></div>
+          <div class="settings panel-head"><h2 class="panel-title">Variations</h2><button class="plain" id="reset">Reset</button></div>
           <div id="controls"></div>
         </section>
         <section id="review" aria-label="Feedback on this example">
           <div class="verdict">
-            <h2>Your take</h2>
+            <h2 class="panel-title">Your take</h2>
             <div role="group" aria-label="Preference">
               <button>Keep</button><button>Refine</button><button>Drop</button>
             </div>
@@ -136,7 +134,7 @@
   </div>
   <!-- shell:footer -->
   <dialog class="mb-modal" id="notebook" aria-labelledby="review-heading">
-    <header><h2 id="review-heading">Your notes</h2><button class="plain" data-close>Close</button></header>
+    <header class="panel-head"><h2 class="panel-title" id="review-heading">Your notes</h2><button class="plain" data-close>Close</button></header>
     <div id="records" class="mb-modal-body"></div>
     <div class="note-actions">
       <button id="copy" class="mb-pill">Copy all notes</button>

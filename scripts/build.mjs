@@ -7,8 +7,12 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const CSP = "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
-// Linked from the craft page and read as plain text.
+// Also served as plain text, for agents and scripts.
 const PAPERS = ['IDENTITY.md', 'CHANGELOG.md']
+// Every page wears the shared bar and footer, or the build stops. Only these stand alone, on purpose.
+export const STANDS_ALONE = {
+  'craft/specimen/index.html': 'the game and the app inside the phone on the craft page',
+}
 const root = fileURLToPath(new URL('../', import.meta.url))
 
 async function files(dir) {
@@ -21,13 +25,48 @@ async function files(dir) {
   return out
 }
 
-/** Stamp the shared head, navigation and footer into a page, and mark where the reader is. */
+const text = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+const inline = value => text(value.replace(/(?<!\()https:\/\/(?=[a-z])/g, ''))
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${href.replace('https://manaburn.mistystep.io/', '/')}">${label}</a>`)
+
+/** The changelog as a page like any other. It reads the few marks CHANGELOG.md uses. */
+export function releaseNotes(markdown) {
+  const releases = markdown.split(/^## /m).slice(1).map(part => {
+    const [heading, ...lines] = part.split('\n'), [, version, date, tag] = heading.match(/^(\S+) — (\S+)(.*)$/)
+    const blocks = lines.join('\n').trim().split(/\n{2,}/).flatMap(block => block.split(/\n(?=#)|(?<=^#.*)\n/)).map(block => {
+      if (block.startsWith('### ')) return `<h3>${inline(block.slice(4))}</h3>`
+      if (block.startsWith('- ')) return `<ul>${block.split(/\n(?=- )/).map(item => `<li>${inline(item.slice(2).replace(/\s*\n\s*/g, ' '))}</li>`).join('')}</ul>`
+      return `<p>${inline(block.replace(/\s*\n\s*/g, ' '))}</p>`
+    })
+    const day = new Date(date + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    return { version, html: `    <section class="part prose" id="v${version}">
+      <div class="part-head"><h2>${version}</h2><p><time datetime="${date}">${day}</time>${inline(tag)}</p></div>
+      ${blocks.join('\n      ')}
+    </section>` }
+  })
+  return { body: releases.map(release => release.html).join('\n'), jumps: releases.slice(0, 4).map(({ version }) => `<a href="#v${version}">${version}</a>`).join('') }
+}
+
+/** Refuse a page that arrives without the shared frame, before anything is written. */
+async function requireFrame(dirs) {
+  const bare = []
+  for (const [dir, prefix] of dirs) for (const file of (await files(dir)).filter(path => path.endsWith('.html'))) {
+    const name = prefix + relative(dir, file).split('\\').join('/')
+    if (name.startsWith('shell/') || name in STANDS_ALONE) continue
+    const page = await readFile(file, 'utf8'), missing = ['head', 'nav', 'footer'].filter(part => !new RegExp(`^ *<!-- shell:${part} -->$`, 'm').test(page))
+    if (missing.length) bare.push(`${name} is missing ${missing.map(part => `<!-- shell:${part} -->`).join(', ')}`)
+  }
+  if (bare.length) throw new Error(`Every page needs the shared bar and footer.\n  ${bare.join('\n  ')}\nAdd the lines, or name the page in STANDS_ALONE in scripts/build.mjs if it stands alone on purpose.`)
+}
+
+/** Stamp the shared head, navigation and footer into every page, and mark where the reader is. */
 async function dress(out) {
   const parts = {}
   for (const name of ['head', 'nav', 'footer']) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
   for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
     const page = await readFile(file, 'utf8')
-    if (!page.includes('<!-- shell:')) continue
     const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')
     const here = html => html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
     await writeFile(file, page.replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
@@ -35,19 +74,20 @@ async function dress(out) {
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
 }
 
-export async function build(out = join(root, 'dist')) {
+export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
+  const examplesDir = join(root, 'examples'), hasExamples = await stat(examplesDir).then((s) => s.isDirectory(), () => false)
+  await requireFrame([[kit, ''], ...hasExamples ? [[examplesDir, 'examples/']] : []])
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
-  await cp(join(root, 'kit'), out, { recursive: true })
+  await cp(kit, out, { recursive: true })
   await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
   for (const file of ['brand.json', 'BRAND.md']) {
     await cp(join(root, 'brand', file), join(out, 'brand', file))
   }
   for (const file of PAPERS) await cp(join(root, file), join(out, file))
-  const examplesDir = join(root, 'examples')
-  if (await stat(examplesDir).then((s) => s.isDirectory(), () => false)) {
-    await cp(examplesDir, join(out, 'examples'), { recursive: true })
-  }
+  if (hasExamples) await cp(examplesDir, join(out, 'examples'), { recursive: true })
+  const news = join(out, 'changelog/index.html'), { body, jumps } = releaseNotes(await readFile(join(root, 'CHANGELOG.md'), 'utf8'))
+  await writeFile(news, (await readFile(news, 'utf8')).replace('    <!-- changelog -->', () => body).replace('<!-- releases -->', () => jumps))
   await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
     .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()
@@ -65,5 +105,5 @@ export async function build(out = join(root, 'dist')) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(`Built ${relative(root, await build()) || '.'}/`)
+  try { console.log(`Built ${relative(root, await build()) || '.'}/`) } catch (error) { console.error(error.message); process.exitCode = 1 }
 }

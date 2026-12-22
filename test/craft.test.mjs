@@ -119,7 +119,7 @@ test('the craft page tells the same identity and version as the files', () => {
   const about = plain(page.slice(page.indexOf('id="about"')).replaceAll('</dt><dd>', ' '))
   for (const line of read('IDENTITY.md').trim().split('\n').slice(1).filter(Boolean)) assert.ok(about.includes(plain(line)), line)
   const [, date] = read('CHANGELOG.md').match(new RegExp(`^## ${version.replaceAll('.', '\\.')} — (\\S+)`, 'm'))
-  assert.ok(page.includes(`>v${version}<`)); assert.ok(page.includes(`datetime="${date}"`))
+  assert.ok(page.includes(`Version ${version}`)); assert.ok(page.includes(`datetime="${date}"`))
 })
 
 test('each ready-made family survives the trip to the palette page as eight colors', () => {

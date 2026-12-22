@@ -1,26 +1,27 @@
 <!doctype html>
-<html lang="en" class="mb" id="top">
+<html lang="en" class="mb home" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="/src/theme-init.js"></script>
-  <script src="/quay/links.js"></script>
-  <title>Manaburn · A design system for software with a point of view</title>
-  <meta name="description" content="Type, color, motion and components for ambitious web products. See nine working interfaces answer one late ferry, then dye them in your own colors.">
+  <script src="/home/links.js"></script>
+  <title>Manaburn · A design system for interfaces in motion</title>
+  <meta name="description" content="Type, color, motion, sound and components for ambitious web products, in Light and Dark and in any four colors you choose.">
   <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/manaburn.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/src/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/src/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <script src="/src/palette-init.js"></script>
   <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
-  <link rel="stylesheet" href="/quay/dyes.css">
-  <link rel="stylesheet" href="/quay/quay.css">
-  <script type="module" src="/quay/quay.mjs"></script>
+  <link rel="stylesheet" href="/home/home.css">
+  <script type="module" src="/home/home.mjs"></script>
 </head>
-<body class="quay-page">
+<body>
+  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
     <a class="shell-brand" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
@@ -46,145 +47,18 @@
       <div><h2>Reference</h2>
         <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
         <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
-        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
       </div>
     </nav>
   </header>
-  <main id="content">
-    <section class="quay" aria-labelledby="quay-title">
-      <div class="sun" aria-hidden="true"></div>
-      <div class="sky">
-        <h1 id="quay-title">Nine places.<br>One <em>late boat.</em></h1>
-        <p>Every screen on this quay is built with Manaburn, a design system for the web. Drag the ferry and watch them all change their plans.</p>
-      </div>
-      <div class="row" tabindex="0" role="region" aria-label="Nine working interfaces along the quay">
-        <article class="place p-office" aria-label="Harbour office">
-          <div class="roof mast"><canvas data-form="caustic"></canvas></div>
-          <h2>Harbour office</h2>
-          <p class="big" data-say="docks" data-pulse>18:35</p>
-          <p><b data-say="status">25 min late</b></p>
-          <ul id="arrivals">
-            <li><span>Marrow<small>from Skerry</small></span><span><s data-say="due0">18:10</s> <b data-say="at0">18:35</b></span><span>Berth <b data-say="berth0">1</b></span></li>
-            <li><span>Tern<small>from Holm</small></span><span><s data-say="due1"></s> <b data-say="at1">18:45</b></span><span>Berth <b data-say="berth1">2</b></span></li>
-            <li><span>Marrow<small>out to Skerry</small></span><span><s data-say="due2">19:00</s> <b data-say="at2">19:10</b></span><span>Berth <b data-say="berth2">1</b></span></li>
-          </ul>
-          <button type="button" class="do" data-tell="office" data-first="Announce it" data-sent="Announced" data-again="Announce the change">Announce it</button>
-        </article>
-        <article class="place p-bakery" aria-label="Bakery">
-          <div class="roof gable"><canvas data-form="cup"></canvas></div>
-          <h2>Ninth Loaf</h2>
-          <p>Rolls in the oven at <b class="num" data-say="oven" data-pulse>18:18</b></p>
-          <div class="trays" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i><i class="extra"></i></div>
-          <p class="fine" data-say="rolls">58 rolls, 18 for people waiting on the pier</p>
-        </article>
-        <article class="place p-clinic" aria-label="Clinic">
-          <div class="roof flat"></div>
-          <h2>Quay Clinic, tonight</h2>
-          <ol id="patients">
-            <li><b class="num">18:30</b><span><b>Jonas Pell</b><small>Knee</small></span></li>
-            <li data-boat><b class="num">18:50</b><span><b>Ada Moreno</b><small>Stitches out, on the boat</small></span></li>
-            <li><b class="num">19:10</b><span><b>Rosa Lind</b><small>Flu jab</small></span></li>
-          </ol>
-          <p class="fine" data-say="stays" data-pulse>Ada moves, the others come first</p>
-          <button type="button" class="do" data-tell="clinic" data-first="Text Ada her new time" data-sent="Ada knows" data-again="Text Ada again">Text Ada her new time</button>
-        </article>
-        <article class="place p-ticket" aria-label="Passenger’s phone">
-          <h2>Skerry to the quay</h2>
-          <p class="fine">You arrive at</p>
-          <p class="big" data-say="docks" data-pulse>18:35</p>
-          <div class="trip" aria-hidden="true"></div>
-          <p><b data-say="bus">Bus 4 leaves at 18:55</b></p>
-          <p class="fine" data-say="spare">20 minutes to walk to the stop</p>
-          <button type="button" class="do" data-tell="ticket" data-first="Share arrival" data-sent="Shared" data-again="Share the change">Share arrival</button>
-        </article>
-        <article class="place p-radio" aria-label="Radio station">
-          <div class="roof mast"><canvas data-form="signal"></canvas></div>
-          <h2>Low Water 94.1</h2>
-          <div class="wave"><canvas></canvas></div>
-          <ol id="songs"><li><span>Salt on the Radio</span><span class="num">18:12</span></li><li><span>Marguerite, Slowly</span><span class="num">18:16</span></li><li><span>and 3 more songs</span></li></ol>
-          <p data-say="report" data-pulse>Harbour report at 18:37</p>
-          <button type="button" class="do" id="air" aria-pressed="false">Listen in</button>
-        </article>
-        <article class="place p-tide" aria-label="Tide gauge">
-          <div class="roof dome"><canvas data-form="tide"></canvas></div>
-          <h2>Tide at berth 1</h2>
-          <p class="big" data-say="depth" data-pulse>4.0 m</p>
-          <svg viewBox="0 0 300 108" role="img" aria-label="Water level falling through the evening, with the boat’s arrival marked"><path class="curve"/><line class="limit" x1="0" x2="300" y1="54" y2="54"/><text x="300" y="48" text-anchor="end">3.6 m needed</text><circle class="mark" r="7"/></svg>
-          <p data-say="deep">Deep enough for berth 1</p>
-        </article>
-        <article class="place p-library" aria-label="Library">
-          <div class="roof step"><canvas data-form="drop"></canvas></div>
-          <h2>Returns</h2>
-          <p class="book">Tide Tables for Beginners</p>
-          <p><b data-say="desk" data-pulse>Open until 18:45</b></p>
-          <p class="fine" data-say="fine">Staying late for one book.</p>
-        </article>
-        <article class="place p-inn" aria-label="Guesthouse">
-          <div class="roof gable"><canvas data-form="kelp"></canvas></div>
-          <h2>The Lamp Room</h2>
-          <p>Soup stays warm until <b class="num" data-say="soup" data-pulse>19:00</b></p>
-          <div><label><input type="checkbox"><span>Ada Moreno</span><span class="num">Room 2</span></label><label><input type="checkbox"><span>The Okafors</span><span class="num">Room 5</span></label><label><input type="checkbox" checked><span>B. Haldane</span><span class="num">Room 1</span></label></div>
-          <p class="fine" data-say="keys">Hand over the keys at the door</p>
-        </article>
-        <article class="place p-power" aria-label="Pier lights">
-          <div class="roof saw"></div>
-          <h2>Pier lights</h2>
-          <p>Off at <b class="num" data-say="off" data-pulse>18:55</b></p>
-          <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <label for="lamps">Brightness</label>
-          <input id="lamps" type="range" min="20" max="100" value="70" step="5">
-          <p class="num" data-say="energy">1.0 kWh, £0.31</p>
-        </article>
-      </div>
-      <div class="shore"></div>
-      <div class="sea">
-        <canvas></canvas>
-        <div class="ferry" aria-hidden="true"><span class="hint">Drag the ferry</span><svg viewBox="0 0 190 84"><path d="M4 48h182l-16 32H24Z" fill="currentColor"/><path class="trim" d="M7 54h176l-3 6H10Z"/><path d="M34 26h112l8 22H28Z" fill="currentColor"/><path d="M58 8h50l6 18H54Z" fill="currentColor"/><path class="trim" d="M118 2h16l-3 24h-11Z"/><path class="lit" d="M42 32h12v9H40Zm20 0h12v9H61Zm20 0h12v9H82Zm20 0h12v9h-12Zm20 0h12l2 9h-13ZM65 13h12v7H64Zm20 0h13v7H85Z"/></svg></div>
-        <input id="late" type="range" min="0" max="90" step="5" value="25" autocomplete="off" aria-label="How late is the ferry?">
-        <div class="log"><output id="log" for="late">The boat is 25 min late. It docks at 18:35.</output><div class="walk"><button type="button" id="left" aria-label="Walk left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="right" aria-label="Walk right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      </div>
-    </section>
-
-    <section class="paint" aria-labelledby="paint-title">
-      <div><h2 id="paint-title">Paint the whole town</h2><p>Each place picked four colors. Manaburn worked out the rest, for day and night, and kept every word readable. Pick a pot and the whole site changes.</p><a class="mb-pill" href="/palettes/">Mix your own</a></div>
-      <div class="pots" role="group" aria-label="Palette for the whole site">
-        <button type="button" class="" value="" data-form="eddy" aria-pressed="true"><canvas></canvas><span>Their own</span></button>
-        <button type="button" class="pot-sorrel" value="sorrel" data-form="kelp" aria-pressed="false"><canvas></canvas><span>Sorrel</span></button>
-        <button type="button" class="pot-brass" value="brass" data-form="cup" aria-pressed="false"><canvas></canvas><span>Brass</span></button>
-        <button type="button" class="pot-fjord" value="fjord" data-form="tide" aria-pressed="false"><canvas></canvas><span>Fjord</span></button>
-        <button type="button" class="pot-ink" value="ink" data-form="murmur" aria-pressed="false"><canvas></canvas><span>Ink</span></button>
-        <button type="button" class="pot-moss" value="moss" data-form="shoal" aria-pressed="false"><canvas></canvas><span>Moss</span></button>
-      </div>
-    </section>
-
-    <section class="signs" aria-labelledby="signs-title">
-      <div><h2 id="signs-title">The signs are alive</h2><p>Twelve glyphs made of loose ink. Stroke one and it parts like water. Press one and it rings.</p></div>
-      <ul>
-        <li><a href="/glyphs/#signal"><canvas data-form="signal"></canvas>Signal</a></li>
-        <li><a href="/glyphs/#tide"><canvas data-form="tide"></canvas>Tide</a></li>
-        <li><a href="/glyphs/#eddy"><canvas data-form="eddy"></canvas>Eddy</a></li>
-        <li><a href="/glyphs/#confluence"><canvas data-form="confluence"></canvas>Confluence</a></li>
-        <li><a href="/glyphs/#delta"><canvas data-form="delta"></canvas>Delta</a></li>
-        <li><a href="/glyphs/#caustic"><canvas data-form="caustic"></canvas>Caustic</a></li>
-        <li><a href="/glyphs/#cup"><canvas data-form="cup"></canvas>Cup</a></li>
-        <li><a href="/glyphs/#drop"><canvas data-form="drop"></canvas>Drop</a></li>
-        <li><a href="/glyphs/#shoal"><canvas data-form="shoal"></canvas>Shoal</a></li>
-        <li><a href="/glyphs/#murmur"><canvas data-form="murmur"></canvas>Murmur</a></li>
-        <li><a href="/glyphs/#kelp"><canvas data-form="kelp"></canvas>Kelp</a></li>
-        <li><a href="/glyphs/#bell"><canvas data-form="bell"></canvas>Bell</a></li>
-      </ul>
-    </section>
-
-    <section class="take" aria-labelledby="take-title">
-      <div><h2 id="take-title">Take it with you</h2><p>Plain CSS and small JavaScript modules. No framework, no build step, nothing loaded from anyone else’s server.</p><div class="mb-cluster"><a class="mb-pill" href="/library/">Browse components</a> <a class="mb-pill mb-pill-secondary" href="/specimens/">See more specimens</a></div></div>
-      <pre><code>npm install github:misty-step/manaburn
-
-import { createPaletteStore } from '@misty-step/manaburn/palette.mjs'
-createPaletteStore().set({
-  paper: '#F6DFD3', ink: '#3A1420',
-  accent: '#B4233C', second: '#2E6B5B'
-})</code></pre>
-    </section>
+  <main id="content" class="cover">
+    <span class="clear-paper" data-calm aria-hidden="true"></span>
+    <h1><img src="/src/manaburn.svg" width="88" height="88" alt=""><span>Manaburn</span></h1>
+    <p>A design system for interfaces in motion.</p>
+    <nav aria-label="Start here">
+      <a class="entrance" href="/craft/"><svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M2 9v2"/><path d="M6 5v10"/><path d="M10 2v16"/><path d="M14 6v8"/><path d="M18 9v2"/></svg>Craft lab</a>
+      <a class="entrance" href="/library/"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="2"/><circle cx="15" cy="5" r="4"/><rect x="1" y="11" width="8" height="8" rx="4"/><rect x="11" y="11" width="8" height="8" rx="2"/></svg>Components</a>
+    </nav>
   </main>
   <footer class="shell-end" data-shell="footer">
     <div class="shell-end-top">
@@ -192,7 +66,7 @@ createPaletteStore().set({
       <nav aria-label="Footer">
         <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
         <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
-        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
       </nav>
     </div>
     <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>

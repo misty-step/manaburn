@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="../src/primitives.css">
   <script src="/src/palette-init.js"></script>
   <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
-  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="proof.css">
   <script type="module" src="instrument.mjs"></script>
 </head>
@@ -42,16 +42,15 @@
       <div><h2>Reference</h2>
         <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
         <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
-        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
       </div>
     </nav>
   </header>
   <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
   <div class="proof-shell">
-    <div class="pagebar proof-hdr">
-      <a class="proof-brand" href="instrument.html" id="brand-slot" aria-current="page"><span>Instrument</span></a>
-      <a href="folio.html">Folio</a>
-      <a class="push" href="../specimens/">All specimens</a>
+    <div class="pagebar">
+      <nav class="choice" aria-label="Finished examples"><a href="folio.html"><span>Folio</span></a><a href="instrument.html" id="brand-slot" aria-current="page"><span>Instrument</span></a></nav>
+      <div class="tools"><a href="../specimens/">All specimens</a></div>
     </div>
     <main class="proof-main" id="content">
       <section class="proof-hero" data-primary-task>
@@ -84,7 +83,7 @@
       <nav aria-label="Footer">
         <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
         <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
-        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
       </nav>
     </div>
     <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>

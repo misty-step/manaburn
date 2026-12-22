@@ -459,7 +459,7 @@ export function mountField(
     cellH = 0
   }
 
-  // viewport px -> field coords for the fixed, full-viewport box (y up, unit = canvas height)
+  // px from the box's corner -> field coords (y up, unit = canvas height)
   const toP = (x, y) => [
     (x * st.W) / (st.cssW * st.H),
     1 - y / st.cssH,
@@ -541,8 +541,9 @@ export function mountField(
     const pad = st.tune.calm
     const padX = st.cssW < 640 ? Math.min(pad, 10) : pad
     const padY = st.cssW < 640 ? Math.min(pad, 12) : pad
-    const a = toP(r.left - padX, r.bottom + padY)
-    const b = toP(r.right + padX, r.top - padY)
+    const { left = 0, top = 0 } = box.getBoundingClientRect?.() ?? {}
+    const a = toP(r.left - left - padX, r.bottom - top + padY)
+    const b = toP(r.right - left + padX, r.top - top - padY)
     st.calmT = [a[0], a[1], b[0], b[1]]
     if (snap || reduce) st.calm = st.calmT.slice()
     kick()

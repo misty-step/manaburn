@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="../src/instruments.css">
   <script src="/src/palette-init.js"></script>
   <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
-  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="gallery.css">
   <link rel="stylesheet" href="whole.css">
   <script type="module" src="gallery.mjs"></script>
@@ -48,17 +48,18 @@
       <div><h2>Reference</h2>
         <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
         <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
-        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
       </div>
     </nav>
   </header>
-  <nav class="pagebar" aria-label="Specimens">
-    <a href="#whole">Whole interfaces</a><a href="#surface">Surface</a><a href="#table">Table</a><a href="#workflow">Flow</a><a href="#scrubber">Scrubber</a><a href="#graph">Graph</a><a href="#print">Print</a><a href="#footer">Footer</a>
-  </nav>
-  <main id="content">
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#whole">Interfaces</a><a href="#surface">Surface</a><a href="#table">Table</a><a href="#workflow">Workflow</a><a href="#scrubber">Scrubber</a><a href="#graph">Graph</a><a href="#print">Print</a><a href="#footer">Footer</a></nav></div>
+  <main id="content" class="page">
     <section id="whole">
-      <h1>Whole interfaces</h1>
-      <p>Four products, four colors each. Every control works. Set <a href="/palettes/">a palette of your own</a> and all four change with it.</p>
+      <header class="opening">
+        <h1>Specimens</h1>
+        <p>Four whole products and seven working parts, each with its own colors. Set <a href="/palettes/">a palette of your own</a> and they all change with it.</p>
+      </header>
       <div class="whole">
         <article class="screen guide" aria-labelledby="guide-title">
           <header><p>Oxholt Textile Museum</p><p>Room 9</p></header>
@@ -98,9 +99,8 @@
         </article>
       </div>
     </section>
-    <div class="page">
-    <section id="surface">
-      <h2>Surface &amp; palette</h2>
+    <section id="surface" class="part">
+      <div class="part-head"><h2>Surface and palette</h2><p>One printed plate in three sets of ink. Pick a set to print it again.</p></div>
       <div class="mb-plate" data-mb-pair="alpine">
         <canvas aria-hidden="true"></canvas>
         <div class="edition">
@@ -109,17 +109,15 @@
           <div class="coordinates">48° 42′ N &nbsp; 121° 06′ W</div>
         </div>
       </div>
-      <div class="choices" role="group" aria-label="Palette">
+      <div class="under"><div class="choice" role="group" aria-label="Palette">
         <button data-mb-pair="alpine" aria-pressed="true">Alpine</button>
         <button data-mb-pair="grove" aria-pressed="false">Grove</button>
         <button data-mb-pair="orchid" aria-pressed="false">Orchid</button>
         <button data-mb-pair="site" aria-pressed="false" hidden>Yours</button>
-        <span class="inks"></span>
-      </div>
+      </div><span class="inks"></span></div>
     </section>
-    <section id="table">
-      <h2>Fluid table</h2>
-      <p>Sort by heading, drag a divider or Shift-click a range. Use arrows to move, Space to select and Enter for details.</p>
+    <section id="table" class="part">
+      <div class="part-head"><h2>Fluid table</h2><p>Sort by heading, drag a divider or Shift-click a range. Use arrows to move, Space to select and Enter for details.</p></div>
       <table class="mb-table" aria-label="Weather stations">
         <thead><tr>
           <th class="mb-table-col-expand" data-label="Details"></th>
@@ -132,23 +130,20 @@
         <tbody></tbody>
       </table>
     </section>
-    <section id="workflow">
-      <h2>Workflow canvas</h2>
-      <p>Follow a weather alert through two parallel checks. Select a step to inspect it.</p>
+    <section id="workflow" class="part">
+      <div class="part-head"><h2>Workflow canvas</h2><p>Follow a weather alert through two parallel checks. Select a step to inspect it.</p></div>
       <div id="fork"></div>
     </section>
-    <section id="scrubber">
-      <h2>Data scrubber</h2>
-      <p>Drag the window or either edge to filter wind readings. Tab to an edge and adjust with the arrow keys.</p>
+    <section id="scrubber" class="part">
+      <div class="part-head"><h2>Data scrubber</h2><p>Drag the window or either edge to filter wind readings. Tab to an edge and adjust with the arrow keys.</p></div>
       <div id="window"></div>
     </section>
-    <section id="graph">
-      <h2>Living system graph</h2>
-      <p>Replay a trail closure. Code applies rules, an AI model drafts the notice and the owner decides.</p>
+    <section id="graph" class="part">
+      <div class="part-head"><h2>System graph</h2><p>Replay a trail closure. Code applies rules, an AI model drafts the notice and the owner decides.</p></div>
       <div id="timeline"></div>
     </section>
-    <section id="print">
-      <h2>Print surfaces</h2>
+    <section id="print" class="part">
+      <div class="part-head"><h2>Print surface</h2><p>One drawing through three print processes. Pick a process to compare the grain.</p></div>
       <div class="mb-plate" data-mb-pair="orchid">
         <canvas aria-hidden="true"></canvas>
         <div class="edition">
@@ -156,14 +151,14 @@
           <div class="cover-title">Silk <em>moth</em></div>
         </div>
       </div>
-      <div class="choices" role="group" aria-label="Print process">
+      <div class="under"><div class="choice" role="group" aria-label="Print process">
         <button data-process="fm" aria-pressed="true">Stipple</button>
-        <button data-process="am" aria-pressed="false">AM halftone</button>
+        <button data-process="am" aria-pressed="false">Halftone</button>
         <button data-process="bayer" aria-pressed="false">Dither</button>
-      </div>
+      </div></div>
     </section>
-    <section id="footer">
-      <h2>Signature footer</h2>
+    <section id="footer" class="part">
+      <div class="part-head"><h2>Signature footer</h2><p>A page can end on a picture and still say where everything is.</p></div>
       <footer class="mb-signature" data-mb-pair="alpine">
         <strong>Thistle &amp; Rye</strong>
         <nav aria-label="Thistle &amp; Rye">
@@ -174,15 +169,15 @@
         </nav>
       </footer>
     </section>
-    </div>
   </main>
+  </div>
   <footer class="shell-end" data-shell="footer">
     <div class="shell-end-top">
       <a class="shell-word" href="/">Manaburn</a>
       <nav aria-label="Footer">
         <div><h2>See</h2><a href="/specimens/" aria-current="page">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
         <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
-        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
       </nav>
     </div>
     <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
@@ -194,7 +189,7 @@
     </div>
   </footer>
   <dialog aria-labelledby="usage">
-    <form method="dialog"><h2 id="usage"></h2><button aria-label="Close">×</button></form>
+    <form method="dialog" class="panel-head"><h2 class="panel-title" id="usage"></h2><button class="plain">Close</button></form>
     <p>Load manaburn.css and primitives.css first.</p>
     <pre></pre>
     <button class="mb-pill" id="copy">Copy code</button>

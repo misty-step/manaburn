@@ -9,12 +9,11 @@ body { margin: 0; }
   grid-template-rows: auto 1fr;
   min-block-size: 100svh;
 }
-.proof-hdr { background: color-mix(in srgb, var(--mb-canvas) 84%, transparent); backdrop-filter: blur(6px); }
 .proof-main {
   inline-size: 100%;
-  max-inline-size: 920px;
+  max-inline-size: calc(920px + 2 * var(--side));
   margin: 0 auto;
-  padding: clamp(32px, 7svh, 76px) var(--mb-gutter) var(--mb-space-12);
+  padding: clamp(32px, 7svh, 76px) var(--side) var(--mb-space-12);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;

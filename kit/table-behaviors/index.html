@@ -22,12 +22,13 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="tb-main">
-    <section class="tb-head">
-      <h1 class="mb-display">Tables that <em>stay put</em></h1>
-      <p class="tb-lead">Sort a column, drag a divider, pick a range with Shift or Space, or open a row. The headers never shift. This one runs the bench at a repair shop.</p>
-    </section>
-
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#tb-workbench">Try it</a><a href="#tb-use">Use it</a></nav></div>
+  <main id="content" class="page">
+    <header class="opening">
+      <h1>Tables</h1>
+      <p>Sort a column, drag a divider, pick a range or open a row. The headers never move. This one runs the bench at a repair shop.</p>
+    </header>
     <section class="tb-workbench" id="tb-workbench" aria-label="Interactive table workbench">
       <div class="tb-toolbar">
         <label class="tb-search" for="tb-filter">
@@ -52,10 +53,10 @@
           <span id="tb-width-note" class="mb-meta tb-width-note"></span>
         </div>
         <div class="tb-actions">
-          <button id="tb-expand-sel" class="tb-action" type="button" disabled>Expand selected</button>
-          <button id="tb-collapse-all" class="tb-action" type="button" disabled>Collapse all</button>
-          <button id="tb-clear-sel" class="tb-action" type="button" disabled>Clear selection</button>
-          <button id="tb-reset-widths" class="tb-action" type="button" disabled>Reset widths</button>
+          <button id="tb-expand-sel" class="plain tb-action" type="button" disabled>Expand selected</button>
+          <button id="tb-collapse-all" class="plain tb-action" type="button" disabled>Collapse all</button>
+          <button id="tb-clear-sel" class="plain tb-action" type="button" disabled>Clear selection</button>
+          <button id="tb-reset-widths" class="plain tb-action" type="button" disabled>Reset widths</button>
         </div>
       </div>
 
@@ -108,10 +109,9 @@
       </ul>
     </section>
 
-    <details class="tb-usage">
-      <summary>Use this table in your project</summary>
-      <p>Load <code>manaburn.css</code>, <code>primitives.css</code>, and <code>table.css</code>, then pass any semantic <code>&lt;table&gt;</code> to <code>mountTable()</code>. No framework, inline styles, or external dependencies.</p>
-      <pre>import { mountTable } from '@misty-step/manaburn/table.mjs'
+    <section class="part" id="tb-use">
+      <div class="part-head"><h2>Use it</h2><p>Load three stylesheets, then hand any plain table to one function. Nothing else to install.</p></div>
+      <pre tabindex="0" aria-label="Code for this table">import { mountTable } from '@misty-step/manaburn/table.mjs'
 
 const table = mountTable(document.querySelector('#repairs-table'), {
   triStateSort: true,
@@ -119,13 +119,14 @@ const table = mountTable(document.querySelector('#repairs-table'), {
   maxColumnWidth: 520,
   onSelect({ selected }) { /* sync bulk actions */ },
 })</pre>
-      <nav class="tb-code-links" aria-label="Package source files">
-        <a href="/src/table.mjs">table.mjs</a>
-        <a href="/src/table.css">table.css</a>
-        <a href="/library/#table">Library specimen</a>
+      <nav class="acts tb-code-links" aria-label="More about this table">
+        <a class="mb-pill" href="/library/#table">Try it in Components</a>
+        <a class="mb-pill mb-pill-secondary" href="/src/table.mjs">table.mjs</a>
+        <a class="mb-pill mb-pill-secondary" href="/src/table.css">table.css</a>
       </nav>
-    </details>
+    </section>
   </main>
+  </div>
   <!-- shell:footer -->
   <noscript>This interactive demo uses JavaScript for sorting, resizing, range selection, and row expansion.</noscript>
 </body>

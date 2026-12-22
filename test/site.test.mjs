@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
-import { CSP, build } from '../scripts/build.mjs'
+import { CSP, STANDS_ALONE, build } from '../scripts/build.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const list = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -17,6 +17,19 @@ test('the committed dist/ is exactly a fresh build of kit/ and src/', async (t) 
   const dist = join(root, 'dist')
   assert.deepEqual(list(dist), list(fresh), 'run npm run build')
   for (const file of list(fresh)) assert.ok(readFileSync(join(dist, file)).equals(readFileSync(join(fresh, file))), `stale dist/${file}: run npm run build`)
+})
+
+test('a page without the shared bar and footer does not build', async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'manaburn-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const kit = join(temp, 'kit'), out = join(temp, 'out')
+  cpSync(join(root, 'kit'), kit, { recursive: true })
+  writeFileSync(join(kit, 'laws/new.html'), '<!doctype html>\n<title>New</title>\n  <!-- shell:nav -->\n')
+  await assert.rejects(build(out, kit), /laws\/new\.html is missing <!-- shell:head -->, <!-- shell:footer -->/)
+  assert.ok(!existsSync(out), 'a refused build writes nothing')
+  // The pages that stand alone are exactly the ones named, no more and no fewer.
+  const dist = join(root, 'dist'), bare = list(dist).filter(file => file.endsWith('.html') && !/data-shell="nav"[\s\S]*data-shell="footer"/.test(readFileSync(join(dist, file), 'utf8')))
+  assert.deepEqual(bare, Object.keys(STANDS_ALONE).sort())
 })
 
 test('the site publishes only public showcase assets with the strict CSP', () => {

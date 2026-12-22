@@ -231,7 +231,7 @@ function setMode(value) {
   $('local').textContent = paired ? 'Close comparison' : local ? 'Back to comparison' : 'Compare your result'
   $('title').textContent = local ? 'Your image' : active.title
   $('meta').textContent = local ? 'Local print' :
-    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + '   ·   ' + active.medium
+    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + ' · ' + active.medium
   print.classList.toggle('local', !!local)
   document.body.classList.toggle('pair', paired)
   print.hidden = paired
@@ -363,7 +363,7 @@ for (const [name, text] of prompts) {
   summary.textContent = name
   p.textContent = text
   button.textContent = 'Copy prompt'
-  button.className = 'text'
+  button.className = 'plain'
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(text)

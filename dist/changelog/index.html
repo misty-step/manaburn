@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>What’s new · Manaburn</title>
+  <meta name="description" content="Every Manaburn release in plain words.">
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
+  <script type="module" src="/shell/shell.mjs"></script>
+</head>
+<body>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/changelog/" aria-current="page">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.12.0">0.12.0</a><a href="#v0.11.2">0.11.2</a><a href="#v0.11.1">0.11.1</a><a href="#v0.11.0">0.11.0</a></nav></div>
+  <main id="content" class="page notes-page">
+    <header class="opening">
+      <h1>What’s new</h1>
+      <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
+    </header>
+    <section class="part prose" id="v0.12.0">
+      <div class="part-head"><h2>0.12.0</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
+      <p><a href="/palettes/">Pick any four colors</a> and the whole site wears them, readable in Light and Dark. Every page is now part of one site: the same navigation bar, the same opening, one type scale, one set of controls and one closing scene. The front page keeps its valley.</p>
+      <ul><li>Add palette.mjs and palette-init.js: <code>createPalette</code> turns paper, ink, accent and second into every color role for both themes and moves a color only as far as reading needs. <code>createPaletteStore</code> applies it live, remembers it and shares it between tabs. <code>auditPalette</code> lists every contrast ratio. color.mjs holds the shared color math.</li><li>Add glyphs.mjs: twelve <a href="/glyphs/">living glyphs</a> made of loose ink, from a voice signal to light in a cup. They part under a hand, ring when pressed and pour from one shape into the next.</li><li>sound.mjs: <code>sound.flow</code> is water under the hand. It stays silent until a person turns sound on.</li><li><strong>Removed:</strong> the Bloom and Cinders fields and glyphs. Saved links and <code>fieldName</code> open Caustics and Currents instead. The Spellbook and Overmind marks are gone from brand.mjs. If you used either, stay on 0.11.2 or draw your own mark.</li><li><code>mountSurface</code> works in a field of any size and place. Touch and light used to land off target unless the field filled the window.</li><li>These notes have <a href="/changelog/">their own page</a>.</li><li>The page tuner moved to <a href="/tune/">/tune/</a>. Old links still open. Its example pages, the library and the specimens now come from a boatyard, a seed library, a repair shop and other everyday places.</li></ul>
+    </section>
+    <section class="part prose" id="v0.11.2">
+      <div class="part-head"><h2>0.11.2</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
+      <p>In the release queue on <a href="/craft/">/craft/</a>, you can decide the next app while the last one is still shipping. Ship and Hold answer Enter, a click or a drag right away.</p>
+    </section>
+    <section class="part prose" id="v0.11.1">
+      <div class="part-head"><h2>0.11.1</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
+      <p>On <a href="/craft/">/craft/</a> the speaker icon now mutes the whole page, a muted sound card offers to turn sound on, and Ship and Hold keep your keyboard place.</p>
+      <ul><li>sound.mjs: <code>sound.kind</code> can be set, for a page that shows a game and an app in turn.</li><li>The craft page and its specimens share one remembered sound choice.</li><li>Add Slate letters, so the word and the palette cards show the same six. Offer the install command, say what Manaburn is at the top, give sliders spoken units and keep only the phone preview on phones.</li></ul>
+    </section>
+    <section class="part prose" id="v0.11.0">
+      <div class="part-head"><h2>0.11.0</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
+      <p>Touch, tune, hear and check Manaburn at <a href="/craft/">/craft/</a>. Flip the letters of its name through five palettes, play a game or an app made of living ink, change nine motion settings while it moves and watch five checks press, mute and repaint the page.</p>
+      <ul><li>Add palettes.css: Slate, Volt, Claret, Moss, Signal and Cobalt, each with a Light and a Dark side that follows the device. Contrast is tested pair by pair. Every palette and register gains <code>--mb-line-strong</code> for control edges.</li><li>Add ink.mjs: <code>mountInk</code> and <code>mountPress</code>, with nine tunable values that start from the Salt Murmur study.</li><li>Add sound.mjs: five sounds computed as they play, from the Amber Relay study. Games start with sound on and apps start silent behind one speaker icon. A person’s own choice always wins, and a device set to reduced motion starts silent.</li><li>Add craft.mjs: <code>checkCraft</code> measures press, hover and focus, sound, Light and Dark, and layout on any page you serve.</li><li>Add IDENTITY.md. Return to v0 version numbers.</li><li>The site may now frame its own pages. Other sites still cannot.</li></ul>
+    </section>
+    <section class="part prose" id="v0.10.1">
+      <div class="part-head"><h2>0.10.1</h2><p><time datetime="2026-12-21">21 December 2026</time> (tagged v2.0.1)</p></div>
+      <p>Copy the Signature footer as neatly indented HTML, ready to paste.</p>
+      <ul><li>Replace XML serialization with an HTML example and a valid stylesheet comment. Check the snippet against the rendered footer and exercise repeated OS theme changes.</li></ul>
+    </section>
+    <section class="part prose" id="v0.10.0">
+      <div class="part-head"><h2>0.10.0</h2><p><time datetime="2026-12-21">21 December 2026</time> (tagged v2.0.0)</p></div>
+      <p>Explore seven live examples from an illustrated mountain print to a working weather table. Follow a warning through automated checks, AI drafting and a human decision. Drag across time to see which readings were included.</p>
+      <ul><li>Add instruments.css and instruments.mjs: paired plates, signature footer, branching workflow, replay timeline and event window. Keep earlier package paths and defaults intact.</li><li>Extend table.mjs with optional cell focus and sparklines. Refresh paused print inks on theme changes. Add the /specimens/ gallery and headed browser coverage.</li></ul>
+    </section>
+    <section class="part prose" id="v0.9.0">
+      <div class="part-head"><h2>0.9.0</h2><p><time datetime="2026-12-20">20 December 2026</time></p></div>
+      <p>Catch tests left in focus and accidental hex colors before merging. Diagnostics point to the exact line and suggest the fix.</p>
+      <ul><li>Added the zero-dependency <code>manaburn-check</code> CLI and <code>@misty-step/manaburn/lint</code> text API. Marked intentional artwork and mask colors with line-scoped CSS comments; no visual changes.</li></ul>
+    </section>
+    <section class="part prose" id="v0.8.0">
+      <div class="part-head"><h2>0.8.0</h2><p><time datetime="2026-12-20">20 December 2026</time></p></div>
+      <p>Data-dense studio tables now share one accessible, spring-calibrated primitive: glide rows into place when sorting, resize columns against a full-height live guide without collapsing neighbors, select ranges with Shift or Space while a focus ring glides smoothly across rows, and expand row details with zero header shift.</p>
+      <h3>Added</h3>
+      <ul><li><code>table.mjs</code> &amp; <code>table.css</code> (exported as <code>./table.mjs</code> and <code>./table.css</code>, with <code>mountTable</code> also re-exported from <code>./controls.mjs</code>): enhances any semantic <code>&lt;table class=&quot;mb-table&quot;></code> with tri-state or two-state gliding sort (<code>aria-sort</code>, rotating chevron, interruptible spring-calibrated FLIP transitions), bounded column resizing with a full-height live guide line (strict-CSP constructed stylesheets, per-column min/max clamping, keyboard resizing on dividers, double-click reset), shift-range row selection (<code>Click</code>, <code>Shift+Click</code>, <code>Cmd/Ctrl+Click</code>, <code>Space</code>, <code>Shift+Arrow</code>, indeterminate select-all), a 240 Hz spring gliding focus ring without scroll jumps, and zero-jump CSS-grid row expansion inside locked column tracks. Honors <code>prefers-reduced-motion: reduce</code> live and wears both Light/Dark themes and <code>editorial-ink</code> / <code>instrument</code> registers.</li><li>Interactive workbench at <code>/table-behaviors/</code> (<code>kit/table-behaviors/</code>) with filterable release ledger, density and register switches, contextual selection and width controls, and keyboard shortcut reference.</li><li>Upgraded <code>/library/#table</code> specimen to the first-class <code>mountTable</code> primitive (marked <code>New</code>) and added <code>guide/cards/table.md</code>.</li><li>Automated unit tests (<code>test/table.test.mjs</code>) and headed Chrome browser checks (<code>ONLY=table npm run check:browser</code>) covering sorting, bounded resizing, shift-range selection, gliding focus ring, zero-jump expand, and reduced motion across 1280px and 390px in Light and Dark themes.</li></ul>
+    </section>
+    <section class="part prose" id="v0.7.0">
+      <div class="part-head"><h2>0.7.0</h2><p><time datetime="2026-12-20">20 December 2026</time></p></div>
+      <p>Compare four product styles against one design lawbook, try the controls together, read full Ledger rows on a phone and start your first note without an empty dialog.</p>
+      <ul><li>Expose semantic stack and cluster gaps, 16px card insets, concentric corners, optical and quiet-zone primitives; ship controls.mjs and controls.css with multiple selection, segmented tabs, a fixed rail track, stable dialogs and dismissible status messages.</li><li>Add standalone privacy and terms pages, and bind the deployed Git revision to the uncached health probe. The existing MIT license applies.</li></ul>
+    </section>
+    <section class="part prose" id="v0.6.1">
+      <div class="part-head"><h2>0.6.1</h2><p><time datetime="2026-12-19">19 December 2026</time></p></div>
+      <p>Interactive menu specimens stay cleanly inside their frames, mobile section tabs stay on a single scannable row, and browsing the component library on a phone happens inline without a blocking modal.</p>
+      <h3>Added</h3>
+      <ul><li><code>primitives.css</code> &amp; <code>motion.mjs</code>: <code>.mb-segment-scroll</code> wraps multi-item <code>.mb-segment</code> rails for crisp single-row horizontal scrolling on narrow viewports, keeping the outer capsule bezel closed while <code>mountSegment</code> scrolls the chosen tab into view and tracks overflow edges (<code>data-overflow-start</code>, <code>data-overflow-end</code>).</li></ul>
+      <h3>Fixed</h3>
+      <ul><li><code>navigation.mjs</code> &amp; <code>navigation.css</code>: <code>mountCapsule</code> remembers open state on <code>pointerdown</code> so clicking a visible trigger toggles an auto-popover closed instead of reopening after light-dismiss, and <code>.mb-capsule</code> uses a theme-aware directional shadow in Light and Dark mode.</li><li>Library (<code>Capsule menu</code>): opens below its visible <code>Resources</code> trigger inside a reserved specimen stage area (<code>min-block-size: 19.5rem</code>), keeping documentation prose and the trigger unobstructed across desktop and 390 px phone screens in Light and Dark themes.</li><li>Library (<code>Section tabs</code>): wraps <code>Sections</code> and <code>Filters</code> in <code>.mb-segment-scroll</code> so narrow 390 px screens stay on one scannable row instead of wrapping into a multi-row stack.</li><li>Library mobile catalog: removes the blocking <code>&lt;dialog id=&quot;index-sheet&quot;></code> modal and replaces it with an inline <code>#mobile-catalog</code> disclosure directly below the workspace bar, keeping the active component in view while browsing or filtering. Desktop headings now lead directly without a red eyebrow kicker above <code>&lt;h1></code>, and <code>scroll-padding-top</code> keeps specimens clear of the sticky header during keyboard Tab navigation.</li></ul>
+    </section>
+    <section class="part prose" id="v0.6.0">
+      <div class="part-head"><h2>0.6.0</h2><p><time datetime="2026-12-18">18 December 2026</time></p></div>
+      <p>Products get a Manaburn select in place of the browser’s own dropdown, and menus that open from their trigger, forgive a diagonal path into a submenu and switch between neighbours without waiting.</p>
+      <h3>Added</h3>
+      <ul><li><code>select.mjs</code> (exported as <code>./select.mjs</code>): <code>mountSelect(select)</code> turns a native <code>&lt;select class=&quot;mb-select&quot;></code> into a select-only combobox with a listbox that grows from the field. The native select stays in the form as the value of record, so submission, reset, <code>id</code>, labels and existing <code>change</code> handlers keep working. Arrow keys, Home, End, PageUp and PageDown move; Enter, Space or Alt+ArrowUp choose; Escape closes without a change; Tab chooses and moves on; typing jumps by prefix and a repeated letter cycles. Focus stays on the field (<code>aria-activedescendant</code>). Option groups, disabled options, a check on the chosen option, 44 pixel rows and both registers in Light and Dark come from tokens. <code>sync()</code> repaints after a value is set in script; option and <code>disabled</code> changes are observed.</li><li><code>popover.mjs</code> (exported as <code>./popover.mjs</code>): <code>mountPopover(trigger, panel, options)</code> for menus, submenus and small panels. Panels grow from <code>scale(0.95)</code> and transparent at the edge facing the trigger in 180 ms on <code>cubic-bezier(0.23, 1, 0.32, 1)</code> and leave in 130 ms; a second press reverses from the current frame. With <code>hover</code>, a submenu opens on intent (140 ms) and a dynamic safe triangle from the pointer to the panel’s near edge keeps it open while the pointer crosses the rows beneath, holding back the siblings it passes. <code>createPopoverGroup()</code> gives siblings one open slot: once a menu is open, or just closed, the next opens with zero delay and the switch is immediate. Escape closes one layer at a time and returns focus; outside presses close the chain; <code>role=&quot;menu&quot;</code> panels get arrow-key movement, scoped to the panel that holds focus. A submenu with no room beside its menu, as on a phone, stacks clear of the whole menu instead of covering it. Reduced motion is read live: layers open and close at once, and motion already running settles when the preference changes. Pure <code>placePanel</code>, <code>graceArea</code>, <code>insidePolygon</code>, <code>typeahead</code> and <code>stepIndex</code> are exported and tested.</li><li><code>primitives.css</code>: <code>.mb-select-trigger</code>, <code>.mb-listbox</code>, <code>.mb-listbox-option</code>, <code>.mb-listbox-check</code>, <code>.mb-listbox-label</code>, <code>.mb-menu</code>, <code>.mb-menu-item</code>, <code>.mb-menu-sep</code> and <code>.mb-floating</code>.</li><li>Library: <strong>Select</strong> (Manaburn or native field, short or long grouped list, enabled or disabled), <strong>Menu and submenu</strong> (open on click or hover, forgiving or strict safe area, an optional drawn corridor and a slowed pace) and <strong>Popover</strong> on the new primitive. The library’s own Variations use the same select, and so do the page examples: the Overmind Settings default model, the Ledger status filter and the Components gallery. All three carry the New badge; Ambient and Tactile retire theirs.</li><li>Browser check <code>ONLY=overlays</code> covers keys, typeahead, the check, change events, pointer choice, the inspector, a grouped list with a sold-out option, origin and scale at the first frame, a diagonal sweep with and without the safe area, zero-delay chaining, Escape layer by layer and reduced motion turned on mid-flight, at 390 and 1280 in Light and Dark.</li></ul>
+      <h3>Changed</h3>
+      <ul><li><code>feedback.css</code> leaves scripted layers (<code>.mb-floating</code>) to <code>popover.mjs</code> instead of also fading them.</li></ul>
+      <h3>Fixed</h3>
+      <ul><li>Page examples: the Studio and Advisory pages fill the first screen, so their footer waits below the fold at 1440 × 900, 1280 × 800 and 390 × 844, as on mistystep.io. Spellbook, Overmind and the Manaburn kit now close on the Misty Step footer (<code>.mb-studio-footer</code>) the same way. Browser check <code>ONLY=shell</code> holds every example there.</li></ul>
+      <h3>Upgrade notes</h3>
+      <ul><li>Call <code>mountSelect(select)</code> after the select is labelled; keep reading <code>select.value</code> and listening for <code>change</code>. After assigning <code>select.value</code> in script, call <code>sync()</code> or dispatch <code>change</code>.</li><li>Replace <code>popovertarget</code> menus with <code>mountPopover(trigger, panel, { group })</code>; give menu panels <code>class=&quot;mb-menu&quot; role=&quot;menu&quot;</code> and their rows <code>class=&quot;mb-menu-item&quot; role=&quot;menuitem&quot;</code>.</li></ul>
+    </section>
+    <section class="part prose" id="v0.5.0">
+      <div class="part-head"><h2>0.5.0</h2><p><time datetime="2026-12-18">18 December 2026</time></p></div>
+      <p>Rails keep their collapse button in one place and show a single, centred active icon when collapsed. Apps and games get a quiet ambient dot field and a small kit of tactile, joyful feedback.</p>
+      <h3>Added</h3>
+      <ul><li><code>ambient.mjs</code> (exported as <code>./ambient.mjs</code>): <code>mountAmbient(canvas, options)</code> runs a Canvas2D phosphor dot field behind content. Dots twinkle faintly, lean away from the pointer on a spring and light up where it passes; a press sends one ring outward. Reduced motion paints one still frame; it rests off screen and in hidden tabs; the canvas never takes the pointer. Colours come from CSS (<code>.mb-ambient</code>, <code>--mb-ambient-ink</code>, <code>--mb-ambient-glow</code>) so themes and registers repaint it. Pure <code>createDotField</code>, <code>stepDotField</code>, <code>pokeDotField</code> and <code>drawDotField</code> are exported.</li><li><code>tactile.mjs</code> (exported as <code>./tactile.mjs</code>): <code>pop</code>, <code>shake</code>, <code>stagger</code> and <code>spark</code>, each one interruptible Web Animations call, plus <code>.mb-squish</code> in <code>primitives.css</code> for a press squash with a springy release. Reduced motion keeps only arrivals, as a fade.</li><li><code>.mb-rail-foot</code>: a column for controls that share the rail's foot with the toggle, in both states.</li><li>Library: <strong>Ambient dot field</strong> (a title screen over the field, with density and glow) and <strong>Tactile feedback</strong> (a one-question quiz that pops, shakes, sparks and deals answers in). Both carry the New badge.</li><li>Browser check <code>ONLY=play</code> covers the field (paints, answers the pointer, holds still under reduced motion, never blocks clicks) and the quiz (shake, score, sparks and their clean-up) at 1280 and 390 in Light, Dark and reduced motion. <code>ONLY=navigation</code> now fails if the rail toggle moves between open and collapsed, or if the collapsed active icon is off-centre, uncoloured or followed by a marker.</li></ul>
+      <h3>Fixed</h3>
+      <ul><li><code>mountRail</code> and <code>.mb-rail</code>: the collapse toggle has one home, the rail's last row in the icon column, so it sits on the same pixel open or collapsed and never drops below the logo. Collapsed rails drop trailing <code>::after</code> markers and trailing children (no more active dot pushing icons off-centre), and a settled collapsed row is exactly the icon's <code>--mb-tap</code> square even when a border trims the rail. An icon-only toggle is named <code>Collapse …</code> / <code>Expand …</code> (<code>{ name }</code>), unless the app already named it.</li></ul>
+      <h3>Upgrade notes</h3>
+      <ul><li>Move a toggle that sits in a header row beside the logo, or in a footer row that refolds when collapsed, to the rail's last row; put its neighbours in <code>.mb-rail-foot</code>. Remove any custom active dot.</li></ul>
+    </section>
+    <section class="part prose" id="v0.4.0">
+      <div class="part-head"><h2>0.4.0</h2><p><time datetime="2026-12-18">18 December 2026</time></p></div>
+      <p>Products can now wear a second, vivid register without forking Manaburn, close every page on the classic Misty Step footer without it ever showing above the fold, and install the package knowing it carries none of the showcase artwork.</p>
+      <h3>Added</h3>
+      <ul><li><strong>Registers.</strong> <code>manaburn.css</code> separates the universal structure (spacing, targets, motion, field) from a swappable skin selected with <code>data-register</code> on the root or an <code>.mb</code> wrapper. <code>editorial-ink</code> is the default; <code>instrument</code> is a vivid, high-contrast register (carbon and stone, cobalt, IBM Plex Sans 600 display, sharp corners, deeper press). <code>tokens.json</code> gains <code>registers</code> with every role per register, and <code>design.mjs</code> exports <code>REGISTERS</code>.</li><li><strong>Misty Step footer and page shell.</strong> <code>.mb-page</code> (a <code>min-height: 100dvh</code> flex column), <code>.mb-page-main</code> (fills at least <code>--mb-page-fold</code>, one viewport by default) and <code>.mb-studio-footer</code> with <code>.mb-studio-row</code>, <code>.mb-studio-imprint</code>, <code>.mb-studio-credit</code> and <code>.mb-studio-printed</code>. The footer links to mistystep.io, keeps 44 pixel targets, folds to two columns on phones and never starts above the fold, even on a short page. CSS only.</li><li>Library: <strong>Token registers</strong> compares both registers side by side and can apply either to the whole library; <strong>Misty Step footer</strong> shows the shell in a scrollable window with a short or long page. The library and the 404 page now close on the studio footer.</li><li>Browser check <code>ONLY=shell</code> holds the footer below the fold at 1440 × 900, 1280 × 800 and 390 × 844 in Light and Dark and confirms registers repaint palette, lettering and corners while spacing holds.</li></ul>
+      <h3>Changed</h3>
+      <ul><li>Showcase illustrations are docs-site specimens only. Atlas plates are labelled as references, and a test fails if the published package ever contains an image or points at showcase art.</li></ul>
+      <h3>Upgrade notes</h3>
+      <ul><li>Stylistic roles (<code>--mb-canvas</code> … <code>--mb-press-scale</code>, including <code>--mb-hairline</code>) now live in <code>:root, [data-register='editorial-ink']</code>. Overrides on <code>:root</code> after <code>manaburn.css</code> behave as before.</li></ul>
+    </section>
+    <section class="part prose" id="v0.3.1">
+      <div class="part-head"><h2>0.3.1</h2><p><time datetime="2026-12-18">18 December 2026</time></p></div>
+      <p>Rails now collapse and expand without anything jumping, squeezing or rewrapping mid-flight, and recent additions carry a quiet New badge.</p>
+      <h3>Fixed</h3>
+      <ul><li><code>mountRail</code> marks the rail <code>data-rail-moving</code> until its own width transition ends, including when a reader reverses it mid-flight. While moving, <code>.mb-rail</code> clips its edge, labels clip instead of ellipsizing and fade in step with the width (out first when closing, in once there is room when opening), and <code>.mb-rail-wide</code> forms keep their open width instead of squeezing.</li><li><code>.mb-rail-wide</code> / <code>.mb-rail-narrow</code> now swap only at the ends of the motion, so a search field no longer vanishes on the first frame of a collapse and its button no longer pops in early. The narrow form fades in when the rail settles.</li><li>Collapsed labels stay in the row (clipped and transparent) and become chips only on hover or focus once the rail has settled, so they never flash beside a moving rail.</li><li>Library: the directory rail's search field and search button are the same height and share one magnifier position, so the project emblems below never shift. On phones the reading pane slides in under the rail at a fixed width instead of squeezing its text to one letter per line, and on desktop its measure no longer depends on the rail.</li></ul>
+      <h3>Added</h3>
+      <ul><li><code>.mb-badge-new</code>: one quiet, non-wrapping word for something recently added, in the accent ink on a faint accent tint. It rides inside a rail label (fading and clipping with it) or a list row without splitting. The library marks its 0.3 examples (Collapsible rail, Directory rail, Section tabs, Brand flipbook) with it, and the Badges example shows it beside the four states.</li><li>Library: on a phone, choosing a section or project in an open rail folds the rail away so the choice is visible.</li><li>A real-browser check samples every frame of a collapse and an expand at 390, 1280 and 1440 px in Light and Dark and fails on any row jump, icon drift or text rewrap.</li></ul>
+    </section>
+    <section class="part prose" id="v0.3.0">
+      <div class="part-head"><h2>0.3.0</h2><p><time datetime="2026-12-17">17 December 2026</time></p></div>
+      <p>Collapsible rails, icon-safe spring tabs and a brand flipbook.</p>
+      <h3>Added</h3>
+      <ul><li><code>mountRail(rail, toggle, { storageKey })</code> in <code>navigation.mjs</code> with <code>.mb-rail</code> styles in <code>navigation.css</code>. Primary and directory rails collapse to their icons and back. CSS animates <code>--mb-rail-width</code> to <code>--mb-rail-collapsed</code>. Collapsed icons keep their names for assistive tech and show them on hover or focus. The reader's choice is remembered, reduced motion settles at once, and <code>destroy()</code> releases the rail.</li><li><code>flipbook.mjs</code> and <code>flipbook.css</code> (exported as <code>./flipbook.mjs</code> and <code>./flipbook.css</code>). <code>mountFlipbook(root, { spreads, source })</code> turns full-bleed spreads by chapter pill, Previous and Next, or ArrowLeft and ArrowRight. An optional drawer shows the source as plain text. Brand plate styles cover marks on paper and slate, palettes (<code>createSwatch</code>), type, textures and voice. Apps parse their own JSON or Markdown.</li><li>Library specimens: Collapsible rail, Directory rail, Section tabs and Brand flipbook, plus real-browser checks for each.</li></ul>
+      <h3>Changed</h3>
+      <ul><li><code>mountSegment</code> and <code>.mb-segment</code> now use measured flex tracks instead of fixed 90 px grid columns. Each choice sizes to its own label and icons, never below <code>--mb-seg-width</code>, and a crowded bar wraps rather than clips. The inverse pill copies each choice's icons (with ids stripped and <code>aria-hidden</code> set), and every copy is pinned over its measured button. Section tabs and filter bars share one spring.</li></ul>
+      <h3>Upgrade notes</h3>
+      <ul><li>A <code>--mb-seg-width</code> set to a grid track value such as <code>minmax(…)</code> is now read as a minimum width. Use a length.</li></ul>
+    </section>
+  </main>
+  </div>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/" aria-current="page">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

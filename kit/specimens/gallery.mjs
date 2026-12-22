@@ -25,7 +25,7 @@ function dye(palette) {
   plates.forEach((plate, i) => { if (plate !== cover) plate.dataset.mbPair = palette ? 'site' : pairs[i] })
   if (fresh) (palette ? own : $('[data-mb-pair=alpine][aria-pressed]')).click(); else refresh()
 }
-for (const button of all('.choices button')) button.onclick = () => {
+for (const button of all('.choice button')) button.onclick = () => {
   for (const other of button.parentElement.children) if (other.matches('button')) other.setAttribute('aria-pressed', other === button)
   if (button.dataset.mbPair) {
     cover.dataset.mbPair = button.dataset.mbPair
@@ -173,9 +173,9 @@ mountPrint(canvas, {
   </nav>
 </footer>`,
 }
-for (const section of all('.page section')) {
+for (const section of all('.part')) {
   const button = document.createElement('button')
-  button.className = 'source'
+  button.className = 'plain source'
   button.textContent = 'Code'
   button.setAttribute('aria-label', 'Code for '+section.querySelector('h2').textContent)
   button.onclick = () => {
@@ -197,11 +197,3 @@ $('#copy').onclick = async () => {
     $('#copy').textContent = 'Select and copy'
   }
 }
-const links = all('.pagebar a')
-function current() {
-  const end = scrollY + innerHeight >= $('#footer').offsetTop + $('#footer').offsetHeight
-  const index = end ? links.length - 1 : Math.max(0, all('main section').findLastIndex(s => s.getBoundingClientRect().top < 180))
-  links.forEach((a, i) => { if (i === index) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current') })
-}
-window.addEventListener('scroll', current, { passive: true })
-current()

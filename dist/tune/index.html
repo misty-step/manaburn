@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="/src/primitives.css">
   <script src="/src/palette-init.js"></script>
   <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
   <link rel="stylesheet" href="/tune/kit.css">
   <link rel="stylesheet" href="/interaction.css">
   <script type="module" src="/tune/kit.mjs"></script>
 </head>
 <body>
-  <button type="button" class="kit-skip" id="skip-controls">Skip to controls</button>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
     <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
@@ -45,11 +45,10 @@
       <div><h2>Reference</h2>
         <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
         <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
-        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
       </div>
     </nav>
   </header>
-  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
     <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-back" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -71,9 +70,18 @@
     <symbol id="sk-clock" viewBox="0 0 160 100"><path d="M36 86V52a44 42 0 0 1 88 0v34M26 86h108v6H26zM80 44V31M80 44l9 6M80 66v9M60 44a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M76 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="79" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
   </svg>
 
-  <div class="kit" id="kit" data-panel="open">
+  <div>
+  <div class="pagebar"><nav class="choice" id="places" aria-label="Pages to tune"><a href="#kit/studio">Boatyard</a><a href="#kit/spellbook">Seed library</a><a href="#kit/inbox">Repair shop</a><a href="#kit/ledger">Freight desk</a><a href="#kit/components">Bakery</a></nav></div>
+  <main id="content" class="page" tabindex="-1">
+  <header class="opening">
+    <h1>Page tuner</h1>
+    <p>Ten finished pages for five small businesses. Change type, space, color or motion and they all follow.</p>
+  </header>
+  <button type="button" class="kit-skip" id="skip-controls">Skip to the controls</button>
+  <div class="kit" id="tuner">
+    <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
     <div class="kit-stage" id="stage" data-view="studio">
-    <main class="kit-page mb" id="content" tabindex="-1" aria-label="Page being tuned">
+    <div class="kit-page mb" id="tuned" role="region" tabindex="-1" aria-label="Page being tuned">
 
       <!-- A boatyard: its front page and price ladder share one header and footer. -->
       <div class="ms" data-app="studio advisory">
@@ -522,24 +530,7 @@
         </footer>
       </div>
       <p class="kit-toast" id="toast" role="status" hidden></p>
-    </main>
-  <footer class="shell-end" data-shell="footer">
-    <div class="shell-end-top">
-      <a class="shell-word" href="/">Manaburn</a>
-      <nav aria-label="Footer">
-        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
-        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/" aria-current="page">Page tuner</a></div>
-        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
-      </nav>
     </div>
-    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
-    <div class="shell-legal">
-      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="#top">Back to top</a>
-    </div>
-  </footer>
     </div>
 
     <aside class="kit-panel" id="panel" aria-label="Design controls">
@@ -555,5 +546,24 @@
       <div class="kp-body" id="kp-body"></div>
     </aside>
   </div>
+  </main>
+  </div>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/" aria-current="page">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,7 +1,0 @@
-body { margin: 0; }
-.lost {
-  display: grid; justify-items: start; align-content: center; gap: 24px;
-  min-block-size: min(72svh, 720px); padding: 48px var(--mb-gutter);
-}
-.lost h1 { font-size: clamp(5rem, 17vw, 15rem); }
-.lost p { max-inline-size: 40ch; margin: 0; color: var(--mb-muted); font-size: 1.25rem; }

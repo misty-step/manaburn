@@ -67,9 +67,9 @@ kitSheet.replaceSync(
 const dyeSheet = new CSSStyleSheet()
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, kitSheet, dyeSheet]
 
-const kit = $('#kit')
+const kit = $('#tuner')
 const stage = $('#stage')
-const page = $('#content')
+const page = $('#tuned')
 const panel = $('#panel')
 const fieldBox = $('.mb-field')
 const note = $('#note')
@@ -500,8 +500,11 @@ function meter(key, d) {
 const dock = $('#dock')
 const float = el('div', 'kit-float')
 float.hidden = true
-document.body.append(float)
+kit.append(float)
 let panelOpen = true
+const phone = matchMedia('(max-width: 760px)')
+// With the sheet up, a phone gives the rest of the screen to the page being tuned.
+const toTool = () => kit.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' })
 function setPanel(openIt, focus = false) {
   panelOpen = openIt
   kit.dataset.panel = openIt ? 'open' : 'hidden'
@@ -514,13 +517,15 @@ function setPanel(openIt, focus = false) {
   if (openIt) $('.kp-head').append(dock)
   else float.append(dock)
   panel.inert = !openIt
-  if (focus) toggle.focus()
+  if (focus) toggle.focus({ preventScroll: true })
+  if (focus && openIt && phone.matches) toTool()
   requestAnimationFrame(() => surface?.measureCalm(false))
 }
 $('#toggle').addEventListener('click', () => setPanel(!panelOpen, true))
 $('#skip-controls').addEventListener('click', () => {
   if (!panelOpen) setPanel(true)
-  tabButtons[activeTab].focus()
+  tabButtons[activeTab].focus({ preventScroll: true })
+  toTool()
 })
 
 // ---- Surface runtime from the package -----------------------------------------
@@ -534,7 +539,7 @@ const calmBox = () => {
   const p = viewPanels.find((x) => !x.hidden)
   return p ? (p.matches('[data-calm]') ? p : p.querySelector('[data-calm]')) : null
 }
-const openGround = (target) => !target?.closest?.('a, button, input, label, select, summary, textarea, table, .kit-panel, .kit-float, .app-top, .ms-hdr, .ms-ship, .ms-door, .ms-rung, .om-form, .brand-tile, .brand-use, .cx-flow-stage, .shell-end')
+const openGround = (target) => !target?.closest?.('a, button, input, label, select, summary, textarea, table, .kit-panel, .kit-float, .app-top, .ms-hdr, .ms-ship, .ms-door, .ms-rung, .om-form, .brand-tile, .brand-use, .cx-flow-stage')
 const surface = mountSurface({
   design: shown(state),
   selector: '.kit-page, .mb-field',
@@ -782,6 +787,10 @@ function renderView(before) {
     if (b.dataset.view === view) b.setAttribute('aria-current', 'page')
     else b.removeAttribute('aria-current')
   }
+  for (const place of $$('#places a')) {
+    if (VIEWS[routeView(place.getAttribute('href'))].product === VIEWS[view].product) place.setAttribute('aria-current', 'page')
+    else place.removeAttribute('aria-current')
+  }
   if (view === 'run') renderRun()
   stage.scrollTop = scrolls[view] ?? 0
   if (leavingPage && !page.contains(document.activeElement)) page.focus({ preventScroll: true })
@@ -813,7 +822,6 @@ function onRouteChange() {
   const { state: next, swapTheme: shouldSwap, changed: didChange } = navigateHash(state, location.hash, storage, store.palette)
   if (!didChange && !shouldSwap) {
     // Skip to content and Back to top land on this page; the address keeps the design.
-    if (location.hash === '#top') stage.scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' })
     syncHash()
     return
   }
@@ -1514,6 +1522,8 @@ motion.addEventListener('change', () => { render(state) })
 
 showTab('page')
 render(null)
+// A phone shows the page first; the controls are one touch away.
+setPanel(!phone.matches)
 
 const faces = [
   '400 16px "IBM Plex Sans"', '500 16px "IBM Plex Sans"', '600 16px "IBM Plex Sans"',

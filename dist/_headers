@@ -42,6 +42,8 @@
   Content-Type: text/javascript; charset=utf-8
 /glyphs/glyphs.mjs
   Content-Type: text/javascript; charset=utf-8
+/home/home.mjs
+  Content-Type: text/javascript; charset=utf-8
 /interaction.mjs
   Content-Type: text/javascript; charset=utf-8
 /laws/book.mjs
@@ -76,13 +78,9 @@
   Content-Type: text/javascript; charset=utf-8
 /press/switchyard.mjs
   Content-Type: text/javascript; charset=utf-8
-/quay/dyes.mjs
-  Content-Type: text/javascript; charset=utf-8
-/quay/quay.mjs
-  Content-Type: text/javascript; charset=utf-8
-/quay/town.mjs
-  Content-Type: text/javascript; charset=utf-8
 /shell/shell.mjs
+  Content-Type: text/javascript; charset=utf-8
+/shell/water.mjs
   Content-Type: text/javascript; charset=utf-8
 /specimens/gallery.mjs
   Content-Type: text/javascript; charset=utf-8

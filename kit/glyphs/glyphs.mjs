@@ -3,7 +3,8 @@ import { mountField } from '/src/field.mjs'
 import { GLYPH_FORMS, GLYPHS, mountGlyph } from '/src/glyphs.mjs'
 import { mountRange } from '/src/range.mjs'
 import { createSound, mountSoundToggle } from '/src/sound.mjs'
-import { store, theme } from '/shell/shell.mjs'
+import { theme } from '/shell/shell.mjs'
+import { followSite } from '/shell/water.mjs'
 import { formIn, GRAINS, snippet } from './forms.mjs'
 
 const $ = query => document.querySelector(query)
@@ -71,11 +72,7 @@ nameSound(); show()
 
 // ---- Page-sized water ------------------------------------------------------------------
 const box = $('#field'), water = mountField(box, $('#field canvas'), theme.resolved, () => [])
-const dye = () => {
-  const palette = store.palette, pair = role => [palette.light[role], palette.dark[role]]
-  water.setTheme(theme.resolved); water.setColors(palette ? { canvas: pair('canvas'), ink: pair('ink'), primary: pair('accent'), secondary: pair('accent-secondary') } : undefined)
-}
-theme.subscribe(dye); store.subscribe(dye); dye()
+followSite(water)
 const inBox = event => { const { left, top } = box.getBoundingClientRect(); return [event.clientX - left, event.clientY - top] }
 const pick = (name, from) => { water.setForm(name, from); for (const button of $('#fields').children) button.setAttribute('aria-pressed', button.value === name) }
 $('#fields').addEventListener('click', event => { const button = event.target.closest('button'); if (button) { const at = button.getBoundingClientRect(), frame = box.getBoundingClientRect(); pick(button.value, [at.left + at.width / 2 - frame.left, at.top + at.height / 2 - frame.top]) } })

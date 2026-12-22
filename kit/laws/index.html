@@ -19,19 +19,21 @@
   <link rel="stylesheet" href="/src/navigation.css">
   <link rel="stylesheet" href="/src/controls.css">
   <script type="module" src="/laws/book.mjs"></script>
-  <link rel="stylesheet" href="/pagebar.css">
   <link rel="stylesheet" href="/laws/book.css">
 </head>
 <body>
   <!-- shell:nav -->
-  <nav class="pagebar" aria-label="On this page"><a href="#products">Examples</a><a href="#rules">Layout rules</a><a href="#controls">UI kit</a></nav>
-  <main id="content" class="mb-stack" data-gap="regions">
-    <div class="spread">
-      <section class="mb-stack" data-gap="sections">
-        <h1 class="mb-display">Design <em>laws</em></h1>
-        <p class="lead">Change the ink, type and texture. Keep the space between things tied to what they mean.</p>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#products">Spacing</a><a href="#rules">Layout rules</a><a href="#controls">Controls</a></nav></div>
+  <main id="content" class="page">
+    <header class="opening">
+      <h1>Design laws</h1>
+      <p>Change the ink, type and texture. Keep the space between things tied to what they mean.</p>
+    </header>
+    <div class="spread" id="products">
+      <section>
         <div class="mb-stack" data-gap="siblings">
-          <h2 class="mb-title">How far apart?</h2>
+          <h2 class="panel-title">How far apart?</h2>
           <p>Go down the list. Stop at the first “yes”.</p>
           <ol class="scale">
             <li><span>Parts of one fact?</span><i></i><b>2 px</b></li>
@@ -42,9 +44,8 @@
             <li><span>Different page regions?</span><i></i><b>40 px</b></li>
           </ol>
         </div>
-        <div class="mb-cluster"><a href="#controls" class="mb-pill">Try the UI kit</a><a class="mb-pill mb-pill-ghost" href="#rules">Layout rules</a></div>
       </section>
-      <section class="mb-stack" aria-label="Product examples" id="products">
+      <section class="mb-stack" aria-label="Product examples">
         <div id="flavors" class="mb-segment" aria-label="Product flavor">
           <button aria-controls="go" aria-selected="true">Go board</button>
           <button aria-controls="desk">News desk</button>
@@ -97,8 +98,8 @@
         </div>
       </section>
     </div>
-    <section id="rules" class="mb-stack chapter" data-gap="sections">
-      <h2 class="mb-title">Layout rules</h2>
+    <section id="rules" class="part">
+      <div class="part-head"><h2>Layout rules</h2><p>Four habits that hold in every product, whatever it looks like.</p></div>
       <div class="rules">
         <div class="mb-stack" data-gap="siblings">
           <div class="figure corners mb-card"><div class="mb-card">16 px inside</div></div>
@@ -132,20 +133,20 @@
         <p>In order: fact, label, siblings, groups, sections, regions. Each uses its <code>--mb-gap-*</code> token. Use <code>mb-optical</code> on the triangle and <code>mb-quiet</code> with <code>data-calm</code> over a field.</p>
       </details>
     </section>
-    <section id="controls" class="chapter mb-stack" data-gap="sections">
-      <h2 class="mb-title">Try the UI kit</h2>
+    <section id="controls" class="part">
+      <div class="part-head"><h2>Controls</h2><p>The same laws at work in the controls people touch most. Use them with a mouse, a finger or a keyboard.</p></div>
       <div class="demos">
         <div class="mb-stack">
-          <h3>Select &amp; MultiSelect</h3>
+          <h3>Choose one or several</h3>
           <p>Plan a print run. Type a title or use the arrow keys to find a print. Choose several for the inside pages.</p>
           <div class="mb-stack" data-gap="label"><label for="cover">Cover</label><select class="mb-select" id="cover"></select></div>
           <div class="mb-stack" data-gap="label"><label for="inside">Inside pages</label><select class="mb-select" multiple id="inside"></select></div>
           <div class="mb-cluster"><button class="mb-pill" id="review">Review prints</button><span class="mb-badge" id="count"></span></div>
-          <p class="mb-meta">Dialog · Confirm to see a toast and update the badge.</p>
+          
         </div>
         <div class="mb-stack">
-          <h3>Rail &amp; Drawer</h3>
-          <p>Collapse the rail or open the drawer. The reading column stays put. Switch products above to try SegmentedTabs.</p>
+          <h3>Move around</h3>
+          <p>Collapse the rail or open the drawer. The reading column stays put.</p>
           <div class="mb-rail-layout">
             <nav class="mb-rail" id="rail" aria-label="Guide">
               <a class="mb-rail-item" href="#products" data-icon="grid"><span class="mb-rail-label">Products</span></a>
@@ -154,7 +155,7 @@
             </nav>
             <div class="mb-stack"><strong>Print guide</strong><p>Choose a cover first, then fill the book.</p></div>
           </div>
-          <div class="mb-cluster"><button class="mb-pill mb-pill-secondary" id="open">Open drawer</button><a class="mb-pill mb-pill-ghost" href="#products">SegmentedTabs</a></div>
+          <div class="mb-cluster"><button class="mb-pill mb-pill-secondary" id="open">Open drawer</button></div>
         </div>
       </div>
       <details><summary>Use these controls in your project</summary>
@@ -169,6 +170,7 @@ mountDialog(document.querySelector('#review'), document.querySelector('#proof'))
       </details>
     </section>
   </main>
+  </div>
   <dialog class="mb-modal" id="proof" aria-labelledby="proof-title">
     <header><h2 class="mb-title" id="proof-title">Review prints</h2></header>
     <div class="mb-modal-body mb-stack">

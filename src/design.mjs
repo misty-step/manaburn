@@ -404,6 +404,13 @@ export function mountSurface({
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)')
   const field = fieldBox && canvas ? mountField(fieldBox, canvas, theme, calmBox) : null
 
+  // People point at the window; the field may start anywhere in it.
+  const within = (x, y) => {
+    const box = fieldBox?.getBoundingClientRect?.()
+    return box ? [x - box.left, y - box.top] : [x, y]
+  }
+  const from = (origin) => origin && within(...origin)
+
   let lensEl = fieldBox?.querySelector('.mb-field-lens, .kit-lens') ?? null
   let createdLens = false
   if (fieldBox && !lensEl) {
@@ -482,7 +489,7 @@ export function mountSurface({
       const f = fieldFor(current, currentFallback)
       field.setColors(f.colors)
       field.tune(f)
-      field.setForm(f.form, origin)
+      field.setForm(f.form, from(origin))
       field.pause(current.texture !== 'halftone')
       if (current.texture === 'off' || current.texture === 'still' || (current.lens === 0 && current.ripple === 0)) {
         field.leave()
@@ -495,19 +502,19 @@ export function mountSurface({
     if (e.pointerType !== 'mouse' && !e.buttons) return
     if (ignorePointer(e.target)) return
     if (current.lens === 0 || current.texture === 'off' || current.texture === 'still') return
-    if (current.texture === 'halftone') field?.pointer(e.clientX, e.clientY)
-    else if (live2D(current) && !motion.matches) cssPointer(e.clientX, e.clientY)
+    if (current.texture === 'halftone') field?.pointer(...within(e.clientX, e.clientY))
+    else if (live2D(current) && !motion.matches) cssPointer(...within(e.clientX, e.clientY))
   }
   const onDown = (e) => {
     if (ignorePointer(e.target)) return
     if (current.texture === 'off' || current.texture === 'still') return
     const doRipple = current.ripple > 0 && isOpenGround(e.target)
     if (current.texture === 'halftone') {
-      if (current.lens > 0) field?.pointer(e.clientX, e.clientY)
-      if (doRipple) field?.poke(e.clientX, e.clientY)
+      if (current.lens > 0) field?.pointer(...within(e.clientX, e.clientY))
+      if (doRipple) field?.poke(...within(e.clientX, e.clientY))
     } else if (!motion.matches) {
-      if (current.lens > 0) cssPointer(e.clientX, e.clientY)
-      if (doRipple) cssRipple(e.clientX, e.clientY)
+      if (current.lens > 0) cssPointer(...within(e.clientX, e.clientY))
+      if (doRipple) cssRipple(...within(e.clientX, e.clientY))
     }
   }
   const leave = () => {
@@ -536,10 +543,10 @@ export function mountSurface({
     field,
     apply,
     setTheme(resolved, origin = null) {
-      field?.setTheme(resolved, origin)
+      field?.setTheme(resolved, from(origin))
     },
     setForm(form, origin = null) {
-      field?.setForm(form, origin)
+      field?.setForm(form, from(origin))
     },
     measureCalm(snap = false) {
       field?.measureCalm(snap)

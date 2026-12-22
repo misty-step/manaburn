@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Pick four colors and see a whole interface in Light and Dark, with every word kept readable.">
   <script src="/src/theme-init.js"></script>
-  <title>Mix your own palette · Manaburn</title>
+  <title>Palettes · Manaburn</title>
   <link rel="icon" href="/src/manaburn.svg">
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
@@ -17,41 +17,42 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="mix">
-    <div class="open">
-      <h1 class="mb-display">Mix your own</h1>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#mix">Mix</a><a href="#read">Check</a><a href="#take">Use it</a></nav></div>
+  <main id="content" class="page mix">
+    <header class="opening" id="mix">
+      <h1>Palettes</h1>
       <p>Grab a pot. Up is lighter, sideways turns the color. The whole site changes with you.</p>
       <div class="acts">
         <button class="mb-pill" id="surprise" type="button">Surprise me</button>
         <button class="mb-pill mb-pill-secondary" id="undo" type="button" disabled>Undo</button>
         <button class="mb-pill mb-pill-secondary" id="house" type="button" disabled>House colors</button>
       </div>
-    </div>
+    </header>
     <p id="said" class="said" role="status"></p>
 
     <div class="starts" id="starts" role="group" aria-label="Starting points" tabindex="-1"></div>
 
-    <div class="bench">
+    <div class="mixer">
       <section class="day" aria-label="Your four colors"><div class="shelf" id="day"></div></section>
       <section class="sheet" id="sheet" aria-label="Your colors on real components"></section>
       <section class="night" aria-labelledby="night-name">
-        <div class="night-head"><h2 id="night-name">Night side</h2><p id="night-how"></p><button class="mb-pill mb-pill-secondary" id="own-night" type="button"></button></div>
+        <div class="night-head"><h2 class="panel-title" id="night-name">Night side</h2><p id="night-how"></p><button class="mb-pill mb-pill-secondary" id="own-night" type="button"></button></div>
         <div class="shelf" id="night"></div>
       </section>
     </div>
 
-    <div class="after">
-      <section class="read" aria-labelledby="read-name">
-        <h2 id="read-name">Can people read it?</h2>
-        <p id="verdict"></p>
+    <section class="part" id="read" aria-labelledby="read-name">
+      <div class="part-head"><h2 id="read-name">Check it reads</h2><p id="verdict"></p></div>
         <ul id="moves"></ul>
         <table class="ratios">
           <thead><tr><th scope="col">Contrast</th><th scope="col">Needs</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
           <tbody id="ratios"></tbody>
         </table>
-      </section>
-      <section class="take" aria-labelledby="take-name">
-        <h2 id="take-name">Take it with you</h2>
+    </section>
+
+    <section class="part" id="take" aria-labelledby="take-name">
+      <div class="part-head"><h2 id="take-name">Use it</h2><p>Copy the finished palette as a stylesheet, as code or as a link. See it on the <a href="/specimens/">specimens</a> and the <a href="/library/">components</a> first.</p></div>
         <div class="acts">
           <button class="mb-pill" type="button" data-copy="css">Copy CSS</button>
           <button class="mb-pill mb-pill-secondary" type="button" data-copy="js">Copy JavaScript</button>
@@ -60,11 +61,9 @@
         <p id="copied" role="status"></p>
         <textarea class="mb-input" id="by-hand" aria-label="Select this and copy it" rows="4" readonly hidden></textarea>
         <pre tabindex="0" aria-label="The CSS for this palette"><code id="css"></code></pre>
-      </section>
-    </div>
-
-    <p class="onward">See it <a href="/">on nine interfaces</a>, <a href="/specimens/">on specimens</a> or <a href="/library/">on components</a>.</p>
+    </section>
   </main>
+  </div>
 
   <template id="listing">
     <article class="half">

@@ -16,25 +16,29 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="glyphs">
-    <section class="stage" aria-labelledby="name">
-      <canvas id="stage"></canvas>
-      <div class="stage-foot">
-        <div class="stage-name" aria-live="polite">
-          <h1 id="name">Signal</h1>
-          <p><span id="motion"></span><br><strong id="meaning"></strong></p>
-        </div>
-        <div class="stage-hands">
-          <label for="energy">Energy</label>
-          <span class="mb-range"><input id="energy" type="range" min="0" max="100" value="40"></span>
-          <span class="hear"><button id="sound" class="mb-pill mb-pill-secondary mb-icon"></button><span id="sound-name" aria-hidden="true">Sound off</span></span>
-        </div>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#play">Play</a><a href="#work">At work</a><a href="#code">Use it</a><a href="#water">Whole page</a></nav></div>
+  <main id="content" class="page glyphs">
+    <section id="play" aria-labelledby="page-name">
+      <header class="opening">
+        <h1 id="page-name">Glyphs</h1>
+        <p>Twelve small shapes made of loose ink. Stroke one to part it. Press to ring it.</p>
+      </header>
+      <div class="bench">
+        <div class="stage mount"><canvas id="stage"></canvas></div>
+        <section class="stage-hands" aria-labelledby="name" aria-live="polite">
+          <div class="panel-head"><h2 class="panel-title" id="name">Signal</h2></div>
+          <p class="row"><span><span id="motion"></span> <span id="meaning"></span></span></p>
+          <div class="row"><label for="energy">Energy</label><span class="mb-range"><input id="energy" type="range" min="0" max="100" value="40"></span></div>
+          <div class="row"><span id="sound-name" aria-hidden="true">Sound off</span><button id="sound" type="button" class="round"></button></div>
+        </section>
       </div>
+      <nav class="choices" id="choices" aria-label="Glyphs"></nav>
     </section>
-    <nav class="choices" id="choices" aria-label="Glyphs"></nav>
 
-    <section class="work" aria-labelledby="work-name">
-      <h2 id="work-name">Small enough to work</h2>
+    <section class="part" id="work" aria-labelledby="work-name">
+      <div class="part-head"><h2 id="work-name">Put it to work</h2><p>The same glyph at three sizes. Start the job, type a note or add a bird.</p></div>
+      <div class="work">
       <div class="work-button">
         <button class="mb-pill" id="job" type="button"><canvas data-size="24"></canvas><span id="job-text">Sort the seed drawer</span></button>
         <p>24 px, in a button that is busy</p>
@@ -43,26 +47,28 @@
         <form id="note"><canvas data-size="48"></canvas><input class="mb-input" id="note-text" aria-label="Field note" placeholder="Type a field note" autocomplete="off"><button class="mb-pill" type="submit">Keep</button></form>
         <p id="note-said" role="status">48 px, listening as you type</p>
       </div>
-      <div class="work-empty">
+      <div class="work-empty mount">
         <div id="sightings"><canvas data-size="96"></canvas><h3>No sightings yet</h3><p>The hide opens at dawn. The first bird of the day lands here.</p></div>
         <ol id="birds" hidden></ol>
         <button class="mb-pill mb-pill-secondary" id="sight" type="button">Add a heron</button>
         <p>96 px, keeping an empty page company</p>
       </div>
+      </div>
     </section>
 
-    <section class="code" aria-labelledby="code-name">
-      <h2 id="code-name">Put it on your page</h2>
-      <div><pre tabindex="0" aria-label="Code for this glyph"><code id="snippet"></code></pre>
-      <p class="code-act"><button class="mb-pill" id="copy" type="button">Copy code</button> <span id="copied" role="status"></span></p></div>
+    <section class="part" id="code" aria-labelledby="code-name">
+      <div class="part-head"><h2 id="code-name">Use it</h2><p>One canvas and one function. The code follows the glyph, energy and sound you chose.</p></div>
+      <p class="acts code-act"><button class="mb-pill" id="copy" type="button">Copy code</button> <span id="copied" role="status"></span></p>
+      <pre tabindex="0" aria-label="Code for this glyph"><code id="snippet"></code></pre>
     </section>
 
-    <section class="water" id="water" aria-labelledby="water-name">
-      <div class="mb-field" id="field"><canvas></canvas></div>
-      <div class="water-words"><h2 id="water-name">Or fill the whole page</h2>
-        <div id="fields" role="group" aria-label="Page-sized fields"><button type="button" value="organic">Organic</button><button type="button" value="currents">Currents</button><button type="button" value="caustics">Caustics</button></div></div>
+    <section class="part" id="water" aria-labelledby="water-name">
+      <div class="part-head"><h2 id="water-name">Fill the whole page</h2><p>Three fields of moving halftone for the space behind a page. Pick one, then touch it.</p></div>
+      <div id="fields" class="choice" role="group" aria-label="Page-sized fields"><button type="button" value="organic">Organic</button><button type="button" value="currents">Currents</button><button type="button" value="caustics">Caustics</button></div>
+      <div class="mb-field mount" id="field"><canvas></canvas></div>
     </section>
   </main>
+  </div>
   <!-- shell:footer -->
 </body>
 </html>

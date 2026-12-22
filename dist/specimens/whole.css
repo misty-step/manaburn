@@ -1,8 +1,4 @@
 /* Four whole products. Colors come from whole.mjs, or from the site palette when there is one. */
-#whole { width: min(1392px, 100% - 2 * var(--mb-gutter)); margin: clamp(28px, 4vw, 56px) auto 0; scroll-margin-top: calc(var(--shell) + 80px); }
-#whole > h1 { margin: 0; font: 400 clamp(3.4rem, 8vw, 7.5rem)/.95 var(--mb-display); letter-spacing: -.035em; }
-#whole > p { margin: 14px 0 28px; font-size: 1.125rem; color: var(--mb-muted); }
-#whole > p a { color: var(--mb-ink); font-weight: 500; text-underline-offset: 4px; }
 .whole { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
 .screen { display: flex; flex-direction: column; min-width: 0; overflow: clip; background: var(--mb-canvas); color: var(--mb-ink); box-shadow: inset 0 0 0 1px var(--mb-line); }
 .screen :is(h3, p, ol) { margin: 0; }

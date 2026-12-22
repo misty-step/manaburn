@@ -1,0 +1,103 @@
+/* The page between the navigation and the closing scene: one bar, one opening, one section rhythm,
+   one framed stage with its settings beside it. Page styles add only what is theirs alone. */
+:root {
+  --side: max(clamp(16px,3.4vw,48px), calc((100vw - 1600px)/2));
+  --bar: 60px; --top: calc(var(--shell) + var(--bar)); --frame: 14px;
+}
+/* The gutter is always reserved, so nothing shifts sideways between a short page and a long one. */
+html { scroll-padding-top: calc(var(--top) + 16px); scrollbar-gutter: stable; }
+body { margin: 0; -webkit-tap-highlight-color: transparent; }
+.page { padding: 0 var(--side) clamp(72px,8vw,120px); }
+.page:focus { outline: none; }
+
+/* The bar: where you are in this part of the site on the left, page tools on the right. */
+.pagebar {
+  position: sticky; inset-block-start: var(--shell); z-index: 20; box-sizing: border-box; height: var(--bar);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: var(--side);
+  background: var(--mb-surface); border-bottom: 1px solid var(--mb-line); font: 500 .9375rem/1.3 var(--mb-sans);
+}
+.pagebar .tools { display: flex; align-items: center; gap: clamp(12px,2vw,32px); }
+.mb .pagebar .tools :is(a,button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
+  border: 0; background: none; font: inherit; color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.mb .pagebar .tools :is(a,button):is(:hover,[aria-current],[aria-pressed='true']) { color: var(--mb-accent-text); }
+
+/* One choice among a few looks the same everywhere: in the bar, over a stage, in a panel. */
+.choice {
+  display: inline-flex; flex: none; max-width: 100%; box-sizing: border-box; padding: 3px; overflow-x: auto; scrollbar-width: none;
+  border: 1px solid var(--mb-line); border-radius: 99px; background: var(--mb-canvas);
+}
+/* Its gliding sibling from the package, at the same size. */
+.pagebar .mb-segment { --mb-seg-width: 111px; --mb-tap: 38px; flex: none; flex-wrap: nowrap; background: var(--mb-canvas); }
+@media (pointer: coarse), (max-width: 820px) { .pagebar .mb-segment { --mb-tap: 44px; --mb-seg-width: 104px; } }
+.pagebar .choice { flex: 0 1 auto; min-width: 0; }
+.mb .choice :is(a,button) {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 38px; padding: 0 16px;
+  border: 0; border-radius: 99px; background: none; font: 500 .9375rem/1.2 var(--mb-sans); color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+@media (pointer: coarse), (max-width: 820px) { .mb .choice :is(a,button) { min-height: 44px; } }
+.mb .choice :is(a,button):hover { background: color-mix(in srgb,var(--mb-ink) 9%,transparent); }
+.mb .choice :is([aria-current],[aria-pressed='true'],[aria-selected='true']) { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
+.mb .choice :focus-visible { outline: 2px solid var(--mb-accent-text); outline-offset: -4px; }
+
+/* Every page opens the same way: its name, its tools across from it, one plain sentence below. */
+.opening { padding-block: clamp(24px,2.4vw,36px) clamp(24px,2.1vw,30px); }
+:is(.opening,.part-head) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px 32px; }
+:is(.opening,.part-head) > :is(h1,h2) { grid-area: 1 / 1; }
+:is(.opening,.part-head) > p { grid-column: 1 / -1; grid-row: 2; max-width: 65ch; margin: 0; text-wrap: pretty; }
+.opening h1 { margin: 0; font: 400 clamp(56px,5.8vw,96px)/1 var(--mb-display); letter-spacing: -.038em; text-wrap: balance; }
+.opening h1:focus { outline: none; }
+.opening > p { font-size: clamp(17px,1.35vw,21px); line-height: 1.4; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Sections. */
+.part { padding-block-start: clamp(56px,6vw,92px); }
+.part-head { margin-block-end: 24px; gap: 8px 32px; }
+:is(.part-head,.page) > h2, .part-head h2 { margin: 0; font: 400 clamp(36px,3.6vw,56px)/1.04 var(--mb-display); letter-spacing: -.03em; text-wrap: balance; }
+.part-head > p { font-size: 1.0625rem; line-height: 1.45; }
+.panel-title { margin: 0; font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
+.page :is(.opening,.part-head) a:not([class]) { font-weight: 500; text-underline-offset: 4px; }
+.page :is(.opening,.part-head) a:not([class]):hover { color: var(--mb-accent-text); }
+
+/* A stage, and the settings beside it. */
+.bench { display: grid; grid-template-columns: minmax(0,1fr) clamp(230px,20vw,310px); gap: 24px clamp(22px,3vw,50px); align-items: start; }
+.mount { border: 1px solid var(--mb-line); border-radius: var(--frame); background: var(--mb-surface); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding-bottom: 10px; border-bottom: 1px solid var(--mb-line); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 66px; padding-block: 8px; border-bottom: 1px solid var(--mb-line); font-size: .9375rem; }
+.mb .plain {
+  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
+  border: 0; background: none; font: 500 .9375rem/1.3 var(--mb-sans); color: var(--mb-ink); text-decoration: none; cursor: pointer;
+}
+.mb .plain:is(:hover,[aria-pressed='true']) { color: var(--mb-accent-text); }
+.mb .round { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--mb-line-strong); border-radius: 50%; background: none; cursor: pointer; }
+.mb .round:hover { background: var(--mb-surface); color: var(--mb-accent-text); }
+.mb .round svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.folio-count { margin-inline-end: 10px; font: 500 .8125rem/1 var(--mb-mono); color: var(--mb-muted); font-variant-numeric: tabular-nums; }
+
+/* Reading pages: one column at a comfortable measure. */
+.prose > :is(p,ul,blockquote) { max-width: 65ch; margin: 0; font-size: 1.0625rem; line-height: 1.6; }
+.prose > * + :is(p,ul,blockquote) { margin-top: 1em; }
+.prose > .part-head + * { margin-top: 0; }
+.prose ul { padding-inline-start: 1.1em; }
+.prose li + li { margin-top: .5em; }
+.prose h3 { margin: 24px 0 8px; font: 600 1.0625rem/1.35 var(--mb-sans); }
+.prose a { font-weight: 500; text-underline-offset: 4px; }
+.prose a:hover { color: var(--mb-accent-text); }
+.prose code { font: .85em var(--mb-mono); overflow-wrap: anywhere; }
+.notes-page .part { padding-block-start: clamp(36px,4vw,56px); }
+.opening + .prose.part { padding-block-start: 12px; }
+
+/* Code sits on the same card everywhere. */
+.page pre { margin: 0; overflow-x: auto; font: 400 .875rem/1.6 var(--mb-mono); }
+.page pre:not(.mount pre) { padding: 18px 20px; border: 1px solid var(--mb-line); border-radius: var(--frame); background: var(--mb-surface); color: var(--mb-ink); }
+
+@media (max-width: 1100px) { .bench { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 820px) {
+  .opening h1 { font-size: clamp(42px,11vw,62px); }
+  :is(.opening,.part-head) > .acts { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb :is(.choice > *,.pagebar .tools > *,.plain,.round) { transition: color .16s, background-color .16s, transform .18s var(--mb-ease-out); }
+  .mb :is(.choice > *,.pagebar .tools > *,.plain,.round):active { transform: scale(.95); }
+}

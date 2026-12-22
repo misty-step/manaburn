@@ -24,3 +24,28 @@ index?.addEventListener('click', event => { if (event.target.closest('a')) index
 
 const sky = document.querySelector('#shell-flock')
 if (sky) mountGlyph(sky, { form: 'murmur', count: 520, energy: .5, tempo: .7 })
+
+// In a bar that lists this page's sections, the one being read is marked.
+const part = jump => document.getElementById(decodeURIComponent(jump.hash.slice(1)))
+const jumps = [...document.querySelectorAll('.pagebar .choice > a[href^="#"]')].filter(part)
+if (jumps.length) {
+  const mark = here => {
+    for (const jump of jumps) {
+      if (jump !== here) jump.removeAttribute('aria-current')
+      else if (!jump.hasAttribute('aria-current')) {
+        jump.setAttribute('aria-current', 'true')
+        const row = jump.parentElement
+        row.scrollTo({ left: jump.offsetLeft - (row.clientWidth - jump.offsetWidth) / 2, behavior: 'instant' })
+      }
+    }
+  }
+  const find = () => {
+    const line = Math.min(innerHeight * .4, 360)
+    const passed = jumps.filter(jump => part(jump)?.getBoundingClientRect().top <= line)
+    mark(passed.at(-1) ?? jumps[0])
+  }
+  let queued = 0
+  addEventListener('scroll', () => { queued ||= requestAnimationFrame(() => { queued = 0; find() }) }, { passive: true })
+  addEventListener('resize', find)
+  find()
+}

@@ -17,9 +17,7 @@
   <script type="module" src="/tune/kit.mjs"></script>
 </head>
 <body>
-  <button type="button" class="kit-skip" id="skip-controls">Skip to controls</button>
   <!-- shell:nav -->
-  <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
     <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-back" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -41,9 +39,18 @@
     <symbol id="sk-clock" viewBox="0 0 160 100"><path d="M36 86V52a44 42 0 0 1 88 0v34M26 86h108v6H26zM80 44V31M80 44l9 6M80 66v9M60 44a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M76 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="79" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
   </svg>
 
-  <div class="kit" id="kit" data-panel="open">
+  <div>
+  <div class="pagebar"><nav class="choice" id="places" aria-label="Pages to tune"><a href="#kit/studio">Boatyard</a><a href="#kit/spellbook">Seed library</a><a href="#kit/inbox">Repair shop</a><a href="#kit/ledger">Freight desk</a><a href="#kit/components">Bakery</a></nav></div>
+  <main id="content" class="page" tabindex="-1">
+  <header class="opening">
+    <h1>Page tuner</h1>
+    <p>Ten finished pages for five small businesses. Change type, space, color or motion and they all follow.</p>
+  </header>
+  <button type="button" class="kit-skip" id="skip-controls">Skip to the controls</button>
+  <div class="kit" id="tuner">
+    <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
     <div class="kit-stage" id="stage" data-view="studio">
-    <main class="kit-page mb" id="content" tabindex="-1" aria-label="Page being tuned">
+    <div class="kit-page mb" id="tuned" role="region" tabindex="-1" aria-label="Page being tuned">
 
       <!-- A boatyard: its front page and price ladder share one header and footer. -->
       <div class="ms" data-app="studio advisory">
@@ -492,8 +499,7 @@
         </footer>
       </div>
       <p class="kit-toast" id="toast" role="status" hidden></p>
-    </main>
-  <!-- shell:footer -->
+    </div>
     </div>
 
     <aside class="kit-panel" id="panel" aria-label="Design controls">
@@ -509,5 +515,8 @@
       <div class="kp-body" id="kp-body"></div>
     </aside>
   </div>
+  </main>
+  </div>
+  <!-- shell:footer -->
 </body>
 </html>
