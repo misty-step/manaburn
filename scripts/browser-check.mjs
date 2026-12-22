@@ -2629,8 +2629,9 @@ const contrastScan = `(() => {
   let edges = 0
   for (const el of document.querySelectorAll('input:not([type=range], [type=radio], [type=color], [type=file]), select, textarea, .mb-select-trigger, .mb-switch-track, .k-switch-track')) {
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.matches(':disabled, :focus, :disabled + *') || (el.type === 'checkbox' && getComputedStyle(el).appearance !== 'none')) continue
-    let wearer = el
-    while (wearer && !edgeOf(wearer)) wearer = wearer.parentElement
+    const wearer = [el, el.parentElement].find(edgeOf)
+    // A quiet select is known by its words and chevron. Anything typed into needs an edge.
+    if (!wearer) { if (!el.matches('select, .mb-select-trigger')) fails.push('no edge on ' + (el.id || el.name || el.type)); continue }
     const track = el.matches('.mb-switch-track, .k-switch-track'), outside = background(wearer.parentElement), inside = track ? outside : background(wearer), edge = over(parse(edgeOf(wearer)), inside)
     const ratio = Math.min(...[inside, outside].map((bg) => { const [a, b] = [lum(edge), lum(bg)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05) }))
     edges++
@@ -3052,7 +3053,9 @@ if (want('contrast')) {
     await t.open()
     await t.set('bodySize', 85)
     await t.set('metaSize', 85)
-    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum', 'cobalt', 'teal', 'jade', 'amber', 'crimson', 'indigo', 'graphite']) {
+    // SHARD=1/2 checks every second accent, so two runs can split the work.
+    const [part, parts] = (process.env.SHARD ?? '1/1').split('/').map(Number)
+    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum', 'cobalt', 'teal', 'jade', 'amber', 'crimson', 'indigo', 'graphite'].filter((_, i) => i % parts === part - 1)) {
       await t.ev(`(() => { const r = document.querySelector('input[name=k-accent-preset][value=${accent}]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })()`)
       const fails = []
       let n = 0
