@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="mb" id="top">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,25 +8,15 @@
     <title>Print studies · Manaburn</title>
     <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../src/manaburn.css" />
+    <!-- shell:head -->
+    <link rel="stylesheet" href="../pagebar.css" />
     <link rel="stylesheet" href="print.css" />
     <script type="module" src="print.mjs"></script>
-    <link rel="stylesheet" href="../interaction.css" />
   </head>
   <body>
-    <header>
-      <div class="page">
-        <a href="../" class="brand" aria-label="Manaburn home"
-          ><img src="../src/manaburn.svg" width="31" height="31" alt="">Manaburn</a
-        >
-        <span class="rubric">Print studies</span>
-        <nav aria-label="Manaburn">
-          <a href="../library/">Library</a><a href="../atlas/">Atlas</a>
-          <button class="text" id="all"><span>Midjourney&nbsp;</span>Prompts</button>
-          <button id="theme" aria-label="Switch theme"></button>
-        </nav>
-      </div>
-    </header>
-    <main class="page">
+    <!-- shell:nav -->
+    <div class="pagebar"><strong>Print studies</strong><a href="../atlas/">Artwork</a><button id="all" class="push">All prompts</button></div>
+    <main class="page" id="content">
       <section class="spread" aria-labelledby="title">
         <div class="left">
           <canvas id="print" width="1344" height="756" role="img" aria-label="Switchyard"></canvas>
@@ -138,6 +128,7 @@
         </div>
       </section>
     </main>
+    <!-- shell:footer -->
     <dialog aria-labelledby="heading" id="dialog">
       <div class="line"><span class="small">Midjourney</span><button id="close">Close</button></div>
       <h2 id="heading"></h2>

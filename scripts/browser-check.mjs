@@ -7,7 +7,7 @@
 //   loading  enter Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
-//   footers standalone illustrations, theme overrides, credit and return path
+//   footers the shared nav and ending on every reading page, in both themes, and the way back to top
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
@@ -254,7 +254,7 @@ if (want('craft')) {
     await t.ev("document.querySelector('#sound').click()"); const muted = await icons()
     await inFrame("d.querySelector('#sound').click()"); const loudAgain = await icons()
     await inFrame("d.querySelector('#sound').click()"); const mutedAgain = await icons()
-    check(name + ': a mute in the header or the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
+    check(name + ': a mute beside the palettes or in the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
     const sayings = [await speaker()]; for (const target of ['#sounds button', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
     check(name + ': a muted card asks, then turns sound on', sayings.join() === ['false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on', 'true|on|Sound is on.|Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on'].join(), sayings.join())
     // Back to nobody having chosen, for the checks below.
@@ -264,6 +264,18 @@ if (want('craft')) {
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
+
+    check(name + ': each family opens on the palette page with both sides', await t.ev(`[...document.querySelectorAll('.kin a')].length === 6 &&
+      [...document.querySelectorAll('.kin a')].every(a => /^\\/palettes\\/#p=([0-9A-F]{6}-){3}[0-9A-F]{6}~([0-9A-F]{6}-){3}[0-9A-F]{6}$/.test(a.getAttribute('href'))) &&
+      document.querySelector('.kin a').getAttribute('href').startsWith('/palettes/#p=EEF0F3-0C0D10-D23F1E-1F4FD8~0C0D10-F3F4F6-FF6A45-8FB4FF')`))
+    // A site palette repaints the letters, the frame and the table, then lets go again.
+    const look = () => t.ev(`(() => { const d = document.querySelector('#frame').contentDocument; return [getComputedStyle(document.querySelector('.cell .face')).backgroundColor, d.defaultView.getComputedStyle(d.documentElement).backgroundColor, document.querySelector('#tokens .color span').textContent, document.querySelector('.cell canvas').toDataURL().length > 2000 && document.querySelector('.cell canvas').toDataURL()].join('|') })()`)
+    const plain = await look()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B', dark: { paper: '#102A2A', ink: '#F6E7C8', accent: '#FF8FB0', second: '#7FE0C8' } }))"); await sleep(700)
+    const dyed = await look(), [face, framed, token] = dyed.split('|'), paperNow = dark ? 'rgb(16, 42, 42)' : 'rgb(246, 231, 200)'
+    check(name + ': a site palette repaints letters, frame and table', face !== plain.split('|')[0] && framed === paperNow && token === '#F6E7C8' && dyed.split('|')[3] !== plain.split('|')[3], [face, framed, token].join(' '))
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(700)
+    check(name + ': clearing it brings the six palettes back', (await look()).split('|').slice(0, 3).join() === plain.split('|').slice(0, 3).join())
 
     // The number answers a real drag, and the picture follows.
     await t.ev("document.querySelector('#stage').scrollIntoView({ block: 'center' })"); await sleep(200)
@@ -327,6 +339,28 @@ if (want('specimens')) {
     }
     await t.send('Page.navigate', { url: url + 'specimens/' })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-plot circle')"), name)
+    // Four products, each answering its own controls.
+    const cloth = () => t.ev("document.querySelector('#cloth').toDataURL()")
+    const woven = await cloth(); await t.ev("document.querySelector('#chapters li:last-child button').click()"); await sleep(1300)
+    const guide = await t.ev("[document.querySelector('#guide-play').getAttribute('aria-label'), document.querySelector('#chapters [aria-current]').textContent, document.querySelector('#guide-now').textContent].join('|')")
+    await t.ev("document.querySelector('#guide-play').click()")
+    check(name + ' the guide jumps to a chapter, plays and weaves', /^Pause\|5Why it stops1:04\|6:0[6-9]$/.test(guide) && woven !== await cloth(), guide)
+    await t.ev("document.querySelector('#lamp').scrollIntoView({ block: 'center' }); for (let i = 0; i < 9; i++) document.querySelector('#dark-less').click(); document.querySelector('#dark-go').click()"); await sleep(300)
+    const exposing = await t.ev("[document.querySelector('#dark-go').textContent, document.querySelector('#dark-more').disabled].join()")
+    await waitFor(() => t.ev("/^Print 1 done. 2.0 s/.test(document.querySelector('#dark-log').textContent)"), 'the exposure', 6000)
+    check(name + ' the timer counts down, locks its dials and logs the print', exposing === 'Stop,true' && await t.ev("document.querySelector('#dark-count').textContent === '1 print' && !document.querySelector('#dark-more').disabled"), exposing)
+    await t.ev("document.querySelector('#read-book').value = 'Pea and the Comet'; document.querySelector('#read-form button').click()")
+    const grown = await t.ev("[document.querySelectorAll('.ring').length, document.querySelector('#read-count').textContent, document.querySelector('#read-last').textContent].join('|')")
+    await t.ev("document.querySelector('#read-undo').click()")
+    check(name + ' the worm grows a ring for a book and gives it back', grown === '14|14|Last one: Pea and the Comet' && await t.ev("document.querySelectorAll('.ring').length === 13"), grown)
+    await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    const covered = await t.ev("document.querySelector('#rota-title').textContent"); await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    check(name + ' the rota fills and reopens', covered === 'Every shift is covered' && await t.ev("document.querySelector('#rota-title').textContent === '5 shifts need someone'"), covered)
+    // One site palette dyes all four, and clearing it gives each its own colors back.
+    const papers = () => t.ev("[...document.querySelectorAll('.screen')].map(n => getComputedStyle(n).backgroundColor)"), own = await papers()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' }))"); await sleep(200)
+    const shared = await papers(), ridge = await t.ev("document.querySelector('.inks').textContent"); await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(200)
+    check(name + ' a site palette dyes all four products and the plates', new Set(own).size === 4 && shared.filter(paper => paper === 'rgb(246, 231, 200)').length === 3 && ridge.includes('#f6e7c8') && (await papers()).join() === own.join(), shared.join(' '))
     const inks = new Set()
     for (const dark of [false,true]) {
       await t.media(dark, dark)
@@ -338,13 +372,13 @@ if (want('specimens')) {
         return value && !inks.has(value) && value
       }, mode + ' palette')
       inks.add(palette)
-      check(mode + ' fits all seven specimens and spells out Terms of Service', await t.ev(`
+      check(mode + ' fits every specimen and spells out Terms of Service', await t.ev(`
         document.documentElement.scrollWidth <= innerWidth &&
-        document.querySelectorAll('main section').length === 7 &&
-        document.querySelector('footer a[href="/terms"]').textContent === 'Terms of Service' &&
-        !document.querySelector('footer strong').getAnimations().length &&
+        document.querySelectorAll('main section').length === 8 && document.querySelectorAll('.screen').length === 4 &&
+        document.querySelector('.shell-end a[href="/terms"]').textContent === 'Terms of Service' &&
+        !document.querySelector('#footer strong').getAnimations().length &&
         document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
-        [...document.querySelectorAll('.mb-node,footer a')].every(b => b.scrollWidth <= b.clientWidth + 1)
+        [...document.querySelectorAll('.mb-node,#footer a,.screen button')].every(b => b.scrollWidth <= b.clientWidth + 1)
       `))
       check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
       await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
@@ -1382,7 +1416,9 @@ if (want('atlas')) {
     await t.send('Page.navigate', { url: url + 'atlas/' })
     const ready = () => waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#strip button')"), 'the visual atlas')
     await ready()
+    await t.ev("document.querySelector('#primary .save').scrollIntoView({ block: 'center' })")
     await t.click('#primary .save')
+    await t.ev('scrollTo(0, 0)')
     await t.click('#compare')
     await waitFor(() => t.ev("!!document.querySelector('#secondary img')"), 'comparison')
     const pair = await t.ev("location.hash === '#woodblock/scene/cyanotype' && document.documentElement.scrollWidth <= document.documentElement.clientWidth")
@@ -1470,35 +1506,26 @@ if (want('cover')) {
 }
 
 if (want('footers')) {
+  const PAGES = ['craft/', 'specimens/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'privacy', 'terms', 'examples/folio.html', 'examples/instrument.html']
   for (const [w, h] of [[390, 844], [1440, 900]]) {
-    for (const id of ['folio', 'instrument']) {
-      const t = await tab(`footer-${id}-${w}`, { w, h, reduced: true })
-      await t.open('#kit/brand')
-      await t.ev(`document.querySelector('.brand-footers a[href="examples/${id}.html#footer"]').click()`)
-      const painted = (file) => waitFor(() => t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art')
-        return art?.complete && art.naturalWidth > 0 && art.currentSrc.endsWith('/${file}.webp')
-      })()`), file)
-      await painted(id)
-      await t.ev('document.fonts.ready.then(() => true)')
-      const fits = await t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art').getBoundingClientRect()
-        const credit = document.querySelector('#footer .mb-credit a')
-        return art.width === document.documentElement.clientWidth && art.bottom <= innerHeight + 2 &&
-          art.top > 0 && credit.href === 'https://mistystep.io/' && credit.offsetHeight >= 44
+    const t = await tab(`footers-${w}`, { w, h, reduced: true })
+    for (const path of PAGES) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && /Theme:/.test(document.querySelector('#theme')?.getAttribute('aria-label'))"), path)
+      const end = await t.ev(`(async () => {
+        const wide = document.documentElement.scrollWidth <= innerWidth, below = document.querySelector('.shell-end').getBoundingClientRect().top > innerHeight / 2
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const foot = document.querySelector('.shell-end'), links = [...foot.querySelectorAll('nav a, .shell-legal a')].map(a => a.getBoundingClientRect())
+        return { wide, below, one: document.querySelectorAll('#theme, .shell, .shell-end').length === 3, reached: Math.abs(foot.getBoundingClientRect().bottom - innerHeight) < 2, touch: links.every(r => r.height >= 44), terms: foot.querySelector('a[href="/terms"]').textContent }
       })()`)
-      check(`${id} ${w}px: the entire lower edge and credit are visible from Brand kit`, fits)
-      if (id === 'folio') {
-        await t.media(true, true)
-        await painted('folio-night')
-        await t.click('#theme')
-        await painted('folio')
-        check(`Folio ${w}px: Light overrides the system night print`, await t.ev("document.documentElement.dataset.mbTheme === 'light'"))
-      }
-      await t.ev("document.querySelector('#footer a[href=\"#top\"]').click()")
-      await waitFor(() => t.ev("location.hash === '#top' && scrollY === 0"), 'return to top')
-      await t.close()
+      check(`footers ${w}px ${path}: one shell, a reachable ending and 44px links`, end.wide && end.below && end.one && end.reached && end.touch && end.terms === 'Terms of Service', JSON.stringify(end))
+      await t.ev("document.querySelector('.shell-legal a[href=\"#top\"]').click()")
+      await waitFor(() => t.ev('scrollY === 0'), path + ' back to top')
     }
+    const art = () => t.ev("getComputedStyle(document.querySelector('.shell-valley'), '::before').backgroundImage"), day = await art()
+    await t.media(true, true); const night = await art(); await t.ev("document.querySelector('#theme').click()")
+    check(`footers ${w}px: the valley follows the device, and a chosen Light wins`, day.includes('rider-day') && night.includes('rider-night') && await art() === day)
+    await t.close()
   }
 }
 
@@ -2653,7 +2680,7 @@ if (want('table')) {
     const name = 'table ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h, dark, reduced: false })
     await t.send('Page.navigate', { url: url + 'table-behaviors/' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#runs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#repairs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(200)
 
@@ -2668,52 +2695,52 @@ if (want('table')) {
 
     // Fit, footer below fold, and 44px mobile touch targets.
     check(name + ' fits viewport with footer below the fold and 44px controls', await t.ev(`(() => {
-      const foot = document.querySelector('body > .mb-studio-footer')
+      const foot = document.querySelector('body > .shell-end')
       const scrollOk = document.documentElement.scrollWidth <= innerWidth
       const footBelow = foot && foot.getBoundingClientRect().top >= innerHeight - 1
-      const targets = [...document.querySelectorAll('#runs-table .mb-table-sort, #runs-table .mb-table-expand, #runs-table .mb-table-check-wrap')]
+      const targets = [...document.querySelectorAll('#repairs-table .mb-table-sort, #repairs-table .mb-table-expand, #repairs-table .mb-table-check-wrap')]
       const targetOk = targets.length > 0 && targets.every(el => el.getBoundingClientRect().height >= 43.5)
       return scrollOk && footBelow && targetOk
     })()`))
 
     // 1. Gliding sort: tri-state aria-sort, row reordering, FLIP animation, and reduced-motion snap.
-    const origOrder = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
+    const origOrder = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(40)
-    const midSortAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const midSortAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
     await sleep(360)
     const asc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
-      last: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
+      last: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const desc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const cleared = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      order: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
+      order: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
     })`)
     check(name + ' gliding sort cycles ascending, descending, and original order with aria-sort and spring FLIP',
-      midSortAnims && asc.aria === 'ascending' && asc.first === 'SB-4131' && asc.last === 'RS-4149'
-      && desc.aria === 'descending' && desc.first === 'RS-4149'
+      midSortAnims && asc.aria === 'ascending' && asc.first === 'RB-372' && asc.last === 'RB-386'
+      && desc.aria === 'descending' && desc.first === 'RB-386'
       && cleared.aria === 'none' && JSON.stringify(cleared.order) === JSON.stringify(origOrder),
       JSON.stringify({ midSortAnims, asc, desc, clearedAria: cleared.aria }))
 
     // Reduced motion sorts immediately with zero running FLIP animations.
     await t.media(dark, true)
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
-    const reducedAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
-    const reducedFirst = await t.ev(`document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId`)
+    const reducedAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const reducedFirst = await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId`)
     // Clear back to original order before further checks.
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click(); document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
     await t.media(dark, false)
-    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'SB-4131', `${reducedAnims} ${reducedFirst}`)
+    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'RB-372', `${reducedAnims} ${reducedFirst}`)
 
     // 2. Bounded column resize with full-height live guide (desktop pointer drag + keyboard).
     if (w === 1280) {
@@ -2776,10 +2803,10 @@ if (want('table')) {
     }
 
     // 3. Shift-range selection & gliding focus ring without scroll jump.
-    await t.ev(`document.querySelectorAll('#runs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
+    await t.ev(`document.querySelectorAll('#repairs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
     await sleep(60)
     const rowPts = await t.ev(`[1, 4].map(i => {
-      const td = document.querySelectorAll('#runs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
+      const td = document.querySelectorAll('#repairs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
       const r = td.getBoundingClientRect()
       return [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]
     })`)
@@ -2792,12 +2819,12 @@ if (want('table')) {
     await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rowPts[1][0], y: rowPts[1][1], button: 'left', clickCount: 1, modifiers: 8 })
     await sleep(80)
     const rangeSel = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       indeterminate: document.querySelector('.mb-table-check-all').indeterminate,
       summary: document.querySelector('#tb-summary').textContent,
     })`)
     check(name + ' Shift+Click selects a contiguous row range and marks select-all indeterminate',
-      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'OM-4187' && rangeSel.selected[3] === 'VN-4172'
+      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'RB-409' && rangeSel.selected[3] === 'RB-401'
       && rangeSel.indeterminate && rangeSel.summary.startsWith('4 of 12'),
       JSON.stringify(rangeSel))
 
@@ -2805,7 +2832,7 @@ if (want('table')) {
     await t.ev(`document.querySelector('#tb-clear-sel').click()`)
     await sleep(50)
     const scrollBeforeKeys = await t.ev(`window.scrollY`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row').focus({ preventScroll: true })`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row').focus({ preventScroll: true })`)
     await key('ArrowDown')
     await key('ArrowDown')
     await sleep(260)
@@ -2826,11 +2853,11 @@ if (want('table')) {
     await key('ArrowDown', { shift: true })
     await sleep(80)
     const afterSpaceShift = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       scrollY: window.scrollY,
     })`)
     check(name + ' keyboard navigation glides the focus ring and Space / Shift+Arrow select without scroll jumps',
-      afterArrows.rowId === 'SC-4181' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
+      afterArrows.rowId === 'RB-407' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
       && afterArrows.topDelta <= 2 && afterArrows.heightDelta <= 2
       && Math.abs(afterArrows.scrollY - scrollBeforeKeys) <= 2
       && Math.abs(afterSpaceShift.scrollY - scrollBeforeKeys) <= 2
@@ -2838,28 +2865,28 @@ if (want('table')) {
       JSON.stringify({ scrollBeforeKeys, afterArrows, afterSpaceShift }))
 
     // 4. Zero-jump row expand: header alignment stays 0px identical before, during and after expand/collapse.
-    const thRects = () => t.ev(`[...document.querySelectorAll('#runs-table thead th')].map(th => {
+    const thRects = () => t.ev(`[...document.querySelectorAll('#repairs-table thead th')].map(th => {
       const r = th.getBoundingClientRect()
       return [Math.round(r.left * 10) / 10, Math.round(r.width * 10) / 10]
     })`)
     const maxDrift = (a, b) => Math.max(...a.map((p, i) => Math.max(Math.abs(p[0] - b[i][0]), Math.abs(p[1] - b[i][1]))))
     const headersBefore = await thRects()
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(80)
     const headersMid = await thRects()
     await sleep(280)
     const headersOpen = await thRects()
     const expandedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      detailHeight: Math.round(document.querySelector('#runs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      detailHeight: Math.round(document.querySelector('#repairs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
       overflow: document.documentElement.scrollWidth > innerWidth,
     })`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(340)
     const headersClosed = await thRects()
     const collapsedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      hidden: document.querySelector('#runs-body > tr.mb-table-detail-row').hidden,
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      hidden: document.querySelector('#repairs-body > tr.mb-table-detail-row').hidden,
     })`)
     check(name + ' zero-jump row expand keeps header alignment identical before, during and after toggle',
       maxDrift(headersBefore, headersMid) <= 0.5

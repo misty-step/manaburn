@@ -1,32 +1,29 @@
 <!doctype html>
-<html lang="en" class="mb" data-mb-palette="slate">
+<html lang="en" class="mb" id="top" data-mb-palette="slate">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Craft · Manaburn</title>
-  <meta name="description" content="Touch, tune, hear and check what every Misty Step product shares.">
+  <title>Craft lab · Manaburn</title>
+  <meta name="description" content="Touch, tune, hear and check the feel of a page.">
   <link rel="icon" href="../src/manaburn.svg">
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/palettes.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="craft.css">
   <script type="module" src="craft.mjs"></script>
 </head>
 <body>
-  <a class="skip" href="#play">Skip to the playground</a>
-  <header class="top">
-    <a class="brand" href="../"><img src="../src/manaburn.svg" width="28" height="28" alt="">Manaburn</a>
-    <nav aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a><a href="#about">About</a></nav>
-    <button id="sound" class="icon"></button>
-    <button id="theme" class="icon" type="button"></button>
-  </header>
-  <main>
+  <!-- shell:nav -->
+  <nav class="pagebar" aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a><a href="#about">About</a></nav>
+  <main id="content">
     <section class="mast" aria-labelledby="title">
       <h1 class="mb-sr" id="title">Manaburn craft</h1>
-      <p class="wide what">Manaburn is Misty Step's design system. v0.11.2.</p>
+      <p class="wide what">A design system for ambitious web products. v0.11.2.</p>
       <div id="cells" role="group" aria-label="The word manaburn. Press a letter to change its palette."></div>
       <div class="wide lead">
         <p class="big">Every product gets its own look. They all feel this good to touch.</p>
@@ -40,6 +37,7 @@
         <div class="choice" id="kinds" role="group" aria-label="Specimen"><button type="button" data-value="game" aria-pressed="true">Game</button><button type="button" data-value="app" aria-pressed="false">App</button></div>
         <div class="choice" id="views" role="group" aria-label="Screen size"><button type="button" data-value="desktop" aria-pressed="true">Desktop</button><button type="button" data-value="phone" aria-pressed="false">Phone</button></div>
         <div class="swatches" id="swatches" role="group" aria-label="Palette"></div>
+        <button id="sound" class="icon"></button>
         <a id="full" href="specimen/" target="_blank" rel="noopener">Open full page</a>
       </div>
       <div class="bench">
@@ -50,7 +48,7 @@
           <p id="still" hidden>Your device asks for less motion, so nothing animates. Sliders still change the settings, but only dot spacing shows until motion is allowed.</p>
         </form>
       </div>
-      <p class="note"><span id="sound-note">Games start with sound on, or silent if your device asks for less motion.</span> Either speaker icon, above or in the frame, mutes this whole page.</p>
+      <p class="note"><span id="sound-note">Games start with sound on, or silent if your device asks for less motion.</span> Either speaker icon, beside the palettes or in the frame, mutes this whole page.</p>
       <div class="listen"><h3>Five sounds, computed as they play</h3><p id="heard" role="status"></p><button type="button" class="mb-pill mb-pill-secondary" id="hear"></button></div>
       <div id="sounds"></div>
     </section>
@@ -62,7 +60,7 @@
     </section>
 
     <section id="palettes" class="wide" aria-labelledby="palettes-title">
-      <div class="head"><h2 id="palettes-title">Six palettes</h2><p>Each one has a Light and a Dark side and follows the device. Pick one to see its colors.</p></div>
+      <div class="head"><h2 id="palettes-title">Six to start from</h2><p>Ready-made palettes, each with a light and a dark side. Pick one to see its colors, open it to change them, or <a href="/palettes/">make your own from four colors</a>.</p></div>
       <div id="families"></div>
       <table id="tokens"><caption></caption><thead><tr><th scope="col">Role</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody></tbody></table>
     </section>
@@ -99,7 +97,7 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
     </section>
 
     <section id="about" class="wide" aria-labelledby="about-title">
-      <div class="head"><h2 id="about-title">What Manaburn is</h2><p>Misty Step's shared design system: the type, color, motion, sound and components every product starts from.</p></div>
+      <div class="head"><h2 id="about-title">What Manaburn is</h2><p>A design system for ambitious web products: type, color, motion, sound and components to start from.</p></div>
       <div class="about">
         <dl id="identity">
           <div><dt>It is</dt><dd>plain CSS and JavaScript modules in <code>src/</code>, proven in a public playground in <code>kit/</code>.</dd></div>
@@ -117,6 +115,6 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
       </div>
     </section>
   </main>
-  <footer class="wide"><nav aria-label="Manaburn"><a href="../">Manaburn</a><a href="../library/">Components</a><a href="../specimens/">Live specimens</a><a href="../laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a></nav></footer>
+  <!-- shell:footer -->
 </body>
 </html>

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { contrast } from '../src/craft.mjs'
 import { createInk, MOTION_PARAMETERS, SALT_MURMUR, stepInk, tuneMotion } from '../src/ink.mjs'
+import { decodePalette, encodePalette } from '../src/palette.mjs'
 import { createSound, MOMENTS, scaleStep } from '../src/sound.mjs'
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
@@ -119,4 +120,13 @@ test('the craft page tells the same identity and version as the files', () => {
   for (const line of read('IDENTITY.md').trim().split('\n').slice(1).filter(Boolean)) assert.ok(about.includes(plain(line)), line)
   const [, date] = read('CHANGELOG.md').match(new RegExp(`^## ${version.replaceAll('.', '\\.')} — (\\S+)`, 'm'))
   assert.ok(page.includes(`>v${version}<`)); assert.ok(page.includes(`datetime="${date}"`))
+})
+
+test('each ready-made family survives the trip to the palette page as eight colors', () => {
+  for (const [name, { light, dark }] of Object.entries(tokens.palettes)) {
+    const four = set => ({ paper: set.canvas, ink: set.ink, accent: set.accent, second: set['accent-secondary'] })
+    const seeds = { ...four(light), dark: four(dark) }
+    assert.deepEqual(decodePalette(encodePalette(seeds)), seeds, name)
+  }
+  assert.match(read('kit/craft/craft.mjs'), /\/palettes\/#p=\$\{encodePalette\(/)
 })

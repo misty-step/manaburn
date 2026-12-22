@@ -1,33 +1,33 @@
 <!doctype html>
-<html lang="en" class="mb proof-folio">
+<html lang="en" class="mb proof-folio" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Folio — Package-only Manaburn proof</title>
-  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <title>Folio · Manaburn</title>
+  <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="proof.css">
   <script type="module" src="folio.mjs"></script>
 </head>
-<body id="top">
+<body>
+  <!-- shell:nav -->
   <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
   <div class="proof-shell">
-    <header class="proof-hdr">
-      <a class="proof-brand" href="folio.html" id="brand-slot"><span>Folio</span></a>
-      <div class="proof-actions">
-        <a class="mb-pill mb-pill-secondary" href="instrument.html">Compare Instrument</a>
-        <a class="mb-pill mb-pill-ghost" href="../#kit">Open Studio</a>
-        <button class="mb-pill mb-pill-secondary mb-icon" id="theme" type="button" aria-label="Theme: System. Switch to Light."></button>
-      </div>
-    </header>
-    <main class="proof-main">
+    <div class="pagebar proof-hdr">
+      <a class="proof-brand" href="folio.html" id="brand-slot" aria-current="page"><span>Folio</span></a>
+      <a href="instrument.html">Instrument</a>
+      <a class="push" href="../specimens/">All specimens</a>
+    </div>
+    <main class="proof-main" id="content">
       <section class="proof-hero" data-primary-task>
         <div class="proof-hero-copy" data-calm>
           <h1 class="mb-display">Notes that <em>flow</em> with you.</h1>
-          <p>Built strictly from @misty-step/manaburn exports: Jade accent, Instrument Serif, full pills, calm springs and velocity-swirling Currents. Swipe or poke open canvas around the clearing.</p>
+          <p>A reading journal for slow afternoons. Look back over a day, a week or a month, then file it away. Swipe or poke the open paper around the words.</p>
         </div>
         <div class="mb-segment proof-seg" id="window-seg" role="tablist" aria-label="Reading window">
           <button type="button" role="tab" aria-selected="true" id="f-t1" aria-controls="f-panel">Day</button>
@@ -40,30 +40,14 @@
         <ul class="proof-list" id="notes"></ul>
         <div id="empty-slot" hidden></div>
         <div class="proof-row">
-          <button class="mb-pill" type="button" id="sync-btn">Archive digest</button>
+          <button class="mb-pill" type="button" id="sync-btn">File it away</button>
           <button class="mb-pill mb-pill-secondary" type="button" id="cancel-btn" hidden>Cancel</button>
-          <button class="mb-pill mb-pill-secondary" type="button" id="empty-btn">Test empty</button>
+          <button class="mb-pill mb-pill-secondary" type="button" id="empty-btn">Show it empty</button>
           <p class="mb-meta" id="status-line" role="status"></p>
         </div>
       </section>
     </main>
-    <footer class="mb-footer-illustrated" id="footer">
-      <header>
-        <h2 class="mb-display">Folio</h2>
-        <nav aria-label="Manaburn examples">
-          <a href="instrument.html">Instrument proof</a>
-          <a href="../#kit">Manaburn Studio</a>
-        </nav>
-      </header>
-      <div class="mb-footer">
-        <a href="#top">Back to top</a>
-        <span class="mb-credit">By <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span>
-      </div>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="folio-night.webp">
-        <img class="mb-footer-art" src="folio.webp" width="1914" height="822" alt="" loading="lazy">
-      </picture>
-    </footer>
   </div>
+  <!-- shell:footer -->
 </body>
 </html>

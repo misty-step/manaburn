@@ -1,6 +1,6 @@
 # Manaburn
 
-Misty Step's shared design system: the type, color, motion, sound and components every product starts from.
+A design system for ambitious web products: type, color, motion, sound and components to start from.
 
 **It is** plain CSS and JavaScript modules in `src/`, proven in a public playground in `kit/`.
 **It is not** a framework, a product, an app template or one product's theme. Playground screens are specimens.
