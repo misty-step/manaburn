@@ -6,7 +6,7 @@ import {
   ACCENTS, DEFAULTS, FACES, FORMS, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, TEXTURES,
   accentText, changed, coerce, contrast, css, cssLines, exportConsumerCode, exportJSON,
   fieldFor as packageFieldFor, hex, keysIn, lensCss, luminance, mix, normalize, same, springFor, textAccent, weightsFor,
-} from '../src/design.mjs'
+} from '../../src/design.mjs'
 
 export {
   ACCENTS, DEFAULTS, FACES, FORMS, GROUPS, IDENTITIES, KEYS, ROLES, SCHEMA, TEXTURES,
@@ -14,18 +14,18 @@ export {
   hex, keysIn, lensCss, luminance, mix, normalize, same, springFor, textAccent, weightsFor,
 }
 
+// The ids travel in saved links, so they stay put while the example products change.
 export const VIEWS = Object.freeze({
-  studio: { label: 'Studio', product: 'Misty Step', form: 'organic' },
-  advisory: { label: 'Advisory', product: 'Misty Step', form: 'caustics' },
-  spellbook: { label: 'Search', product: 'Spellbook', form: 'organic' },
-  guide: { label: 'Field guide', product: 'Spellbook', form: 'organic' },
-  inbox: { label: 'Inbox', product: 'Overmind', form: 'currents' },
-  run: { label: 'Run detail', product: 'Overmind', form: 'currents' },
-  ledger: { label: 'Ledger', product: 'Overmind', form: 'currents' },
-  settings: { label: 'Settings', product: 'Overmind', form: 'currents' },
-  cover: { label: 'Cover', product: 'Kit', form: 'organic' },
-  components: { label: 'Components', product: 'Kit', form: 'organic' },
-  brand: { label: 'Brand kit', product: 'Kit', form: 'organic' },
+  studio: { label: 'Front page', product: 'Boatyard', form: 'organic' },
+  advisory: { label: 'Prices', product: 'Boatyard', form: 'caustics' },
+  spellbook: { label: 'Seed search', product: 'Seed library', form: 'organic' },
+  guide: { label: 'Long read', product: 'Seed library', form: 'organic' },
+  inbox: { label: 'Intake', product: 'Repair shop', form: 'currents' },
+  run: { label: 'One job', product: 'Repair shop', form: 'currents' },
+  ledger: { label: 'Ledger', product: 'Freight desk', form: 'currents' },
+  settings: { label: 'Settings', product: 'Freight desk', form: 'currents' },
+  components: { label: 'Components', product: 'Bakery', form: 'organic' },
+  brand: { label: 'Brand kit', product: 'Boatyard', form: 'organic' },
 })
 export const DEFAULT_VIEW = 'studio'
 export const THEMES = Object.freeze(['system', 'light', 'dark'])
@@ -45,7 +45,7 @@ export function exportDesign(design, view) {
 // ---- Links -------------------------------------------------------------------
 // v2: `#kit?v=2&view=advisory&theme=dark&form=currents&accentL=167048…`, only what
 // differs from defaults, plus the chosen theme (`system` | `light` | `dark`) when
-// shared so default Studio + System stays distinct from bare `#kit` resume.
+// shared so the default page + System stays distinct from bare `#kit` resume.
 export function encode(design, view = DEFAULT_VIEW, theme) {
   const params = new URLSearchParams()
   params.set('v', '2')
@@ -90,12 +90,12 @@ export function fromLegacy(get) {
 
 export const isKitHash = (hash) => hash === '' || hash === '#' || /^#kit(?:[/?]|$)/.test(hash ?? '')
 
-/** Canonical fragment route for a view in a personal session (`#kit` on Studio, `#kit/<view>` elsewhere). */
+/** Canonical fragment route for a view in a personal session (`#kit` on the first page, `#kit/<view>` elsewhere). */
 export const viewHash = (view) => (Object.hasOwn(VIEWS, view) && view !== DEFAULT_VIEW ? `#kit/${view}` : '#kit')
 
-/** View name when `hash` is the root or a native view route (`#kit/<view>` with no query payload). */
+/** View name when `hash` is empty (the first page) or a native view route (`#kit/<view>` with no query payload). */
 export function routeView(hash) {
-  if (hash === '' || hash === '#') return 'cover'
+  if (hash === '' || hash === '#') return DEFAULT_VIEW
   const match = /^#kit\/([a-z]+)$/.exec(hash ?? '')
   return match && Object.hasOwn(VIEWS, match[1]) ? match[1] : null
 }
@@ -125,8 +125,11 @@ export function decode(hash) {
 }
 
 // ---- Session ---------------------------------------------------------------------
-export function session(start = DEFAULTS, edits = start, view = DEFAULT_VIEW, theme = null) {
+// `base` is what every reset returns to: the house design, dyed with the site
+// palette when the visitor has one. A shared link brings its own colors instead.
+export function session(start = DEFAULTS, edits = start, view = DEFAULT_VIEW, theme = null, base = DEFAULTS) {
   return {
+    base: normalize(base),
     start: normalize(start),
     edits: normalize(edits),
     comparing: false,
@@ -137,14 +140,22 @@ export function session(start = DEFAULTS, edits = start, view = DEFAULT_VIEW, th
 }
 export const shown = (state) => (state.comparing ? state.start : state.edits)
 
-// A saved product is still the visitor's design. Its face, accent and paper
-// never rebrand the front cover. Explicit field links can audition a backdrop.
-export function surfaceDesign(state) {
-  if (state.view !== 'cover') return shown(state)
-  if (state.theme === null) return DEFAULTS
-  const design = shown(state)
-  return { ...DEFAULTS, ...Object.fromEntries(keysIn('field').map(key => [key, design[key]])) }
+const DYES = keysIn('color')
+export function baseFor(palette) {
+  if (!palette) return DEFAULTS
+  const { light, dark } = palette
+  return normalize({
+    ...DEFAULTS, canvasL: light.canvas, canvasD: dark.canvas, surfaceL: light.surface, surfaceD: dark.surface,
+    textL: light.ink, textD: dark.ink, accentL: light.accent, accentD: dark.accent, lineL: light.ink, lineD: dark.ink, lineAlphaL: 17, lineAlphaD: 17,
+  })
 }
+/** Move a session onto another base. Colors the visitor chose stay; the rest follow. */
+export function rebase(state, base) {
+  const follow = (design) => design && normalize({ ...design, ...Object.fromEntries(DYES.filter((key) => design[key] === state.base[key]).map((key) => [key, base[key]])) })
+  return same(state.base, base) ? state : { ...state, base, start: follow(state.start), edits: follow(state.edits), undo: follow(state.undo) }
+}
+/** Which colors the page wears: the 'house' set, the visitor's site 'palette', or a link's 'own'. */
+export const dressFor = (state, palette) => (!palette ? 'house' : same(state.base, baseFor(palette)) ? 'palette' : 'own')
 
 export function reduce(state, action) {
   switch (action.type) {
@@ -167,7 +178,7 @@ export function reduce(state, action) {
       const keys = action.key ? [action.key] : action.group ? keysIn(action.group) : KEYS
       if (!keys.every((k) => Object.hasOwn(SCHEMA, k))) return state
       const edits = { ...state.edits }
-      for (const k of keys) edits[k] = DEFAULTS[k]
+      for (const k of keys) edits[k] = state.base[k]
       const next = normalize(edits)
       if (same(next, state.edits)) return { ...state, comparing: false }
       return { ...state, edits: next, comparing: false, undo: keys.length > 1 ? state.edits : state.undo }
@@ -196,7 +207,7 @@ export function load(storage) {
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
       const v2 = saved.v === 2
       const start = revive(saved.start, v2) ?? DEFAULTS
-      return session(start, revive(saved.edits, v2) ?? start, saved.view)
+      return session(start, revive(saved.edits, v2) ?? start, saved.view, null, normalize(saved.base))
     }
   } catch {
     // Fall through to defaults.
@@ -205,61 +216,35 @@ export function load(storage) {
 }
 export function save(storage, state) {
   try {
-    storage?.setItem(STORE_KEY, JSON.stringify({ v: 2, view: state.view, start: state.start, edits: state.edits }))
+    storage?.setItem(STORE_KEY, JSON.stringify({ v: 2, view: state.view, start: state.start, edits: state.edits, base: Object.fromEntries(changed(state.base).map((key) => [key, state.base[key]])) }))
   } catch {
     // Private modes may refuse; the tab keeps working.
   }
 }
 
-export function open(hash, storage) {
+export function open(hash, storage, palette = null) {
+  const resume = () => rebase(load(storage), baseFor(palette))
   const pathView = routeView(hash)
-  if (pathView) {
-    const resumed = load(storage)
-    return { ...resumed, view: pathView }
-  }
+  if (pathView) return { ...resume(), view: pathView }
   const { design, view, theme } = decode(hash)
   if (design) return session(design, design, view ?? DEFAULT_VIEW, theme ?? 'system')
   if (theme) return session(DEFAULTS, DEFAULTS, view ?? DEFAULT_VIEW, theme)
-  const resumed = load(storage)
-  if (view) return { ...resumed, view, theme: 'system' }
-  if (hash === '#kit' && resumed.view === 'cover') return { ...resumed, view: DEFAULT_VIEW }
-  return resumed
+  return view ? { ...resume(), view, theme: 'system' } : resume()
 }
 
 /**
  * Reconcile a browser fragment navigation (`hashchange` / `popstate`) against an open session:
- * - Non-kit fragments (such as `#stage`) leave session and theme untouched.
+ * - Non-kit fragments (such as `#content`) leave session and theme untouched.
  * - Pure `#kit/<view>` links switch views inside the active design & theme session.
- * - Bare `#kit` inside a personal session returns to Studio without discarding edits.
+ * - Bare `#kit` inside a personal session returns to the first page without discarding edits.
  * - Share/legacy query links or leaving a shared link for bare `#kit` open that target session.
  */
-export function navigateHash(state, hash, storage) {
+export function navigateHash(state, hash, storage, palette = null) {
   if (!isKitHash(hash)) return { state, swapTheme: false, changed: false }
-  const pathView = routeView(hash)
-  if (pathView) {
-    const next = reduce(state, { type: 'view', view: pathView })
+  const view = routeView(hash) ?? (hash === '#kit' && state.theme === null ? DEFAULT_VIEW : null)
+  if (view) {
+    const next = reduce(state, { type: 'view', view })
     return { state: next, swapTheme: false, changed: next !== state }
   }
-  if (hash === '#kit' && state.theme === null) {
-    const next = reduce(state, { type: 'view', view: DEFAULT_VIEW })
-    return { state: next, swapTheme: false, changed: next !== state }
-  }
-  const next = open(hash, storage)
-  return { state: next, swapTheme: true, changed: true }
-}
-
-export function linkThemeEnv(initial, env = globalThis.window) {
-  let value = initial === 'light' || initial === 'dark' ? initial : null
-  const localStorage = {
-    getItem: () => value,
-    setItem: (_, next) => { value = next },
-    removeItem: () => { value = null },
-  }
-  return {
-    document: env.document,
-    localStorage,
-    matchMedia: (q) => env.matchMedia(q),
-    addEventListener() {},
-    removeEventListener() {},
-  }
+  return { state: open(hash, storage, palette), swapTheme: true, changed: true }
 }

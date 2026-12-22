@@ -1,12 +1,12 @@
 /* A stroke of ink follows the text, without changing its metrics. */
-.mb :is(.valley nav a, .resources a, .cp-link, #mix, #board .foot a) {
+.mb :is(.resources a, .cp-link, #mix, #board .foot a) {
   text-decoration: none;
   background-image: linear-gradient(currentColor,currentColor);
   background-size: 0 1px;
   background-repeat: no-repeat;
   background-position: right calc(50% + .8em);
 }
-.mb :is(.valley nav a, .resources a, .cp-link, #mix, #board .foot a):is(:hover,:focus-visible,[data-opening]) {
+.mb :is(.resources a, .cp-link, #mix, #board .foot a):is(:hover,:focus-visible,[data-opening]) {
   background-position-x: left;
   background-size: 100% 1px;
 }
@@ -16,8 +16,8 @@
   @keyframes settle-page { from { opacity: .45; translate:0 4px; } }
   #library-panel:has(#title:not(:empty)) { animation: settle-page .2s var(--mb-ease-out); }
   @keyframes enter-page { from { opacity: .55; } }
-  .mb :is(.cover-type, .mast + main) { animation: enter-page .22s var(--mb-ease-out); }
-  .mb :is(.valley nav a,.resources a,.cp-link,#mix,#board .foot a) {
+  .mb .mast + main { animation: enter-page .22s var(--mb-ease-out); }
+  .mb :is(.resources a,.cp-link,#mix,#board .foot a) {
     transition:background-size .26s var(--mb-ease-out),color .18s;
   }
 }
@@ -29,5 +29,5 @@
   text-underline-offset: .21em;
 }
 @media (forced-colors:active) {
-  .mb :is(.valley nav a, .resources a, .cp-link, #mix, #board .foot a) { text-decoration:underline; }
+  .mb :is(.resources a, .cp-link, #mix, #board .foot a) { text-decoration:underline; }
 }

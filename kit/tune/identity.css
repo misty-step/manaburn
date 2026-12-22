@@ -16,7 +16,7 @@
   background:currentColor;
   inline-size:3.55em;
   block-size:.59em;
-  mask: url('marks/cut.svg') center / contain no-repeat;
+  mask: url('../marks/cut.svg') center / contain no-repeat;
   text-indent:-999em;
   overflow:hidden;
 }

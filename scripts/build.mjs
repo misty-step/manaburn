@@ -39,14 +39,6 @@ export async function build(out = join(root, 'dist')) {
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
   await cp(join(root, 'kit'), out, { recursive: true })
-  // Rewrite kit/*.mjs sibling imports from ../src/ to ./src/ for the flat dist root.
-  for (const entry of await readdir(out, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.mjs')) continue
-    const file = join(out, entry.name)
-    const text = await readFile(file, 'utf8')
-    const rewritten = text.replaceAll("from '../src/", "from './src/").replaceAll('from "../src/', 'from "./src/')
-    if (rewritten !== text) await writeFile(file, rewritten)
-  }
   await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
   for (const file of ['brand.json', 'BRAND.md']) {
     await cp(join(root, 'brand', file), join(out, 'brand', file))
