@@ -1,0 +1,24 @@
+/* A small booking card that uses every palette role at once. */
+.pl-study { container: palette / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mb-space-4); inline-size: min(100%, 44rem); }
+.pl-seeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mb-space-3); min-block-size: 6rem; }
+.pl-seeds .mb-swatch-chip { aspect-ratio: auto; block-size: 3rem; }
+.pl-sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--mb-space-4); }
+.pl-sheet {
+  display: grid;
+  align-content: start;
+  gap: var(--mb-space-4);
+  padding: clamp(18px, 5cqi, 28px);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+}
+.pl-sheet[data-scheme='light'] { color-scheme: light; }
+.pl-sheet[data-scheme='dark'] { color-scheme: dark; }
+.pl-sheet :is(p, h3) { margin: 0; }
+.pl-head, .pl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2) var(--mb-space-3); }
+.pl-head { justify-content: space-between; }
+.pl-row { min-block-size: 44px; }
+.pl-accent { color: var(--mb-accent-text); }
+.pl-field { display: grid; gap: var(--mb-space-1); }
+.pl-sheet .mb-progress > span { transform: scaleX(.6); }

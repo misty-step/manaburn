@@ -191,7 +191,8 @@
   .cp-result-copy { transition: translate var(--mb-lift-time) var(--mb-ease-out); }
   .cp-result:is(:hover,:focus-visible) .cp-result-copy { translate: 4px; }
 }
-.cp-preview:has(.cp-line) { gap: 0; }
+.cp-sailing { display: grid; gap: var(--mb-space-1); }
+.cp-sailing .mb-title { font-variant-numeric: tabular-nums; }
 
 .cp-options { inline-size: min(100%, 22rem); }
 .cp-options legend { margin-block-end: var(--mb-space-3); }

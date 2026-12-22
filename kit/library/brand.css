@@ -8,25 +8,21 @@
 .br-signatures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 12px;
+  gap: 32px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+@container brand (width >= 32rem) { .br-signatures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .br-signature {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font: 400 clamp(1.4rem, 6cqi, 2.25rem)/1.1 var(--mb-display);
+  font: 400 clamp(1.4rem, 5cqi, 1.75rem)/1.1 var(--mb-display);
   letter-spacing: -.02em;
   text-align: center;
 }
-.br-rule { padding-block-start: 22px; border-block-start: var(--mb-hairline); }
-.br-night, :root[data-mb-theme='dark'] .br-day { display: none; }
-:root[data-mb-theme='dark'] .br-night { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mb-theme]) .br-day { display: none; }
-  :root:not([data-mb-theme]) .br-night { display: block; }
-}
-
 .br-search, .br-tools, .br-export { display: flex; align-items: center; gap: 16px; }
 .br-search input { min-inline-size: 0; flex: 1; font-size: 1rem; }
 .br-search .mb-meta { white-space: nowrap; }

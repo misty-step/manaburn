@@ -452,8 +452,10 @@ test('the cover keeps Ridge and paper without overwriting a saved or shared prod
   }
 })
 
-test('Orbits links still select Bloom and keep the other controls', () => {
-  const { design } = decode('#kit?v=2&form=orbits&cell=8')
-  assert.equal(design.form, 'bloom')
-  assert.equal(design.cell, 8)
+test('links to retired fields open the closest one left and keep the other controls', () => {
+  for (const [old, form] of [['orbits', 'caustics'], ['bloom', 'caustics'], ['cinders', 'currents']]) {
+    const { design } = decode(`#kit?v=2&form=${old}&cell=8`)
+    assert.equal(design.form, form)
+    assert.equal(design.cell, 8)
+  }
 })
