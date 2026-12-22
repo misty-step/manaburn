@@ -2,6 +2,10 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.12.1 — 2026-12-22
+
+For people working on Manaburn itself: the browser check no longer opens Chrome on your own computer. Outside a Boat box it stops before anything starts and prints the command that runs it on one. To allow it on your computer for one run, use `npm run check:browser -- --on-this-computer`. Nothing changes in the package.
+
 ## 0.12.0 — 2026-12-22
 
 [Pick any four colors](https://manaburn.mistystep.io/palettes/) and the whole site wears them, readable in Light and Dark. Every page is now part of one site: the same navigation bar, the same opening, one type scale, one set of controls and one closing scene. The front page keeps its valley.

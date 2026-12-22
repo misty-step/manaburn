@@ -25,13 +25,29 @@
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
 // and always: no console, CSP or page errors.
 //   npm run check:browser [-- <url>]   HEADED=1 opens a visible Chrome   ONLY=render,links,…
+// It starts only on a Boat box, so it never takes over the computer someone is working on.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
+
+// Boat writes this file on every box. BOAT_ID would not do: Boat's own docs have people set it on their computers.
+const args = process.argv.slice(2)
+if (!existsSync('/etc/ascii/identity/vm') && !args.includes('--on-this-computer')) {
+  console.error(`The browser check did not start: this computer is not a Boat box, and the check opens Chrome.
+
+Run it on a new box, from the root of this checkout:
+  boat run --push . -- npm run check:browser
+
+Put settings before the --, for example: boat run --push . -e ONLY=links -- npm run check:browser
+
+Agents: stop here. Only the person who owns this computer may allow it, one run at a time:
+  npm run check:browser -- --on-this-computer`)
+  process.exit(1)
+}
 
 function decodePngPixels(buf) {
   let pos = 8
@@ -114,7 +130,7 @@ async function waitFor(fn, what, ms = 20000) {
   }
 }
 
-let url = process.argv[2]
+let url = args.find((arg) => arg !== '--on-this-computer')
 if (!url) {
   const port = 4300 + Math.floor(Math.random() * 500)
   children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))

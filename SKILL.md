@@ -91,6 +91,7 @@ At **1280px desktop**, **390px phone** and **1440px wide**, in Light and Dark:
 Call `checkCraft()` from `craft.mjs` on the running page: press, hover and
 focus, sound, both themes and layout. Fix what fails, then look for yourself.
 
-In the Manaburn checkout, run `node bin/manaburn-check`, `npm test` and
-`HEADED=1 npm run check:browser` with Chrome. These check the system itself;
-repeat the task in the consuming app.
+In the Manaburn checkout, run `node bin/manaburn-check`, `npm test` and, on a
+Boat box, `HEADED=1 npm run check:browser`. Anywhere else the browser check
+refuses to start: use `boat run --push . -- npm run check:browser`. These check
+the system itself; repeat the task in the consuming app.
