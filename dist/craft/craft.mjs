@@ -114,10 +114,12 @@ $('#tuner').addEventListener('submit', event => event.preventDefault())
 const calm = () => { $('#still').hidden = !reduced.matches }; reduced.addEventListener('change', calm); calm()
 
 /* ---- Five sounds, drawn from their own samples ---- */
+const hearing = () => { $('#hear').textContent = sound.on ? 'Turn sound off' : 'Turn sound on'; $('#heard').textContent = sound.on ? '' : 'Sound is off.' }
+$('#hear').addEventListener('click', () => { sound.set(!sound.on); sound.play('confirm', { v: .8 }) }); sound.subscribe(hearing); hearing()
 for (const [name, title, when] of [['tap', 'Press', 'You touch something'], ['settle', 'Settle', 'It comes to rest'], ['confirm', 'Confirm', 'Your choice is in'], ['chime', 'Chime', 'Good news arrives'], ['error', 'Error', 'That didn’t work']]) {
   const wave = svg('svg', { viewBox: '0 0 160 64', preserveAspectRatio: 'none', 'aria-hidden': 'true' })
-  // Asking to hear one is asking for sound, so the speaker icon turns on too.
-  $('#sounds').append(h('button', { type: 'button', onclick: () => { if (!sound.on) sound.set(true); sound.play(name) } }, wave, h('span', {}, h('b', { text: title }), h('span', { text: when }))))
+  // Hearing one never changes the person's setting. While sound is off it stays off and says so.
+  $('#sounds').append(h('button', { type: 'button', onclick: () => { if (sound.on) sound.play(name); else $('#heard').textContent = 'Nothing played. Sound is off.' } }, wave, h('span', {}, h('b', { text: title }), h('span', { text: when }))))
   renderSound(name).then(buffer => {
     const data = buffer.getChannelData(0); let end = data.length; while (end > 1 && Math.abs(data[end - 1]) < .004) end--
     const bars = Array.from({ length: 40 }, (_, i) => data.subarray(Math.floor(i / 40 * end), Math.floor((i + 1) / 40 * end)).reduce((top, v) => Math.max(top, Math.abs(v)), 0)), top = Math.max(...bars)

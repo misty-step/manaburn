@@ -244,6 +244,9 @@ if (want('craft')) {
     check(name + ': fits, with six palettes, nine settings and quiet page sound', await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.family').length === 6 &&
       document.querySelectorAll('#sliders input').length === 9 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false'`))
     check(name + ': every color shows its token, both hex values and contrast', await t.ev(`[...document.querySelectorAll('#tokens tbody tr')].length === 11 && [...document.querySelectorAll('#tokens tbody tr :is(code, .color span, small)')].every(n => n.checkVisibility() && n.getBoundingClientRect().right <= innerWidth) && document.querySelectorAll('#tokens small').length > 8`))
+    const speaker = () => t.ev("[document.querySelector('#sound').getAttribute('aria-pressed'), localStorage.getItem('manaburn.sound.craft'), document.querySelector('#heard').textContent, document.querySelector('#hear').textContent].join('|')")
+    const sayings = [await speaker()]; for (const target of ['#sounds button', '#hear', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
+    check(name + ': hearing a sound never changes the setting', sayings.join() === ['false||Sound is off.|Turn sound on', 'false||Nothing played. Sound is off.|Turn sound on', 'true|on||Turn sound off', 'true|on||Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Nothing played. Sound is off.|Turn sound on'].join(), sayings.join())
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
