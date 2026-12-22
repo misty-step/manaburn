@@ -17,6 +17,7 @@ body { margin: 0; }
   padding: clamp(32px, 7svh, 76px) var(--mb-gutter) var(--mb-space-12);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--mb-space-8);
 }
 .proof-hero {

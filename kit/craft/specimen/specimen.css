@@ -9,6 +9,9 @@ header, main { position: relative; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(16px, 3vw, 44px); }
 header p { margin: 0; }
 b, h1, .row strong { font-weight: 600; letter-spacing: -.015em; }
+#back { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: 24px; font-weight: 500; text-underline-offset: 4px; }
+#back:hover { color: var(--mb-accent-text); }
+header p { margin-inline-end: auto; }
 #name { font-size: 1.125rem; }
 #line { margin-left: 8px; color: var(--mb-muted); }
 .mb .icon { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: background-color var(--mb-tint-time), color var(--mb-tint-time); }
@@ -60,6 +63,8 @@ h1 { margin: 0; font: 600 clamp(1.45rem, 2.9vw, 2.6rem)/1.12 var(--mb-sans); tex
 .row .mb-pill { min-height: 48px; padding-inline: 22px; font-size: 1rem; }
 
 @media (max-width: 760px) {
+  header { flex-wrap: wrap; }
+  #back:not([hidden]) + p > #line { display: none; }
   #line { font-size: .9375rem; }
   .clues { min-height: 10.5rem; }
   .foot { grid-template-columns: 1fr auto; gap: 10px 16px; }
