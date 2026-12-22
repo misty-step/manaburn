@@ -17,6 +17,8 @@
 //   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
+//   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
+//   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
 // and always: no console, CSP or page errors.
@@ -2820,6 +2822,104 @@ if (want('table')) {
     await sleep(250)
     const libOk = await t.ev(`document.querySelector('#stage th[data-sort-key=copies]').getAttribute('aria-sort') === 'ascending' && document.documentElement.scrollWidth <= innerWidth`)
     check(name + ' library #table specimen sorts with locked columns and zero overflow', libOk)
+    await t.close()
+  }
+}
+
+if (want('palettes')) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, true]]) {
+    const name = `palettes ${w}px ${dark ? 'Dark' : 'Light'}`, t = await tab(name, { w, h, dark, reduced })
+    const visit = async path => { await t.send('Page.navigate', { url: 'about:blank' }); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`), path); await sleep(500) }
+    // What the page really paints: a probe takes each token's color.
+    const token = (role, at = 'body') => t.ev(`(() => { const probe = document.createElement('i'); document.querySelector('${at}').append(probe); const sheet = new CSSStyleSheet(); sheet.replaceSync('i.probe { color: var(--mb-${role}) !important }'); probe.className = 'probe'; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; const c = getComputedStyle(probe).color; probe.remove(); document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet); return c })()`)
+    const swatches = async () => [await token('canvas'), await token('ink'), await token('accent')].join(' ')
+    await visit('palettes/'); await waitFor(() => t.ev("document.querySelectorAll('.pot').length === 8"), name)
+    const house = await swatches()
+    check(name + ': fits, with 14 starting points and eight pots', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.start').length === 14 && !document.querySelector('main [style]')"))
+    const halves = async () => [await token('canvas', '.half[data-mode=light]'), await token('canvas', '.half[data-mode=dark]')]
+    const pair = await halves(); check(name + ': Light and Dark show at once and differ', pair[0] !== pair[1], pair.join(' / '))
+
+    await t.ev("document.querySelector('#pot-day-accent').scrollIntoView({ block: 'center' })"); await sleep(150)
+    const [x, y, pw, ph] = await t.ev("(() => { const r = document.querySelector('#pot-day-accent .jar').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height] })()")
+    const mouse = (type, dx = 0, dy = 0) => t.send('Input.dispatchMouseEvent', { type, x: x + dx, y: y + dy, button: 'left', buttons: 1, clickCount: 1 })
+    await mouse('mousePressed'); for (let i = 1; i <= 8; i++) { await mouse('mouseMoved', pw * .3 * i / 8, ph * .08 * i / 8); await sleep(20) }
+    const during = await token('accent'), unsaved = await t.ev("localStorage.getItem('manaburn.palette')")
+    await mouse('mouseReleased', pw * .3, ph * .08); await sleep(100)
+    const dragged = await swatches()
+    check(name + ': dragging a pot recolors the site, and saves when let go', !house.endsWith(during) && dragged.endsWith(during) && unsaved === null && await t.ev("!!localStorage.getItem('manaburn.palette')"), `${house} > ${dragged}`)
+    const passes = () => t.ev("import('/src/palette.mjs').then(async m => { const { store } = await import('/shell/shell.mjs'), rows = m.auditPalette(store.palette); return rows.length === 14 && rows.every(row => row.ok) && document.querySelector('#verdict').dataset.ok === 'true' })")
+    check(name + ': all 14 pairs are readable after a drag', await passes())
+    for (const path of ['glyphs/', 'specimens/']) { await visit(path); check(`${name}: the colors are there on /${path}`, await swatches() === dragged, await swatches()) }
+
+    await visit('palettes/'); await t.ev("document.querySelector('#pot-day-accent .jar').focus()")
+    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
+    await sleep(750); const keyed = await swatches(); await t.ev("document.querySelector('#undo').click()")
+    check(name + ': arrow keys stir a pot and Undo puts it back', keyed !== dragged && await swatches() === dragged, keyed)
+    let surprises = 0; for (let i = 0; i < 6; i++) { await t.ev("document.querySelector('#surprise').click()"); surprises += await passes() }
+    check(name + ': six surprises in a row are readable', surprises === 6)
+    await t.ev("(() => { const code = document.querySelector('#pot-day-accent .pot-codes input'); code.value = '#FFFDE0'; for (const type of ['input', 'change']) code.dispatchEvent(new Event(type, { bubbles: true })); document.querySelector('[value^=EEF0F3]').click(); code.value = '#F4F4F0'; for (const type of ['input', 'change']) code.dispatchEvent(new Event(type, { bubbles: true })) })()")
+    check(name + ': a color that had to move says so, with both swatches', await t.ev("/Accent prints darker in Light/.test(document.querySelector('#moves').textContent) && document.querySelector('#moves li').querySelectorAll('rect').length === 2") && await passes())
+    const night = () => t.ev("document.querySelector('#pot-night-paper input').value + document.querySelector('#night-how').textContent"), chosen = await night()
+    await t.ev("document.querySelector('#own-night').click()"); const worked = await night()
+    check(name + ': the night side can be chosen or worked out', /Chosen by you/.test(chosen) && /Worked out for you/.test(worked) && chosen.slice(0, 7) !== worked.slice(0, 7), `${chosen} > ${worked}`)
+
+    const link = await t.ev("import('/shell/shell.mjs').then(({ store }) => '#p=' + store.palette.code)"), sent = await swatches(), other = await tab(name + ' link', { w, h, dark, reduced })
+    await other.send('Page.navigate', { url: url + 'palettes/' + link }); await waitFor(() => other.ev(`document.documentElement.dataset.mbDye === '${link.slice(3)}' && location.hash === ''`), name + ' link'); await other.close()
+    await t.ev("document.querySelector('#house').click()"); const home = await swatches()
+    check(name + ': one press returns to the house colors', home === house && await t.ev("localStorage.getItem('manaburn.palette') === null && !('mbDye' in document.documentElement.dataset)"), home)
+    await t.ev(`location.hash = '${link}'`); await sleep(200); check(name + ': a link opens the same palette', await swatches() === sent, sent)
+    await t.ev("location.hash = '#p=nonsense'"); await sleep(200)
+    check(name + ': a broken link changes nothing and says so', await swatches() === sent && await t.ev("/nothing changed/.test(document.querySelector('#said').textContent)"))
+    await t.close()
+  }
+}
+
+if (want('glyphs')) {
+  // The stage as numbers: how many of its pixels differ from an earlier look.
+  const look = "look(document.querySelector('#stage'))"
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+    const name = `glyphs ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
+    // Hold on to every meter the page makes, so silence is measured rather than assumed.
+    await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { window.look = from => { const copy = document.createElement('canvas'); copy.width = from.width; copy.height = from.height; const g = copy.getContext('2d', { willReadFrequently: true }); g.drawImage(from, 0, 0); return g.getImageData(0, 0, copy.width, copy.height).data }; window.meters = []; const make = BaseAudioContext.prototype.createAnalyser; BaseAudioContext.prototype.createAnalyser = function () { const meter = make.call(this); window.meters.push(meter); return meter } })()" })
+    await t.send('Page.navigate', { url: url + 'glyphs/#cup' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelectorAll('.choices a').length === 12"), name); await sleep(700)
+    const loud = () => t.ev("Math.max(0, ...meters.map(meter => { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); return wave.reduce((top, v) => Math.max(top, Math.abs(v)), 0) }))")
+    const keepLook = () => t.ev(`(window.seen = ${look}, true)`), changed = () => t.ev(`(() => { const now = ${look}; let n = 0; for (let i = 3; i < now.length; i += 4) n += Math.abs(now[i] - seen[i]) > 40; return n })()`)
+    check(name + ': a link opens its glyph on a stage at least 60% of the screen high', await t.ev("document.querySelector('#name').textContent === 'Cup' && document.querySelector('.choices [aria-current]').hash === '#cup' && document.querySelector('#stage').clientHeight >= innerHeight * .6 - 1 && document.documentElement.scrollWidth <= innerWidth"))
+    const named = await t.ev("document.querySelector('main').textContent + [...document.querySelectorAll('main button')].map(b => b.value)")
+    check(name + ': Bloom and Cinders are gone', !/bloom|cinders/i.test(named))
+    const [x, y, r] = await t.ev("(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, Math.min(b.width, b.height) / 2] })()")
+    const mouse = (type, dx, dy = 0) => t.send('Input.dispatchMouseEvent', { type, x: x + dx, y: y + dy, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 })
+    const stroke = async () => { let top = 0; for (let i = 0; i < 40; i++) { await mouse('mouseMoved', Math.sin(i / 3) * r * .6, Math.cos(i / 4) * r * .5); top = Math.max(top, await loud()); await sleep(16) } return top }
+
+    if (reduced) {
+      await keepLook(); await sleep(500); await stroke(); await mouse('mousePressed', 0); await mouse('mouseReleased', 0); await sleep(300)
+      check(name + ': nothing moves, even under the hand', await changed() === 0, String(await changed()))
+    } else {
+      // Freeze the glyph's own motion, so any change left belongs to the hand.
+      const hand = await t.ev(`(async () => {
+        const { mountGlyph } = await import('/src/glyphs.mjs'), wait = ms => new Promise(done => setTimeout(done, ms)), made = [0, 1].map(() => { const c = document.createElement('canvas'); document.querySelector('.stage').append(c); return c })
+        const sheet = new CSSStyleSheet(); sheet.replaceSync('.stage > canvas.twin { position: fixed; inset: 0 auto auto 0; width: 300px; height: 300px; min-height: 0 }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; made.forEach(c => c.classList.add('twin'))
+        const glyphs = made.map(c => mountGlyph(c, { form: 'cup', count: 600, tempo: 0 })); await wait(300)
+        const differ = () => { const [a, b] = made.map(look); let n = 0; for (let i = 3; i < a.length; i += 4) n += Math.abs(a[i] - b[i]) > 40; return n }
+        const before = differ(); for (let i = 0; i < 12; i++) { made[0].dispatchEvent(new PointerEvent('pointermove', { clientX: 190 + i * 4, clientY: 110 + i * 3 })); await wait(16) }
+        const after = differ(); glyphs.forEach(g => g.destroy()); made.forEach(c => c.remove()); return [before, after] })()`)
+      check(name + ': the hand itself moves the grains', hand[0] === 0 && hand[1] > 200, hand.join(' > '))
+    }
+    const quiet = await stroke(); await mouse('mousePressed', 0); await mouse('mouseReleased', 0)
+    check(name + ': silent until somebody asks for sound', quiet === 0 && await t.ev("meters.length === 0 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false' && document.querySelector('#sound-name').textContent === 'Sound off'"))
+    await t.ev("document.querySelector('#sound').click()"); await sleep(900)
+    let heard = 0; for (let i = 0; i < 6 && heard < .002; i++) heard = Math.max(heard, await stroke())
+    check(name + ': water under the hand once sound is on', heard > .002, heard.toFixed(4))
+    await t.ev("document.querySelector('#sound').click()"); await waitFor(async () => await loud() < .0005, name + ' to fall silent', 4000); const muted = await stroke()
+    check(name + ': off is silence again', muted < .0005, muted.toFixed(5))
+
+    await mouse('mouseMoved', 0, -r * 3); await keepLook(); await t.ev("document.querySelector('.choices [href=\"#tide\"]').click()"); await sleep(1300)
+    const poured = await changed()
+    check(name + ': choosing Tide pours the grains into a new shape everywhere', poured > 800 && await t.ev("location.hash === '#tide' && document.querySelector('#name').textContent === 'Tide' && document.querySelector('#snippet').textContent.includes(\"form: 'tide'\")"), `${poured} pixels`)
+    await t.ev("document.querySelector('#water').scrollIntoView()"); await sleep(400)
+    const fields = []; for (const field of ['organic', 'currents', 'caustics']) { await t.ev(`document.querySelector('#fields [value=${field}]').click()`); await sleep(reduced ? 300 : 2200); fields.push(await t.hash()) }
+    check(name + ': three page-sized fields, each its own', await t.ev("document.querySelector('#field canvas').classList.contains('ready')") && new Set(fields).size === 3, fields.join())
     await t.close()
   }
 }
