@@ -21,7 +21,7 @@ body { margin: 0; overflow: hidden; }
   container: stage / size;
   background: transparent;
 }
-.kit-page { outline: none; }
+.kit-page { background: transparent; /* the field shows through */ outline: none; }
 .kit[data-panel='hidden'] .kit-stage { inset-inline-end: 0; }
 .kit-panel {
   position: fixed;

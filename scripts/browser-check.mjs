@@ -1,4 +1,4 @@
-// Real-browser behaviour check for the playground, with no dependencies.
+// Real-browser behaviour check for the site, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
@@ -193,8 +193,8 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
       return r.result.value
     },
     async open(hash = '#kit') {
-      await send('Page.navigate', { url: url + hash })
-      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-view')`), 'the playground')
+      await send('Page.navigate', { url: url + 'tune/' + hash })
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-view')`), 'the page tuner')
       await sleep(500)
     },
     async click(sel) {
@@ -232,7 +232,7 @@ const check = (name, ok, detail) => {
   results.push({ name, ok })
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
-const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
 
 if (want('craft')) {
   for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
@@ -1345,73 +1345,6 @@ if (want('atlas')) {
   }
 }
 
-if (want('cover')) {
-  for (const dark of [false, true]) {
-    const t = await tab('saved-instrument-' + dark, { w: 990, h: 1595, dark, reduced: true })
-    await t.open('#kit/inbox')
-    await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) => {
-      localStorage.setItem('manaburn.kit', JSON.stringify({v:2,view:'cover',edits:IDENTITIES.instrument.values}))
-    })`)
-    await t.send('Page.navigate', { url: 'about:blank' })
-    await t.open('#kit/cover')
-    const fit = await t.ev(`document.fonts.ready.then(() => {
-      const name = document.querySelector('.cover h1 span')
-      const range = new Range()
-      range.selectNodeContents(name)
-      const { left, right } = name.parentNode.getBoundingClientRect()
-      return range.getClientRects().length === 1 && left >= 0 && right <= innerWidth &&
-        /Instrument Serif/.test(getComputedStyle(name).fontFamily)
-    })`)
-    for (const sel of ['.entrance', '.entrance + .entrance']) {
-      const { x, y } = await t.ev(`document.querySelector('${sel}').getBoundingClientRect().toJSON()`)
-      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + 30, y: y + 25 })
-      await waitFor(() => t.ev(`getComputedStyle(document.querySelector('${sel}')).boxShadow.includes('${dark ? '232, 91, 58' : '210, 63, 30'}')`), 'vermilion hover on ' + sel)
-    }
-    await t.click('.cover a[href="#kit/inbox"]')
-    const restored = await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) =>
-      getComputedStyle(document.querySelector('#stage')).getPropertyValue('--mb-accent').toLowerCase().includes(
-        IDENTITIES.instrument.values['${dark ? 'accentD' : 'accentL'}'].toLowerCase()))`)
-    check('990px saved Instrument: Book fits, both hovers are vermilion and Inbox retains cobalt', fit && restored, JSON.stringify({ fit, restored, dark }))
-    await t.close()
-  }
-  for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
-    for (const dark of [false, true]) {
-      const t = await tab(`cover-${w}-${dark}`, { w, h, dark, reduced: true })
-      await t.open('')
-      const visible = await t.ev(`(() => {
-        const cover = document.querySelector('.cover')
-        const image = getComputedStyle(cover.querySelector('.valley'), '${dark ? '::after' : '::before'}').backgroundImage
-        const stage = document.querySelector('#stage')
-        const art = performance.getEntriesByType('resource').filter(r => r.name.includes('/rider-'))
-        return stage.dataset.view === 'cover' && stage.scrollHeight === stage.clientHeight &&
-          image.includes('rider-${dark ? 'night' : 'day'}.webp') && art.length === 1 &&
-          !document.querySelector('#toggle').getClientRects().length &&
-          cover.querySelectorAll('.entrance').length === 2
-      })()`)
-      const cycle = await t.ev(`(() => {
-        const button = document.querySelector('.cover-light')
-        const icon = () => button.querySelector('use').getAttribute('href')
-        const start = icon()
-        const states = new Set()
-        for (let i = 0; i < 3; i++) { states.add(icon()); button.click() }
-        return states.size === 3 && icon() === start && button.getAttribute('aria-label').includes('Switch to')
-      })()`)
-      check('cover ' + w + 'px: one control cycles through all preferences', cycle)
-      await t.click('.cover a[href="#kit/inbox"]')
-      const inbox = await t.ev(`document.querySelector('#stage').dataset.view === 'inbox'`)
-      await t.click('#toggle')
-      await t.set('radius', 6)
-      await t.click('#toggle')
-      await t.ev('history.back()')
-      await sleep(350)
-      const returned = await t.ev(`document.querySelector('#stage').dataset.view === 'cover' &&
-        document.querySelector('#k-radius').value === '6' && !document.querySelector('#toggle').getClientRects().length`)
-      check(`cover ${w}px ${dark ? 'Dark' : 'Light'}: one print, two entrances, example tools and return`, visible && inbox && returned, JSON.stringify({ visible, inbox, returned }))
-      await t.close()
-    }
-  }
-}
-
 if (want('footers')) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     for (const id of ['folio', 'instrument']) {
@@ -1462,13 +1395,13 @@ if (want('controls')) {
   await t.click('#tab-field')
   check('each tuning tab keeps its own position', await t.ev("document.getElementById('kp-body').scrollTop === 340"))
   const skipped = await t.ev(`(() => {
-    const before = location.href
-    document.getElementById('skip-page').click()
-    const stage = document.activeElement.id
+    document.querySelector('.shell-skip').click()
+    const page = document.activeElement.id
     document.getElementById('skip-controls').click()
-    return stage === 'stage' && document.activeElement.id === 'tab-field' && before === location.href
+    return page === 'content' && document.activeElement.id === 'tab-field' 
   })()`)
-  check('focus shortcuts preserve the complete shared route', skipped)
+  await sleep(150)
+  check('focus shortcuts preserve the complete shared route', skipped && share.endsWith(await t.ev('location.hash')), share)
   const dock = await t.ev(`(() => {
     const toggle = document.getElementById('toggle')
     const panel = document.getElementById('panel')
@@ -1482,14 +1415,20 @@ if (want('controls')) {
   check('hiding controls leaves focus on the named dock and Skip to controls restores the active tab', dock)
 
   await t.go('guide')
-  const footer = await t.ev(`(() => {
-    const [search, credit] = document.querySelectorAll('.sb-guide .mb-footer a')
-    const sizes = [search, credit].map(a => a.getBoundingClientRect())
-    return search.hash === '#kit/spellbook' && credit.href === 'https://mistystep.io/' &&
-      credit.textContent === 'Misty Step' && sizes.every(r => r.width >= 44 && r.height >= 44) &&
-      getComputedStyle(credit).color !== getComputedStyle(search).color
+  const footer = await t.ev(`(async () => {
+    const own = [...document.querySelectorAll('.sb-guide .mb-footer a, [data-view-panel=guide] .ms-foot a, .app .ms-foot a')].filter(a => a.checkVisibility())
+    const stage = document.getElementById('stage')
+    const end = document.querySelector('.shell-end')
+    stage.scrollTop = stage.scrollHeight
+    await new Promise(r => setTimeout(r, 300))
+    const s = stage.getBoundingClientRect(), e = end.getBoundingClientRect(), legal = document.querySelector('.shell-legal a[href="/terms"]').getBoundingClientRect()
+    const hit = document.elementFromPoint(legal.x + legal.width / 2, legal.y + legal.height / 2)
+    const out = { own: own.length, big: own.every(a => { const r = a.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 }), last: Math.abs(e.bottom - s.bottom) < 2, wide: e.width <= s.width, hit: hit?.getAttribute('href') }
+    document.querySelector('.shell-legal a[href="#top"]').click()
+    for (let i = 0; i < 40 && stage.scrollTop > 0; i++) await new Promise(r => setTimeout(r, 100))
+    return { ...out, top: stage.scrollTop, hash: location.hash.slice(0, 5) }
   })()`)
-  check('Spellbook closes with product navigation and a secondary studio credit, both touch sized', footer)
+  check('the example keeps its own footer, then the shared footer closes the page and Back to top returns', footer.own > 0 && footer.big && footer.last && footer.wide && footer.hit === '/terms' && footer.top === 0 && footer.hash === '#kit?', JSON.stringify(footer))
   await t.size(667, 375)
   const reachable = await t.ev(`(() => {
     const target = document.querySelector('#tp-field .kp-group-reset')
@@ -1657,7 +1596,7 @@ if (want('motion')) {
   check('poking the field visibly disturbs the halftone', poked !== f)
 
   // Each selectable field needs a matching glyph and its own still composition.
-  const forms = ['organic', 'currents', 'caustics', 'bloom', 'cinders']
+  const { FIELD_FORMS: forms } = await import('../src/field.mjs')
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
   const roster = await bTab.ev(`({
@@ -1665,7 +1604,7 @@ if (want('motion')) {
     brandBtns: [...document.querySelectorAll('#brand-behaviors button[data-behavior]')].map((b) => b.dataset.behavior),
     decorativeArrows: [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).map((el) => el.textContent.trim()),
   })`)
-  check('field roster matches the five glyphs with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
+  check('field roster matches the shipped fields with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
   await bTab.click('#toggle')
   await sleep(250)
   const bHashes = {}
@@ -1674,7 +1613,7 @@ if (want('motion')) {
     await sleep(140)
     bHashes[form] = await bTab.hash()
   }
-  check('all five living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
+  check('all living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
   await bTab.close()
   await t.send('Page.bringToFront')
 
@@ -1726,8 +1665,8 @@ if (want('motion')) {
   const atEmpty = await t.ev(`({ empty: !!document.querySelector('#flow-stage .mb-empty') })`)
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(120)
-  const atReturn = await t.ev(`({ ready: /Preview channel ready/.test(document.getElementById('flow-stage').textContent) })`)
-  // Fresh timeout -> Retry sync (Attempt 2) must report Recovered on retry (attempt 2), NEVER Completed on first pass.
+  const atReturn = await t.ev(`({ ready: /Mill order ready/.test(document.getElementById('flow-stage').textContent) })`)
+  // A fresh timeout, then a resend, must report the second try and never the first.
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-run').click()`)
@@ -1738,16 +1677,16 @@ if (want('motion')) {
   const attempt2Waiting = await t.ev(`document.getElementById('flow-stage').textContent`)
   await sleep(1200)
   const attempt2Done = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
-  // Fresh clean run after Return must report Completed on first pass.
+  // A clean run after starting over reports the first try.
   await t.ev(`document.getElementById('flow-reset').click(); document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
   await sleep(1250)
   const cleanFirstPass = await t.ev(`document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? ''`)
-  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Attempt 3/.test(retryWaiting) && /synced/.test(afterRetry.done) && /Recovered on attempt 3/.test(afterRetry.meta) && !/first pass/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Attempt 2/.test(attempt2Waiting) && /Recovered on retry \(attempt 2\)/.test(attempt2Done.meta) && !/first pass/i.test(attempt2Done.meta) && /Completed on first pass/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
   await t.close()
 
   // Regression: hovered keyboard-selected segment button keeps contrasting foreground/background in Light & Dark, reduced & normal motion, across Components, Folio and Instrument.
   for (const [surfaceName, pageUrl, segSel, daySel] of [
-    ['Components', `${url}#kit?v=2&view=components`, '#cx-seg', '#cx-t1'],
+    ['Components', `${url}tune/#kit?v=2&view=components`, '#cx-seg', '#cx-t1'],
     ['Folio', `${url}examples/folio.html`, '#window-seg', '#f-t1'],
     ['Instrument', `${url}examples/instrument.html`, '#window-seg', '#i-t1'],
   ]) {
@@ -1847,18 +1786,18 @@ if (want('state')) {
   const t = await tab('state')
   await t.open()
   await t.go('spellbook')
-  await t.ev(`(() => { document.querySelector('#q').value = 'design'; document.querySelector('#search').requestSubmit() })()`)
+  await t.ev(`(() => { document.querySelector('#q').value = 'tomato'; document.querySelector('#search').requestSubmit() })()`)
   await t.set('accentL', '#0055ff')
   await t.set('radius', 2)
   const edited = await t.link()
   await t.ev(`document.getElementById('compare').click()`)
-  const comparing = await t.ev(`({ accent: getComputedStyle(document.getElementById('stage')).getPropertyValue('--mb-accent').trim(), q: document.getElementById('q').value, rows: document.querySelectorAll('#results li').length, disabled: document.getElementById('k-radius').disabled })`)
-  check('compare shows the starting point and keeps the search', /D23F1E/i.test(comparing.accent) && comparing.q === 'design' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
+  const comparing = await t.ev(`({ accent: getComputedStyle(document.getElementById('content')).getPropertyValue('--mb-accent').trim(), q: document.getElementById('q').value, rows: document.querySelectorAll('#results li').length, disabled: document.getElementById('k-radius').disabled })`)
+  check('compare shows the starting point and keeps the search', /D23F1E/i.test(comparing.accent) && comparing.q === 'tomato' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
   await t.ev(`document.getElementById('compare').click()`)
   await t.go('inbox')
   await t.go('spellbook')
   const back = await t.ev(`({ link: document.querySelector('.kp-link-out').value, q: document.getElementById('q').value })`)
-  check('edits and task state survive compare and a page change', back.q === 'design' && back.link === edited.replace('view=spellbook', 'view=spellbook'))
+  check('edits and task state survive compare and a page change', back.q === 'tomato' && back.link === edited.replace('view=spellbook', 'view=spellbook'))
   await t.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
   const darkLink = await t.link()
   await t.send('Page.reload')
@@ -1892,7 +1831,7 @@ if (want('links')) {
   check('the link reopens the view and design in a fresh browser', replay.link === link && replay.view === 'ledger' && replay.texture === 'hatch', JSON.stringify(replay))
   const old = await tab('links-old')
   await old.open('#kit?accent=moss&type=120&density=compact&shape=square&press=deep&spring=bouncy&texture=hatch&pointer=ripple&intensity=40')
-  const legacy = await old.ev(`(() => { const s = getComputedStyle(document.getElementById('stage')); return { accent: s.getPropertyValue('--mb-accent').trim(), radius: s.getPropertyValue('--mb-pill-radius').trim(), texture: document.querySelector('.mb-field').dataset.mbTexture, size: document.getElementById('k-bodySize').value } })()`)
+  const legacy = await old.ev(`(() => { const s = getComputedStyle(document.getElementById('content')); return { accent: s.getPropertyValue('--mb-accent').trim(), radius: s.getPropertyValue('--mb-pill-radius').trim(), texture: document.querySelector('.mb-field').dataset.mbTexture, size: document.getElementById('k-bodySize').value } })()`)
   check('a first-preview link still opens its design', /4A6A26/i.test(legacy.accent) && legacy.radius === '4px' && legacy.texture === 'hatch' && legacy.size === '120', JSON.stringify(legacy))
   await a.close(); await b.close(); await old.close()
 
@@ -1941,17 +1880,9 @@ if (want('links')) {
   await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
 
   // Native browser navigation: real trusted desktop mouse, keyboard Enter, and phone touch
-  // activations on all 7 Studio outbound destinations, internal #kit/<view> links, and standalone
-  // proofs — with zero per-link allowlists, real Browser Back, and preserved design/sharing on return.
-  const expectedExternal = [
-    ['Chrondle', 'https://chrondle.app/'],
-    ['Linejam', 'https://linejam.mistystep.io/'],
-    ['Cantrip', 'https://cantrip.mistystep.io/'],
-    ['Book a call', 'https://mistystep.io/book'],
-    ['Privacy', 'https://mistystep.io/privacy'],
-    ['Terms of Service', 'https://mistystep.io/terms'],
-    ['llms.txt', 'https://mistystep.io/llms.txt'],
-  ]
+  // activations on the studio credit, internal #kit/<view> links, and standalone
+  // proofs, with zero per-link allowlists, real Browser Back, and preserved design/sharing on return.
+  const expectedExternal = [['Studio credit', 'https://mistystep.io']]
   const attachNewTarget = async (targetId, label) => {
     const { sessionId } = await raw('Target.attachToTarget', { targetId, flatten: true })
     sessions.set(sessionId, label)
@@ -1992,7 +1923,7 @@ if (want('links')) {
     await sleep(300)
 
     const boundary = await nt.ev(`(() => {
-      const anchors = [...document.querySelectorAll('#stage a[href]')]
+      const anchors = [...document.querySelectorAll('#content a[href]')]
       return {
         anyExternalAttr: anchors.some((a) => a.hasAttribute('data-external')),
         anyStandaloneAttr: anchors.some((a) => a.hasAttribute('data-standalone')),
@@ -2015,7 +1946,7 @@ if (want('links')) {
     for (const [idx, [name, href]] of expectedExternal.entries()) {
       const beforeIdx = createdTargets.length
       const box = await nt.ev(`(() => {
-        const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+        const a = [...document.querySelectorAll('.shell-end a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
         a.scrollIntoView({ block: 'center', behavior: 'instant' })
         const r = a.getBoundingClientRect()
         return { x: r.left + r.width / 2, y: r.top + r.height / 2, target: a.getAttribute('target'), rel: a.getAttribute('rel') }
@@ -2028,7 +1959,7 @@ if (want('links')) {
       } else if (idx === 0) {
         // Prove keyboard Enter activation on desktop in addition to mouse clicks.
         await nt.ev(`(() => {
-          const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+          const a = [...document.querySelectorAll('.shell-end a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
           a.focus()
         })()`)
         await nt.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r' })
@@ -2083,25 +2014,15 @@ if (want('links')) {
     await sleep(180)
     const backStudio = await nt.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, link: document.querySelector('.kp-link-out').value })`)
 
-    // Standalone proof navigation from Brand kit -> Folio -> Instrument -> Open Studio returns to the same saved design.
-    await activateAnchor('.ms-foot a[href="#kit/brand"]', false)
+    // A finished design opens in its own tab from the panel. Returning to the tuner finds the same saved design.
+    await nt.click('#toggle')
+    await sleep(300)
+    // The drawer slides in; wait for it to rest before aiming at its tabs.
+    await waitFor(() => nt.ev(`Promise.all(document.getElementById('panel').getAnimations().map(a => a.finished)).then(() => true)`), 'the panel to open')
+    await nt.click('#tab-share')
+    await waitFor(() => nt.ev(`document.getElementById('tab-share').getAttribute('aria-selected') === 'true'`), 'the Share tab')
     const beforeProofIdx = createdTargets.length
-    const folioBox = await nt.ev(`(() => {
-      const a = document.querySelector('.brand-id-card a[href="examples/folio.html"]')
-      a.scrollIntoView({ block: 'center', behavior: 'instant' })
-      const r = a.getBoundingClientRect()
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-    })()`)
-    await sleep(50)
-    if (mobile) {
-      await nt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: folioBox.x, y: folioBox.y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
-      await sleep(40)
-      await nt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    } else {
-      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-        await nt.send('Input.dispatchMouseEvent', { type, x: folioBox.x, y: folioBox.y, button: 'left', clickCount: 1 })
-      }
-    }
+    await activateAnchor('#panel a[href="/examples/folio.html"]', false)
     const proofTarget = await waitForCreatedTarget(nt.context, beforeProofIdx, 4000).catch(() => null)
     let roundTripOk = false
     let roundTripDetail = {}
@@ -2109,14 +2030,14 @@ if (want('links')) {
       const pt = await attachNewTarget(proofTarget.targetId, `proof-rt-${mode}`)
       await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/folio\\.html$/.test(location.pathname) && !!document.querySelector('a[href="instrument.html"]')`), 'folio load')
       await pt.ev(`document.querySelector('a[href="instrument.html"]').click()`)
-      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/instrument\\.html$/.test(location.pathname) && !!document.querySelector('a[href="../#kit"]')`), 'instrument load')
-      await pt.ev(`document.querySelector('a[href="../#kit"]').click()`)
-      await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-link-out')`), 'return to studio')
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/instrument\\.html$/.test(location.pathname)`), 'instrument load')
+      await pt.send('Page.navigate', { url: url + 'tune/' })
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-link-out')`), 'return to the tuner')
       await sleep(300)
       roundTripDetail = await pt.ev(`({
         hash: location.hash,
         view: document.getElementById('stage').dataset.view,
-        accent: getComputedStyle(document.getElementById('stage')).getPropertyValue('--mb-accent').trim(),
+        accent: getComputedStyle(document.getElementById('content')).getPropertyValue('--mb-accent').trim(),
         radius: document.getElementById('k-radius').value,
         button: document.getElementById('k-button').value,
         form: document.querySelector('input[name="k-form"]:checked')?.value,
@@ -2125,9 +2046,7 @@ if (want('links')) {
       await pt.close()
     }
 
-    // Continue editing & sharing on the returned playground tab.
-    await nt.click('#toggle')
-    await sleep(250)
+    // Continue editing and sharing in the first tab.
     await nt.set('cell', 6)
     const afterReturnLink = await nt.link()
 
@@ -2149,7 +2068,7 @@ if (want('links')) {
       && backAdv.view === 'advisory' && backStudio.view === 'studio' && backStudio.link === tunedLink
       && roundTripOk && /cell=6/.test(afterReturnLink) && /accentL=167048/i.test(afterReturnLink)
       && cxTabsCheck.links === 0 && cxTabsCheck.count === 3 && cxTabsCheck.thirdSelected
-    check(`native navigation (${mode}, ${mobile ? 'touch' : 'mouse+keyboard'}): 7/7 outbound destinations open natively, internal #kit/<view> + Back + standalone proof return preserve design`, ok, JSON.stringify({ boundary, outboundOk: outboundResults.filter((r) => r.ok).length + '/' + outboundResults.length, toAdv: { view: toAdv.view, hash: toAdv.hash, dp: toAdv.click?.defaultPrevented }, toBrand: { view: toBrand.view, hash: toBrand.hash, dp: toBrand.click?.defaultPrevented }, backAdv, backStudio: { view: backStudio.view, sameLink: backStudio.link === tunedLink }, roundTripOk, roundTripDetail, cxTabsCheck }))
+    check(`native navigation (${mode}, ${mobile ? 'touch' : 'mouse+keyboard'}): the studio credit opens natively, internal #kit/<view> + Back + standalone proof return preserve design`, ok, JSON.stringify({ boundary, outboundOk: outboundResults.filter((r) => r.ok).length + '/' + outboundResults.length, toAdv: { view: toAdv.view, hash: toAdv.hash, dp: toAdv.click?.defaultPrevented }, toBrand: { view: toBrand.view, hash: toBrand.hash, dp: toBrand.click?.defaultPrevented }, backAdv, backStudio: { view: backStudio.view, sameLink: backStudio.link === tunedLink }, roundTripOk, roundTripDetail, cxTabsCheck }))
     await nt.close()
   }
 
@@ -2160,7 +2079,7 @@ if (want('links')) {
     await seed.ev(`document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
     await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
-    // The studio footer waits below the fold; scroll to it like a reader.
+    // The page's own footer waits below the fold; scroll to it like a reader.
     await st.ev(`document.querySelector('.ms-foot a[href="#kit/brand"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await st.click('.ms-foot a[href="#kit/brand"]')
     await sleep(200)
@@ -2198,13 +2117,13 @@ if (want('fit')) {
         const r = await t.ev(fitScan)
         check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ${view}: 0px overflow${w < 600 ? ', 44px targets' : ''}`, r.overflow <= 0 && (w >= 600 || r.small.length === 0), `overflow ${r.overflow}px${r.small.length ? '; small: ' + r.small.join(', ') : ''}`)
         if (view === 'ledger') {
-          if (w === 390) check('Ledger phone: sortable rows fit, including repository and status', await t.ev(`(() => {
+          if (w === 390) check('Ledger phone: sortable rows fit, including route and status', await t.ev(`(() => {
             const wrap = document.querySelector('.om-ledger .om-table-wrap')
             const visible = [...wrap.querySelectorAll('tbody tr')].every(row =>
               [row.cells[2], row.cells[4]].every(cell => cell.clientWidth > 0 && cell.scrollWidth <= cell.clientWidth))
             return visible && wrap.scrollWidth <= wrap.clientWidth && document.querySelector('#ledger-order').checkVisibility()
           })()`))
-          // A status pill in a table row is one line: no 'Passe / d' or 'Needs / revie / w'.
+          // A status pill in a table row is one line: no 'Deliver / ed' or 'Needs / paper / s'.
           const split = await t.ev(`[...document.querySelectorAll('td .k-badge')].filter(b => b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).lineHeight) * 1.5 + 8).map(b => b.textContent)`)
           check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ledger: status pills stay on one line`, split.length === 0, split.slice(0, 4).join(', '))
         }
@@ -2237,9 +2156,9 @@ if (want('fit')) {
     await m.click('.ms-door .ms-go')
     await sleep(300)
     const nav = await m.ev(`({ view: document.getElementById('stage').dataset.view, panel: document.getElementById('kit').dataset.panel })`)
-    check(`fit 390x844 ${label} Studio controls-hidden: Enter Advisory unobstructed and opens Advisory`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
+    check(`fit 390x844 ${label} front page controls-hidden: the door is unobstructed and opens Prices`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
     const advFit = await m.ev(fitScan)
-    await m.click('.ms-rung[data-rung="Build Sprint"]')
+    await m.click('.ms-rung[data-rung="a build"]')
     const advAction = await m.ev(`(() => {
       const req = document.getElementById('request')
       req.scrollIntoView({ block: 'center', behavior: 'instant' })
@@ -2255,7 +2174,7 @@ if (want('fit')) {
     await m.click('#toggle')
     await sleep(350)
     const reopened = await m.ev(`({ panel: document.getElementById('kit').dataset.panel, view: document.getElementById('stage').dataset.view })`)
-    check(`fit 390x844 ${label} mobile Advisory controls-hidden: rung, CTA and Show controls work with 0px overflow`, advFit.overflow <= 0 && advFit.small.length === 0 && advAction.label === 'Request a Build Sprint' && advAction.hitsRequest && !advAction.hitsFloat && reopened.panel === 'open' && reopened.view === 'advisory', JSON.stringify({ advFit, advAction, reopened }))
+    check(`fit 390x844 ${label} mobile Prices controls-hidden: rung, CTA and Show controls work with 0px overflow`, advFit.overflow <= 0 && advFit.small.length === 0 && advAction.label === 'Ask about a build' && advAction.hitsRequest && !advAction.hitsFloat && reopened.panel === 'open' && reopened.view === 'advisory', JSON.stringify({ advFit, advAction, reopened }))
     await m.close()
   }
   const ph = await tab('fit-phone-heights', { w: 390, h: 667 })
@@ -2280,7 +2199,7 @@ if (want('fit')) {
       }
     })()`)
     const scan = await ph.ev(fitScan)
-    check(`fit 390x${h} controls-hidden Studio: 0px overflow, 44px targets, Enter Advisory unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
+    check(`fit 390x${h} controls-hidden front page: 0px overflow, 44px targets, the door is unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
   }
   await ph.close()
   const dt = await tab('fit-desktop-hidden', { w: 1280, h: 900 })
@@ -2292,7 +2211,7 @@ if (want('fit')) {
     const f = document.querySelector('.kit-float').getBoundingClientRect()
     return { stageW: Math.round(s.width), stageH: Math.round(s.height), floatW: Math.round(f.width), floatRight: Math.round(f.right), floatMidY: Math.round(f.top + f.height / 2) }
   })()`)
-  check('fit 1280x900 desktop controls-hidden keeps full stage and mid-right float', desk.stageW === 1280 && desk.stageH === 900 && desk.floatW < 100 && desk.floatRight >= 1260 && Math.abs(desk.floatMidY - 450) < 20, JSON.stringify(desk))
+  check('fit 1280x900 desktop controls-hidden keeps the whole stage below the nav and a mid-right float', desk.stageW === 1280 && desk.stageH === 836 && desk.floatW < 100 && desk.floatRight >= 1260 && Math.abs(desk.floatMidY - 482) < 20, JSON.stringify(desk))
   await dt.close()
   const t = await tab('fit-extreme', { w: 390, h: 844 })
   await t.open()
@@ -2304,7 +2223,7 @@ if (want('fit')) {
     check(`fit 390px at extreme type and spacing, ${view}: 0px overflow`, r.overflow <= 0, `overflow ${r.overflow}px`)
   }
   await t.close()
-  // Advisory phone cards at large mono type: price and duration stay readable inside every card.
+  // Price cards on a phone at large mono type: price and duration stay readable inside every card.
   for (const dark of [false, true]) {
     const adv = await tab(`fit-advisory-mono-${dark ? 'dark' : 'light'}`, { w: 390, h: 844, dark })
     await adv.open()
@@ -2336,7 +2255,7 @@ if (want('fit')) {
       }
     })()`)
     const ok = cards.stageOverflow <= 0 && cards.cards.every((c) => c.overflowX <= 0 && c.durFits && c.priceFits && c.nameFits && !c.overlap)
-    check(`fit 390px ${dark ? 'Dark' : 'Light'} Advisory large mono cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
+    check(`fit 390px ${dark ? 'Dark' : 'Light'} large mono price cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
     await adv.close()
   }
   // Inner text ranges and interactive geometry across all views at offered mono/tracking extremes (controls open and hidden, fresh and same-tab).
@@ -2377,7 +2296,7 @@ if (want('fit')) {
       for (const view of VIEWS) {
         await m.go(view)
         await sleep(120)
-        if (view === 'advisory') await m.ev(`document.querySelector('.ms-rung[data-rung="Leverage Retainer"]').click()`)
+        if (view === 'advisory') await m.ev(`document.querySelector('.ms-rung[data-rung="upkeep"]').click()`)
         const r = await m.ev(innerRangeScan)
         if (r.docOx > 0 || r.stageOx > 0 || r.badText.length || r.badEl.length) issues.push(`${view}: ${JSON.stringify(r)}`)
       }
@@ -2385,18 +2304,18 @@ if (want('fit')) {
     }
     await m.close()
   }
-  // Empty search for "accessibility" at 160% Mono on a 390px phone in both Light and Dark.
+  // Empty search for "watermelonradish" at 160% Mono on a 390px phone in both Light and Dark.
   for (const dark of [false, true]) {
     const label = dark ? 'Dark' : 'Light'
     const accTab = await tab(`fit-accessibility-${label}`, { w: 390, h: 844, dark })
     await accTab.open(`#kit?v=2&view=spellbook&theme=${dark ? 'dark' : 'light'}&displayFace=mono&displaySize=160&bodyFace=mono&bodySize=160&metaFace=mono&metaSize=160`)
     await accTab.click('#toggle')
     await sleep(250)
-    await accTab.ev(`document.getElementById('q').value = 'accessibility'; document.getElementById('search').requestSubmit()`)
+    await accTab.ev(`document.getElementById('q').value = 'watermelonradish'; document.getElementById('search').requestSubmit()`)
     await sleep(250)
     const r = await accTab.ev(innerRangeScan)
-    const visibleEmpty = await accTab.ev(`!document.getElementById('empty').hidden && document.getElementById('empty-query').textContent === 'accessibility'`)
-    check(`fit 390px ${label} empty search "accessibility" at 160% Mono: 0px overflow and 0 clipped text`, visibleEmpty && r.docOx <= 0 && r.stageOx <= 0 && r.badText.length === 0 && r.badEl.length === 0, JSON.stringify({ visibleEmpty, ...r }))
+    const visibleEmpty = await accTab.ev(`!document.getElementById('empty').hidden && document.getElementById('empty-query').textContent === 'watermelonradish'`)
+    check(`fit 390px ${label} empty search for one long word at 160% Mono: 0px overflow and 0 clipped text`, visibleEmpty && r.docOx <= 0 && r.stageOx <= 0 && r.badText.length === 0 && r.badEl.length === 0, JSON.stringify({ visibleEmpty, ...r }))
     await accTab.close()
   }
 
@@ -2520,10 +2439,10 @@ const contrastScan = `(() => {
   }
   const fails = []
   let checked = 0
-  const walker = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(document.getElementById('content'), NodeFilter.SHOW_TEXT)
   for (let node; (node = walker.nextNode());) {
     const el = node.parentElement
-    if (!node.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.mb-sr, [aria-hidden=true], .ms-door')) continue
+    if (!node.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.mb-sr, [aria-hidden=true]')) continue
     if (el.closest('button:disabled, input:disabled, label:has(input:disabled), fieldset:disabled')) continue
     const css = getComputedStyle(el)
     const bg = background(el)
@@ -2836,7 +2755,7 @@ if (want('contrast')) {
       let n = 0
       for (const view of VIEWS) {
         await t.go(view)
-        if (view === 'spellbook') await t.ev(`(() => { document.querySelector('#q').value = 'design'; document.querySelector('#search').requestSubmit() })()`)
+        if (view === 'spellbook') await t.ev(`(() => { document.querySelector('#q').value = 'tomato'; document.querySelector('#search').requestSubmit() })()`)
         await t.send('Page.bringToFront')
         // pinFrame keeps the spring overlay paused indefinitely at its painted frame.
         await t.ev(`Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])`)
