@@ -537,7 +537,7 @@ legend.kc-top + * { clear: both; }
   transition: transform 520ms var(--mb-ease-out);
 }
 .ms-door:active { transform: scale(var(--mb-press-scale)); }
-.ms-door small { color: color-mix(in srgb, var(--door-ink) 74%, var(--door)); font: 400 calc(12px * var(--k-meta))/1 var(--mb-mono); overflow-wrap: anywhere; }
+.ms-door small { color: var(--door-ink); font: 400 calc(12px * var(--k-meta))/1 var(--mb-mono); overflow-wrap: anywhere; }
 .ms-door strong { display: block; font: var(--mb-display-weight) calc(34px * var(--k-display))/1 var(--mb-display); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .ms-go {
   display: inline-flex;
@@ -711,7 +711,6 @@ legend.kc-top + * { clear: both; }
 .mb .kit-searchbox input:focus-visible { outline: none; }
 .kit-searchbox > svg { inline-size: 18px; block-size: 18px; flex: none; color: var(--mb-muted); }
 .kit-searchbox input { flex: 1 1 8rem; min-inline-size: 0; min-block-size: var(--mb-tap); border: 0; background: transparent; font-size: 1.125em; outline: none; }
-.kit-searchbox input::placeholder, .k-field input::placeholder { color: var(--mb-muted); opacity: 1; }
 .kit-try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2); margin: 0; }
 .kit-try .mb-meta { margin-inline-end: var(--mb-space-1); text-transform: uppercase; letter-spacing: .06em; }
 .kit-count { margin: var(--mb-space-8) 0 var(--mb-space-2); text-transform: uppercase; letter-spacing: .05em; overflow-wrap: anywhere; }

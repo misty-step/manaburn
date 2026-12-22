@@ -2580,12 +2580,16 @@ const contrastScan = `(() => {
   }
   const fails = []
   let checked = 0
-  const walker = document.createTreeWalker(document.getElementById('content'), NodeFilter.SHOW_TEXT)
-  for (let node; (node = walker.nextNode());) {
+  const hints = [...document.querySelectorAll('[placeholder]')].filter((el) => !el.value).map((el) => ({ textContent: el.placeholder, parentElement: el, hint: true }))
+  const walker = document.createTreeWalker(document.querySelector('.page'), NodeFilter.SHOW_TEXT), nodes = []
+  for (let node; (node = walker.nextNode());) nodes.push(node)
+  const rail = document.querySelector('#shelf')
+  if (rail) for (const el of rail.querySelectorAll('h2, a, span')) if (el.childElementCount === 0) nodes.push({ textContent: el.textContent, parentElement: el })
+  for (const node of [...nodes, ...hints]) {
     const el = node.parentElement
     if (!node.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.mb-sr, [aria-hidden=true]')) continue
     if (el.closest('button:disabled, input:disabled, label:has(input:disabled), fieldset:disabled')) continue
-    const css = getComputedStyle(el)
+    const css = getComputedStyle(el, node.hint ? '::placeholder' : null)
     const bg = background(el)
     const fg = over(parse(css.color), bg)
     const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x)
@@ -2983,6 +2987,22 @@ if (want('glyphs')) {
 }
 
 if (want('contrast')) {
+  // Four colors nobody could read as given. Every page has to stay readable anyway, hints and rail labels included.
+  for (const code of ['777777-777777-777777-777777', 'FFFF00-FFFF66-FFEE00-EEFF00']) for (const dark of [false, true]) {
+    const t = await tab(`contrast-${code.slice(0, 6)}-${dark}`, { dark, reduced: true }), fails = []
+    await t.send('Page.navigate', { url: url + 'palettes/#p=' + code })
+    await waitFor(() => t.ev("!!localStorage.getItem('manaburn.palette')"), 'the palette')
+    let n = 0
+    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/']) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
+      await sleep(350)
+      const r = await t.ev(contrastScan)
+      n += r.checked; fails.push(...r.fails.map((f) => `${path}: ${f}`))
+    }
+    check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: every page stays readable`, n > 300 && !fails.length, `${n} text runs${fails.length ? '; ' + fails.slice(0, 6).join('; ') : ''}`)
+    await t.close()
+  }
   for (const dark of [false, true]) {
     const t = await tab(`contrast-${dark ? 'dark' : 'light'}`, { dark })
     await t.open()

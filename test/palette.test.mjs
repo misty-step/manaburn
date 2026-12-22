@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { auditPalette, createPalette, createPaletteStore, decodePalette, encodePalette, HOUSE, paletteCSS, PALETTE_KEY, toLch } from '../src/palette.mjs'
+import { contrast, mix } from '../src/color.mjs'
 
 const any = seed => { let s = seed; return () => `#${Math.floor((s = s * 16807 % 2147483647) / 2147483647 * 0xFFFFFF).toString(16).padStart(6, '0')}` }
 
@@ -10,6 +11,8 @@ test('any four colors become a palette people can read, in Light and Dark', () =
   const next = any(41)
   for (let i = 0; i < 400; i++) {
     const palette = createPalette({ paper: next(), ink: next(), accent: next(), second: next(), ...(i % 4 ? {} : { dark: { paper: next(), ink: next(), accent: next(), second: next() } }) })
+    for (const set of [palette.light, palette.dark]) for (const back of [set.canvas, set.surface]) for (const role of ['muted', 'accent-text'])
+      assert.ok(contrast(set[role], mix(back, set.ink, .04)) >= 4.5, `${palette.code} ${role} on a tinted row`)
     for (const row of auditPalette(palette)) assert.ok(row.ok, `${palette.code} ${row.theme} ${row.role} ${row.ratio}`)
   }
 })

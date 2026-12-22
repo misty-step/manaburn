@@ -75,7 +75,6 @@
 #read-form label { font-weight: 600; }
 #read-form div { display: flex; gap: 8px; }
 .mb #read-book { flex: 1; min-width: 0; height: 56px; padding: 0 20px; border: 3px solid var(--mb-ink); border-radius: 99px; background: var(--mb-surface); font: 500 1.0625rem var(--mb-sans); }
-#read-book::placeholder { color: var(--mb-muted); opacity: 1; }
 .mb #read-form button { flex: none; height: 56px; padding: 0 24px; border-radius: 99px; background: var(--mb-ink); color: var(--mb-canvas); font: 600 1.125rem var(--mb-sans); }
 .mb #read-form button:hover:enabled { background: color-mix(in oklab, var(--mb-ink), var(--mb-accent) 45%); }
 .mb .reading :disabled { opacity: .5; }

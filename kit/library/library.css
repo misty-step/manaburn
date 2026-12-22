@@ -18,7 +18,6 @@ body:has(#title:empty) .pagebar::after {
 #next svg { rotate: 180deg; }
 .layout { min-height: calc(100dvh - var(--top)); display: grid; grid-template-columns: calc(var(--side) + clamp(210px,17vw,270px)) minmax(0,1fr); }
 #shelf {
-  background: color-mix(in srgb,var(--mb-ink) 4%,var(--mb-canvas));
   border-inline-end: var(--mb-hairline);
 }
 #catalog {

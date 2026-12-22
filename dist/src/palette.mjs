@@ -66,10 +66,12 @@ function roles(seeds) {
     const [now] = toLch(canvas); canvas = fromLch(now + away, C, h); surface = cardOn(canvas); ink = solve(seeds.ink, [canvas, surface], TARGETS.ink)
     if (now <= 0 || now >= 1) break
   }
-  const backs = [canvas, surface], on = (role, color) => solve(color, backs, TARGETS[role])
+  const backs = [canvas, surface], on = (role, color, more = []) => solve(color, [...backs, ...more], TARGETS[role])
+  // Table heads, hovered rows and side panels tint the paper a little. Quiet words are read there too.
+  const tints = backs.map(back => mix(back, ink, .05))
   return {
-    canvas, surface, ink, muted: on('muted', mix(ink, canvas, .36)), line: mix(canvas, ink, .17), 'line-strong': on('line-strong', mix(canvas, ink, .46)),
-    accent: on('accent', seeds.accent), 'accent-text': on('accent-text', seeds.accent), 'accent-secondary': on('accent-secondary', seeds.second),
+    canvas, surface, ink, muted: on('muted', mix(ink, canvas, .36), tints), line: mix(canvas, ink, .17), 'line-strong': on('line-strong', mix(canvas, ink, .46)),
+    accent: on('accent', seeds.accent), 'accent-text': on('accent-text', seeds.accent, tints), 'accent-secondary': on('accent-secondary', seeds.second),
     'cta-bg': ink, 'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
   }
 }

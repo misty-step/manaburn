@@ -18,7 +18,7 @@ const make = (tag, props = {}, ...children) => {
   return node
 }
 const sheet = () => { const made = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, made]; return made }
-const over = color => contrast(color, '#FFFFFF') >= contrast(color, '#111111') ? '#FFFFFF' : '#111111'
+const over = color => contrast(color, '#FFFFFF') >= contrast(color, '#000000') ? '#FFFFFF' : '#000000'
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 // Room kept clear inside a pot, in px: rim and name, then the sides.
 const DOWN = [36, 58], ACROSS = [16, 16], inside = (share, [start, end]) => `calc(${start}px + ${share.toFixed(4)} * (100% - ${start + end}px))`

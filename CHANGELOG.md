@@ -11,6 +11,7 @@ Manaburn is v0 until the owner graduates it: a minor release may change things a
 - sound.mjs: `sound.flow` is water under the hand. It stays silent until a person turns sound on.
 - **Removed:** the Bloom and Cinders fields and glyphs. Saved links and `fieldName` open Caustics and Currents instead. The Spellbook and Overmind marks are gone from brand.mjs. If you used either, stay on 0.11.2 or draw your own mark.
 - `mountSurface` works in a field of any size and place. Touch and light used to land off target unless the field filled the window.
+- Hints in empty fields and quiet labels on tinted rows stay readable in any palette, even four identical greys.
 - These notes have [their own page](https://manaburn.mistystep.io/changelog/).
 - The page tuner moved to [/tune/](https://manaburn.mistystep.io/tune/). Old links still open. Its example pages, the library and the specimens now come from a boatyard, a seed library, a repair shop and other everyday places.
 
