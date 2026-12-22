@@ -36,7 +36,7 @@ mountSoundToggle($('#sound'), sound)
 
 /* ---- The word: each letter flips to the next palette on that palette's own spring ---- */
 {
-  const FEEL = { volt: [260, 11], claret: [218, 28], moss: [46, 10.5], signal: [588, 32], cobalt: [80, 9.3], slate: [260, 21] }, START = [0, 1, 2, 3, 4, 2, 0, 1], host = $('#cells')
+  const FEEL = { volt: [260, 11], claret: [218, 28], moss: [46, 10.5], signal: [588, 32], cobalt: [80, 9.3], slate: [260, 21] }, START = [0, 1, 2, 3, 4, 5, 0, 1], host = $('#cells')
   const probes = Object.fromEntries(SHEETS.map(id => [id, h('i', { class: 'probe', 'data-mb-palette': id, hidden: true })])); host.after(...Object.values(probes))
   let inks = {}
   const read = () => { inks = Object.fromEntries(SHEETS.map(id => { const now = getComputedStyle(probes[id]); return [id, [now.backgroundColor, now.color, now.outlineColor].map(color => rgb(color).map(v => v / 255))] })) }
