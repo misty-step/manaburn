@@ -482,3 +482,79 @@ export function mountImageFrame(image, { region, padding, maxZoom }) {
     },
   }
 }
+
+/** Keep an ordered set of thumbnail buttons in step with a player or reader.
+ * The strip owns its scroll position. Updating it never moves the page or
+ * takes focus away from the control the reader is using. */
+export function mountFilmstrip(root, { initial = 0, onSelect }) {
+  const items = [...root.children]
+  if (!items.length || items.some(item => item.tagName !== 'BUTTON' || item.disabled))
+    throw new TypeError('Provide one enabled button per frame')
+  if (typeof onSelect !== 'function') throw new TypeError('Provide onSelect')
+  function validate(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= items.length)
+      throw new RangeError('Unknown frame')
+  }
+  validate(initial)
+  const view = root.ownerDocument.defaultView
+  const motion = view.matchMedia('(prefers-reduced-motion: reduce)')
+  const controller = new AbortController()
+  const { signal } = controller
+  const original = items.map(button => [button.getAttribute('tabindex'), button.getAttribute('aria-current')])
+  let active = initial
+  function reveal(animate) {
+    if (root.scrollWidth <= root.clientWidth) return
+    const rail = root.getBoundingClientRect()
+    const frame = items[active].getBoundingClientRect()
+    const delta = (frame.left + frame.right - rail.left - rail.right) / 2
+    root.scrollBy({ left:delta, behavior:animate && !motion.matches ? 'smooth' : 'instant' })
+  }
+  function update(index) {
+    if (signal.aborted) return
+    validate(index)
+    const animate = index !== active
+    active = index
+    items.forEach((button,i) => {
+      button.tabIndex = i === active ? 0 : -1
+      if (i === active) button.setAttribute('aria-current', 'step')
+      else button.removeAttribute('aria-current')
+    })
+    reveal(animate)
+  }
+  function choose(index) {
+    update(index)
+    onSelect(index)
+  }
+  items.forEach((button,index) => {
+    button.addEventListener('click', () => choose(index), { signal })
+    button.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const direction = view.getComputedStyle(root).direction === 'rtl' ? -1 : 1
+      const next = { Home:0, End:items.length - 1, ArrowLeft:index - direction, ArrowRight:index + direction }[event.key]
+      if (!Number.isInteger(next)) return
+      event.preventDefault()
+      if (!items[next]) return
+      items[next].focus({ preventScroll:true })
+      choose(next)
+    }, { signal })
+  })
+  update(initial)
+  const size = new view.ResizeObserver(() => reveal(false))
+  size.observe(root)
+  motion.addEventListener('change', () => reveal(false), { signal })
+  return {
+    update,
+    destroy() {
+      if (signal.aborted) return
+      controller.abort()
+      size.disconnect()
+      items.forEach((button,i) => {
+        for (const [j,attr] of ['tabindex','aria-current'].entries()) {
+          const value = original[i][j]
+          if (value == null) button.removeAttribute(attr)
+          else button.setAttribute(attr, value)
+        }
+      })
+    },
+  }
+}

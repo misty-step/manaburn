@@ -236,3 +236,46 @@ button.mb-viewport {
   max-width: none;
   transform-origin: 0 0;
 }
+
+.mb-filmstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-2, 8px);
+  padding: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.mb-filmstrip > button {
+  flex: none;
+  position: relative;
+  min-width: var(--mb-tap, 44px);
+  min-height: var(--mb-tap, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--mb-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.mb-filmstrip > button > img {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.mb-filmstrip > button[aria-current="step"] {
+  outline: 2px solid var(--mb-accent-text);
+  outline-offset: 1px;
+}
+.mb-filmstrip > button:focus-visible {
+  outline: 2px solid var(--mb-ink);
+  outline-offset: 3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .mb-filmstrip > button:not([aria-current]):hover { background: var(--mb-surface); }
+}
+@media (forced-colors:active) {
+  .mb-filmstrip > button[aria-current="step"] { outline-color: Highlight; }
+}
