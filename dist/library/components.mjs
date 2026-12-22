@@ -1,4 +1,5 @@
 import { studies } from '../atlas/studies.mjs'
+import { createProductMark } from '../src/brand.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountTabs } from '../src/motion.mjs'
 import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src/navigation.mjs'
@@ -49,7 +50,7 @@ const art = (slug, alt, cls = 'cp-art') =>
 // keyboard contract to the package's underlined rail.
 function selection(stage, signal, segmented, labels, values) {
   const row = make('div', {
-    role: 'tablist', 'aria-label': segmented ? 'Print run' : 'Edition details',
+    role: 'tablist', 'aria-label': segmented ? 'Visitors by period' : 'Seed packet',
     class: segmented ? 'mb-segment cp-segment' : 'mb-tabs cp-tabs',
   })
   const prefix = segmented ? 'cp-segment-' : 'cp-'
@@ -86,9 +87,9 @@ function selection(stage, signal, segmented, labels, values) {
   })
 }
 
-function options(type, labels, state) {
+function options(type, legend, labels, state) {
   const group = make('fieldset', { class: 'mb-options cp-options' },
-    make('legend', {}, type === 'radio' ? 'Paper stock' : 'Include with the print'))
+    make('legend', {}, legend))
   labels.forEach((text, i) => {
     const input = make('input', { type, name: 'cp-' + type })
     input.checked = !i
@@ -130,28 +131,23 @@ function stickyHeader(stage, { position }) {
   sync()
 }
 
-// The classic Misty Step footer is CSS-only in the package. The page carries
-// the studio credit (with its inline mark) in a template, so the mark follows
-// the theme without an image request.
-export function studioFooter(links, { printed = true, label = 'Site' } = {}) {
-  const imprint = box('mb-studio-imprint', document.getElementById('studio-credit').content.firstElementChild.cloneNode(true))
+// The quiet footer is CSS only: an owner's mark on the left, site links on the right.
+function quietFooter(links, printed) {
+  const owner = make('a', { class: 'mb-studio-credit', href: '#marks' }, createProductMark('saltholm', { size: 30 }), '© 2026 Saltholm Ferries')
+  const imprint = box('mb-studio-imprint', owner)
   if (printed) imprint.append(make('a', { class: 'mb-studio-printed', href: './' }, 'Printed with Manaburn'))
   return make('footer', { class: 'mb-studio-footer' }, box('mb-studio-row', imprint,
-    make('nav', { 'aria-label': label }, ...links.map(([name, href, icon]) => {
-      const a = make('a', { href }, name)
-      if (icon) a.prepend(createIcon(icon))
-      return a
-    }))))
+    make('nav', { 'aria-label': 'Site' }, ...links.map(([name, href, icon]) => make('a', { href }, createIcon(icon), name)))))
 }
 function studioPage(stage, v, signal) {
   const frame = make('div', { class: 'cp-viewport', role: 'region', 'aria-label': 'Scrollable page preview', tabindex: '0' })
   const copy = v.page === 'Short'
-    ? [make('p', {}, 'One paragraph. The page is shorter than the window, and the footer still waits below the fold.')]
-    : ['Survey the harbor at low tide and mark each mooring.', 'Compare this week’s soundings with the last chart.', 'File the run and share the evidence with the harbor master.']
+    ? [make('p', {}, 'One paragraph. This page is shorter than its window, and the footer still waits below it.')]
+    : ['The north quay is closed to cars until the new ramp is in. Foot passengers can board as usual.', 'Boats to Grey Skerry leave ten minutes earlier while we use the short berth.', 'We expect to reopen on Friday. This page changes the moment we know more.']
       .map(text => make('p', {}, text))
   const page = box('mb mb-page cp-page',
-    make('div', { class: 'mb-page-main' }, make('header', { class: 'cp-page-head' }, title('Harbor survey'), meta('Tide tables · run 0412')), ...copy),
-    studioFooter([['Components', '#buttons', 'grid'], ['Motion', '#motion-press', 'play'], ['Artwork', '../atlas/', 'image'], ['Page examples', '../#kit', 'layers']], { printed: v.imprint === 'With Manaburn' }))
+    make('div', { class: 'mb-page-main' }, make('header', { class: 'cp-page-head' }, title('Work on the north quay'), meta('Updated today at 07:15')), ...copy),
+    quietFooter([['Components', '#buttons', 'grid'], ['Motion', '#motion-press', 'play'], ['Artwork', '../atlas/', 'image'], ['Whole pages', '../specimens/', 'layers']], v.imprint === 'With credit line'))
   frame.append(page)
   const where = status()
   const foot = page.lastElementChild
@@ -170,16 +166,16 @@ function studioPage(stage, v, signal) {
 const REGISTERS = { 'Editorial ink': 'editorial-ink', Instrument: 'instrument' }
 function registerSheet(name) {
   const id = REGISTERS[name]
-  const field = make('input', { class: 'mb-input', id: 'rg-depth-' + id, value: '12.4 m', autocomplete: 'off' })
+  const field = make('input', { class: 'mb-input', id: 'rg-depth-' + id, value: '1,240 °C', autocomplete: 'off' })
   const done = status()
-  const open = button('File run')
-  open.onclick = () => { done.textContent = 'Filed.' }
+  const open = button('Start cooling')
+  open.onclick = () => { done.textContent = 'Cooling.' }
   return make('section', { class: 'mb rg-sheet', 'data-register': id, 'aria-label': name + ' register' },
     make('code', { class: 'rg-code' }, 'data-register="' + id + '"'),
-    make('h3', { class: 'mb-title' }, 'Harbor survey'),
-    make('p', {}, 'Soundings for the north mooring field, taken at low tide.'),
-    line(make('span', { class: 'mb-badge mb-badge-ok' }, createIcon('st-passed'), 'Passed'), meta('Run 0412')),
-    make('label', { class: 'rg-field', for: field.id }, make('span', { class: 'mb-meta' }, 'Depth'), field),
+    make('h3', { class: 'mb-title' }, 'Kiln three'),
+    make('p', {}, 'Stoneware, climbing since six this morning. Forty bowls and one teapot.'),
+    line(make('span', { class: 'mb-badge mb-badge-ok' }, createIcon('st-passed'), 'On curve'), meta('Firing 48')),
+    make('label', { class: 'rg-field', for: field.id }, make('span', { class: 'mb-meta' }, 'Target heat'), field),
     line(open, button('Compare', 'mb-pill mb-pill-secondary'), done))
 }
 // "Whole library" dresses every example and survives reloads until Editorial
@@ -200,12 +196,12 @@ function registers(stage, v) {
   stage.append(box('rg-wrap', box('rg-pair', ...names.map(registerSheet)), note))
 }
 
-const credit = choice('credit', 'Studio credit', 'Show', 'Hide')
+const credit = choice('credit', 'Credit', 'Show', 'Hide')
 const scenes = ['woodblock', 'gouache', 'cyanotype', 'halftone', 'silver', 'tapestry'].map(id => plate(id + '/ending'))
 function footer(stage, { credit, scene, layout }) {
   const compact = layout === 'Compact'
   const rail = make(compact ? 'footer' : 'div', { class: 'mb-footer cp-footer' })
-  if (credit === 'Show') rail.append(document.getElementById('credit').content.cloneNode(true))
+  if (credit === 'Show') rail.append(make('span', { class: 'mb-credit' }, 'Prints by ', link('the Atlas press', '../press/')))
   if (compact) {
     rail.prepend(make('nav', { 'aria-label': 'Print resources' },
       link('Atlas', '../atlas/'), link('Field guide', '../atlas/guide.html')))
@@ -273,7 +269,7 @@ export function rangeControl({ id, label, min, max, step, value, unit, disabled,
 
 function range(stage, { step, track }) {
   stage.append(stack(rangeControl({
-    id: 'cp-copies', track, label: 'Print run', min: 10, max: 100, step, value: 40, unit: 'copies',
+    id: 'cp-group', track, label: 'Group size', min: 10, max: 100, step, value: 40, unit: 'people',
   })))
 }
 
@@ -282,7 +278,7 @@ function capsule(stage, v, signal) {
   const trigger = button('Resources')
   trigger.classList.add('cp-capsule-trigger')
   const menu = make('nav', { class: 'mb-capsule cp-capsule', id: 'cp-capsule', 'aria-label': 'Resources' },
-    link('Imagery and print', '#print', ''), link('Artwork atlas', '../atlas/', ''), link('Page examples', '../#kit/inbox', ''),
+    link('Imagery and print', '#print', ''), link('Artwork atlas', '../atlas/', ''), link('Whole pages', '../specimens/', ''),
     make('button', { type: 'button', class: 'mb-pill', 'data-mb-close': '' }, 'Close'))
   const layer = mountCapsule(trigger, menu)
   signal.addEventListener('abort', () => layer.destroy(), { once: true })
@@ -322,36 +318,34 @@ function routeShell(stage, v, signal) {
 }
 
 // A long list with groups shows scrolling, typeahead and skipped options.
-const longList = [
-  ['Woodblock', ['Lantern wake', 'First snow', 'River cliffs', 'Night ferry']],
-  ['Halftone', ['Switchyard', 'Air mail', 'The bridge', 'Harbour lights']],
-  ['Cyanotype', ['Fern study', 'Moth wing', 'Tide table (sold out)', 'Kelp forest']],
+const sailings = [
+  ['North islands', { 'Grey Skerry': '09:40', 'Lantern Point': '10:15', Saltholm: '11:20', 'Seal Sound': '12:05' }],
+  ['South islands', { 'Fulmar Rock': '08:55', 'Hen and Chicks': '10:50', Marrow: '13:30', 'Two Sisters': '15:10' }],
+  ['Outer banks', { 'Cold Harbour': '07:30', 'Long Strand': '09:00', 'Gannet Stack (no sailing)': '', 'Whistling Sands': '14:45' }],
 ]
+const departs = Object.assign({}, ...sailings.map(([, stops]) => stops))
 function selectField(stage, v, signal) {
   const native = v.field === 'Native'
-  const select = make('select', { class: 'mb-select', id: 'cp-edition' })
-  if (v.list === 'Editions') select.append(...editions.map(p => make('option', {}, p.name)))
-  else for (const [medium, names] of longList) {
-    select.append(make('optgroup', { label: medium }, ...names.map(name => {
+  const select = make('select', { class: 'mb-select', id: 'cp-sailing' })
+  if (v.list === 'Three') select.append(...Object.keys(sailings[0][1]).slice(0, 3).map(name => make('option', {}, name)))
+  else for (const [region, stops] of sailings) {
+    select.append(make('optgroup', { label: region }, ...Object.keys(stops).map(name => {
       const option = make('option', {}, name)
-      option.disabled = name.includes('sold out')
+      option.disabled = !stops[name]
       return option
     })))
   }
   select.disabled = v.state === 'Disabled'
-  const preview = box('cp-preview')
+  const preview = box('cp-sailing')
   const said = status()
   select.onchange = () => {
-    const name = select.value
-    const p = editions.find(e => e.name === name) || prints.find(e => e.name === name)
-    if (p) preview.replaceChildren(art(p.slug, p.alt), line(meta(p.medium), link('View print', atlas(p))))
-    else preview.replaceChildren(line(meta(select.selectedOptions[0]?.parentElement?.label || 'Edition'), title(name)))
-    said.textContent = 'Edition: ' + name
+    preview.replaceChildren(title(departs[select.value]), meta('Next boat to ' + select.value))
+    said.textContent = 'Destination: ' + select.value
   }
   select.onchange()
   said.textContent = ''
-  const field = make('label', { class: 'mb-field-group' }, 'Edition', select)
-  stage.append(stack(field, said, preview))
+  const field = make('label', { class: 'mb-field-group' }, 'Destination', select)
+  stage.append(stack(field, preview, said))
   if (native) return
   const control = mountSelect(select)
   signal.addEventListener('abort', () => control.destroy(), { once: true })
@@ -416,11 +410,11 @@ function menus(stage, v, signal) {
     }
     return menu
   }
-  const bar = make('div', { class: 'cp-menubar', role: 'group', 'aria-label': 'Print studio' })
+  const bar = make('div', { class: 'cp-menubar', role: 'group', 'aria-label': 'Survey map' })
   const spec = [
-    ['Print', [['Pull a proof', 'image'], ['Number the edition', 'list'], '-', ['Sign', 'edit', [['Pencil'], ['Ink stamp'], ['Blind emboss']]]]],
-    ['Export', [['Save as', 'download', [['PNG'], ['WebP'], ['SVG outline']]], ['Copy link', 'link'], ['Send to', 'share', [['Studio inbox'], ['Spellbook'], ['Overmind run']]], '-', ['Archive', 'archive']]],
-    ['Paper', [['Mulberry'], ['Cotton rag'], ['Recycled linen']]],
+    ['Map', [['Add a station', 'pin'], ['Number the stations', 'list'], '-', ['Record', 'edit', [['Depth'], ['Temperature'], ['Bird count']]]]],
+    ['Export', [['Save as', 'download', [['PNG'], ['WebP'], ['SVG outline']]], ['Copy link', 'link'], ['Send to', 'share', [['Field team'], ['Harbour office'], ['Print shop']]], '-', ['Archive', 'archive']]],
+    ['Layers', [['Contours'], ['Tides'], ['Footpaths']]],
   ]
   for (const [name, entries] of spec) {
     const trigger = button(name, 'mb-pill mb-pill-ghost cp-menu-trigger')
@@ -447,18 +441,18 @@ function menus(stage, v, signal) {
 export const components = [
   nav('tabs', 'Tabs', 'mountTabs', 'Move between sections with the arrow keys. Home and End jump to the edges.', [length],
     (stage, v, signal) => selection(stage, signal, false,
-      ['Edition', 'Paper', v.length === 'Long' ? 'Collection history' : 'History'],
-      [['Lantern wake', '18 signed prints'], ['Mulberry', 'Handmade · 85 g/m²'], ['First impression', 'Numbered in pencil']])),
-  nav('segment', 'Pill bar', 'mountPillBar · .mb-segment', 'Switch the reporting period. The pill bounces to each choice and reverses while it is still moving.',
+      ['Sowing', 'Care', v.length === 'Long' ? 'Where this seed came from' : 'Origin'],
+      [['March to May', 'Under glass, one finger deep'], ['Water from below', 'Thin to a hand’s width apart'], ['Saved since 1987', 'Kept going by three growers']])),
+  nav('segment', 'Pill bar', 'mountPillBar · .mb-segment', 'See how busy the museum was. The pill bounces to each choice and reverses while it is still moving.',
     [choice('count', 'Choices', 'Three', 'Two')], (stage, v, signal) =>
       selection(stage, signal, true, ['Day', 'Week', 'Month'].slice(0, v.count === 'Three' ? 3 : 2),
-        [['8 prints', '2 editions'], ['46 prints', '5 editions'], ['156 prints', '11 editions']])),
+        [['214 visitors', 'Busiest at eleven'], ['1,630 visitors', 'Busiest on Saturday'], ['6,912 visitors', 'Busiest in the whale hall']])),
   ...railExamples,
   nav('capsule', 'Capsule menu', 'mountCapsule · nav.mb-capsule', 'Open Resources. The pill expands into a menu of destinations. Click outside or press Escape to fold it away.',
     [], capsule),
   nav('drawer', 'Drawer index', 'mountDrawer · dialog.mb-drawer', 'Open the index. A serif drawer slides in from the edge. Tab stays inside and Escape returns focus to the button.',
     [], drawer),
-  nav('route', 'Route shell', 'mountRouteShell', 'Step through the editions. The reading surface departs one way and the next arrives from the other. Reduced motion swaps at once.',
+  nav('route', 'Route shell', 'mountRouteShell', 'Step through three prints. The reading surface departs one way and the next arrives from the other. Reduced motion swaps at once.',
     [], routeShell),
   nav('links', 'Links', '.mb-feedback a', 'Hover or focus a printing method to preview it. Follow the link to inspect the print.', [length], linkedPrints),
   nav('chrome', 'Page header', '.mb-chrome', 'Scroll inside the journal. The header stays put and picks up a paper backing as the prints pass under it.',
@@ -468,8 +462,8 @@ export const components = [
   nav('illustrated-footer', 'Illustrated footer', '.mb-footer-illustrated', 'Choose a landscape for the atlas. Follow its title to the full print.',
     [choice('scene', 'Print', ...scenes.map(p => p.name)), credit], footer),
 
-  nav('studio-footer', 'Misty Step footer', '.mb-page · .mb-studio-footer', 'The page fills one window before its footer begins, so the studio imprint never shows above the fold. Scroll the preview to reach it.',
-    [choice('page', 'Page', 'Short', 'Long'), choice('imprint', 'Imprint', 'With Manaburn', 'Studio only')], studioPage),
+  nav('studio-footer', 'Quiet footer', '.mb-page · .mb-studio-footer', 'The page fills one window before its footer begins, so even a short notice opens on its content. Scroll the preview to reach the footer.',
+    [choice('page', 'Page', 'Short', 'Long'), choice('imprint', 'Imprint', 'With credit line', 'Owner only')], studioPage),
 
   form('text-field', 'Text input', '.mb-input', 'Edit the address to clear an error or compare a locked field.',
     [choice('state', 'State', 'Empty', 'Filled', 'Error', 'Disabled')], (stage, v) => {
@@ -478,7 +472,7 @@ export const components = [
       const message = status()
       message.id = 'cp-hint'
       message.classList.add('cp-hint')
-      input.value = v.state === 'Error' ? 'studio@' : v.state === 'Empty' ? '' : 'studio@example.com'
+      input.value = v.state === 'Error' ? 'mara@' : v.state === 'Empty' ? '' : 'mara@example.com'
       input.disabled = v.state === 'Disabled'
       const check = () => {
         const invalid = !input.validity.valid
@@ -487,7 +481,7 @@ export const components = [
         message.replaceChildren(createIcon(invalid ? 'alert' : 'check'),
           invalid ? 'Enter a complete email address.' : 'Address looks good.')
       }
-      message.textContent = input.disabled ? 'Set by the publisher.' : 'Used only for this preview.'
+      message.textContent = input.disabled ? 'Your clinic set this address.' : 'We send your appointment here.'
       if (v.state === 'Error' || v.state === 'Filled') check()
       input.onblur = check
       input.oninput = check
@@ -495,15 +489,15 @@ export const components = [
     }),
   form('search', 'Search', '.mb-input', 'Find a print in the atlas. Try “whale” for a subject or “woodblock” for a medium.',
     [choice('start', 'Query', 'All', 'One match', 'No matches')], search),
-  form('select', 'Select', 'mountSelect · .mb-select', 'Choose an edition by pointer or keyboard. Type a few letters to jump, use the arrows, Home and End, and press Escape to leave it unchanged.',
-    [availability, choice('list', 'Options', 'Editions', 'Long, grouped'), choice('field', 'Field', 'Manaburn', 'Native')], selectField),
-  form('range', 'Range slider', 'mountRange', 'Set the print run by dragging the thumb or pressing the arrow keys.',
+  form('select', 'Select', 'mountSelect · .mb-select', 'Choose an island by pointer or keyboard. Type a few letters to jump, use the arrows, Home and End, and press Escape to leave it unchanged.',
+    [availability, choice('list', 'Options', 'Three', 'Long, grouped'), choice('field', 'Field', 'Manaburn', 'Native')], selectField),
+  form('range', 'Range slider', 'mountRange', 'Book a museum tour. Set the size of your group by dragging the thumb or pressing the arrow keys.',
     [choice('step', 'Step', '1', '10'), choice('track', 'Track', 'Ticks', 'Plain')], range),
-  form('checkbox', 'Checkboxes', '.mb-option', 'Select any combination of extras with a click or the space bar.', [availability, length],
-    (stage, v) => stage.append(options('checkbox', ['Protective sleeve',
-      v.length === 'Long' ? 'Certificate of authenticity with the artist’s signature and edition number' : 'Certificate', 'Gift note'], v.state))),
-  form('radio', 'Radio buttons', '.mb-options', 'Choose one stock. Arrow keys move the selection within the group.', [availability],
-    (stage, v) => stage.append(options('radio', ['Mulberry', 'Cotton rag', 'Recycled linen'], v.state))),
+  form('checkbox', 'Checkboxes', '.mb-option', 'Tell the ferry what you are bringing, with a click or the space bar.', [availability, length],
+    (stage, v) => stage.append(options('checkbox', 'Coming aboard', ['Bicycle',
+      v.length === 'Long' ? 'Wheelchair, pram or anything else that needs the lift to the upper deck' : 'Pram', 'Dog'], v.state))),
+  form('radio', 'Radio buttons', '.mb-options', 'Choose how to see the doctor. Arrow keys move the selection within the group.', [availability],
+    (stage, v) => stage.append(options('radio', 'Appointment', ['In person', 'By phone', 'By video'], v.state))),
   form('switch', 'Switch', '.mb-switch', 'Toggle the caption below the print. The full label is a touch target.', [availability],
     (stage, v) => {
       const input = make('input', { type: 'checkbox', role: 'switch' })
@@ -517,15 +511,15 @@ export const components = [
 
   content('typography', 'Typography', '.mb-display · .mb-title · .mb-meta', 'See how display type, running text and metadata divide the work.',
     [choice('size', 'Heading', 'Display', 'Title'), choice('accent', 'Emphasis', 'Italic', 'Roman')], (stage, v) =>
-      stage.append(stack(meta('PLATE 04   /   WOODBLOCK'),
+      stage.append(stack(meta('STATION 12   /   06:40'),
         make('p', { class: v.size === 'Display' ? 'mb-display' : 'mb-title' }, 'First ',
-          v.accent === 'Italic' ? make('em', {}, 'snow') : 'snow'),
-        make('p', { class: 'cp-prose' }, 'Leave the paper bare where the light falls. A single red fox gives the hillside its scale.')))),
-  content('cards', 'Cards', '.mb-card · .mb-lift', 'Choose a layout and open the print. Compare the resting and pressed edges.',
+          v.accent === 'Italic' ? make('em', {}, 'frost') : 'frost'),
+        make('p', { class: 'cp-prose' }, 'The hollow froze before the ridge did. By nine the grass was wet again and the larks were up.')))),
+  content('cards', 'Cards', '.mb-card · .mb-lift', 'A museum card. Choose a layout and open the print. Compare the resting and pressed edges.',
     [choice('media', 'Image', 'Show', 'Hide'), choice('response', 'Hover', 'Lift', 'Still')], (stage, v) => {
       const card = link('', atlas(editions[0]), 'cp-card mb-card' + (v.response === 'Lift' ? ' mb-lift' : ''))
       if (v.media === 'Show') card.append(art(editions[0].slug, ''))
-      card.append(box('cp-card-copy', meta('WOODBLOCK   /   01'), title(editions[0].name), 'Open the print in the visual atlas.'))
+      card.append(box('cp-card-copy', meta('GALLERY 2   /   WOODBLOCK'), title(editions[0].name), 'On the long wall until spring.'))
       stage.append(card)
     }),
   content('lists', 'Lists', '.mb-card-divide', 'Follow a print to the atlas. Check how the metadata responds to a long title.',
@@ -534,26 +528,26 @@ export const components = [
         link(!i && v.length === 'Long' ? 'The crossing through the high mountain pass at first light' : p.name, atlas(p)), meta(p.medium))
       stage.append(make('ul', { class: 'cp-list' + (v.frame === 'Card' ? ' mb-card' : '') }, ...editions.map(row)))
     }),
-  content('table', 'Table behaviors', 'mountTable · table.css', 'Sort rows in smooth motion, drag column dividers with a live guide, select ranges with Shift or Space, and expand row details without shifting headers.',
+  content('table', 'Table behaviors', 'mountTable · table.css', 'A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.',
     [choice('density', 'Rows', 'Comfortable', 'Compact'), choice('select', 'Selection', 'Multi-select', 'Off')], (stage, v, signal) => {
       const selectable = v.select === 'Multi-select'
       const rowsData = [
-        { id: 'ed-1', name: 'Lantern wake', medium: 'Woodblock', copies: 32, price: '$48.00', note: 'Pulled on 85 g/m² mulberry paper with vermilion lantern spot ink.' },
-        { id: 'ed-2', name: 'Switchyard', medium: 'Halftone', copies: 24, price: '$36.00', note: 'Two-ink screen study printed at 45° dot angle on archival rag.' },
-        { id: 'ed-3', name: 'Cliff library', medium: 'Cyanotype', copies: 18, price: '$54.00', note: 'Sun-exposed Prussian blue plate toned in cold tannin bath.' },
-        { id: 'ed-4', name: 'First snow', medium: 'Woodblock', copies: 40, price: '$42.00', note: 'Unprinted paper carries the hillside light around one red fox.' },
-        { id: 'ed-5', name: 'Night ferry', medium: 'Silver', copies: 15, price: '$64.00', note: 'Warm gelatin-silver contact print with deep slate shadows.' },
+        { id: 'ch-1', name: 'Saltholm', scale: '1:25,000', copies: 32, price: '$24.00', note: 'Harbour approaches, with the new ramp and the short berth.' },
+        { id: 'ch-2', name: 'Seal Sound', scale: '1:50,000', copies: 24, price: '$18.00', note: 'Tidal streams for every hour, printed in the margin.' },
+        { id: 'ch-3', name: 'Grey Skerry', scale: '1:10,000', copies: 18, price: '$27.00', note: 'Landing places and the one safe anchorage.' },
+        { id: 'ch-4', name: 'Fulmar Rock', scale: '1:25,000', copies: 40, price: '$21.00', note: 'Nesting cliffs are marked. Keep clear from April to July.' },
+        { id: 'ch-5', name: 'Outer banks', scale: '1:75,000', copies: 15, price: '$32.00', note: 'The sand moves. This edition was surveyed in May.' },
       ]
       const headRow = make('tr', {})
       if (selectable) {
-        const all = make('input', { type: 'checkbox', class: 'mb-table-check-all', 'aria-label': 'Select all prints' })
+        const all = make('input', { type: 'checkbox', class: 'mb-table-check-all', 'aria-label': 'Select all charts' })
         headRow.append(make('th', { scope: 'col', class: 'mb-table-col-check', 'data-resizable': 'false', 'data-label': 'Select' },
           make('label', { class: 'mb-table-check-wrap' }, all)))
       }
       headRow.append(
         make('th', { scope: 'col', class: 'mb-table-col-expand', 'data-resizable': 'false', 'data-label': 'Details' }, make('span', { class: 'mb-sr' }, 'Details')),
-        make('th', { scope: 'col', 'data-sort-key': 'name', 'data-width': '124', 'data-min-width': '96', 'data-max-width': '260' }, 'Print'),
-        make('th', { scope: 'col', 'data-sort-key': 'medium', 'data-width': '104', 'data-min-width': '84', 'data-max-width': '200' }, 'Medium'),
+        make('th', { scope: 'col', 'data-sort-key': 'name', 'data-width': '124', 'data-min-width': '96', 'data-max-width': '260' }, 'Chart'),
+        make('th', { scope: 'col', 'data-sort-key': 'scale', 'data-width': '104', 'data-min-width': '84', 'data-max-width': '200' }, 'Scale'),
         make('th', { scope: 'col', 'data-sort-key': 'copies', 'data-sort-type': 'number', 'data-align': 'end', 'data-width': '108', 'data-min-width': '88', 'data-max-width': '160' }, 'Copies'),
         make('th', { scope: 'col', 'data-sort-key': 'price', 'data-sort-type': 'currency', 'data-align': 'end', 'data-width': '90', 'data-min-width': '76', 'data-max-width': '160' }, 'Price'),
       )
@@ -569,7 +563,7 @@ export const components = [
         tr.append(
           make('td', { class: 'mb-table-cell-expand' }, expand),
           make('td', {}, item.name),
-          make('td', {}, item.medium),
+          make('td', { class: 'mb-table-mono' }, item.scale),
           make('td', { class: 'mb-table-mono', 'data-align': 'end' }, String(item.copies)),
           make('td', { class: 'mb-table-mono', 'data-align': 'end' }, item.price),
         )
@@ -581,13 +575,13 @@ export const components = [
                   make('p', { class: 'cp-table-note' }, item.note))))))
         body.append(tr, detail)
       }
-      const tbl = make('table', { class: 'mb-table', 'aria-label': 'Print editions' }, make('thead', {}, headRow), body)
+      const tbl = make('table', { class: 'mb-table', 'aria-label': 'Sea charts in stock' }, make('thead', {}, headRow), body)
       if (v.density === 'Compact') tbl.dataset.density = 'compact'
       const scroll = box('mb-table-scroll', tbl)
       const wrap = box('mb-table-wrap', scroll)
       const info = status()
       info.textContent = selectable ? 'Select rows, sort a column, or drag a divider.' : 'Sort a column or drag a divider.'
-      const fullLink = link('Open full workbench', '../table-behaviors/')
+      const fullLink = link('Open the full table page', '../table-behaviors/')
       const holder = box('cp-table-demo', wrap, line(info, fullLink))
       stage.append(holder)
       const ctrl = mountTable(tbl, {
@@ -611,7 +605,7 @@ export const components = [
       stage.append(box('cp-line cp-badges', badge('Queued', '', 'st-running'), badge('Passed', 'mb-badge-ok', 'st-passed'),
         badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed'), badge('New', 'mb-badge-new', 'plus')))
     }),
-  feedback('notices', 'Notices', '.mb-notice', 'Dismiss a message or retry a failed save and watch the status change in place.',
+  feedback('notices', 'Notices', '.mb-notice', 'Dismiss a message or retry a failed booking and watch the status change in place.',
     [choice('tone', 'Tone', 'Error', 'Info', 'Success')], (stage, v) => {
       const notice = make('div', { role: 'status' })
       const action = button('', 'mb-pill mb-pill-secondary')
@@ -619,7 +613,7 @@ export const components = [
         const error = tone === 'Error'
         notice.className = 'mb-notice cp-notice' + (error ? ' mb-notice-bad' : '')
         notice.replaceChildren(createIcon(error ? 'alert' : tone === 'Info' ? 'info' : 'check'),
-          make('span', {}, { Error: 'Couldn’t save this proof. Your edits are still here.', Info: 'Drafts stay on this device.', Success: 'Proof saved.' }[tone]))
+          make('span', {}, { Error: 'Couldn’t send the booking. Your answers are still here.', Info: 'The clinic opens at eight on Monday.', Success: 'Booking sent.' }[tone]))
         action.textContent = error ? 'Retry' : 'Dismiss'
         action.onclick = error ? () => render('Success') : () => {
           notice.hidden = true
@@ -630,11 +624,11 @@ export const components = [
       render(v.tone)
       stage.append(stack(notice, action))
     }),
-  feedback('empty-state', 'Empty results', '.mb-empty', 'Use the recovery action to go from no matches to the full print index.',
+  feedback('empty-state', 'Empty results', '.mb-empty', 'Clear the filter to go from no matches to the works on show.',
     [choice('query', 'Query', 'Short', 'Long')], (stage, v) => {
       const query = v.query === 'Short' ? 'etching' : 'autumn-landscape-from-the-northern-islands'
       const reset = button('Clear filter')
-      const empty = box('mb-empty', make('p', {}, 'No prints match ', make('q', {}, query), '.'), reset)
+      const empty = box('mb-empty', make('p', {}, 'No works match ', make('q', {}, query), '.'), reset)
       reset.onclick = () => {
         const links = editions.map(p => link(p.name, atlas(p)))
         empty.replaceChildren(...links)
@@ -642,11 +636,11 @@ export const components = [
       }
       stage.append(empty)
     }),
-  feedback('progress', 'Progress bar', '.mb-progress', 'Advance one impression at a time. A count stays visible even when motion is reduced.',
+  feedback('progress', 'Progress bar', '.mb-progress', 'Read one water sample at a time. A count stays visible even when motion is reduced.',
     [choice('start', 'Start', 'Halfway', 'Empty', 'Complete')], (stage, v) => {
       const bar = box('mb-progress', make('span', {}))
       bar.setAttribute('role', 'progressbar')
-      bar.setAttribute('aria-label', 'Impressions printed')
+      bar.setAttribute('aria-label', 'Samples read')
       bar.setAttribute('aria-valuemax', '4')
       const count = status()
       const step = button('')
@@ -654,15 +648,15 @@ export const components = [
       function render() {
         bar.dataset.count = n
         bar.setAttribute('aria-valuenow', n)
-        count.textContent = n + ' of 4 impressions'
-        step.textContent = n === 4 ? 'Start again' : 'Print next'
+        count.textContent = n + ' of 4 samples'
+        step.textContent = n === 4 ? 'Start again' : 'Read next'
       }
       step.onclick = () => { n = (n + 1) % 5; render() }
       render()
       stage.append(stack(bar, line(count, step)))
     }),
 
-  overlay('dialog', 'Dialog', 'dialog · .mb-dialog', 'Open a modal preview. Try Escape, then check where keyboard focus returns.',
+  overlay('dialog', 'Dialog', 'dialog · .mb-dialog', 'Look closer at a print. Try Escape, then check where keyboard focus returns.',
     [choice('shape', 'Presentation', 'Drawer', 'Centered')], (stage, v, signal) => {
       const open = button('Preview print')
       const close = button('Close', 'mb-pill mb-pill-secondary')
@@ -678,20 +672,19 @@ export const components = [
     }),
   overlay('menu', 'Menu and submenu', 'mountPopover · createPopoverGroup', 'Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.',
     [choice('open', 'Open on', 'Click', 'Hover'), choice('grace', 'Safe area', 'Forgiving', 'Strict'), choice('corridor', 'Corridor', 'Hidden', 'Shown'), choice('pace', 'Pace', 'Normal', 'Slow')], menus),
-  overlay('popover', 'Popover', 'mountPopover · .mb-popover · .mb-options', 'Pick a paper stock. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.',
+  overlay('popover', 'Popover', 'mountPopover · .mb-popover · .mb-options', 'Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.',
     [choice('mode', 'Selection', 'One', 'Several'), choice('pace', 'Pace', 'Normal', 'Slow')], (stage, v, signal) => {
       const many = v.mode === 'Several'
-      const group = options(many ? 'checkbox' : 'radio', ['Mulberry', 'Cotton rag', 'Recycled linen'])
+      const group = options(many ? 'checkbox' : 'radio', 'Flour', ['Rye', 'Spelt', 'Whole wheat'])
       group.querySelector('legend').className = 'mb-sr'
-      group.querySelector('legend').textContent = 'Paper stock'
-      const trigger = button('Paper stock', 'mb-pill mb-pill-secondary')
+      const trigger = button('Flour', 'mb-pill mb-pill-secondary')
       trigger.append(createIcon('chevron'))
       const current = status()
       const pop = make('div', { id: 'cp-stock', class: 'mb-popover cp-stock' }, group)
       const layer = mountPopover(trigger, pop, { placement: 'bottom-center', pace: () => v.pace === 'Slow' ? 4 : 1 })
       signal.addEventListener('abort', () => layer.destroy(), { once: true })
       group.onchange = () => {
-        current.textContent = [...group.querySelectorAll(':checked')].map(i => i.parentElement.textContent).join(', ') || 'No stock selected'
+        current.textContent = [...group.querySelectorAll(':checked')].map(i => i.parentElement.textContent).join(', ') || 'No flour chosen'
         if (!many) layer.close({ focus: true })
       }
       group.onchange()

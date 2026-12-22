@@ -1,7 +1,9 @@
-import '../atlas/appearance.mjs'
+import '/shell/shell.mjs'
+import '../interaction.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
 import { mountSelect } from '../src/select.mjs'
+import { FIELD_BEHAVIORS, fieldName } from '../src/field.mjs'
 import { brandExamples } from './brand.mjs'
 import { actions } from './actions.mjs'
 import { components, rangeControl } from './components.mjs'
@@ -10,6 +12,8 @@ import { motions } from './motion.mjs'
 const $ = id => document.getElementById(id)
 const examples = [...actions, ...components, ...brandExamples, ...motions]
 const byId = new Map(examples.map(item => [item.id, item]))
+// The three product studies became the example marks.
+byId.set('family', byId.get('marks'))
 const catalog = $('catalog')
 const mobileCatalog = $('mobile-catalog')
 const browse = $('browse')
@@ -18,7 +22,7 @@ const votes = [...document.querySelectorAll('.verdict button')]
 const narrow = matchMedia('(max-width: 820px)')
 const labels = new Map()
 // Examples added in recent releases. Retire the New tag with the next minor release.
-const fresh = new Set(['table'])
+const fresh = new Set(['motion-glyph', 'custom-palette'])
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL, pickedFromCatalog = false
 
@@ -131,9 +135,9 @@ const board = $('board')
 
 function optionsFor(item, query) {
   const params = new URLSearchParams(query)
-  if (item.id === 'motion-field') {
-    if (params.get('form') === 'Orbits') params.set('form','Bloom')
-  }
+  // Links to a retired field open the closest one left.
+  const form = item.id === 'motion-field' && FIELD_BEHAVIORS[fieldName(params.get('form')?.toLowerCase())]
+  if (form) params.set('form',form.label)
   return Object.fromEntries(item.controls.map(({key,options}) =>
     [key,options.includes(params.get(key)) ? params.get(key) : options[0]]))
 }
@@ -143,8 +147,8 @@ function readMix(query) {
     const item = byId.get(id)
     if (!item) continue
     const options = optionsFor(item,settings)
-    mix.set(id,options)
-    chosen.set(id,options)
+    mix.set(item.id,options)
+    chosen.set(item.id,options)
   }
 }
 try { readMix(sessionStorage.getItem(mixKey) || '') } catch {}
@@ -420,11 +424,6 @@ $('replay').onclick = mount
 $('reset').onclick = () => {
   history.replaceState(null,'',address(current))
   route()
-}
-document.querySelector('.skip').onclick = event => {
-  event.preventDefault()
-  $('workspace').focus()
-  $('workspace').scrollIntoView()
 }
 window.addEventListener('hashchange', route)
 route()

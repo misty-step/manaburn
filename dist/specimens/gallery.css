@@ -4,24 +4,11 @@
 }
 body { margin: 0; }
 .page { width: min(1120px, 100% - var(--mb-gutter)*2); margin: auto; }
-header {
-  background: var(--mb-canvas);
-  border-bottom: var(--mb-hairline);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-header .page, header a, header nav, .choices, form, .brand { display: flex; align-items: center; }
-header .page { gap: 16px; height: 74px; }
-header a { min-height: 44px; text-decoration: none; }
-.brand { gap: 8px; font: 1.9rem/1 var(--mb-display); letter-spacing: -.03em; }
-h1 { margin: 0; padding-left: 16px; border-left: var(--mb-hairline); font: 400 .9rem var(--mb-sans); color: var(--mb-muted); }
-header nav { margin: auto; gap: clamp(14px,1.8vw,28px); font-size: .9rem; }
-header nav a { min-width: 44px; justify-content: center; }
-header nav a:is(:hover,[aria-current]) { color: var(--mb-accent-text); }
-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
-.mb button { cursor: pointer; }
-#theme, .choices button, .source, form button {
+main { padding-bottom: clamp(64px, 9vw, 128px); }
+.pagebar { position: sticky; top: var(--shell); z-index: 20; }
+.choices, form[method] { display: flex; align-items: center; }
+.mb main button, .mb dialog button { cursor: pointer; }
+.choices button, .source, form[method] button {
   background: transparent;
   border: none;
   padding: 0;
@@ -34,12 +21,10 @@ header nav a[aria-current] { text-decoration: underline; text-underline-offset: 
   border-radius: 30px;
 }
 .source svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-#theme { border: var(--mb-hairline); }
-#theme:hover, .source:hover { color: var(--mb-accent-text); }
-main { counter-reset: figure; padding-bottom: 40px; }
-section { position: relative; scroll-margin-top: 96px; counter-increment: figure; margin: 48px 0 0; }
-section:first-child { margin-top: 32px; }
-h2 {
+.source:hover { color: var(--mb-accent-text); }
+.page { counter-reset: figure; }
+.page section { position: relative; scroll-margin-top: calc(var(--shell) + 80px); counter-increment: figure; margin: 48px 0 0; }
+:is(.page section, dialog) h2 {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -48,9 +33,9 @@ h2 {
   min-height: 44px;
   letter-spacing: -.02em;
 }
-section h2::before { content: counter(figure,decimal-leading-zero); font: 500 .875rem var(--mb-mono); color: var(--mb-accent-text); }
+.page section h2::before { content: counter(figure,decimal-leading-zero); font: 500 .875rem var(--mb-mono); color: var(--mb-accent-text); }
 .mb .source { position: absolute; top: 0; right: 0; font-size: .88rem; }
-section p { margin: -4px 0 16px; color: var(--mb-muted); font-size: .94rem; }
+.page section p { margin: -4px 0 16px; color: var(--mb-muted); font-size: .94rem; }
 .mb-plate {
   border-radius: var(--mb-card-radius);
   display: grid;
@@ -82,22 +67,14 @@ section p { margin: -4px 0 16px; color: var(--mb-muted); font-size: .94rem; }
 #print canvas { inset: 0 0 0 auto; width: 54%; }
 dialog { width: min(92vw,680px); padding: 24px; color: var(--mb-ink); background: var(--mb-surface); border: var(--mb-hairline); border-radius: 16px; }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
-form { justify-content: space-between; }
-form h2 { margin: 0; font-size: 2rem; }
-.mb form button { font-size: 2rem; }
-pre { font: .85rem/1.6 var(--mb-mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: var(--mb-canvas); }
-@media (width < 1050px) {
-  header .page { flex-wrap: wrap; height: auto; padding-top: 8px; row-gap: 0; }
-  #theme { margin-left: auto; }
-  header nav { order: 1; width: 100%; justify-content: space-between; gap: 0; }
-  section { scroll-margin-top: 112px; }
-}
+form[method] { justify-content: space-between; }
+form[method] h2 { margin: 0; font-size: 2rem; }
+.mb form[method] button { font-size: 2rem; }
+dialog pre { font: .85rem/1.6 var(--mb-mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: var(--mb-canvas); }
 @media (width < 700px) {
-  h1 { font-size: .82rem; padding-left: 12px; }
   .inks { display: none; }
-  header nav { font-size: .77rem; flex-wrap: wrap; }
   .page { width: calc(100% - 32px); }
-  section, section:first-child { margin-top: 24px; }
+  .page section { margin-top: 32px; }
   .mb-plate { height: 390px; padding: 34px 0 0; align-items: start; text-align: center; }
   .edition { gap: 8px; }
   .stamp { justify-content: center; }
@@ -106,10 +83,10 @@ pre { font: .85rem/1.6 var(--mb-mono); white-space: pre-wrap; overflow-wrap: any
   .cover-title { font-size: clamp(3rem,15.8vw,5rem); }
   .choices { justify-content: space-between; gap: 0; flex-wrap: wrap; }
   .choices button { padding: 0 10px; font-size: .84rem; }
-  h2 { font-size: clamp(1.6rem,7.7vw,2rem); gap: 8px; margin-bottom: 8px; padding-right: 56px; }
+  .page section h2 { font-size: clamp(1.6rem,7.7vw,2rem); gap: 8px; margin-bottom: 8px; padding-right: 56px; }
   .mb .source { font-size: .8rem; gap: 4px; }
   .source svg { width: 14px; }
-  section p { font-size: .87rem; margin-top: 0; }
+  .page section p { font-size: .87rem; margin-top: 0; }
   #print canvas { inset: auto 0 0; width: 100%; height: 65%; }
 }
 @media (width <= 700px) {

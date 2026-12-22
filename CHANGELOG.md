@@ -2,6 +2,16 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.12.0 — 2026-12-22
+
+[Pick any four colors](https://manaburn.mistystep.io/palettes/) and the whole site wears them, readable in Light and Dark. Every page now shares one navigation bar and one closing scene. The [new front page](https://manaburn.mistystep.io/) is a harbour where nine working screens answer one late ferry.
+
+- Add palette.mjs and palette-init.js: `createPalette` turns paper, ink, accent and second into every color role for both themes and moves a color only as far as reading needs. `createPaletteStore` applies it live, remembers it and shares it between tabs. `auditPalette` lists every contrast ratio. color.mjs holds the shared color math.
+- Add glyphs.mjs: twelve [living glyphs](https://manaburn.mistystep.io/glyphs/) made of loose ink, from a voice signal to light in a cup. They part under a hand, ring when pressed and pour from one shape into the next.
+- sound.mjs: `sound.flow` is water under the hand. It stays silent until a person turns sound on.
+- **Removed:** the Bloom and Cinders fields and glyphs. Saved links and `fieldName` open Caustics and Currents instead. The Spellbook and Overmind marks are gone from brand.mjs. If you used either, stay on 0.11.2 or draw your own mark.
+- The page tuner moved to [/tune/](https://manaburn.mistystep.io/tune/). Old links still open. Its example pages, the library and the specimens now come from a boatyard, a seed library, a repair shop and other everyday places.
+
 ## 0.11.2 — 2026-12-22
 
 In the release queue on [/craft/](https://manaburn.mistystep.io/craft/), you can decide the next app while the last one is still shipping. Ship and Hold answer Enter, a click or a drag right away.

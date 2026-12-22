@@ -38,7 +38,7 @@
             <li><span>Tern<small>from Holm</small></span><span><s data-say="due1"></s> <b data-say="at1">18:45</b></span><span>Berth <b data-say="berth1">2</b></span></li>
             <li><span>Marrow<small>out to Skerry</small></span><span><s data-say="due2">19:00</s> <b data-say="at2">19:10</b></span><span>Berth <b data-say="berth2">1</b></span></li>
           </ul>
-          <button type="button" class="do" data-tell="office" data-first="Announce it" data-done="Announced" data-again="Announce the change">Announce it</button>
+          <button type="button" class="do" data-tell="office" data-first="Announce it" data-sent="Announced" data-again="Announce the change">Announce it</button>
         </article>
         <article class="place p-bakery" aria-label="Bakery">
           <div class="roof gable"><canvas data-form="cup"></canvas></div>
@@ -56,7 +56,7 @@
             <li><b class="num">19:10</b><span><b>Rosa Lind</b><small>Flu jab</small></span></li>
           </ol>
           <p class="fine" data-say="stays" data-pulse>Ada moves, the others come first</p>
-          <button type="button" class="do" data-tell="clinic" data-first="Text Ada her new time" data-done="Ada knows" data-again="Text Ada again">Text Ada her new time</button>
+          <button type="button" class="do" data-tell="clinic" data-first="Text Ada her new time" data-sent="Ada knows" data-again="Text Ada again">Text Ada her new time</button>
         </article>
         <article class="place p-ticket" aria-label="Passenger’s phone">
           <h2>Skerry to the quay</h2>
@@ -65,7 +65,7 @@
           <div class="trip" aria-hidden="true"></div>
           <p><b data-say="bus">Bus 4 leaves at 18:55</b></p>
           <p class="fine" data-say="spare">20 minutes to walk to the stop</p>
-          <button type="button" class="do" data-tell="ticket" data-first="Share arrival" data-done="Shared" data-again="Share the change">Share arrival</button>
+          <button type="button" class="do" data-tell="ticket" data-first="Share arrival" data-sent="Shared" data-again="Share the change">Share arrival</button>
         </article>
         <article class="place p-radio" aria-label="Radio station">
           <div class="roof mast"><canvas data-form="signal"></canvas></div>
@@ -109,7 +109,7 @@
       <div class="shore"></div>
       <div class="sea">
         <canvas></canvas>
-        <div class="ferry" aria-hidden="true"><svg viewBox="0 0 190 84"><path d="M4 48h182l-16 32H24Z" fill="currentColor"/><path class="trim" d="M7 54h176l-3 6H10Z"/><path d="M34 26h112l8 22H28Z" fill="currentColor"/><path d="M58 8h50l6 18H54Z" fill="currentColor"/><path class="trim" d="M118 2h16l-3 24h-11Z"/><path class="lit" d="M42 32h12v9H40Zm20 0h12v9H61Zm20 0h12v9H82Zm20 0h12v9h-12Zm20 0h12l2 9h-13ZM65 13h12v7H64Zm20 0h13v7H85Z"/></svg></div>
+        <div class="ferry" aria-hidden="true"><span class="hint">Drag the ferry</span><svg viewBox="0 0 190 84"><path d="M4 48h182l-16 32H24Z" fill="currentColor"/><path class="trim" d="M7 54h176l-3 6H10Z"/><path d="M34 26h112l8 22H28Z" fill="currentColor"/><path d="M58 8h50l6 18H54Z" fill="currentColor"/><path class="trim" d="M118 2h16l-3 24h-11Z"/><path class="lit" d="M42 32h12v9H40Zm20 0h12v9H61Zm20 0h12v9H82Zm20 0h12v9h-12Zm20 0h12l2 9h-13ZM65 13h12v7H64Zm20 0h13v7H85Z"/></svg></div>
         <input id="late" type="range" min="0" max="90" step="5" value="25" autocomplete="off" aria-label="How late is the ferry?">
         <div class="log"><output id="log" for="late">The boat is 25 min late. It docks at 18:35.</output><div class="walk"><button type="button" id="left" aria-label="Walk left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="right" aria-label="Walk right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       </div>

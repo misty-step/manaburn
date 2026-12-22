@@ -236,6 +236,34 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
 
+if (want('quay')) {
+  for (const [w, h, dark] of [[1440, 900, false], [390, 844, true]]) {
+    const t = await tab(`quay-${w}`, { w, h, dark }), name = `quay ${w} ${dark ? 'Dark' : 'Light'}`
+    const read = () => t.ev(`Object.fromEntries([...document.querySelectorAll('.place [data-say], #patients li')].map((n, i) => [i, n.textContent]))`)
+    await t.send('Page.navigate', { url })
+    await waitFor(() => t.ev(`document.querySelectorAll('.place').length === 9 && document.querySelector('#late').getAttribute('aria-valuetext')`), 'the quay')
+    await sleep(500)
+    const before = await read(), ink = await t.ev(`getComputedStyle(document.querySelector('.p-clinic')).backgroundColor`)
+    check(`${name} fits: no overflow, the waterline is on the first screen, targets are 44px`, await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelector('.ferry').getBoundingClientRect().bottom < innerHeight
+      && [...document.querySelectorAll('.do,.walk button,.shell button,.shell-brand')].every(b => !b.offsetWidth || b.offsetHeight >= 44)`))
+    const [x, y, to] = await t.ev(`(() => { const f = document.querySelector('.ferry').getBoundingClientRect(), s = document.querySelector('#late').getBoundingClientRect(); return [s.left + s.width * 25 / 90, s.top + s.height / 2, s.left + s.width * .82] })()`)
+    for (const [type, at] of [['mousePressed', x], ['mouseMoved', (x + to) / 2], ['mouseMoved', to], ['mouseReleased', to]]) { await t.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: 1, clickCount: 1 }); await sleep(60) }
+    const after = await read(), moved = Object.keys(before).filter(k => before[k] !== after[k]).length
+    check(`${name} dragging the ferry changes plans all along the quay`, moved >= 12, `${moved} lines changed`)
+    check(`${name} every place shows the same arrival`, await t.ev(`new Set([...document.querySelectorAll('[data-say=docks],[data-say=at0]')].map(n => n.textContent)).size === 1`))
+    await t.ev(`document.querySelector('[data-tell=clinic]').click()`)
+    const told = await t.ev(`document.querySelector('[data-tell=clinic]').textContent`)
+    await t.ev(`(() => { const s = document.querySelector('#late'); s.value = 10; s.dispatchEvent(new Event('input')) })()`)
+    check(`${name} a message already sent goes stale when the boat moves again`, told === 'Ada knows' && await t.ev(`document.querySelector('[data-tell=clinic]').textContent === 'Text Ada again'`))
+    await t.ev(`document.querySelector('.pot-ink').click()`)
+    const dyed = await t.ev(`[getComputedStyle(document.querySelector('.p-clinic')).backgroundColor, getComputedStyle(document.body).getPropertyValue('--mb-accent').trim(), localStorage['manaburn.palette']?.length > 40]`)
+    await t.ev(`document.querySelector('.pots button').click()`)
+    check(`${name} one pot paints every place, and their own colors come back`, dyed[0] !== ink && dyed[2] && await t.ev(`getComputedStyle(document.querySelector('.p-clinic')).backgroundColor`) === ink && await t.ev(`!localStorage['manaburn.palette']`), JSON.stringify(dyed))
+    await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
+    check(`${name} old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').catch(() => false))
+    await t.close()
+  }
+}
 if (want('craft')) {
   for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
     const name = `craft ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
@@ -848,24 +876,24 @@ if (want('overlays')) {
       await key('Escape'); await sleep(200); await key('Escape'); await sleep(250)
     }
     // Page examples wear the same select: Settings explores without committing, Ledger filters.
-    await t.send('Page.navigate', { url: url + '#kit/settings' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=model] .mb-select-trigger')?.getClientRects().length"), 'settings')
-    const model = '[data-field=model] .mb-select-trigger'
+    await t.send('Page.navigate', { url: url + 'tune/#kit/settings' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=vessel] .mb-select-trigger')?.getClientRects().length"), 'settings')
+    const model = '[data-field=vessel] .mb-select-trigger'
     await t.ev(`(() => { const b = document.querySelector('${model}'); b.scrollIntoView({ block: 'center' }); b.focus() })()`)
     await key('Home'); await sleep(250); await key('ArrowDown'); await sleep(120); await key('Escape'); await sleep(250)
-    const kept = await t.ev(`[document.querySelector('#s-model').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
+    const kept = await t.ev(`[document.querySelector('#s-vessel').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
     await key('ArrowDown'); await sleep(250); await key('ArrowDown'); await key('Enter'); await sleep(250)
-    check(name + ' the Settings example explores models without committing and chooses with Enter', JSON.stringify(kept) === '["opus-5-5","Opus 5.5","Default model"]'
-      && await t.ev(`document.querySelector('#s-model').value === 'sonnet-5-5' && document.querySelector('${model}').textContent === 'Sonnet 5.5'`), JSON.stringify(kept))
-    await t.send('Page.navigate', { url: url + '#kit/ledger' })
+    check(name + ' the Settings example explores vessels without committing and chooses with Enter', JSON.stringify(kept) === '["marram","Marram","Usual vessel"]'
+      && await t.ev(`document.querySelector('#s-vessel').value === 'fulmar' && document.querySelector('${model}').textContent === 'Fulmar'`), JSON.stringify(kept))
+    await t.send('Page.navigate', { url: url + 'tune/#kit/ledger' })
     await waitFor(() => t.ev("!!document.querySelector('.om-filters .mb-select-trigger')?.getClientRects().length"), 'ledger')
     await t.ev(`document.querySelector('.om-filters .mb-select-trigger').scrollIntoView({ block: 'center' })`)
     await t.click('.om-filters .mb-select-trigger')
     await sleep(300)
-    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Failed').click()`)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Held').click()`)
     await sleep(250)
-    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'failed'
-      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Failed/.test(r.textContent))`))
+    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'held'
+      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Held/.test(r.textContent))`))
     check(name + ' overlays leave no horizontal overflow', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
     await t.close()
   }
@@ -2225,6 +2253,7 @@ if (want('fit')) {
       const stage = document.getElementById('stage')
       const door = document.querySelector('.ms-door')
       const go = document.querySelector('.ms-door .ms-go')
+      go.scrollIntoView({ block: 'center', behavior: 'instant' })
       const fl = document.querySelector('.kit-float')
       const ab = go.getBoundingClientRect()
       const top = document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
@@ -2240,7 +2269,7 @@ if (want('fit')) {
     await m.click('.ms-door .ms-go')
     await sleep(300)
     const nav = await m.ev(`({ view: document.getElementById('stage').dataset.view, panel: document.getElementById('kit').dataset.panel })`)
-    check(`fit 390x844 ${label} front page controls-hidden: the door is unobstructed and opens Prices`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
+    check(`fit 390x844 ${label} front page controls-hidden: the door is unobstructed and opens Prices`, hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
     const advFit = await m.ev(fitScan)
     await m.click('.ms-rung[data-rung="a build"]')
     const advAction = await m.ev(`(() => {

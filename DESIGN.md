@@ -1,5 +1,5 @@
 ---
-version: "0.11"
+version: "0.12"
 arms: 1
 name: "Manaburn"
 description: "Warm archival paper and deep slate planes, editorial Instrument Serif + IBM Plex typography, vermilion editorial accent, ink-pill actions, and tactile interactive halftone field — with full System/Light/Dark theme support everywhere."
@@ -84,6 +84,20 @@ Use the halftone to connect different media. In the print studies, preserve the 
 Explore the relationship between the living field and the material that carries an image. Try the scale of a tiny witness in a vast world, the structure of a single wing and the marks left by the printing surface. Test motion as a change in the subject itself. The gallery should give different media equal room to argue their case. Keep the original cover and separate the studies from the consumer package.
 
 A starting point to try in the [visual atlas](kit/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
+
+## One shell
+
+Every page wears the same bar and the same closing scene, stamped in from `kit/shell/` at build time so nothing arrives late. The bar names five places people look for: Specimens, Components, Palettes, Glyphs, Craft lab. More holds the rest. On a phone one Menu holds everything. The rider's valley closes each page at day and at night, with a flock that is a living glyph. Under a custom palette the valley is reprinted in that palette's inks.
+
+## Front page: Nine places, one late boat
+
+A harbour at ten to six. The skyline is made of interfaces: each building is a working screen for a different trade, with its own four colors and its own voice in type. One control, a ferry on the water, sets how late the boat is, and `kit/quay/town.mjs` works out what that means for the bakery's oven, the nurse's list, the tide under berth 1 and the last bus. The sun sinks with the delay. Keep it one cause with visible consequences. Don't add a second control for the whole quay, and don't add a building whose plans the boat wouldn't change.
+
+Two other directions were built whole and set aside: the interface as a sixteen-beat score, and a basin of dye that colors a folio. The harbour won because it shows products, not controls.
+
+## Any four colors
+
+Paper, ink, accent, second. At night ink becomes the paper and paper becomes the ink. Hue is the person's choice and survives; lightness gives way to reading. When a color moves, say so plainly and show both.
 
 ## Playground
 

@@ -76,7 +76,7 @@ const PLACE = {
   drop(o, i, s, t, e) {
     const k = i % 3, x0 = (s[0] * 2 - 1) * .72, y = fract(s[1] + t * (.07 + .05 * e)) * 2 - 1, lens = -.3, focus = .22 + .09 * sin(t * .6) - .3 * x0 * x0 + (k - 1) * .07
     if (i % 6 === 5) { const w = s[2] * TAU; o[0] = .8 * cos(w); o[1] = lens + (.17 + .02 * sin(t * 1.4 + 3 * w)) * sin(w) * (1 - .25 * cos(w) ** 2); o[2] = .4 + .4 * s[3]; o[3] = 0; return }
-    o[0] = y < lens ? x0 : x0 * (focus - y) / (focus - lens); o[1] = y * .96; const crowd = clamp(.4 / (.12 + abs(y - focus)), .5, 1.7)
+    o[0] = y < lens ? x0 : x0 * (focus - y) / (focus - lens) * (y > focus ? .55 : 1); o[0] = clamp(o[0], -1.1, 1.1); o[1] = y * .96; const crowd = clamp(.4 / (.12 + abs(y - focus)), .5, 1.7)
     o[2] = (.3 + .4 * s[4]) * (y < lens ? .8 : crowd) * ease(1, .8, abs(y)); o[3] = y < lens ? 0 : k
   },
   murmur(o, i, s, t, e) {
@@ -138,7 +138,7 @@ export function mountGlyph(canvas, { form = 'signal', energy = .35, count, label
 
   function draw(dt) {
     if (!n) return
-    const still = reduced.matches, R = Math.min(W, H) / 2, A = W > H * 1.3 ? W / H : 1, X = W / 2, Y = H / 2, power = clamp(energy + stir, 0, 1), grain = clamp(R * .0145, .62, 2.3)
+    const still = reduced.matches, R = Math.min(W, H) / 2, A = W > H * 1.3 ? W / H : 1, X = W / 2, Y = H / 2, power = clamp(energy + stir, 0, 1), grain = clamp(R * .0145, .95, 2.3)
     if (!still) { clock += dt * tempo * (.6 + .8 * power); stir *= exp(-dt * 1.6); morph = Math.min(1, morph + dt / MORPH) }
     for (const ring of rings) ring.t += dt
     rings = rings.filter(ring => ring.t < 1.1)
@@ -182,7 +182,7 @@ export function mountGlyph(canvas, { form = 'signal', energy = .35, count, label
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return
     D = Math.min(2, win.devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D)
-    n = count ?? Math.round(clamp(W * H / 42, 240, 2100)); if (n > grains.length) grains = createGrains(n); if (push.length !== n * 4) push = new Float32Array(n * 4)
+    n = count ?? Math.round(clamp(W * H / 42, 260, 2100)); if (n > grains.length) grains = createGrains(n); if (push.length !== n * 4) push = new Float32Array(n * 4)
     draw(0); wake()
   }
   const sizes = new win.ResizeObserver(resize), themes = new win.MutationObserver(recolor), views = new win.IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) wake() }, { rootMargin: '80px' })

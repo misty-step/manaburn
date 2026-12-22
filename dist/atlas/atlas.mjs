@@ -1,4 +1,3 @@
-import './appearance.mjs'
 import { studies, subjects } from './studies.mjs'
 import { player } from './player.mjs'
 import { plates } from '../press/plates.mjs'
@@ -172,8 +171,8 @@ function showWork(node,s,k,large = false) {
     const header = make('header')
     const nav = make('nav')
     nav.setAttribute('aria-label','Example footer · ' + s.name)
-    nav.append(link('Studio','../#kit/studio'),link('Components','../#kit/components'))
-    header.append(link('Manaburn','../'),nav)
+    nav.append(link('Walks','../specimens/'),link('Map','../atlas/'))
+    header.append(link('Fen & Fir','../atlas/'),nav)
     img.className = 'mb-footer-art'
     footer.append(header,img)
     node.append(footer)
@@ -278,6 +277,7 @@ function render() {
     if (s === left) $('#strip').scrollLeft = b.offsetLeft - ($('#strip').clientWidth - b.offsetWidth)/2
   }
 }
+const address = () => '#' + key(left,kind) + (right && right !== 'local' ? '/' + right.id : '')
 const offset = (s,d) => studies[(index(s)+d+studies.length)%studies.length]
 function change(a,k,b,write = true) {
   if (a === b) {
@@ -287,8 +287,7 @@ function change(a,k,b,write = true) {
   left = a
   kind = k
   right = b
-  const hash = '#' + key(left,kind) + (right && right !== 'local' ? '/' + right.id : '')
-  if (write && location.hash !== hash) history.pushState(null,'',hash)
+  if (write && location.hash !== address()) history.pushState(null,'',address())
   render()
 }
 function route() {
@@ -306,7 +305,7 @@ function step(d) {
 }
 for (const b of all('[data-step]')) b.onclick = () => step(Number(b.dataset.step))
 $('#compare').onclick = () => change(left,kind,right ? null : offset(left,1))
-$('#link').onclick = () => copy(location.href,'Study link copied')
+$('#link').onclick = () => copy(new URL(address(),location.href).href,'Study link copied')
 document.addEventListener('keydown', e => {
   if (inspector.open || e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
   if (['ArrowLeft','ArrowRight'].includes(e.key)) {
@@ -336,5 +335,6 @@ for (const s of studies) {
   b.append(img,make('span',s.name))
   $('#strip').append(b)
 }
-window.addEventListener('hashchange', route)
+// The skip link and Back to top move the page, not the study.
+window.addEventListener('hashchange', () => { if (!['#top', '#content'].includes(location.hash)) route() })
 route()

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Live specimens · Manaburn</title>
+  <title>Specimens · Manaburn</title>
   <link rel="icon" href="../src/manaburn.svg">
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-italic.woff2" crossorigin>
@@ -13,21 +13,92 @@
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/table.css">
   <link rel="stylesheet" href="../src/instruments.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <script type="module" src="/shell/shell.mjs"></script>
+  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="whole.css">
   <script type="module" src="gallery.mjs"></script>
+  <script type="module" src="whole.mjs"></script>
 </head>
 <body>
-  <header>
-    <div class="page">
-      <a class="brand" href="../"><img src="../src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
-      <h1>Live specimens</h1>
-      <nav aria-label="Specimens">
-        <a href="#surface">Surface</a><a href="#table">Table</a><a href="#workflow">Flow</a><a href="#scrubber">Scrubber</a><a href="#graph">Graph</a><a href="#print">Print</a><a href="#footer">Footer</a>
-      </nav>
-      <button id="theme" aria-label="Theme"></button>
-    </div>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/" aria-current="page">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/" aria-current="page">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
   </header>
-  <main class="page">
+  <nav class="pagebar" aria-label="Specimens">
+    <a href="#whole">Whole interfaces</a><a href="#surface">Surface</a><a href="#table">Table</a><a href="#workflow">Flow</a><a href="#scrubber">Scrubber</a><a href="#graph">Graph</a><a href="#print">Print</a><a href="#footer">Footer</a>
+  </nav>
+  <main id="content">
+    <section id="whole">
+      <h1>Whole interfaces</h1>
+      <p>Four products, four colors each. Every control works. Set <a href="/palettes/">a palette of your own</a> and all four change with it.</p>
+      <div class="whole">
+        <article class="screen guide" aria-labelledby="guide-title">
+          <header><p>Oxholt Textile Museum</p><p>Room 9</p></header>
+          <div class="cloth"><canvas id="cloth" role="img" aria-label="A cloth that weaves itself, row by row, as the guide plays"></canvas></div>
+          <div class="said">
+            <h3 id="guide-title">The unfinished cloak</h3>
+            <p id="caption"></p>
+          </div>
+          <div class="deck">
+            <button type="button" class="big" id="guide-play" aria-label="Play"></button>
+            <div class="reel"><span class="mb-range"><input id="guide-seek" type="range" min="0" step="1" value="0" aria-label="Place in the guide"></span><p><span id="guide-now"></span><span id="guide-left"></span></p></div>
+            <button type="button" id="guide-pace" aria-label="Speed"></button>
+          </div>
+          <ol id="chapters"></ol>
+        </article>
+
+        <article class="screen darkroom" aria-labelledby="dark-title">
+          <header><h3 id="dark-title">Enlarger 2</h3><p id="dark-count">No prints yet</p></header>
+          <div class="lamp"><canvas id="lamp" aria-hidden="true"></canvas><p><b id="dark-time"></b><span>seconds</span></p></div>
+          <div class="steps"><button type="button" id="dark-less">Shorter</button><button type="button" id="dark-go">Expose</button><button type="button" id="dark-more">Longer</button></div>
+          <p class="hint">Test strip. Pick the best one.</p>
+          <div class="strip" id="strip" role="group" aria-label="Test strip"></div>
+          <div class="grades"><span id="grade-name">Paper grade</span><div id="grades" role="group" aria-labelledby="grade-name"></div></div>
+          <p id="dark-log" role="status">Lights off. Ready.</p>
+        </article>
+
+        <article class="screen reading" aria-labelledby="read-title">
+          <header><h3 id="read-title">Edie’s book worm</h3><p><b id="read-count"></b> of 20 books</p></header>
+          <svg id="worm" viewBox="0 0 520 300" role="img" aria-label=""></svg>
+          <form id="read-form"><label for="read-book">What did you finish?</label><div><input id="read-book" maxlength="40" autocomplete="off" placeholder="The Moon Goat"><button type="submit">Grow!</button></div></form>
+          <div class="latest"><p id="read-last" role="status"></p><button type="button" id="read-undo">Undo</button></div>
+        </article>
+
+        <article class="screen rota" aria-labelledby="rota-title">
+          <header><div><p>Stac Fell Mountain Rescue</p><h3 id="rota-title"></h3></div><p id="rota-note" role="status"></p></header>
+          <div class="days" id="days" role="group" aria-label="This week’s shifts" tabindex="0"></div>
+        </article>
+      </div>
+    </section>
+    <div class="page">
     <section id="surface">
       <h2>Surface &amp; palette</h2>
       <div class="mb-plate" data-mb-pair="alpine">
@@ -42,6 +113,7 @@
         <button data-mb-pair="alpine" aria-pressed="true">Alpine</button>
         <button data-mb-pair="grove" aria-pressed="false">Grove</button>
         <button data-mb-pair="orchid" aria-pressed="false">Orchid</button>
+        <button data-mb-pair="site" aria-pressed="false" hidden>Yours</button>
         <span class="inks"></span>
       </div>
     </section>
@@ -93,16 +165,34 @@
     <section id="footer">
       <h2>Signature footer</h2>
       <footer class="mb-signature" data-mb-pair="alpine">
-        <strong>Manaburn</strong>
-        <nav aria-label="Manaburn">
-          <a href="../library/">Library</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms of Service</a>
-          <a href="#top">Back to top ↑</a>
+        <strong>Thistle &amp; Rye</strong>
+        <nav aria-label="Thistle &amp; Rye">
+          <a href="#surface">Seed list</a>
+          <a href="#table">Growing notes</a>
+          <a href="#workflow">Orders</a>
+          <a href="#top">Back to top</a>
         </nav>
       </footer>
     </section>
+    </div>
   </main>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/" aria-current="page">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
   <dialog aria-labelledby="usage">
     <form method="dialog"><h2 id="usage"></h2><button aria-label="Close">×</button></form>
     <p>Load manaburn.css and primitives.css first.</p>

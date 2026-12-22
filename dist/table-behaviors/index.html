@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" class="mb">
+<html lang="en" class="mb" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="/src/theme-init.js"></script>
-  <title>Table behaviors · Manaburn</title>
-  <meta name="description" content="Try Manaburn’s table behaviors primitive: gliding sort, bounded column resize with a live guide, shift-range selection, gliding focus ring, and zero-jump row expand.">
+  <title>Tables · Manaburn</title>
+  <meta name="description" content="Sort, resize, select, filter and expand a table that keeps its place.">
   <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
   <link rel="preload" href="/src/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/src/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,143 +16,161 @@
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <link rel="stylesheet" href="/src/table.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <script type="module" src="/shell/shell.mjs"></script>
   <link rel="stylesheet" href="/table-behaviors/demo.css">
-  <script type="module" src="/atlas/appearance.mjs"></script>
   <script type="module" src="/table-behaviors/demo.mjs"></script>
 </head>
-<body class="mb-page">
-  <div class="mb-page-main">
-    <header class="tb-mast">
-      <a class="tb-word" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
-      <nav class="tb-nav" aria-label="Manaburn sections">
-        <a href="/library/#table">Library</a>
-        <a href="/laws/">Design laws</a>
-        <a href="/#kit/ledger">Examples</a>
-      </nav>
-      <button id="theme" class="mb-pill mb-icon mb-pill-secondary" type="button" aria-label="Theme"></button>
-    </header>
+<body>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/" aria-current="page">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
+  <main id="content" class="tb-main">
+    <section class="tb-head">
+      <h1 class="mb-display">Tables that <em>stay put</em></h1>
+      <p class="tb-lead">Sort a column, drag a divider, pick a range with Shift or Space, or open a row. The headers never shift. This one runs the bench at a repair shop.</p>
+    </section>
 
-    <main class="tb-main">
-      <section class="tb-head">
-        <h1 class="mb-display">Table <em>behaviors</em></h1>
-        <p class="tb-lead">Sort columns in smooth motion, drag dividers with a full-height guide, select ranges with Shift or Space, and expand row details without shifting a header.</p>
-      </section>
-
-      <section class="tb-workbench" id="tb-workbench" aria-label="Interactive table workbench">
-        <div class="tb-toolbar">
-          <label class="tb-search" for="tb-filter">
-            <span class="mb-sr">Filter releases</span>
-            <input id="tb-filter" class="mb-input" type="search" placeholder="Filter by title, product, or status" autocomplete="off">
-          </label>
-          <div class="tb-switches">
-            <div id="tb-density" class="mb-segment tb-seg" role="tablist" aria-label="Row density">
-              <button type="button" role="tab" aria-selected="true" data-value="comfortable">Comfortable</button>
-              <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="compact">Compact</button>
-            </div>
-            <div id="tb-register" class="mb-segment tb-seg" role="tablist" aria-label="Visual register">
-              <button type="button" role="tab" aria-selected="true" data-value="editorial-ink">Editorial</button>
-              <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="instrument">Instrument</button>
-            </div>
+    <section class="tb-workbench" id="tb-workbench" aria-label="Interactive table workbench">
+      <div class="tb-toolbar">
+        <label class="tb-search" for="tb-filter">
+          <span class="mb-sr">Filter repairs</span>
+          <input id="tb-filter" class="mb-input" type="search" placeholder="Filter by item, trade or status" autocomplete="off">
+        </label>
+        <div class="tb-switches">
+          <div id="tb-density" class="mb-segment tb-seg" role="tablist" aria-label="Row density">
+            <button type="button" role="tab" aria-selected="true" data-value="comfortable">Comfortable</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="compact">Compact</button>
+          </div>
+          <div id="tb-register" class="mb-segment tb-seg" role="tablist" aria-label="Visual register">
+            <button type="button" role="tab" aria-selected="true" data-value="editorial-ink">Editorial</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="instrument">Instrument</button>
           </div>
         </div>
+      </div>
 
-        <div class="tb-status-bar" aria-label="Table selection and layout controls">
-          <div class="tb-status-readout">
-            <span id="tb-summary" class="mb-meta" role="status">12 releases</span>
-            <span id="tb-width-note" class="mb-meta tb-width-note"></span>
-          </div>
-          <div class="tb-actions">
-            <button id="tb-expand-sel" class="tb-action" type="button" disabled>Expand selected</button>
-            <button id="tb-collapse-all" class="tb-action" type="button" disabled>Collapse all</button>
-            <button id="tb-clear-sel" class="tb-action" type="button" disabled>Clear selection</button>
-            <button id="tb-reset-widths" class="tb-action" type="button" disabled>Reset widths</button>
-          </div>
+      <div class="tb-status-bar" aria-label="Table selection and layout controls">
+        <div class="tb-status-readout">
+          <span id="tb-summary" class="mb-meta" role="status">12 repairs</span>
+          <span id="tb-width-note" class="mb-meta tb-width-note"></span>
         </div>
-
-        <div class="mb-table-wrap" id="tb-wrap">
-          <div class="mb-table-scroll">
-            <table class="mb-table" id="runs-table" aria-label="Studio product releases">
-              <thead>
-                <tr>
-                  <th scope="col" class="mb-table-col-check" data-resizable="false" data-label="Select">
-                    <label class="mb-table-check-wrap">
-                      <input type="checkbox" class="mb-table-check-all" aria-label="Select all visible releases">
-                    </label>
-                  </th>
-                  <th scope="col" class="mb-table-col-expand" data-resizable="false" data-label="Details">
-                    <span class="mb-sr">Details</span>
-                  </th>
-                  <th scope="col" data-sort-key="task" data-width="254" data-min-width="140" data-max-width="520">Release</th>
-                  <th scope="col" data-sort-key="project" data-width="120" data-min-width="96" data-max-width="240">Product</th>
-                  <th scope="col" data-sort-key="status" data-width="148" data-min-width="116" data-max-width="220">Status</th>
-                  <th scope="col" data-sort-key="id" data-width="92" data-min-width="80" data-max-width="150">ID</th>
-                  <th scope="col" data-sort-key="duration" data-sort-type="duration" data-align="end" data-width="114" data-min-width="88" data-max-width="180">Duration</th>
-                  <th scope="col" data-sort-key="cost" data-sort-type="currency" data-align="end" data-width="94" data-min-width="78" data-max-width="160">Cost</th>
-                  <th scope="col" data-sort-key="updated" data-align="end" data-width="144" data-min-width="112" data-max-width="220">Updated</th>
-                </tr>
-              </thead>
-              <tbody id="runs-body"></tbody>
-              <tfoot>
-                <tr id="runs-foot">
-                  <td colspan="6" id="foot-count">12 releases</td>
-                  <td data-align="end" id="foot-duration">0m</td>
-                  <td data-align="end" id="foot-cost">$0.00</td>
-                  <td data-align="end" id="foot-selected">0 selected</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+        <div class="tb-actions">
+          <button id="tb-expand-sel" class="tb-action" type="button" disabled>Expand selected</button>
+          <button id="tb-collapse-all" class="tb-action" type="button" disabled>Collapse all</button>
+          <button id="tb-clear-sel" class="tb-action" type="button" disabled>Clear selection</button>
+          <button id="tb-reset-widths" class="tb-action" type="button" disabled>Reset widths</button>
         </div>
+      </div>
 
-        <div class="mb-empty tb-empty" id="tb-empty" hidden>
-          <p>No releases match <q id="tb-empty-query"></q>.</p>
-          <button id="tb-clear-filter" class="mb-pill mb-pill-secondary" type="button">Show all releases</button>
+      <div class="mb-table-wrap" id="tb-wrap">
+        <div class="mb-table-scroll">
+          <table class="mb-table" id="repairs-table" aria-label="Repairs on the bench">
+            <thead>
+              <tr>
+                <th scope="col" class="mb-table-col-check" data-resizable="false" data-label="Select">
+                  <label class="mb-table-check-wrap">
+                    <input type="checkbox" class="mb-table-check-all" aria-label="Select all visible repairs">
+                  </label>
+                </th>
+                <th scope="col" class="mb-table-col-expand" data-resizable="false" data-label="Details">
+                  <span class="mb-sr">Details</span>
+                </th>
+                <th scope="col" data-sort-key="task" data-width="254" data-min-width="140" data-max-width="520">Repair</th>
+                <th scope="col" data-sort-key="project" data-width="120" data-min-width="96" data-max-width="240">Trade</th>
+                <th scope="col" data-sort-key="status" data-width="148" data-min-width="116" data-max-width="220">Status</th>
+                <th scope="col" data-sort-key="id" data-width="92" data-min-width="80" data-max-width="150">Ticket</th>
+                <th scope="col" data-sort-key="duration" data-sort-type="duration" data-align="end" data-width="114" data-min-width="88" data-max-width="180">Time</th>
+                <th scope="col" data-sort-key="cost" data-sort-type="currency" data-align="end" data-width="94" data-min-width="78" data-max-width="160">Parts</th>
+                <th scope="col" data-sort-key="updated" data-align="end" data-width="144" data-min-width="112" data-max-width="220">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="repairs-body"></tbody>
+            <tfoot>
+              <tr id="repairs-foot">
+                <td colspan="6" id="foot-count">12 repairs</td>
+                <td data-align="end" id="foot-duration">0m</td>
+                <td data-align="end" id="foot-cost">$0.00</td>
+                <td data-align="end" id="foot-selected">0 selected</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
+      </div>
 
-        <ul class="tb-hints" aria-label="Keyboard and pointer shortcuts">
-          <li><kbd class="mb-kbd">↑</kbd><kbd class="mb-kbd">↓</kbd><span>Move focus ring</span></li>
-          <li><kbd class="mb-kbd">Space</kbd><span>Toggle row</span></li>
-          <li><kbd class="mb-kbd">Shift</kbd><span>+ Click or Arrows for range</span></li>
-          <li><kbd class="mb-kbd">Enter</kbd><span>Expand row details</span></li>
-          <li><kbd class="mb-kbd">←</kbd><kbd class="mb-kbd">→</kbd><span>Resize focused divider</span></li>
-        </ul>
-      </section>
+      <div class="mb-empty tb-empty" id="tb-empty" hidden>
+        <p>No repairs match <q id="tb-empty-query"></q>.</p>
+        <button id="tb-clear-filter" class="mb-pill mb-pill-secondary" type="button">Show all repairs</button>
+      </div>
 
-      <details class="tb-usage">
-        <summary>Use this primitive in your app</summary>
-        <p>Load <code>manaburn.css</code>, <code>primitives.css</code>, and <code>table.css</code>, then pass any semantic <code>&lt;table&gt;</code> to <code>mountTable()</code>. No framework, inline styles, or external dependencies.</p>
-        <pre>import { mountTable } from '@misty-step/manaburn/table.mjs'
+      <ul class="tb-hints" aria-label="Keyboard and pointer shortcuts">
+        <li><kbd class="mb-kbd">↑</kbd><kbd class="mb-kbd">↓</kbd><span>Move focus ring</span></li>
+        <li><kbd class="mb-kbd">Space</kbd><span>Toggle row</span></li>
+        <li><kbd class="mb-kbd">Shift</kbd><span>+ Click or Arrows for range</span></li>
+        <li><kbd class="mb-kbd">Enter</kbd><span>Expand row details</span></li>
+        <li><kbd class="mb-kbd">←</kbd><kbd class="mb-kbd">→</kbd><span>Resize focused divider</span></li>
+      </ul>
+    </section>
 
-const table = mountTable(document.querySelector('#runs-table'), {
+    <details class="tb-usage">
+      <summary>Use this table in your project</summary>
+      <p>Load <code>manaburn.css</code>, <code>primitives.css</code>, and <code>table.css</code>, then pass any semantic <code>&lt;table&gt;</code> to <code>mountTable()</code>. No framework, inline styles, or external dependencies.</p>
+      <pre>import { mountTable } from '@misty-step/manaburn/table.mjs'
+
+const table = mountTable(document.querySelector('#repairs-table'), {
   triStateSort: true,
   minColumnWidth: 80,
   maxColumnWidth: 520,
   onSelect({ selected }) { /* sync bulk actions */ },
 })</pre>
-        <nav class="tb-code-links" aria-label="Package source files">
-          <a href="/src/table.mjs">table.mjs</a>
-          <a href="/src/table.css">table.css</a>
-          <a href="/library/#table">Library specimen</a>
-        </nav>
-      </details>
-    </main>
-  </div>
-
-  <footer class="mb-studio-footer">
-    <div class="mb-studio-row">
-      <div class="mb-studio-imprint">
-        <a class="mb-studio-credit" href="https://mistystep.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="3.5,26 9.5,6 14.3,6 8.3,26"/><polygon points="11.3,26 17.3,6 22.1,6 16.1,26"/><polygon points="19.1,26 25.1,6 29.5,6 23.5,26"/></svg>© 2026 Misty Step</a>
-      </div>
-      <nav aria-label="Manaburn">
-        <a href="/table-behaviors/" aria-current="page">Table behaviors</a>
-        <a href="/laws/">Design laws</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms of Service</a>
-        <a href="/library/#buttons">Components</a>
-        <a href="/library/#motion-press">Motion</a>
-        <a href="/atlas/">Artwork</a>
-        <a href="/#kit">Page examples</a>
+      <nav class="tb-code-links" aria-label="Package source files">
+        <a href="/src/table.mjs">table.mjs</a>
+        <a href="/src/table.css">table.css</a>
+        <a href="/library/#table">Library specimen</a>
       </nav>
+    </details>
+  </main>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/" aria-current="page">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
     </div>
   </footer>
   <noscript>This interactive demo uses JavaScript for sorting, resizing, range selection, and row expansion.</noscript>

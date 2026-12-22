@@ -1,35 +1,65 @@
 <!doctype html>
-<html lang="en" class="mb proof-instrument">
+<html lang="en" class="mb proof-instrument" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Instrument — Package-only Manaburn proof</title>
-  <link rel="icon" href="../src/mark.svg" type="image/svg+xml">
+  <title>Instrument · Manaburn</title>
+  <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <script type="module" src="/shell/shell.mjs"></script>
+  <link rel="stylesheet" href="../pagebar.css">
   <link rel="stylesheet" href="proof.css">
   <script type="module" src="instrument.mjs"></script>
 </head>
-<body id="top">
+<body>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/CHANGELOG.md">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
   <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas></div>
   <div class="proof-shell">
-    <header class="proof-hdr">
-      <a class="proof-brand" href="instrument.html" id="brand-slot"><span>Instrument</span></a>
-      <div class="proof-actions">
-        <a class="mb-pill mb-pill-secondary" href="folio.html">Compare Folio</a>
-        <a class="mb-pill mb-pill-ghost" href="../#kit">Open Studio</a>
-        <button class="mb-pill mb-pill-secondary mb-icon" id="theme" type="button" aria-label="Theme: System. Switch to Light."></button>
-      </div>
-    </header>
-    <main class="proof-main">
+    <div class="pagebar proof-hdr">
+      <a class="proof-brand" href="instrument.html" id="brand-slot" aria-current="page"><span>Instrument</span></a>
+      <a href="folio.html">Folio</a>
+      <a class="push" href="../specimens/">All specimens</a>
+    </div>
+    <main class="proof-main" id="content">
       <section class="proof-hero" data-primary-task>
         <div class="proof-hero-copy" data-calm>
-          <h1 class="mb-display">Telemetry built on <em>sharp</em> ground.</h1>
-          <p>Built strictly from @misty-step/manaburn exports: Cobalt accent, IBM Plex Sans 600, razor-sharp 2px corners, deep 6% press, snappy springs and optical Caustics ridges. Sweep or poke the canvas.</p>
+          <h1 class="mb-display">Know the river before it <em>rises.</em></h1>
+          <p>Eighteen gauges along the River Ash, read every minute. Run a check, or break one and watch it recover. Sweep or poke the water behind the words.</p>
         </div>
-        <div class="mb-segment proof-seg" id="window-seg" role="tablist" aria-label="Telemetry window">
+        <div class="mb-segment proof-seg" id="window-seg" role="tablist" aria-label="Time range">
           <button type="button" role="tab" aria-selected="true" id="i-t1" aria-controls="i-panel">Day</button>
           <button type="button" role="tab" aria-selected="false" id="i-t2" aria-controls="i-panel" tabindex="-1">Week</button>
           <button type="button" role="tab" aria-selected="false" id="i-t3" aria-controls="i-panel" tabindex="-1">Month</button>
@@ -40,27 +70,30 @@
         <ul class="proof-list" id="probes"></ul>
         <div id="state-slot" hidden></div>
         <div class="proof-row">
-          <button class="mb-pill" type="button" id="probe-btn">Run probe</button>
+          <button class="mb-pill" type="button" id="probe-btn">Check gauges</button>
           <button class="mb-pill mb-pill-secondary" type="button" id="cancel-btn" hidden>Cancel</button>
-          <button class="mb-pill mb-pill-secondary" type="button" id="fail-btn">Simulate fault</button>
+          <button class="mb-pill mb-pill-secondary" type="button" id="fail-btn">Break one</button>
           <p class="mb-meta" id="status-line" role="status"></p>
         </div>
       </section>
     </main>
-    <footer class="mb-footer-illustrated" id="footer">
-      <header>
-        <h2 class="mb-display">Instrument</h2>
-        <nav aria-label="Manaburn examples">
-          <a href="folio.html">Folio proof</a>
-          <a href="../#kit">Manaburn Studio</a>
-        </nav>
-      </header>
-      <div class="mb-footer">
-        <a href="#top">Back to top</a>
-        <span class="mb-credit">By <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step</a></span>
-      </div>
-      <img class="mb-footer-art" src="instrument.webp" width="1915" height="821" alt="" loading="lazy">
-    </footer>
   </div>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/CHANGELOG.md">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,40 +1,15 @@
-/* Minimal layout grid shared by the two isolated package-only consumer proofs.
-   All colors, type, spacing, radii, press depth, springs and field behaviors
-   come strictly from ../src/manaburn.css, ../src/primitives.css and mountSurface(). */
-html, body { min-block-size: 100%; }
+/* Minimal layout grid shared by the two product examples.
+   Colors, type, spacing, radii, press depth, springs and field behaviors come from ../src/manaburn.css, ../src/primitives.css and mountSurface(). */
 body { margin: 0; }
 .proof-folio { --mb-display-scale: 1.1; --mb-body-scale: 1.05; --mb-body-leading: 1.64; --mb-pad: 24px; --mb-row: 48px; }
 .proof-shell {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   min-block-size: 100svh;
 }
-.proof-hdr {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mb-space-3);
-  min-block-size: 68px;
-  padding: var(--mb-space-2) var(--mb-gutter);
-  background: color-mix(in srgb, var(--mb-canvas) 84%, transparent);
-  border-block-end: var(--mb-hairline);
-  backdrop-filter: blur(6px);
-}
-.proof-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-space-3);
-  min-block-size: var(--mb-tap);
-  text-decoration: none;
-  font: 500 calc(1rem * var(--mb-body-scale))/1 var(--mb-sans);
-}
-.proof-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2); }
+.proof-hdr { background: color-mix(in srgb, var(--mb-canvas) 84%, transparent); backdrop-filter: blur(6px); }
 .proof-main {
   inline-size: 100%;
   max-inline-size: 920px;
@@ -42,6 +17,7 @@ body { margin: 0; }
   padding: clamp(32px, 7svh, 76px) var(--mb-gutter) var(--mb-space-12);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--mb-space-8);
 }
 .proof-hero {
@@ -93,27 +69,7 @@ body { margin: 0; }
 }
 .proof-list b { font-weight: 500; overflow-wrap: anywhere; }
 .proof-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-2) var(--mb-space-3); }
-/* Each print has its own paper and horizon. */
-.mb-footer-illustrated { border-block-start: var(--mb-hairline); scroll-margin-block-start: 72px; }
-.proof-folio .mb-footer-illustrated {
-  --mb-canvas: light-dark(#fff1d7, #0c221e);
-  --mb-footer-focus: 53% 90%;
-  --mb-footer-blend: 34%;
-}
-.proof-instrument .mb-footer-illustrated {
-  --mb-canvas: #030821;
-  --mb-ink: #f0f5ff;
-  --mb-muted: #afc0df;
-  --mb-accent: #8ccaff;
-  --mb-hairline: 1px solid #afc0df45;
-  --mb-footer-focus: 51% 92%;
-}
 @media (max-width: 640px) {
-  .proof-hdr { min-block-size: 56px; gap: 8px; padding-block: 8px; }
-  .mb-footer-illustrated { scroll-margin-block-start: 116px; }
-  .mb-footer-illustrated > header { padding-block-start: clamp(32px, 7svh, 72px); }
-  .mb-footer-art { block-size: clamp(19rem, 54svh, 115vw); }
-  .proof-actions .mb-pill:not(.mb-icon) { padding-inline: 12px; }
   .proof-main { padding-block-start: 108px; }
   .proof-metrics { grid-template-columns: 1fr; }
 }

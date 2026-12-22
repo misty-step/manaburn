@@ -43,14 +43,14 @@ function draw() {
   say('soup', clock(now.inn.soup)); say('keys', now.inn.box ? 'Leave the keys in the lamp box' : 'Hand over the keys at the door')
   say('off', clock(now.power.off)); say('energy', `${now.power.energy.toFixed(1)} kWh, £${now.power.cost.toFixed(2)}`)
   say('bus', `Bus 4 leaves at ${clock(now.ticket.bus)}`); say('spare', `${now.ticket.spare} minutes to walk to the stop`)
-  for (const button of $$('[data-tell]')) { const done = told[button.dataset.tell] === now.docks; button.toggleAttribute('data-done', done); button.textContent = done ? button.dataset.done : told[button.dataset.tell] ? button.dataset.again : button.dataset.first }
+  for (const button of $$('[data-tell]')) { const done = told[button.dataset.tell] === now.docks; button.toggleAttribute('data-done', done); button.textContent = done ? button.dataset.sent : told[button.dataset.tell] ? button.dataset.again : button.dataset.first }
   line = `${now.status === 'On time' ? 'The boat is on time' : `The boat is ${now.status}`}. It docks at ${clock(now.docks)}.`
   $('#log').value = line; slider.setAttribute('aria-valuetext', line)
 }
 draw()
 let heard = now.late
 slider.addEventListener('input', () => {
-  draw()
+  $('.sea').classList.add('moved'); draw()
   if (now.late === heard) return
   const box = $('.sea').getBoundingClientRect(); sea.poke(box.width * (.12 + now.late / 90 * .74), box.height * .55, .7)
   sound.play('tap', { i: 9 - Math.round(now.late / 10), v: .4, tick: true }); heard = now.late

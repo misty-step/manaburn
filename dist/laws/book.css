@@ -1,12 +1,7 @@
 body { margin: 0; }
-main, .mast, .mb-footer { width: min(1120px, 100% - 2 * var(--mb-gutter)); margin-inline: auto; }
-main { margin-block-start: var(--mb-gap-regions); }
-.mast { padding-block: var(--mb-gap-groups); border-bottom: var(--mb-hairline); gap: var(--mb-gap-groups); }
-.mast a { display: flex; align-items: center; min-height: var(--mb-tap); text-decoration: none; font-weight: 500; }
-.mast a:hover, summary:hover { color: var(--mb-accent-text); }
-.mast .word { font: 400 2rem/1 'Instrument Serif', serif; margin-inline-end: auto; gap: var(--mb-gap-siblings); }
-.policy { max-width: 62ch; font-size: 1.125rem; }
-.policy a { text-underline-offset: .2em; }
+html { scroll-padding-top: calc(var(--shell) + 16px); }
+main { width: min(1120px, 100% - 2 * var(--mb-gutter)); margin: var(--mb-gap-regions) auto clamp(64px, 9vw, 128px); }
+summary:hover { color: var(--mb-accent-text); }
 .spread, .rules, .demos { display: grid; gap: var(--mb-gap-regions); grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
 .spread h1 { font-size: clamp(4rem, 7vw, 6.25rem); }
 .lead { font-size: clamp(1.125rem, 1.6vw, 1.4rem); line-height: 1.4; }
@@ -69,7 +64,7 @@ main { margin-block-start: var(--mb-gap-regions); }
 .chapter { border-top: 1px solid; padding-block-start: var(--mb-gap-sections); }
 .chapter > h2 { font-size: clamp(2.5rem,4vw,4rem); }
 .rules { grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--mb-gap-sections); }
-h3 { font: 600 1.125rem/1.35 var(--mb-sans); }
+main h3 { font: 600 1.125rem/1.35 var(--mb-sans); }
 .rules p, .demos p:not(.mb-meta) { color: var(--mb-muted); }
 .figure { height: 120px; background: var(--mb-surface); border-radius: var(--mb-card-radius); display: grid; place-items: center; margin-bottom: var(--mb-gap-siblings); }
 .corners { --mb-card-radius: 32px; place-items: stretch; }
@@ -85,11 +80,11 @@ h3 { font: 600 1.125rem/1.35 var(--mb-sans); }
 .mb-rail { background: var(--mb-surface); border-radius: 12px; }
 .mb-rail-toggle::after { content: 'Collapse'; }
 .mb-rail[data-collapsed=true] .mb-rail-toggle::after { display:none; }
-label,summary { font-weight: 500; }
-summary { line-height: 1.4; padding-block: 12px; }
-details { border-top: var(--mb-hairline); }
-details a { padding-block: 12px; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--mb-gap-groups); background: var(--mb-surface); font-size: .875rem; }
+main :is(label, summary) { font-weight: 500; }
+main summary { line-height: 1.4; padding-block: 12px; }
+main details { border-top: var(--mb-hairline); }
+main details a { padding-block: 12px; }
+main pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--mb-gap-groups); background: var(--mb-surface); font-size: .875rem; }
 @media (prefers-reduced-motion:no-preference) {
   .example { animation: ink 240ms var(--mb-ease-out); }
   @keyframes ink { from { opacity: .4; translate: 0 4px; } }
@@ -101,33 +96,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--mb-gap-grou
 }
 @media (width < 530px) {
   main { margin-block-start: var(--mb-gap-sections); }
-  .mast { gap: var(--mb-gap-siblings); }
-  .mast .word { font-size: 1.6rem; }
-  .mast a { font-size: .9rem; }
   .rules { grid-template-columns: minmax(0,1fr); }
   .mb #flavors > button,#flavors .mb-segment-ink > span { padding-inline: 8px; font-size: .8125rem; }
   .plate { min-height: 23rem; padding: var(--mb-gap-siblings); }
   .scores { font-size: .875rem; }
   .mb-rail-layout { --mb-rail-width: 9.5rem; }
 }
-.mast a:not(.word) { min-width: 44px; justify-content: center; }
-.mast a[href="/library/"] { min-width: 54px; }
 .spread .mb-pill { min-inline-size: 8rem; }
 #flavors { width: min(100%, 28rem); }
 .mb #flavors > button,#flavors .mb-segment-ink > span { flex-basis: 24%; padding-inline: 2px; }
 .mb #flavors > :is(button:first-child,button:last-of-type),
 #flavors .mb-segment-ink > :is(span:first-child,span:last-child) { flex-basis: 26%; }
 @media (width < 380px) {
-  .mast .word { font-size: 1.4rem; gap: 4px; }
-  .mast { gap: 4px; }
   .mb #flavors > button,#flavors .mb-segment-ink > span { font-size: .75rem; }
 }
-.policy-links::after {
-  content: '';
-  flex: 1;
-  height: 44px;
-  background: radial-gradient(var(--mb-accent) 1.3px, transparent 1.6px) 0 0 / 6px 6px;
-  mask: linear-gradient(90deg, transparent, black);
-}
-.policy section { border-top: var(--mb-hairline); padding-block-start: var(--mb-gap-groups); }
-.policy h2 { font-size: 2rem; }
