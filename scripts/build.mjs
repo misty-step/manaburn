@@ -7,6 +7,8 @@ import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const CSP = "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
+// Linked from the craft page and read as plain text.
+const PAPERS = ['IDENTITY.md', 'CHANGELOG.md']
 const root = fileURLToPath(new URL('../', import.meta.url))
 
 async function files(dir) {
@@ -35,6 +37,7 @@ export async function build(out = join(root, 'dist')) {
   for (const file of ['brand.json', 'BRAND.md']) {
     await cp(join(root, 'brand', file), join(out, 'brand', file))
   }
+  for (const file of PAPERS) await cp(join(root, file), join(out, file))
   const examplesDir = join(root, 'examples')
   if (await stat(examplesDir).then((s) => s.isDirectory(), () => false)) {
     await cp(examplesDir, join(out, 'examples'), { recursive: true })
@@ -47,6 +50,7 @@ export async function build(out = join(root, 'dist')) {
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
     ...modules.flatMap((path) => [path, '  Content-Type: text/javascript; charset=utf-8']),
+    ...PAPERS.flatMap((file) => ['/' + file, '  Content-Type: text/plain; charset=utf-8']),
     '',
   ].join('\n')
   await writeFile(join(out, '_headers'), headers)

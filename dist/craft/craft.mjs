@@ -177,7 +177,7 @@ function drawTokens() {
   colors.replaceSync(ROLES.flatMap(([role]) => ['light', 'dark'].map(scheme => `#tokens .${role}-${scheme} { --c: ${hex(value[`${role}-${scheme}`])}; }`)).join('\n'))
   $('#tokens tbody').replaceChildren(...ROLES.map(([role, name, on]) => h('tr', {}, h('th', { scope: 'row' }, h('span', { text: name }), h('code', { text: '--mb-' + role })), ['light', 'dark'].map(scheme => {
     const color = value[`${role}-${scheme}`]
-    return h('td', {}, h('span', { class: `color ${role}-${scheme}` }, h('i'), h('span', { text: hex(color) }), on && h('small', { text: `${contrast(color, value[`${on}-${scheme}`]).toFixed(1)}:1 on ${on === 'canvas' ? 'background' : 'button'}` })))
+    return h('td', { 'data-side': scheme === 'light' ? 'Light' : 'Dark' }, h('span', { class: `color ${role}-${scheme}` }, h('i'), h('span', { text: hex(color) }), on && h('small', { text: `${contrast(color, value[`${on}-${scheme}`]).toFixed(1)}:1 on ${on === 'canvas' ? 'background' : 'button'}` })))
   }))))
 }
 

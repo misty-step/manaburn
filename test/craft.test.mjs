@@ -103,3 +103,11 @@ test('identity stays within twelve lines and the version stays at v0', () => {
   const { version } = JSON.parse(read('package.json')); assert.match(version, /^0\./); assert.match(read('CHANGELOG.md'), new RegExp(`^## ${version.replaceAll('.', '\\.')} `, 'm'))
   for (const [, heading] of read('CHANGELOG.md').matchAll(/^## (\S+)/gm)) assert.match(heading, /^0\./)
 })
+
+test('the craft page tells the same identity and version as the files', () => {
+  const page = read('kit/craft/index.html'), plain = s => s.replace(/<[^>]+>|\*\*|`/g, '').replace(/\s+/g, ' ').trim(), { version } = JSON.parse(read('package.json'))
+  const about = plain(page.slice(page.indexOf('id="about"')).replaceAll('</dt><dd>', ' '))
+  for (const line of read('IDENTITY.md').trim().split('\n').slice(1).filter(Boolean)) assert.ok(about.includes(plain(line)), line)
+  const [, date] = read('CHANGELOG.md').match(new RegExp(`^## ${version.replaceAll('.', '\\.')} — (\\S+)`, 'm'))
+  assert.ok(page.includes(`>v${version}<`)); assert.ok(page.includes(`datetime="${date}"`))
+})

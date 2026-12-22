@@ -19,7 +19,7 @@
   <a class="skip" href="#play">Skip to the playground</a>
   <header class="top">
     <a class="brand" href="../"><img src="../src/manaburn.svg" width="28" height="28" alt="">Manaburn</a>
-    <nav aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a></nav>
+    <nav aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a><a href="#about">About</a></nav>
     <button id="sound" class="icon"></button>
     <button id="theme" class="icon" type="button"></button>
   </header>
@@ -67,7 +67,7 @@
     </section>
 
     <section id="use" class="wide" aria-labelledby="use-title">
-      <div class="head"><h2 id="use-title">Use it</h2><p>Four files. No dependencies, no build step.</p></div>
+      <div class="head"><h2 id="use-title">Use it</h2><p>Three stylesheets and three modules in one package, with no dependencies. Take only the ones you need.</p></div>
       <div class="codes">
         <figure><figcaption><b>Color</b> Load the palettes, then name one.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;manaburn.css"&gt;
 &lt;link rel="stylesheet" href=&quot;primitives.css"&gt;
@@ -94,6 +94,25 @@ const results = await checkCraft()
 console.table(results)</pre><button type="button" class="plain">Copy</button></figure>
       </div>
       <p class="mb-sr" id="copied" role="status"></p>
+    </section>
+
+    <section id="about" class="wide" aria-labelledby="about-title">
+      <div class="head"><h2 id="about-title">What Manaburn is</h2><p>Misty Step's shared design system: the type, color, motion, sound and components every product starts from.</p></div>
+      <div class="about">
+        <dl id="identity">
+          <div><dt>It is</dt><dd>plain CSS and JavaScript modules in <code>src/</code>, proven in a public playground in <code>kit/</code>.</dd></div>
+          <div><dt>It is not</dt><dd>a framework, a product, an app template or one product's theme. Playground screens are specimens.</dd></div>
+          <div><dt>It owns</dt><dd>tokens, palettes, springs, tactile ink, micro-sounds, craft checks, and Light and Dark for all of them.</dd></div>
+          <div><dt>Products own</dt><dd>their name, words, art, routes, data and choice of palette. They import <code>src/</code>, never <code>kit/</code>.</dd></div>
+          <div><dt>Improve it here first,</dt><dd>see it work on the live site, then update each product. Never fork it downstream.</dd></div>
+          <div><dt>Versions stay at v0</dt><dd>until the owner graduates it: a minor release may change things, a patch only fixes.</dd></div>
+        </dl>
+        <div class="release">
+          <p class="version">v0.11.0</p>
+          <p>Released <time datetime="2026-12-22">22 December 2026</time>. This is the release that added this page, six palettes, tactile ink, five sounds and the craft checks.</p>
+          <p class="files"><a href="../CHANGELOG.md">Every release</a><a href="../IDENTITY.md">IDENTITY.md</a></p>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="wide"><nav aria-label="Manaburn"><a href="../">Manaburn</a><a href="../library/">Components</a><a href="../specimens/">Live specimens</a><a href="../laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a></nav></footer>

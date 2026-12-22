@@ -243,6 +243,7 @@ if (want('craft')) {
     const inFrame = code => t.ev(`(w => { const d = w.document; return ${code} })(document.querySelector('#frame').contentWindow)`)
     check(name + ': fits, with six palettes, nine settings and quiet page sound', await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.family').length === 6 &&
       document.querySelectorAll('#sliders input').length === 9 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false'`))
+    check(name + ': every color shows its token, both hex values and contrast', await t.ev(`[...document.querySelectorAll('#tokens tbody tr')].length === 11 && [...document.querySelectorAll('#tokens tbody tr :is(code, .color span, small)')].every(n => n.checkVisibility() && n.getBoundingClientRect().right <= innerWidth) && document.querySelectorAll('#tokens small').length > 8`))
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
@@ -2544,7 +2545,8 @@ if (want('laws')) {
     await key('Escape')
     await t.ev("document.querySelector('#review').focus(); document.querySelector('#review').click()")
     const box = selector => t.ev(`JSON.stringify(document.querySelector('${selector}').getBoundingClientRect())`)
-    await sleep(350)
+    // Measure once the entrance has finished, however slowly this machine draws it.
+    await waitFor(() => t.ev("document.querySelector('#proof').open && !document.querySelector('#proof').getAnimations().some(a => a.playState !== 'finished')"), 'dialog entrance')
     const frame = await box('#proof'), action = await box('#confirm')
     await t.ev("document.querySelector('#proof summary').click()")
     check(name + ' the dialog and its action stay put', frame === await box('#proof') && action === await box('#confirm'))
