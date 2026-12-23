@@ -168,7 +168,9 @@ const windowPicker = mountScrubber(filterBox, {
 // On removal, call destroy() on each mounted controller.
 ```
 
-Set `steps: true` to let a reader go back or forward one observation at a time. Either control pauses playback. At an endpoint the button stays focused and reports its disabled state. For short or repeated time labels, set a frame’s `description` to the full value the slider should announce.
+Set `steps: true` to let a reader go back or forward one observation at a time. For specific accessible names, use `steps: {previous: 'Previous reading', next: 'Next reading'}`. Either control pauses playback. At an endpoint the button stays focused and reports its disabled state. For short or repeated time labels, set a frame’s `description` to the full value the slider should announce.
+
+For a continuous time scale with gaps, provide a frame for each tick and set `stop: false` on intermediate frames without a reading. Play and the step buttons skip them. The slider, arrow keys and `seek(index)` still reach every tick. Keep the first and last observations as stops.
 
 ```html
 <footer class="mb-signature" data-mb-pair="grove">

@@ -122,6 +122,11 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
   if (!Number.isInteger(interval) || interval <= 0 || interval > 2147483647)
     throw new RangeError('Expected a positive interval in milliseconds')
   const last = frames.length - 1
+  if (frames[0].stop === false || frames[last].stop === false)
+    throw new RangeError('The first and last frames must be stops')
+  const names = steps === true ? {previous:'Previous step', next:'Next step'} : steps
+  if (steps && [names.previous,names.next].some(label => typeof label !== 'string' || !label.trim()))
+    throw new TypeError('Provide labels for both step buttons')
   function validate(index) {
     if (!Number.isInteger(index) || index < 0 || index > last) throw new RangeError('Unknown frame')
   }
@@ -135,6 +140,13 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
   const time = element('output')
   time.setAttribute('aria-live', 'off')
   track.append(slider)
+  // Seeking still reaches every point on the scale. Only playback and
+  // explicit step buttons advance between observations.
+  function adjacent(delta) {
+    let index = slider.valueAsNumber + delta
+    while (frames[index]?.stop === false) index += delta
+    return index
+  }
   function stepButton(delta, name) {
     const control = element('button', 'mb-pill mb-pill-ghost mb-icon')
     control.type = 'button'
@@ -146,13 +158,13 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
     }))
     control.append(icon)
     control.onclick = () => {
-      const index = slider.valueAsNumber + delta
+      const index = adjacent(delta)
       if (index >= 0 && index <= last) seek(index)
     }
     return control
   }
-  const previous = steps && stepButton(-1, 'Previous step')
-  const next = steps && stepButton(1, 'Next step')
+  const previous = steps && stepButton(-1, names.previous)
+  const next = steps && stepButton(1, names.next)
   if (steps) {
     bar.classList.add('mb-steppable')
     bar.append(previous, button, next, track, time)
@@ -191,7 +203,7 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
   function play() {
     if (disposed || timer !== null || last === 0 || document.hidden) return
     button.textContent = 'Pause'
-    timer = setInterval(() => display(slider.valueAsNumber + 1), interval)
+    timer = setInterval(() => display(adjacent(1)), interval)
     if (slider.valueAsNumber === last) display(0)
   }
   slider.onpointerdown = pause
