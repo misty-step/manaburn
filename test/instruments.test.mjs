@@ -58,3 +58,28 @@ test('a region is centered until an edge would expose empty space', () => {
   assert.throws(() => imageFrame(size, 1, box, { maxZoom: .5 }), RangeError)
   assert.throws(() => imageFrame(size, 1, { ...box, width: 0 }), RangeError)
 })
+
+test('region fit keeps the whole selection inside its inset, including the last line on a page', () => {
+  const boxes = [
+    {x:0, y:0, width:1, height:1},
+    {x:.02, y:.946, width:.946, height:.054},
+    {x:.95, y:0, width:.05, height:1},
+    {x:.5, y:.5, width:.001, height:.001},
+  ]
+  for (const width of [240,580]) for (const height of [114,510]) for (const aspect of [.55,2]) {
+    for (const box of boxes) {
+      const size = {width,height}
+      const {x,y,scale} = imageFrame(size, aspect, box, {fit:'region', padding:.08, maxZoom:4})
+      const w = width * scale
+      const h = w / aspect
+      assert.ok(x + box.x * w >= width * .08 - 1e-6)
+      assert.ok(y + box.y * h >= height * .08 - 1e-6)
+      assert.ok(x + (box.x + box.width) * w <= width * .92 + 1e-6)
+      assert.ok(y + (box.y + box.height) * h <= height * .92 + 1e-6)
+      assert.ok(scale <= 4 * Math.max(1, height * aspect / width))
+    }
+  }
+  const size = {width:200,height:100}
+  assert.deepEqual(imageFrame(size, 1, boxes[0], {fit:'region', padding:0}), {x:50,y:0,scale:.5})
+  assert.throws(() => imageFrame(size,1,boxes[0],{fit:'stretch'}),RangeError)
+})

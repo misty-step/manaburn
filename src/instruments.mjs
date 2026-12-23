@@ -417,29 +417,38 @@ export function mountViewport(root, { label, view, onMove }) {
   return { update, destroy }
 }
 
-/** Cover a frame with an image while keeping a selected rectangle in view.
+/** Cover the frame or preserve the entire selected rectangle with its padding.
  * The image starts at the frame's width and keeps its own aspect ratio. */
-export function imageFrame({ width, height }, aspect, region, { padding = .1, maxZoom = 8 } = {}) {
+export function imageFrame({ width, height }, aspect, region, { padding = .1, maxZoom = 8, fit = 'cover' } = {}) {
   const box = checkedViewport(region)
   if (![width, height, aspect, padding, maxZoom].every(Number.isFinite) || Math.min(width, height, aspect) <= 0 ||
       padding < 0 || padding >= .5 || maxZoom < 1) throw new RangeError('Expected positive dimensions, padding below .5 and zoom of at least one')
+  if (fit !== 'cover' && fit !== 'region') throw new RangeError('Expected cover or region')
   const cover = Math.max(1, height * aspect / width)
-  const fit = Math.min(1 / box.width, height * aspect / (width * box.height)) * (1 - 2 * padding)
-  const scale = Math.max(cover, Math.min(maxZoom * cover, fit))
-  const pan = (edge, span, center) => Math.min(0, Math.max(edge - span, edge / 2 - center * span))
+  const room = Math.min(1 / box.width, height * aspect / (width * box.height)) * (1 - 2 * padding)
+  const scale = Math.min(maxZoom * cover, fit === 'region' ? room : Math.max(cover, room))
+  function pan(edge, span, start, length) {
+    const center = edge / 2 - (start + length / 2) * span
+    const fill = span <= edge ? (edge - span) / 2 : Math.min(0, Math.max(edge - span, center))
+    if (fit === 'cover') return fill
+    // Retain as much of the surrounding page as fits inside the frame.
+    const first = padding * edge - start * span
+    const last = (1 - padding) * edge - (start + length) * span
+    return Math.max(first, Math.min(last, fill))
+  }
   return {
-    x: pan(width, width * scale, box.x + box.width / 2),
-    y: pan(height, width * scale / aspect, box.y + box.height / 2),
+    x: pan(width, width * scale, box.x, box.width),
+    y: pan(height, width * scale / aspect, box.y, box.height),
     scale,
   }
 }
 
 /** The caller owns the image, its alt text and the size of .mb-image-frame. */
-export function mountImageFrame(image, { region, padding, maxZoom }) {
+export function mountImageFrame(image, { region, padding, maxZoom, fit }) {
   const host = image.parentElement
   if (!host || image.tagName !== 'IMG') throw new TypeError('Mount a framed image inside its container')
   let box = checkedViewport(region)
-  const options = { padding, maxZoom }
+  const options = { padding, maxZoom, fit }
   imageFrame({ width: 1, height: 1 }, 1, box, options)
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   let size = { width: host.clientWidth, height: host.clientHeight }
