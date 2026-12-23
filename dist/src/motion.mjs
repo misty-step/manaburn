@@ -425,7 +425,11 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
   const readActive = () => Math.max(0, items.findIndex((n) => n.getAttribute('aria-current') === 'page' || n.getAttribute('aria-selected') === 'true'))
   const measure = () => {
     if (nav.offsetParent === null || !nav.clientWidth) return null
-    return items.map((item) => ({ left: item.offsetLeft, width: item.offsetWidth, top: item.offsetTop + item.offsetHeight - 2 }))
+    return items.map((item) => {
+      // Room a tab takes back with a negative margin is for its highlight; the line stays under the words.
+      const room = Math.max(0, -parseFloat(getComputedStyle(item).marginLeft) || 0)
+      return { left: item.offsetLeft + room, width: item.offsetWidth - 2 * room, top: item.offsetTop + item.offsetHeight - 2 }
+    })
   }
   let tops = items.map(() => 42)
   const updateBoxes = () => {

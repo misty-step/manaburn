@@ -498,15 +498,14 @@
   color: var(--mb-muted);
   text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 -2px 0 transparent;
   transition: color var(--mb-tint-time) var(--mb-ease-out);
 }
 .mb-tabs a[aria-current='page'], .mb-tabs button[aria-selected='true'] {
   color: var(--mb-ink);
-  box-shadow: inset 0 -2px 0 var(--mb-accent);
+  background: linear-gradient(var(--mb-accent), var(--mb-accent)) 50% 100% / calc(100% - 2 * var(--mb-room)) 2px no-repeat;
 }
 .mb-tabs-live a[aria-current='page'], .mb-tabs-live button[aria-selected='true'] {
-  box-shadow: none;
+  background: none;
 }
 .mb-tabs-bar {
   position: absolute;
@@ -1112,6 +1111,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   min-block-size: var(--mb-tap);
   padding-block: var(--mb-gap-siblings);
 }
+/* With the room built in, the ring hugs the highlight and stays off the neighbours. */
+.mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
 .mb .mb-lit-row:focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
   .mb .mb-lit:not(:disabled, [aria-disabled='true']):hover, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):hover) { background-color: color-mix(in srgb, var(--mb-ink) 8%, transparent); }

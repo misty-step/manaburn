@@ -36,7 +36,7 @@
 
 .cp-segment.mb-segment { --mb-seg-width: 74px; }
 .mb .cp-segment > button, .cp-segment .mb-segment-ink > span { padding-inline: 6px; }
-.cp-tabs.mb-tabs { gap: 0 var(--mb-space-3); }
+.cp-tabs.mb-tabs { gap: 0 var(--mb-space-4); }
 .cp-panel { margin-block-start: var(--mb-space-2); }
 .cp-route { display: grid; gap: var(--mb-space-2); inline-size: 100%; }
 /* The library capsule opens below its trigger inside reserved stage space so
