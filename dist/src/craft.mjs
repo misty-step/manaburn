@@ -122,9 +122,9 @@ async function states({ win, on, kit }) {
   }
 }
 
-/** Space a highlight must leave beside its content, in px: a fill, a fill on a link inside a sentence, a focus ring. */
-export const ROOM = Object.freeze({ fill: 8, sentence: 4, ring: 4 })
-const SENTENCE = ':is(p,dd,td,blockquote,figcaption):not(nav *) > a:not([class])'
+/** Space a highlight must leave beside its content, in px: a fill and a focus ring, then both on a link inside a sentence, where a space is all there is. */
+export const ROOM = Object.freeze({ fill: 8, ring: 4, sentence: 4, sentenceRing: 2 })
+const SENTENCE = ':is(p,dd,td,blockquote,figcaption):not(nav *) > a:not([class]), .mb-credit a'
 
 async function room({ win, on, kit, doc, within }) {
   const px = value => parseFloat(value) || 0, shown = color => kit.rgba(color)[3] > 0, style = (node, piece) => win.getComputedStyle(node, piece), before = doc.activeElement
@@ -199,7 +199,7 @@ async function room({ win, on, kit, doc, within }) {
         if (state === 'focus-visible') { if (node.matches('label,tr:not([tabindex])')) continue; node.focus({ preventScroll: true, focusVisible: true }); node.dataset.craftState = state } else on.force(node, 'hover', state)
         look().forEach((pieces, i) => pieces.forEach((layers, j) => { for (const [kind, layer] of Object.entries(layers)) {
           if (layer.look === rest[i][j][kind]?.look) continue
-          const space = gap(parts[i], [null, '::before', '::after'][j], layer), need = kind !== 'fill' ? ROOM.ring : parts[i].matches(SENTENCE) ? ROOM.sentence : ROOM.fill
+          const space = gap(parts[i], [null, '::before', '::after'][j], layer), tucked = parts[i].matches(SENTENCE), need = kind === 'fill' ? tucked ? ROOM.sentence : ROOM.fill : tucked ? ROOM.sentenceRing : ROOM.ring
           if (space === Infinity) continue
           lit++; least = Math.min(least, space)
           if (space < need - .5) tight.set(parts[i], Math.min(space, tight.get(parts[i]) ?? Infinity))

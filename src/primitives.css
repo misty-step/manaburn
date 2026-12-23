@@ -1115,6 +1115,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 /* With the room built in, the ring hugs the highlight and stays off the neighbours. */
 .mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
 .mb .mb-lit-row:focus-visible { outline-offset: -2px; }
+/* Between words there is only a space to spare, so the ring stays inside the highlight. */
+.mb :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])):focus-visible, .mb .mb-footer .mb-credit a:focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
   .mb .mb-lit:not(:disabled, [aria-disabled='true']):hover, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):hover) { background-color: color-mix(in srgb, var(--mb-ink) 8%, transparent); }
 }

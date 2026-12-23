@@ -449,6 +449,14 @@ if (want('room')) {
       const { pass, detail } = await t.ev(probe(`document.querySelector(${JSON.stringify(open)})`)); if (pass !== true) tight.push(`${label}: ${detail}`)
     }
     check(`${name}: so does each open menu, drawer and dialog`, !tight.length, tight.join(' | '))
+    // A link in a sentence has one space on each side. Neither its highlight nor its ring may reach the next word.
+    await visit('laws/')
+    const reach = await t.ev(`(() => {
+      const link = document.querySelector('#room p a'), side = (node, at) => { const r = document.createRange(), i = at === 'before' ? node.data.trimEnd().length - 1 : node.data.search(/\\S/); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect() }
+      link.focus({ focusVisible: true }); const css = getComputedStyle(link), out = Math.max(0, parseFloat(css.outlineOffset) + parseFloat(css.outlineWidth)), box = link.getBoundingClientRect()
+      return { before: box.left - out - side(link.previousSibling, 'before').right, after: side(link.nextSibling, 'after').left - box.right - out, ring: css.outlineStyle }
+    })()`)
+    check(`${name}: a focused link in a sentence stays off the words beside it`, reach.ring === 'solid' && reach.before > -.75 && reach.after > -.75, JSON.stringify(reach))
     // The check must be able to fail: strip the room from one row and from a sentence link's highlight.
     await visit('laws/')
     await t.ev("document.querySelector('.runs a').classList.remove('mb-lit', 'mb-lit-row'), (s => { s.replaceSync('.runs a:hover{background:gold}'); document.adoptedStyleSheets = [s] })(new CSSStyleSheet()), document.querySelector('.runs a').id = 'bare'")

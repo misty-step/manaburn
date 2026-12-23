@@ -207,7 +207,7 @@ Designers and engineers comparing products need to see what carries across befor
 
 Ask in order: parts of one fact (2), a label and its target (4), siblings (8), groups (16), sections (24), or regions (40 pixels). Cards have 16 pixels of padding. Subtract that and the stroke from the outer corner for the inner radius, stopping at zero. Balance a single leading heading, constrain reading measure, align comparisons with tabular digits and correct asymmetric glyphs optically inside stationary targets. Reserve the rail track and dialog frame; scroll the contents, not the action row.
 
-**Room to light up.** A fill needs 8 px beside its words, a fill inside a sentence 4 px, a focus ring 4 px. Padding makes the room and an equal negative margin gives it back, so the words hold their line at rest, on hover, on focus and on press. `--mb-room` is the one value; `checkCraft` measures it.
+**Room to light up.** A fill needs 8 px beside its words, a fill inside a sentence 4 px, a focus ring 4 px. In a sentence the ring stays inside the fill, clear of the next word. Padding makes the room and an equal negative margin gives it back, so the words hold their line at rest, on hover, on focus and on press. `--mb-room` is the one value; `checkCraft` measures it.
 
 ## Table behaviors
 

@@ -9,7 +9,7 @@ Things that light up now leave [room around their words](https://manaburn.mistys
 - Add `.mb-lit` for a link or button that lights up, and `.mb-lit-row` for a row that spans its list. The highlight, the press and the focus ring reach 8 px past the words. `--mb-room` holds that distance for your own components.
 - A plain link in a paragraph, table cell or caption lights up with 4 px on each side, about the width of a space. This is new: it had no highlight before.
 - Tabs, accordions, drawer and capsule links, dialog bodies and every footer had little or no room. They now use `--mb-room`; their words have not moved.
-- Focus rings sit 4 px out instead of 3. Where the room is built in, the ring hugs the highlight instead.
+- Focus rings sit 4 px out instead of 3. Where the room is built in, the ring hugs the highlight instead, and in a sentence it stays inside it.
 - `checkCraft` has a sixth check, `room`. It hovers, presses and focuses everything on screen and names each highlight that sits too close or moves its words. Run it alone with `checkCraft(window, { only: ['room'] })`.
 
 **If you upgrade:** a component of your own that pads these links itself should drop that padding, or set `--mb-room: 0px` on the wrapper.
