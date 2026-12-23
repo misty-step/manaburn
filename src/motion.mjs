@@ -431,11 +431,12 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
       return { left: item.offsetLeft + room, width: item.offsetWidth - 2 * room, top: item.offsetTop + item.offsetHeight - 2 }
     })
   }
-  let tops = items.map(() => 42)
+  let tops = items.map(() => 42), line = 0
   const updateBoxes = () => {
     const boxes = measure()
     if (!boxes) return null
     tops = boxes.map((b) => b.top)
+    line = bar.offsetWidth
     return boxes
   }
   const state = createSegmentState(updateBoxes() ?? items.map((_, i) => ({ left: i * 72, width: 72 })), initialSpring, readActive())
@@ -444,7 +445,7 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
     const width = Math.max(0, snap.trackWidth - snap.left - snap.right)
     if (!snap.trackWidth) return
     const y = tops[snap.index] ?? Math.max(0, nav.clientHeight - 2)
-    pin.set({ transform: `translate(${snap.left.toFixed(2)}px, ${y.toFixed(2)}px) scaleX(${(width / snap.trackWidth).toFixed(4)})` })
+    pin.set({ transform: `translate(${snap.left.toFixed(2)}px, ${y.toFixed(2)}px) scaleX(${(width / (line || snap.trackWidth)).toFixed(4)})` })
   })
   function sync(snap = false) {
     const boxes = updateBoxes()

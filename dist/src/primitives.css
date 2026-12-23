@@ -491,6 +491,7 @@
   justify-content: center;
   min-block-size: var(--mb-tap);
   min-inline-size: calc(var(--mb-tap) + 2 * var(--mb-room));
+  max-inline-size: calc(100% + 2 * var(--mb-room));
   margin-inline: calc(-1 * var(--mb-room));
   padding: 0 var(--mb-room);
   border: 0;
