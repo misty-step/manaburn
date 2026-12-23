@@ -84,3 +84,18 @@ test('click, keyboard, reading direction and cleanup', () => {
   children[1].disabled=true
   assert.throws(() => mountFilmstrip(root,{onSelect(){}}),/enabled/)
 })
+
+test('jumps across a full viewport reveal the focused frame immediately in both directions', () => {
+  const {root,children,key,scrolls,focused} = strip()
+  const rail = mountFilmstrip(root,{onSelect(){}})
+  key(0,'End')
+  assert.equal(focused(),3)
+  assert.deepEqual(scrolls.at(-1), {left:195, behavior:'instant'})
+  children[0].getBoundingClientRect = () => ({left:-115, right:-45})
+  key(3,'Home')
+  assert.equal(focused(),0)
+  assert.deepEqual(scrolls.at(-1), {left:-160, behavior:'instant'})
+  key(0,'ArrowRight')
+  assert.deepEqual(scrolls.at(-1), {left:35, behavior:'smooth'})
+  rail.destroy()
+})

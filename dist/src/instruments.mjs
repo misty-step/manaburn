@@ -507,7 +507,9 @@ export function mountFilmstrip(root, { initial = 0, onSelect }) {
     const rail = root.getBoundingClientRect()
     const frame = items[active].getBoundingClientRect()
     const delta = (frame.left + frame.right - rail.left - rail.right) / 2
-    root.scrollBy({ left:delta, behavior:animate && !motion.matches ? 'smooth' : 'instant' })
+    // A long native scroll can leave the focused item offscreen for a second.
+    const glide = animate && !motion.matches && Math.abs(delta) < root.clientWidth
+    root.scrollBy({ left:delta, behavior:glide ? 'smooth' : 'instant' })
   }
   function update(index) {
     if (signal.aborted) return
