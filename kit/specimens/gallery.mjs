@@ -1,4 +1,4 @@
-import { createTheme } from '../../src/theme.mjs'
+import { store, theme } from '/shell/shell.mjs'
 import { mountTable, createSparkline } from '../../src/table.mjs'
 import { createIcon } from '../../src/icons.mjs'
 import { mountPrint } from '../../src/print.mjs'
@@ -7,31 +7,34 @@ import { ridge } from './ridge.mjs'
 
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
-const theme = createTheme()
 const cover = $('#surface .mb-plate')
 
 function refresh() {
-  const button = $('#theme')
-  button.title = 'Theme · ' + theme.preference + ' · switch to ' + nextTheme()
-  button.setAttribute('aria-label', button.title)
-  button.replaceChildren(createIcon(theme.preference, { size: 20 }))
   const style = getComputedStyle(cover)
   const spot = getComputedStyle($('#surface [aria-pressed=true]'), '::before').backgroundColor
   ridge(cover.querySelector('canvas'), spot)
   const hex = color => '#' + color.match(/\d+/g).map(x => Number(x).toString(16).padStart(2,'0')).join('')
   $('.inks').textContent = [style.color,style.backgroundColor,spot].map(hex).join('  ·  ')
 }
-const nextTheme = () => ({ system: 'light', light: 'dark', dark: 'system' })[theme.preference]
-$('#theme').onclick = () => theme.set(nextTheme())
 theme.subscribe(refresh)
 new ResizeObserver(refresh).observe(cover)
-for (const button of all('.choices button')) button.onclick = () => {
+// Without a pair of their own, the plates print in the site palette.
+const own = $('[data-mb-pair=site]'), plates = all('.mb-plate, .mb-signature'), pairs = plates.map(plate => plate.dataset.mbPair)
+function dye(palette) {
+  const fresh = own.hidden === Boolean(palette); own.hidden = !palette
+  plates.forEach((plate, i) => { if (plate !== cover) plate.dataset.mbPair = palette ? 'site' : pairs[i] })
+  if (fresh) (palette ? own : $('[data-mb-pair=alpine][aria-pressed]')).click(); else refresh()
+}
+for (const button of all('.choice button')) button.onclick = () => {
   for (const other of button.parentElement.children) if (other.matches('button')) other.setAttribute('aria-pressed', other === button)
   if (button.dataset.mbPair) {
     cover.dataset.mbPair = button.dataset.mbPair
     refresh()
   } else print?.setProcess(button.dataset.process, button.dataset.process === 'am' ? 5 : 2)
 }
+
+store.subscribe(dye)
+if (store.palette) dye(store.palette)
 
 const stations = [
   ['Cascade', 14, 18, 1630, [2,3,3,2,4,3,6,8,7,10,9,13,16,15,14], 'Clear sky. West winds picked up after noon.'],
@@ -161,18 +164,18 @@ mountPrint(canvas, {
 })`,
   footer: () => `<!-- @misty-step/manaburn/instruments.css -->
 <footer class="mb-signature" data-mb-pair="alpine">
-  <strong>Manaburn</strong>
-  <nav aria-label="Manaburn">
-    <a href="../library/">Library</a>
-    <a href="/privacy">Privacy</a>
-    <a href="/terms">Terms of Service</a>
-    <a href="#top">Back to top ↑</a>
+  <strong>Thistle &amp; Rye</strong>
+  <nav aria-label="Thistle &amp; Rye">
+    <a href="#surface">Seed list</a>
+    <a href="#table">Growing notes</a>
+    <a href="#workflow">Orders</a>
+    <a href="#top">Back to top</a>
   </nav>
 </footer>`,
 }
-for (const section of all('section')) {
+for (const section of all('.part')) {
   const button = document.createElement('button')
-  button.className = 'source'
+  button.className = 'plain source'
   button.textContent = 'Code'
   button.setAttribute('aria-label', 'Code for '+section.querySelector('h2').textContent)
   button.onclick = () => {
@@ -194,13 +197,3 @@ $('#copy').onclick = async () => {
     $('#copy').textContent = 'Select and copy'
   }
 }
-function current() {
-  const index = scrollY+innerHeight >= document.documentElement.scrollHeight-2 ? 6 :
-    Math.max(0,all('section').findLastIndex(s => s.getBoundingClientRect().top < 150))
-  all('header nav a').forEach((a,i) => {
-    if (i===index) a.setAttribute('aria-current','location')
-    else a.removeAttribute('aria-current')
-  })
-}
-window.addEventListener('scroll',current)
-current()

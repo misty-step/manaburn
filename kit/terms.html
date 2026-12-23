@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="mb">
+<html lang="en" class="mb" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,31 +12,39 @@
   <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
-  <script type="module" src="/atlas/appearance.mjs"></script>
-  <link rel="stylesheet" href="/laws/book.css">
+  <!-- shell:head -->
 </head>
-<body class="mb-page">
-  <div class="mb-page-main">
-    <header class="mast mb-cluster">
-      <a class="word" href="/"><img src="/src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
-      <a href="/laws/#controls">UI kit</a>
-      <a href="/library/">Library</a>
-      <button id="theme" class="mb-pill mb-icon mb-pill-secondary" aria-label="Theme"></button>
-    </header>
-    <main class="policy mb-stack" data-gap="sections">
-      <h1 class="mb-display">Terms of Service</h1>
-      <nav class="policy-links mb-cluster" aria-label="Policies"><a class="mb-pill mb-pill-secondary" href="/privacy">Privacy</a><a class="mb-pill" aria-current="page" href="/terms">Terms of Service</a></nav>
+<body>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="Policies"><a href="/privacy">Privacy</a><a href="/terms" aria-current="page">Terms of Service</a></nav></div>
+  <main id="content" class="page notes-page">
+    <header class="opening">
+      <h1>Terms of Service</h1>
       <p>Misty Step offers Manaburn as a public reference and interactive playground. These terms apply to your use of the website.</p>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">Using the site</h2><p>Explore, test and share the examples. Don’t interfere with the site, try to bypass access controls or use it to violate the law or anyone else’s rights. Use only material you have permission to use.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">What you can reuse</h2><p>The Manaburn software is open source under the MIT license. You can use, change and distribute it, including commercially, with its copyright and license notice. The bundled fonts have their own open font licenses. These website terms don’t change those rights.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">Artwork and marks</h2><p>Misty Step and its licensors retain their rights in the site, brand marks and sample artwork. The artwork is for reference, not a set of assets for your product. You keep your rights to your own files.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">Availability and liability</h2><p>The site is provided “as is,” without warranties of accuracy or uninterrupted access. To the extent allowed by law, Misty Step isn’t liable for indirect or consequential losses, including lost profits or data, from using the site.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">Governing law and questions</h2><p>The laws of the State of Tennessee, USA, govern these terms. Questions? Email <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>.</p></section>
-    </main>
+    </header>
+    <section class="part prose">
+      <div class="part-head"><h2>Using the site</h2></div>
+      <p>Explore, test and share the examples. Don’t interfere with the site, try to bypass access controls or use it to violate the law or anyone else’s rights. Use only material you have permission to use.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>What you can reuse</h2></div>
+      <p>The Manaburn software is open source under the MIT license. You can use, change and distribute it, including commercially, with its copyright and license notice. The bundled fonts have their own open font licenses. These website terms don’t change those rights.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>Artwork and marks</h2></div>
+      <p>Misty Step and its licensors retain their rights in the site, brand marks and sample artwork. The artwork is for reference, not a set of assets for your product. You keep your rights to your own files.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>Availability and liability</h2></div>
+      <p>The site is provided “as is,” without warranties of accuracy or uninterrupted access. To the extent allowed by law, Misty Step isn’t liable for indirect or consequential losses, including lost profits or data, from using the site.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>Governing law and questions</h2></div>
+      <p>The laws of the State of Tennessee, USA, govern these terms. Questions? Email <a href="mailto:hello@mistystep.io">hello@mistystep.io</a>.</p>
+    </section>
+  </main>
   </div>
-  <footer class="mb-footer">
-    <nav aria-label="Site"><a href="/laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a></nav>
-    <span class="mb-credit">© 2026 Misty Step</span>
-  </footer>
+  <!-- shell:footer -->
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="mb">
+<html lang="en" class="mb" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,30 +12,82 @@
   <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
-  <script type="module" src="/atlas/appearance.mjs"></script>
-  <link rel="stylesheet" href="/laws/book.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
+  <script type="module" src="/shell/shell.mjs"></script>
 </head>
-<body class="mb-page">
-  <div class="mb-page-main">
-    <header class="mast mb-cluster">
-      <a class="word" href="/"><img src="/src/manaburn.svg" width="32" height="32" alt="">Manaburn</a>
-      <a href="/laws/#controls">UI kit</a>
-      <a href="/library/">Library</a>
-      <button id="theme" class="mb-pill mb-icon mb-pill-secondary" aria-label="Theme"></button>
-    </header>
-    <main class="policy mb-stack" data-gap="sections">
-      <h1 class="mb-display">Privacy</h1>
-      <nav class="policy-links mb-cluster" aria-label="Policies"><a class="mb-pill" aria-current="page" href="/privacy">Privacy</a><a class="mb-pill mb-pill-secondary" href="/terms">Terms of Service</a></nav>
+<body>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="Policies"><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms of Service</a></nav></div>
+  <main id="content" class="page notes-page">
+    <header class="opening">
+      <h1>Privacy</h1>
       <p>Misty Step runs Manaburn, a public design library. You can read the guides and try every example without an account.</p>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">On this device</h2><p>Your browser remembers preferences, bookmarks and notes. Clear site data to remove them. Save a copy of your notes first. The images you try in the library stay in the tab; we don’t upload them.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">When you share</h2><p>A copied link can include the example and settings you chose. Anyone with the link can see those choices. Your private notes and local files aren’t included.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">When you visit</h2><p>Our host, Cloudflare, receives your IP address, browser information and the page requested to deliver and protect the site. We don’t use advertising trackers or sell your information.</p></section>
-      <section class="mb-stack" data-gap="siblings"><h2 class="mb-title">Contact and deletion</h2><p>If you email us, we use your address and message to respond. Email <a href="mailto:hello@mistystep.io">hello@mistystep.io</a> to ask about your data or request deletion. We’ll delete personal data we hold about you within 30 days, except where we must keep it by law.</p></section>
-    </main>
+    </header>
+    <section class="part prose">
+      <div class="part-head"><h2>On this device</h2></div>
+      <p>Your browser remembers your preferences, including light or dark, the palette you made and your sound choice. It also keeps your bookmarks and notes. None of it is sent to us. Clear site data to remove it, and save a copy of your notes first. The images you try stay in the tab; we don’t upload them.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>When you share</h2></div>
+      <p>A copied link can include the example, palette and settings you chose. Anyone with the link can see those choices. Your private notes and local files aren’t included.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>When you visit</h2></div>
+      <p>Our host, Cloudflare, receives your IP address, browser information and the page requested to deliver and protect the site. We don’t use advertising trackers or sell your information.</p>
+    </section>
+    <section class="part prose">
+      <div class="part-head"><h2>Contact and deletion</h2></div>
+      <p>If you email us, we use your address and message to respond. Email <a href="mailto:hello@mistystep.io">hello@mistystep.io</a> to ask about your data or request deletion. We’ll delete personal data we hold about you within 30 days, except where we must keep it by law.</p>
+    </section>
+  </main>
   </div>
-  <footer class="mb-footer">
-    <nav aria-label="Site"><a href="/laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a></nav>
-    <span class="mb-credit">© 2026 Misty Step</span>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy" aria-current="page">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
   </footer>
 </body>
 </html>

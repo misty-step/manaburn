@@ -2,6 +2,36 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.13.0 — 2026-12-22
+
+Things that light up now leave [room around their words](https://manaburn.mistystep.io/laws/#room), and the words stay in line with what is above and below.
+
+- Add `.mb-lit` for a link or button that lights up, and `.mb-lit-row` for a row that spans its list. The highlight, the press and the focus ring reach 8 px past the words. `--mb-room` holds that distance for your own components.
+- A plain link in a paragraph, table cell or caption lights up with 4 px on each side, about the width of a space. This is new: it had no highlight before.
+- Tabs, accordions, drawer and capsule links, dialog bodies and every footer had little or no room. They now use `--mb-room`; their words have not moved.
+- Focus rings sit 4 px out instead of 3. Where the room is built in, the ring hugs the highlight instead, and in a sentence it stays inside it.
+- `checkCraft` has a sixth check, `room`. It hovers, presses and focuses everything on screen and names each highlight that sits too close or moves its words. Run it alone with `checkCraft(window, { only: ['room'] })`.
+
+**If you upgrade:** a component of your own that pads these links itself should drop that padding, or set `--mb-room: 0px` on the wrapper.
+
+## 0.12.1 — 2026-12-22
+
+For people working on Manaburn itself: the browser check no longer opens Chrome on your own computer. Outside a Boat box it stops before anything starts and prints the command that runs it on one. To allow it on your computer for one run, use `npm run check:browser -- --on-this-computer`. Nothing changes in the package.
+
+## 0.12.0 — 2026-12-22
+
+[Pick any four colors](https://manaburn.mistystep.io/palettes/) and the whole site wears them, readable in Light and Dark. Every page is now part of one site: the same navigation bar, the same opening, one type scale, one set of controls and one closing scene. The front page keeps its valley.
+
+- Add palette.mjs and palette-init.js: `createPalette` turns paper, ink, accent and second into every color role for both themes and moves a color only as far as reading needs. `createPaletteStore` applies it live, remembers it and shares it between tabs. `auditPalette` lists every contrast ratio. color.mjs holds the shared color math.
+- Add glyphs.mjs: twelve [living glyphs](https://manaburn.mistystep.io/glyphs/) made of loose ink, from a voice signal to light in a cup. They part under a hand, ring when pressed and pour from one shape into the next.
+- sound.mjs: `sound.flow` is water under the hand. It stays silent until a person turns sound on.
+- **Removed:** the Bloom and Cinders fields and glyphs. Saved links and `fieldName` open Caustics and Currents instead. The Spellbook and Overmind marks are gone from brand.mjs. If you used either, stay on 0.11.2 or draw your own mark.
+- `mountSurface` works in a field of any size and place. Touch and light used to land off target unless the field filled the window.
+- Hints in empty fields and quiet labels on tinted rows stay readable in any palette, even four identical greys.
+- Fields, selects, switches and checkboxes wear `--mb-line-strong`, so their edges are as easy to find as the palette checker says: at least 3:1 in Light and Dark. The page tuner works that edge out for a tuned page too.
+- These notes have [their own page](https://manaburn.mistystep.io/changelog/).
+- The page tuner moved to [/tune/](https://manaburn.mistystep.io/tune/). Old links still open. Its example pages, the library and the specimens now come from a boatyard, a seed library, a repair shop and other everyday places.
+
 ## 0.11.2 — 2026-12-22
 
 In the release queue on [/craft/](https://manaburn.mistystep.io/craft/), you can decide the next app while the last one is still shipping. Ship and Hold answer Enter, a click or a drag right away.

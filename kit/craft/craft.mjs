@@ -5,7 +5,8 @@ import { pinFrame } from '../src/motion.mjs'
 import { mountRange } from '../src/range.mjs'
 import { createSound, mountSoundToggle, renderSound } from '../src/sound.mjs'
 import { runSprings, snapSpring, spring, stepSpring } from '../src/springs.mjs'
-import { createTheme } from '../src/theme.mjs'
+import { encodePalette, SEEDS } from '../src/palette.mjs'
+import { store, theme } from '/shell/shell.mjs'
 import { LETTERS } from './letters.mjs'
 import { mountPress, SHEETS } from './press.mjs'
 
@@ -25,19 +26,16 @@ const svg = (tag, attrs, ...kids) => { const node = document.createElementNS(SVG
 const chip = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
 const rgb = color => { chip.clearRect(0, 0, 1, 1); chip.fillStyle = color; chip.fillRect(0, 0, 1, 1); return [...chip.getImageData(0, 0, 1, 1).data].slice(0, 3) }
 
+// `site` is the palette you made for the whole site. It joins the choices while one is active.
+const OWN = ['Yours', 'Your palette', 'Your palette after dark']
 const PALETTES = { slate: ['Slate', 'Cool paper, vermilion', 'Near black, coral'], volt: ['Volt', 'Electric yellow, violet', 'Black, electric yellow'], claret: ['Claret', 'White, oxblood', 'Wine, rose'], moss: ['Moss', 'Sage, forest', 'Night forest, lichen'], signal: ['Signal', 'Steel, safety orange', 'Graphite, orange'], cobalt: ['Cobalt', 'Ice blue, plotter ink', 'Deep navy, gold'] }
-const sound = createSound({ kind: 'app', key: 'craft' }), theme = createTheme()
+const sound = createSound({ kind: 'app', key: 'craft' })
 mountSoundToggle($('#sound'), sound)
-{
-  const button = $('#theme'), order = ['system', 'light', 'dark'], names = { system: 'match device', light: 'Light', dark: 'Dark' }
-  const draw = () => { const now = theme.preference; button.replaceChildren(createIcon(now, { size: 20 })); button.title = `Theme: ${names[now]}`; button.setAttribute('aria-label', `Theme: ${names[now]}. Switch to ${names[order[(order.indexOf(now) + 1) % 3]]}`) }
-  button.addEventListener('click', () => { theme.set(order[(order.indexOf(theme.preference) + 1) % 3]); sound.play('tap', { i: 1 }) }); theme.subscribe(draw); draw()
-}
 
 /* ---- The word: each letter flips to the next palette on that palette's own spring ---- */
 {
   const FEEL = { volt: [260, 11], claret: [218, 28], moss: [46, 10.5], signal: [588, 32], cobalt: [80, 9.3], slate: [260, 21] }, START = [0, 1, 2, 3, 4, 5, 0, 1], host = $('#cells')
-  const probes = Object.fromEntries(SHEETS.map(id => [id, h('i', { class: 'probe', 'data-mb-palette': id, hidden: true })])); host.after(...Object.values(probes))
+  const probes = Object.fromEntries(SHEETS.map(id => [id, h('i', { class: 'probe', 'data-mb-palette': id, hidden: true })])); host.after(h('div', { class: 'probes', hidden: true }, Object.values(probes)))
   let inks = {}
   const read = () => { inks = Object.fromEntries(SHEETS.map(id => { const now = getComputedStyle(probes[id]); return [id, [now.backgroundColor, now.color, now.outlineColor].map(color => rgb(color).map(v => v / 255))] })) }
   const cells = [...'manaburn'].map((letter, i) => {
@@ -64,12 +62,12 @@ mountSoundToggle($('#sound'), sound)
     const next = cells[(i + across + 8) % 8]; cells[i].button.tabIndex = -1; next.button.tabIndex = 0; next.button.focus()
   })
   read(); const redraw = mountPress(host, { inks: id => inks[id], cells: () => cells }), repaint = () => { read(); redraw() }
-  theme.subscribe(repaint); if (!reduced.matches) cells.forEach((cell, i) => setTimeout(cell.start, 120 + i * 75))
+  theme.subscribe(repaint); store.subscribe(repaint); if (!reduced.matches) cells.forEach((cell, i) => setTimeout(cell.start, 120 + i * 75))
 }
 
 /* ---- One frame, shared by the playground and the checks ---- */
 const SIZES = { desktop: [1440, 900], phone: [390, 844] }, query = new URLSearchParams(location.search), small = matchMedia('(max-width: 760px)')
-const state = { kind: query.get('kind') === 'app' ? 'app' : 'game', view: small.matches ? 'phone' : 'desktop', palette: PALETTES[query.get('palette')] ? query.get('palette') : 'cobalt', motion: { ...SALT_MURMUR } }
+const state = { kind: query.get('kind') === 'app' ? 'app' : 'game', view: small.matches ? 'phone' : 'desktop', palette: store.palette && [null, 'site'].includes(query.get('palette')) ? 'site' : PALETTES[query.get('palette')] ? query.get('palette') : 'cobalt', motion: { ...SALT_MURMUR } }
 const stage = $('#stage'), frame = $('#frame'), sheet = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
 const page = () => frame.contentWindow?.specimen
 function size() {
@@ -79,7 +77,7 @@ function size() {
 const paged = () => `specimen/?${state.kind}&palette=${state.palette}`
 let ready
 function load() {
-  $('#full').href = paged(); $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on, or silent if your device asks for less motion.'
+  $('#sound-note').textContent = state.kind === 'app' ? 'Apps start silent.' : reduced.matches ? 'Games start silent when your device asks for less motion.' : 'Games start with sound on, or silent if your device asks for less motion.'
   sound.kind = state.kind
   ready = new Promise(done => frame.addEventListener('load', () => {
     page().tune(state.motion); page().flatten(flat.getAttribute('aria-pressed') === 'true'); agree()
@@ -89,7 +87,7 @@ function load() {
   }, { once: true }))
   frame.contentWindow.location.replace(new URL(paged(), location.href))
 }
-// One speaker for the whole page: the frame always follows the header.
+// One speaker for the whole page: the frame always follows the page.
 const agree = () => page()?.sound.set(sound.chosen ? sound.on : null, { remember: false })
 sound.subscribe(agree)
 const press = (group, value) => { for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === value)) }
@@ -99,12 +97,18 @@ const flat = $('#flat')
 function choose(group, act) { group.addEventListener('click', event => { const button = event.target.closest('button'); if (!button) return; sound.play('tap', { i: [...group.children].indexOf(button) }); act(button.dataset.value) }) }
 choose($('#kinds'), kind => { if (kind === state.kind) return; state.kind = kind; press($('#kinds'), kind); clearResults(); load(); remember() })
 choose($('#views'), setView)
-$('#swatches').append(...Object.entries(PALETTES).map(([id, [name]]) => h('button', { type: 'button', 'data-value': id, 'data-mb-palette': id, 'aria-label': name, title: name }, h('i'))))
+$('#swatches').append(...[['site', OWN], ...Object.entries(PALETTES)].map(([id, [name]]) => h('button', { type: 'button', 'data-value': id, 'data-mb-palette': id !== 'site' && id, hidden: id === 'site' && !store.palette, 'aria-label': name, title: name }, h('i'))))
 choose($('#swatches'), setPalette)
 function setPalette(id) {
-  state.palette = id; press($('#swatches'), id); press($('#families'), id); $('#full').href = paged(); drawTokens(); clearResults(); remember()
-  const root = frame.contentDocument?.documentElement; if (root) root.dataset.mbPalette = id
+  state.palette = id; press($('#swatches'), id); pick(id); drawTokens(); clearResults(); remember()
+  page()?.wear(id)
 }
+// Your palette is chosen the moment you make one, and steps aside when you clear it.
+let dyed = Boolean(store.palette)
+store.subscribe(palette => {
+  const was = dyed; dyed = Boolean(palette); $('#swatches').firstElementChild.hidden = !dyed
+  if (dyed !== was) setPalette(dyed ? 'site' : 'cobalt'); else if (state.palette === 'site') drawTokens()
+})
 
 /* ---- Nine ways to change the feel ---- */
 const SPOKEN = { px: 'pixels', 'px/s': 'pixels per second', '/s': 'per second' }
@@ -187,18 +191,31 @@ flat.addEventListener('click', () => { const on = flat.getAttribute('aria-presse
 
 /* ---- Palettes, read back from the page rather than typed twice ---- */
 const ROLES = [['canvas', 'Background'], ['surface', 'Raised surface'], ['ink', 'Text', 'canvas'], ['muted', 'Quiet text', 'canvas'], ['line', 'Rule'], ['line-strong', 'Control edge', 'canvas'], ['accent', 'Accent', 'canvas'], ['accent-text', 'Accent text', 'canvas'], ['accent-secondary', 'Second accent', 'canvas'], ['cta-bg', 'Main button'], ['cta-fg', 'Main button text', 'cta-bg']]
+const hex = color => '#' + color.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()
+/** A ready-made family as the four colors the palette page starts from, for both themes. */
+function seedsOf(id) {
+  const [light, dark] = ['light', 'dark'].map(scheme => {
+    const probe = h('i', { class: `seed is-${scheme}`, 'data-mb-palette': id, hidden: true }); document.body.append(probe)
+    const now = getComputedStyle(probe), found = [now.backgroundColor, now.color, now.outlineColor, now.textDecorationColor].map(color => hex(rgb(color)))
+    probe.remove(); return Object.fromEntries(SEEDS.map((seed, i) => [seed, found[i]]))
+  })
+  return { ...light, dark }
+}
 const side = (id, scheme, name, line) => h('span', { class: 'side ' + scheme, 'data-mb-palette': id }, h('strong', { text: name }), h('small', { text: line }), h('span', { class: 'plank' }, h('b', { text: 'Button' }), h('span', {}, h('i'), h('i'))))
-$('#families').append(...Object.entries(PALETTES).map(([id, [name, line, night]]) => h('button', { type: 'button', class: 'family', 'data-value': id, 'aria-label': `${name}: ${line}` }, side(id, 'light', name, line), side(id, 'dark', 'Dark', night))))
-choose($('#families'), setPalette)
+$('#families').append(...Object.entries(PALETTES).map(([id, [name, line, night]]) => h('div', { class: 'kin' },
+  h('button', { type: 'button', class: 'family', 'data-value': id, 'aria-label': `${name}: ${line}` }, side(id, 'light', name, line), side(id, 'dark', 'Dark', night)),
+  h('a', { href: `/palettes/#p=${encodePalette(seedsOf(id))}`, text: `Change ${name}` }))))
+function pick(id) { for (const button of document.querySelectorAll('.family')) button.setAttribute('aria-pressed', String(button.dataset.value === id)) }
+$('#families').addEventListener('click', event => { const button = event.target.closest('.family'); if (button) { sound.play('tap', { i: 2 }); setPalette(button.dataset.value) } })
 const colors = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, colors]
 function drawTokens() {
-  $('#tokens caption').textContent = PALETTES[state.palette][0]
+  $('#tokens caption').textContent = (PALETTES[state.palette] ?? OWN)[0]
   const value = {}, holder = h('div', { hidden: true }); $('#tokens').after(holder)
   for (const scheme of ['light', 'dark']) {
-    const probe = h('i', { class: 'is-' + scheme, 'data-mb-palette': state.palette }); holder.append(probe)
+    const probe = h('i', { class: 'is-' + scheme, 'data-mb-palette': state.palette !== 'site' && state.palette }); holder.append(probe)
     for (const [role] of ROLES) { colors.replaceSync(`#tokens + div i { border-left-color: var(--mb-${role}) !important; }`); value[`${role}-${scheme}`] = rgb(getComputedStyle(probe).borderLeftColor) }
   }
-  holder.remove(); const hex = color => '#' + color.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()
+  holder.remove()
   colors.replaceSync(ROLES.flatMap(([role]) => ['light', 'dark'].map(scheme => `#tokens .${role}-${scheme} { --c: ${hex(value[`${role}-${scheme}`])}; }`)).join('\n'))
   $('#tokens tbody').replaceChildren(...ROLES.map(([role, name, on]) => h('tr', {}, h('th', { scope: 'row' }, h('span', { text: name }), h('code', { text: '--mb-' + role })), ['light', 'dark'].map(scheme => {
     const color = value[`${role}-${scheme}`]
@@ -215,4 +232,4 @@ for (const button of document.querySelectorAll('.codes button')) button.addEvent
 // A desktop screen shrunk onto a phone has 12px targets, so phones only offer the phone view.
 small.addEventListener('change', () => { if (small.matches && !running) setView('phone') })
 new ResizeObserver(size).observe(stage)
-press($('#kinds'), state.kind); press($('#views'), state.view); press($('#swatches'), state.palette); press($('#families'), state.palette); size(); drawTokens(); load()
+press($('#kinds'), state.kind); press($('#views'), state.view); press($('#swatches'), state.palette); pick(state.palette); size(); drawTokens(); load()

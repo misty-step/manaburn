@@ -66,7 +66,7 @@ createServer(async (req, res) => {
       return
     }
     if (['/privacy', '/terms'].includes(pathname)) pathname += '.html'
-    if (['/craft', '/table-behaviors', '/library', '/laws', '/atlas', '/press'].includes(pathname)) {
+    if (['/tune', '/palettes', '/glyphs', '/specimens', '/craft', '/table-behaviors', '/library', '/laws', '/atlas', '/press'].includes(pathname)) {
       res.writeHead(301, { Location: pathname + '/', ...headersFor(pathname) }).end()
       return
     }
@@ -82,4 +82,4 @@ createServer(async (req, res) => {
   } catch {
     await send(res, resolve(out, '404.html'), 404, pathname, head).catch(() => res.writeHead(404).end())
   }
-}).listen(port, '0.0.0.0', () => console.log(`Manaburn kit serving dist/ at /#kit on port ${port}`))
+}).listen(port, '0.0.0.0', () => console.log(`Manaburn kit serving dist/ on port ${port}`))

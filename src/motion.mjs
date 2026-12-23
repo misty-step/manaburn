@@ -425,13 +425,18 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
   const readActive = () => Math.max(0, items.findIndex((n) => n.getAttribute('aria-current') === 'page' || n.getAttribute('aria-selected') === 'true'))
   const measure = () => {
     if (nav.offsetParent === null || !nav.clientWidth) return null
-    return items.map((item) => ({ left: item.offsetLeft, width: item.offsetWidth, top: item.offsetTop + item.offsetHeight - 2 }))
+    return items.map((item) => {
+      // Room a tab takes back with a negative margin is for its highlight; the line stays under the words.
+      const room = Math.max(0, -parseFloat(getComputedStyle(item).marginLeft) || 0)
+      return { left: item.offsetLeft + room, width: item.offsetWidth - 2 * room, top: item.offsetTop + item.offsetHeight - 2 }
+    })
   }
-  let tops = items.map(() => 42)
+  let tops = items.map(() => 42), line = 0
   const updateBoxes = () => {
     const boxes = measure()
     if (!boxes) return null
     tops = boxes.map((b) => b.top)
+    line = bar.offsetWidth
     return boxes
   }
   const state = createSegmentState(updateBoxes() ?? items.map((_, i) => ({ left: i * 72, width: 72 })), initialSpring, readActive())
@@ -440,7 +445,7 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
     const width = Math.max(0, snap.trackWidth - snap.left - snap.right)
     if (!snap.trackWidth) return
     const y = tops[snap.index] ?? Math.max(0, nav.clientHeight - 2)
-    pin.set({ transform: `translate(${snap.left.toFixed(2)}px, ${y.toFixed(2)}px) scaleX(${(width / snap.trackWidth).toFixed(4)})` })
+    pin.set({ transform: `translate(${snap.left.toFixed(2)}px, ${y.toFixed(2)}px) scaleX(${(width / (line || snap.trackWidth)).toFixed(4)})` })
   })
   function sync(snap = false) {
     const boxes = updateBoxes()

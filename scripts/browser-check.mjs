@@ -1,33 +1,54 @@
-// Real-browser behaviour check for the playground, with no dependencies.
+// Real-browser behaviour check for the site, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   pages    every page shares its heading, side, bar and paper; no bar covers the ending; the front page and old links
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
+//   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
-//   footers standalone illustrations, theme overrides, credit and return path
+//   footers the shared nav and ending on every reading page, in both themes, and the way back to top
 //   render   every setting visibly changes the page or field (static frames under reduced motion)
 //   motion   springs paint frames and tune differently; lens and ripple follow strength and reach
 //   state    compare keeps task state; reload keeps design and theme; live OS theme follows System
 //   navigation library specimens for the pill bar, capsule, drawer and route shell
 //   overlays the select (keys, typeahead, check, change events) and forgiving menus (origin, safe triangle, chaining, reduced motion)
 //   play     ambient dot field paints, answers the pointer and rests under reduced motion; tactile quiz pops, shakes and sparks
-//   shell    registers repaint the skin; the Misty Step footer stays below the fold at 1440, 1280 and 390
+//   shell    registers repaint the skin; the shared footer stays below the fold at 1440, 1280 and 390
 //   print    /portal/ redirects to the library print study; processes, forces, subjects; rapid swaps never stack
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
+//   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
+//   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
+//   edges    four unreadable colors: every word and every field edge on every page still clears its floor, as the checker says
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
 // and always: no console, CSP or page errors.
 //   npm run check:browser [-- <url>]   HEADED=1 opens a visible Chrome   ONLY=render,links,…
+// It starts only on a Boat box, so it never takes over the computer someone is working on.
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
+
+// Boat writes this file on every box. BOAT_ID would not do: Boat's own docs have people set it on their computers.
+const args = process.argv.slice(2)
+if (!existsSync('/etc/ascii/identity/vm') && !args.includes('--on-this-computer')) {
+  console.error(`The browser check did not start: this computer is not a Boat box, and the check opens Chrome.
+
+Run it on a new box, from the root of this checkout:
+  boat run --push . -- npm run check:browser
+
+Put settings before the --, for example: boat run --push . -e ONLY=links -- npm run check:browser
+
+Agents: stop here. Only the person who owns this computer may allow it, one run at a time:
+  npm run check:browser -- --on-this-computer`)
+  process.exit(1)
+}
 
 function decodePngPixels(buf) {
   let pos = 8
@@ -110,7 +131,7 @@ async function waitFor(fn, what, ms = 20000) {
   }
 }
 
-let url = process.argv[2]
+let url = args.find((arg) => arg !== '--on-this-computer')
 if (!url) {
   const port = 4300 + Math.floor(Math.random() * 500)
   children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
@@ -193,8 +214,11 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
       return r.result.value
     },
     async open(hash = '#kit') {
-      await send('Page.navigate', { url: url + hash })
-      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-view')`), 'the playground')
+      await send('Page.navigate', { url: url + 'tune/' + hash })
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-view')`), 'the page tuner')
+      await t.ev(`document.getElementById('tuner').dataset.panel === 'open' || document.getElementById('toggle').click()`)
+      await sleep(100)
+      await t.ev(`Promise.all(document.getElementById('panel').getAnimations().map(a => a.finished)).then(() => true)`)
       await sleep(500)
     },
     async click(sel) {
@@ -232,7 +256,74 @@ const check = (name, ok, detail) => {
   results.push({ name, ok })
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
-const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand', 'cover']
+const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
+
+// One site: every page opens at the same place, in the same type, on the same paper, and its bar leaves before the ending.
+if (want('pages')) {
+  const ROUTES = ['specimens/', 'library/', 'library/#motion-press', 'palettes/', 'glyphs/', 'craft/', 'tune/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'changelog/', 'privacy', 'terms', '404.html']
+  for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
+    const t = await tab(`pages-${w}-${dark}`, { w, h, dark, reduced: true }), label = `pages ${w}px ${dark ? 'Dark' : 'Light'}`
+    const looks = new Map()
+    for (const path of ROUTES) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
+      await sleep(250)
+      const page = await t.ev(`(async () => {
+        const at = s => document.querySelector(s), box = s => at(s)?.getBoundingClientRect(), h1 = at('.opening h1'), css = getComputedStyle(h1), bar = box('.pagebar'), section = at('.part-head h2')
+        const look = { size: css.fontSize, face: css.fontFamily.split(',')[0], ink: css.color, paper: getComputedStyle(document.documentElement).backgroundColor, sentence: getComputedStyle(at('.opening > p')).fontSize, nav: Math.round(box('.shell').height) }
+        const own = { left: Math.round(h1.getBoundingClientRect().left), top: Math.round(h1.getBoundingClientRect().top), bar: bar ? [Math.round(bar.top), Math.round(bar.height)].join() : 'none', section: section ? getComputedStyle(section).fontSize : '' }
+        const wide = document.documentElement.scrollWidth - innerWidth
+        const pill = at('.pagebar .choice [aria-current]')?.getBoundingClientRect(), strip = box('.pagebar .choice')
+        const seen = !pill || pill.left >= strip.left - 1 && pill.right <= strip.right + 1
+        const foot = at('.shell-end'); let covered = 0
+        for (let y = document.documentElement.scrollHeight - innerHeight * 2; y <= document.documentElement.scrollHeight; y += 120) {
+          scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(r))
+          const b = box('.pagebar'); if (b && b.bottom > foot.getBoundingClientRect().top + 1) covered++
+        }
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const whole = foot.getBoundingClientRect().top >= box('.shell').bottom - 1
+        return { look: JSON.stringify(look), own, wide, covered, seen, whole }
+      })()`)
+      // A chosen button keeps its colors under the pointer that chose it.
+      await t.ev("scrollTo({ top: 0, behavior: 'instant' })")
+      const chosen = '.page .choice :is([aria-current],[aria-pressed=true],[aria-selected=true]), .page .modes [aria-pressed=true], .pagebar .choice [aria-current], #grades [aria-pressed=true]'
+      page.lost = []
+      for (let i = 0; i < await t.ev(`document.querySelectorAll('${chosen}').length`); i++) {
+        const read = () => t.ev(`(() => { const s = getComputedStyle(document.querySelectorAll('${chosen}')[${i}]); return s.color + ' on ' + s.backgroundColor })()`)
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 }); await sleep(200)
+        const before = await read()
+        const [x, y] = await t.ev(`(() => { const el = document.querySelectorAll('${chosen}')[${i}]; if (!el.closest('.pagebar')) el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`)
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await sleep(200)
+        if (await read() !== before) page.lost.push(before + ' became ' + await read())
+      }
+      looks.set(path, page)
+    }
+    const all = [...looks], main = JSON.stringify(all[0][1].look), side = w > 820 ? 48 : 16, section = all.find(([, page]) => page.own.section)[1].own.section
+    const odd = test => all.filter(([, page]) => !test(page)).map(([path, page]) => path + ' ' + JSON.stringify([page.look, page.own]))
+    const list = (name, bad) => check(`${label}: ${name}`, !bad.length, bad.slice(0, 3).join(' | '))
+    list('every page has the same heading, sentence, ink and paper', odd(page => JSON.stringify(page.look) === main))
+    list('every page keeps the same side', odd(page => page.own.left === side || page.own.left > 200 && w > 820))
+    list('every bar sits under the navigation at one height', odd(page => ['none', '64,60'].includes(page.own.bar)))
+    list('every page opens at the same height', odd(page => page.own.bar === 'none' || Math.abs(page.own.top - all[0][1].own.top) <= 2))
+    list('sections share one heading size', odd(page => !page.own.section || page.own.section === section))
+    list('no page is wider than the screen', odd(page => page.wide <= 0))
+    list('the chosen place in the bar is always in view', odd(page => page.seen))
+    check(`${label}: a chosen button keeps its colors under the pointer`, all.every(([, page]) => !page.lost.length), all.flatMap(([path, page]) => page.lost.map(l => path + ' ' + l)).slice(0, 3).join(' | '))
+    list('the last view shows the whole ending, clear of the navigation', odd(page => page.whole))
+    list('no bar ever covers the ending', odd(page => page.covered === 0))
+    // The front page: the name over the valley, two ways in, the same bar and ending.
+    await t.send('Page.navigate', { url })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cover h1')"), 'the front page')
+    check(`${label}: the front page keeps its name, two ways in and the rider clear of the index`, await t.ev(`(() => {
+      const links = [...document.querySelectorAll('.entrance')], r = s => document.querySelector(s).getBoundingClientRect()
+      return document.querySelector('.cover h1').textContent.trim() === 'Manaburn' && links.map(a => a.pathname).join() === '/craft/,/library/' && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
+        && document.querySelectorAll('.shell, .shell-end').length === 2 && document.documentElement.scrollWidth <= innerWidth && (innerWidth > 820 || r('.shell-end-top').top >= r('.shell-valley').bottom - 1)
+    })()`))
+    await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
+    check(`${label}: old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').then(() => true, () => false))
+    await t.close()
+  }
+}
 
 if (want('craft')) {
   for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
@@ -252,7 +343,7 @@ if (want('craft')) {
     await t.ev("document.querySelector('#sound').click()"); const muted = await icons()
     await inFrame("d.querySelector('#sound').click()"); const loudAgain = await icons()
     await inFrame("d.querySelector('#sound').click()"); const mutedAgain = await icons()
-    check(name + ': a mute in the header or the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
+    check(name + ': a mute beside the palettes or in the frame reaches both', [muted, loudAgain, mutedAgain].join() === 'false false,true true,false false', [muted, loudAgain, mutedAgain].join())
     const sayings = [await speaker()]; for (const target of ['#sounds button', '#sounds button', '#hear', '#sounds button']) { await t.ev(`document.querySelector('${target}').click()`); sayings.push(await speaker()) }
     check(name + ': a muted card asks, then turns sound on', sayings.join() === ['false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on', 'true|on|Sound is on.|Turn sound off', 'false|off|Sound is off.|Turn sound on', 'false|off|Sound is off. Press the card again to turn it on.|Turn sound on'].join(), sayings.join())
     // Back to nobody having chosen, for the checks below.
@@ -262,6 +353,18 @@ if (want('craft')) {
     const letter = () => t.ev("document.querySelector('.cell').getAttribute('aria-label') + ' ' + document.querySelector('.cell .face').dataset.mbPalette")
     const before = await letter(); await t.click('.cell'); await waitFor(async () => (await letter()) === 'm, Claret claret', name + ' letter')
     check(name + ': a letter turns to its next palette', before === 'm, Volt volt', before)
+
+    check(name + ': each family opens on the palette page with both sides', await t.ev(`[...document.querySelectorAll('.kin a')].length === 6 &&
+      [...document.querySelectorAll('.kin a')].every(a => /^\\/palettes\\/#p=([0-9A-F]{6}-){3}[0-9A-F]{6}~([0-9A-F]{6}-){3}[0-9A-F]{6}$/.test(a.getAttribute('href'))) &&
+      document.querySelector('.kin a').getAttribute('href').startsWith('/palettes/#p=EEF0F3-0C0D10-D23F1E-1F4FD8~0C0D10-F3F4F6-FF6A45-8FB4FF')`))
+    // A site palette repaints the letters, the frame and the table, then lets go again.
+    const look = () => t.ev(`(() => { const d = document.querySelector('#frame').contentDocument; return [getComputedStyle(document.querySelector('.cell .face')).backgroundColor, d.defaultView.getComputedStyle(d.documentElement).backgroundColor, document.querySelector('#tokens .color span').textContent, document.querySelector('.cell canvas').toDataURL().length > 2000 && document.querySelector('.cell canvas').toDataURL()].join('|') })()`)
+    const plain = await look()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B', dark: { paper: '#102A2A', ink: '#F6E7C8', accent: '#FF8FB0', second: '#7FE0C8' } }))"); await sleep(700)
+    const dyed = await look(), [face, framed, token] = dyed.split('|'), paperNow = dark ? 'rgb(16, 42, 42)' : 'rgb(246, 231, 200)'
+    check(name + ': a site palette repaints letters, frame and table', face !== plain.split('|')[0] && framed === paperNow && token === '#F6E7C8' && dyed.split('|')[3] !== plain.split('|')[3], [face, framed, token].join(' '))
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(700)
+    check(name + ': clearing it brings the six palettes back', (await look()).split('|').slice(0, 3).join() === plain.split('|').slice(0, 3).join())
 
     // The number answers a real drag, and the picture follows.
     await t.ev("document.querySelector('#stage').scrollIntoView({ block: 'center' })"); await sleep(200)
@@ -308,12 +411,59 @@ if (want('craft')) {
       }
       check(`${name}: ${kind} starts ${kind === 'game' && !reduced ? 'on' : 'silent'}`, await inFrame("d.querySelector('#sound').getAttribute('aria-pressed')") === String(kind === 'game' && !reduced))
       await t.ev("document.querySelector('#run').click()"); const good = await verdict()
-      check(`${name}: ${kind} passes its craft checks`, good === 'All 10 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))
+      check(`${name}: ${kind} passes its craft checks`, good === 'All 12 checks pass.', good + await t.ev("[...document.querySelectorAll('[data-pass=false]')].map(n => ' ' + n.textContent).join('')"))
     }
     await sleep(700); await t.ev("document.querySelector('#flat').click()"); await sleep(100); const bad = await verdict()
-    check(name + ': a flattened page fails every check', bad === '10 of 10 checks fail.', bad)
+    check(name + ': a flattened page fails every check', bad === '12 of 12 checks fail.', bad)
     await t.close()
   }
+}
+
+if (want('room')) {
+  const PAGES = ['', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
+  // Closed until someone opens them: [page, name, how to open, what must then be on screen].
+  const OPENED = [
+    ['', 'site index', '.shell-more', '.shell-index:popover-open'],
+    ['laws/', 'drawer', '#open', '#drawer[open]'],
+    ['laws/', 'dialog', '#review', '#proof[open]'],
+    ['library/?capsule#capsule', 'capsule', '.cp-capsule-trigger', '#cp-capsule:popover-open'],
+    ['library/?menu#menu', 'menu', '#stage [aria-haspopup]', '.mb-menu:popover-open'],
+    ['library/?select#select', 'select', '#stage .mb-select-trigger', '.mb-listbox:popover-open'],
+  ]
+  const probe = (within = 'document') => `import('/src/craft.mjs').then(({ checkCraft }) => checkCraft(window, { only: ['room'], within: ${within} })).then(([{ pass, detail }]) => ({ pass, detail }))`
+  await Promise.all([[1280, false], [1280, true], [390, false], [390, true]].map(async ([w, dark]) => {
+    const name = `room ${w}px ${dark ? 'Dark' : 'Light'}`, t = await tab(name, { w, h: w === 390 ? 844 : 900, dark, reduced: true })
+    const visit = async path => { const asked = Date.now(); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`document.readyState === 'complete' && location.pathname === ${JSON.stringify('/' + path.replace(/[?#].*/, ''))} && performance.timeOrigin >= ${asked - 50}`), `${name} ${path}`); await sleep(250) }
+    const tight = []
+    for (const path of PAGES) { await visit(path); const { pass, detail } = await t.ev(probe()); if (pass !== true) tight.push(`/${path}: ${detail}`) }
+    check(`${name}: every highlight on ${PAGES.length} pages clears its words`, !tight.length, tight.join(' | ')); tight.length = 0
+    await visit('library/'); const parts = await t.ev("[...document.querySelectorAll('#entries a')].map(a => a.getAttribute('href'))")
+    for (const part of parts) {
+      await t.ev(`location.hash = '${part}'`); await sleep(120)
+      const { pass, detail } = await t.ev(probe("document.querySelector('#stage')")); if (pass === false) tight.push(`${part}: ${detail}`)
+    }
+    check(`${name}: so does every one of ${parts.length} components`, parts.length > 30 && !tight.length, tight.join(' | ')); tight.length = 0
+    for (const [path, label, trigger, open] of OPENED) {
+      await visit(path); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(trigger)})`), `${name} ${label}`)
+      await t.ev(`document.querySelector(${JSON.stringify(trigger)}).click()`); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(open)})`), `${name} ${label} open`); await sleep(150)
+      const { pass, detail } = await t.ev(probe(`document.querySelector(${JSON.stringify(open)})`)); if (pass !== true) tight.push(`${label}: ${detail}`)
+    }
+    check(`${name}: so does each open menu, drawer and dialog`, !tight.length, tight.join(' | '))
+    // A link in a sentence has one space on each side. Neither its highlight nor its ring may reach the next word.
+    await visit('laws/')
+    const reach = await t.ev(`(() => {
+      const link = document.querySelector('#room p a'), side = (node, at) => { const r = document.createRange(), i = at === 'before' ? node.data.trimEnd().length - 1 : node.data.search(/\\S/); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect() }
+      link.focus({ focusVisible: true }); const css = getComputedStyle(link), out = Math.max(0, parseFloat(css.outlineOffset) + parseFloat(css.outlineWidth)), box = link.getBoundingClientRect()
+      return { before: box.left - out - side(link.previousSibling, 'before').right, after: side(link.nextSibling, 'after').left - box.right - out, ring: css.outlineStyle }
+    })()`)
+    check(`${name}: a focused link in a sentence stays off the words beside it`, reach.ring === 'solid' && reach.before > -.75 && reach.after > -.75, JSON.stringify(reach))
+    // The check must be able to fail: strip the room from one row and from a sentence link's highlight.
+    await visit('laws/')
+    await t.ev("document.querySelector('.runs a').classList.remove('mb-lit', 'mb-lit-row'), (s => { s.replaceSync('.runs a:hover{background:gold}'); document.adoptedStyleSheets = [s] })(new CSSStyleSheet()), document.querySelector('.runs a').id = 'bare'")
+    const caught = await t.ev(probe())
+    check(`${name}: a row without room is caught and named`, caught.pass === false && /Tight highlight on “0\.13\.0/.test(caught.detail), caught.detail)
+    await t.close()
+  }))
 }
 
 if (want('specimens')) {
@@ -325,6 +475,28 @@ if (want('specimens')) {
     }
     await t.send('Page.navigate', { url: url + 'specimens/' })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-plot circle')"), name)
+    // Four products, each answering its own controls.
+    const cloth = () => t.ev("document.querySelector('#cloth').toDataURL()")
+    const woven = await cloth(); await t.ev("document.querySelector('#chapters li:last-child button').click()"); await sleep(1300)
+    const guide = await t.ev("[document.querySelector('#guide-play').getAttribute('aria-label'), document.querySelector('#chapters [aria-current]').textContent, document.querySelector('#guide-now').textContent].join('|')")
+    await t.ev("document.querySelector('#guide-play').click()")
+    check(name + ' the guide jumps to a chapter, plays and weaves', /^Pause\|5Why it stops1:04\|6:0[6-9]$/.test(guide) && woven !== await cloth(), guide)
+    await t.ev("document.querySelector('#lamp').scrollIntoView({ block: 'center' }); for (let i = 0; i < 9; i++) document.querySelector('#dark-less').click(); document.querySelector('#dark-go').click()"); await sleep(300)
+    const exposing = await t.ev("[document.querySelector('#dark-go').textContent, document.querySelector('#dark-more').disabled].join()")
+    await waitFor(() => t.ev("/^Print 1 done. 2.0 s/.test(document.querySelector('#dark-log').textContent)"), 'the exposure', 6000)
+    check(name + ' the timer counts down, locks its dials and logs the print', exposing === 'Stop,true' && await t.ev("document.querySelector('#dark-count').textContent === '1 print' && !document.querySelector('#dark-more').disabled"), exposing)
+    await t.ev("document.querySelector('#read-book').value = 'Pea and the Comet'; document.querySelector('#read-form button').click()")
+    const grown = await t.ev("[document.querySelectorAll('.ring').length, document.querySelector('#read-count').textContent, document.querySelector('#read-last').textContent].join('|')")
+    await t.ev("document.querySelector('#read-undo').click()")
+    check(name + ' the worm grows a ring for a book and gives it back', grown === '14|14|Last one: Pea and the Comet' && await t.ev("document.querySelectorAll('.ring').length === 13"), grown)
+    await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    const covered = await t.ev("document.querySelector('#rota-title').textContent"); await t.ev("document.querySelectorAll('button.slot').forEach(b => b.click())")
+    check(name + ' the rota fills and reopens', covered === 'Every shift is covered' && await t.ev("document.querySelector('#rota-title').textContent === '5 shifts need someone'"), covered)
+    // One site palette dyes all four, and clearing it gives each its own colors back.
+    const papers = () => t.ev("[...document.querySelectorAll('.screen')].map(n => getComputedStyle(n).backgroundColor)"), own = await papers()
+    await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' }))"); await sleep(200)
+    const shared = await papers(), ridge = await t.ev("document.querySelector('.inks').textContent"); await t.ev("window.dyeing = import('/shell/shell.mjs').then(({ store }) => store.clear())"); await sleep(200)
+    check(name + ' a site palette dyes all four products and the plates', new Set(own).size === 4 && shared.filter(paper => paper === 'rgb(246, 231, 200)').length === 3 && ridge.includes('#f6e7c8') && (await papers()).join() === own.join(), shared.join(' '))
     const inks = new Set()
     for (const dark of [false,true]) {
       await t.media(dark, dark)
@@ -336,13 +508,13 @@ if (want('specimens')) {
         return value && !inks.has(value) && value
       }, mode + ' palette')
       inks.add(palette)
-      check(mode + ' fits all seven specimens and spells out Terms of Service', await t.ev(`
+      check(mode + ' fits every specimen and spells out Terms of Service', await t.ev(`
         document.documentElement.scrollWidth <= innerWidth &&
-        document.querySelectorAll('main section').length === 7 &&
-        document.querySelector('footer a[href="/terms"]').textContent === 'Terms of Service' &&
-        !document.querySelector('footer strong').getAnimations().length &&
+        document.querySelectorAll('main section').length === 8 && document.querySelectorAll('.screen').length === 4 &&
+        document.querySelector('.shell-end a[href="/terms"]').textContent === 'Terms of Service' &&
+        !document.querySelector('#footer strong').getAnimations().length &&
         document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
-        [...document.querySelectorAll('.mb-node,footer a')].every(b => b.scrollWidth <= b.clientWidth + 1)
+        [...document.querySelectorAll('.mb-node,#footer a,.screen button')].every(b => b.scrollWidth <= b.clientWidth + 1)
       `))
       check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
       await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
@@ -521,47 +693,41 @@ if (want('shell')) {
   for (const [w, h] of [[1440, 900], [1280, 800], [390, 844]]) for (const dark of [false, true]) {
     const name = 'shell ' + w + 'x' + h + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h, dark, reduced: true })
+    const foot = "document.querySelector('body > [data-shell=footer]')"
     const below = () => t.ev(`(() => {
-      const foot = document.querySelector('body > .mb-studio-footer')
-      const credit = foot.querySelector('a.mb-studio-credit')
-      const links = [...foot.querySelectorAll('a')].map(a => a.getBoundingClientRect())
-      return foot.getBoundingClientRect().top >= innerHeight - 1 && credit.href === 'https://mistystep.io/'
-        && links.every(r => r.height >= 44 && r.width >= 44) && document.documentElement.scrollWidth <= innerWidth
+      const foot = ${foot}, links = [...foot.querySelectorAll('nav a, .shell-legal a')]
+      const terms = links.find(a => a.textContent.trim() === 'Terms of Service')
+      return document.querySelectorAll('[data-shell=footer]').length === 1 && foot.getBoundingClientRect().top >= innerHeight - 1
+        && terms?.pathname === '/terms' && ['/specimens/', '/library/', '/palettes/', '/glyphs/', '/craft/', '/privacy'].every(path => links.some(a => a.pathname === path))
+        && links.every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 }) && document.documentElement.scrollWidth <= innerWidth
     })()`)
-    for (const path of ['library/#buttons', 'library/#registers', 'not-a-real-page']) {
-      const logged = problems.length
+    for (const path of ['library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
       await t.send('Page.navigate', { url: url + path })
-      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.mb-studio-footer')"), path)
+      await waitFor(() => t.ev(`document.readyState === 'complete' && !!${foot}`), path)
       if (path.startsWith('library')) await waitFor(() => t.ev("!!document.querySelector('#title').textContent"), 'the library')
       await sleep(300)
-      check(name + ' ' + path + ' keeps the Misty Step footer below the fold with 44px links', await below())
-      const reached = await t.ev(`(() => { scrollTo(0, document.body.scrollHeight); return new Promise(r => requestAnimationFrame(() => r(document.querySelector('body > .mb-studio-footer').getBoundingClientRect().bottom <= innerHeight + 1))) })()`)
+      if (path.startsWith('library')) check(name + ' ' + path + ' starts the shared footer below the fold, with 44px links and Terms of Service', await below())
+      check(name + ' ' + path + ' wears one navigation bar and one theme button', await t.ev("document.querySelectorAll('[data-shell=nav]').length === 1 && document.querySelectorAll('#theme').length === 1 && document.querySelector('.shell').getBoundingClientRect().top === 0"))
+      const reached = await t.ev(`(() => { scrollTo(0, document.documentElement.scrollHeight); return new Promise(r => requestAnimationFrame(() => r(${foot}.getBoundingClientRect().bottom <= innerHeight + 1))) })()`)
       check(name + ' ' + path + ' reaches the footer at the end of the page', reached)
-      // The deliberate visit to a missing page logs its own 404 status, and nothing else.
-      if (path === 'not-a-real-page') problems.splice(logged, problems.length - logged, ...problems.slice(logged).filter(p => !p.includes('status of 404')))
+      if (path === 'library/#buttons') check(name + ' the library bar leaves with the library instead of covering the footer', await t.ev(`document.querySelector('.pagebar').getBoundingClientRect().bottom <= ${foot}.getBoundingClientRect().top + 1`))
     }
-    // Every product example closes on its Misty Step footer, below the fold.
-    for (const view of ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']) {
-      const foot = `[...document.querySelectorAll('[data-app]')].find(a => !a.hidden)?.querySelector(':scope > :is(.ms-foot, .mb-studio-footer)')`
-      await t.send('Page.navigate', { url: url + '#kit/' + view })
-      await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('[data-view-panel=${view}]')?.getClientRects().length && !!${foot}?.getClientRects().length`), 'the ' + view + ' page')
-      await sleep(300)
-      check(name + ' the ' + view + ' example fills the first screen and keeps its Misty Step footer below the fold', await t.ev(`(() => {
-        const stage = document.querySelector('.kit-stage'), foot = ${foot}
-        const credit = foot.querySelector('a[href^="https://mistystep.io"]')
-        const below = stage.scrollTop === 0 && foot.getBoundingClientRect().top >= stage.getBoundingClientRect().top + stage.clientHeight - 1
-        stage.scrollTop = stage.scrollHeight
-        const reached = foot.getBoundingClientRect().bottom <= stage.getBoundingClientRect().bottom + 1
-        stage.scrollTop = 0
-        return below && reached && !!credit && stage.scrollWidth <= stage.clientWidth
-      })()`))
-    }
-    const small = () => t.ev(`[...document.querySelectorAll('.mast a, .mast button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
+    await t.send('Page.navigate', { url: url + 'library/?bar#buttons' })
+    await waitFor(() => t.ev("!!document.querySelector('#stage button')"), 'the library bar')
+    check(name + ' the library bar and index stay put under the navigation while the example scrolls', await t.ev(`(async () => {
+      const nav = document.querySelector('.shell'), bar = document.querySelector('.pagebar'), rail = document.querySelector('#catalog')
+      scrollTo(0, 60)
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const n = nav.getBoundingClientRect(), b = bar.getBoundingClientRect(), c = rail.getBoundingClientRect()
+      const segment = document.querySelector('.filter').getBoundingClientRect()
+      return Math.abs(b.top - n.bottom) < 1 && segment.top >= b.top && segment.bottom <= b.bottom && (!rail.getClientRects().length || Math.abs(c.top - b.bottom) < 1)
+    })()`))
+    const small = () => t.ev(`[...document.querySelectorAll('.pagebar a, .pagebar button, .bar button, .settings button, #controls select, #controls .mb-select-trigger, .mount .foot button, .verdict button, #review .foot button, #board .foot a, #board .foot button')]
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
       .map(el => [el.id || el.textContent.trim().slice(0, 24), Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)])
       .filter(([, w, h]) => w < 44 || h < 44)`)
     // Touch targets: the phone layout. The desktop switch is deliberately compact for a mouse.
-    if (w === 390) for (const path of ['library/#buttons', 'library/#mix?buttons=shape%3DRounded&family=']) {
+    if (w === 390) for (const path of ['library/#buttons', 'library/#mix?buttons=shape%3DRounded&marks=']) {
       await t.send('Page.navigate', { url: url + path })
       await waitFor(() => t.ev("!!document.querySelector('#title').textContent"), path)
       await sleep(400)
@@ -582,7 +748,7 @@ if (want('shell')) {
     const editorial = 'rgb(243, 239, 229)|rgb(19, 23, 28)'.split('|')[dark ? 1 : 0]
     await t.ev("location.hash = '#buttons'")
     await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'leaving registers')
-    const kept = await t.ev("document.documentElement.dataset.register === 'instrument' && getComputedStyle(document.querySelector('.mast')).backgroundColor")
+    const kept = await t.ev("document.documentElement.dataset.register === 'instrument' && getComputedStyle(document.querySelector('.pagebar')).backgroundColor")
     await t.send('Page.reload')
     await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#title').textContent === 'Buttons'"), 'reload')
     const reloaded = await t.ev("document.documentElement.dataset.register === 'instrument'")
@@ -592,7 +758,7 @@ if (want('shell')) {
     await t.ev("location.hash = '#buttons'")
     await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons')
     check(name + ' choosing Editorial ink returns the whole library to the default', await t.ev(`!document.documentElement.hasAttribute('data-register')
-      && getComputedStyle(document.querySelector('.mast')).backgroundColor === ${JSON.stringify(editorial)} && !localStorage.getItem('manaburn.library.register')`))
+      && getComputedStyle(document.querySelector('.pagebar')).backgroundColor === ${JSON.stringify(editorial)} && !localStorage.getItem('manaburn.library.register')`))
     await t.ev("location.hash = '#studio-footer'")
     await waitFor(() => t.ev("!!document.querySelector('.cp-viewport .mb-studio-footer')"), 'the footer specimen')
     const said = () => t.ev("document.querySelector('.cp-viewport + [role=status]').textContent")
@@ -663,6 +829,33 @@ if (want('print')) {
     check(name+' live motion change settles on the second subject', end !== still && end === await bitmap())
     check(name+' keeps the URL on the chosen variations', await t.ev("location.hash === '#print?process=Particles&force=None&subject=Crossing'"), await t.ev('location.hash'))
     check(name+' fits the viewport', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+    // A palette of your own reaches every printed canvas without a reload.
+    const dye = colors => t.ev(`import('/shell/shell.mjs').then(({ store }) => ${colors ? "store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })" : 'store.clear()'})`)
+    await dye(true)
+    await sleep(200)
+    check(name+' repaints the print when the page palette changes', await bitmap() !== end)
+    await dye(false)
+    for (const id of ['field-glyphs', 'motion-field', 'motion-glyph', 'ambient']) {
+      await t.send('Page.navigate', { url: url+'library/?' + id + '#' + id })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage canvas')"), id)
+      await sleep(500)
+      const shot = async () => {
+        const [x, y, width, height] = await t.ev("(() => { const c = document.querySelector('#stage canvas'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.x + scrollX, r.y + scrollY, r.width, r.height] })()")
+        await t.ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        const { data, height: h, width: w, bpp } = decodePngPixels(Buffer.from((await t.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data, 'base64'))
+        const seen = new Map()
+        for (let i = 0; i < w * h * bpp; i += bpp) { const key = [data[i], data[i + 1], data[i + 2]].join(); seen.set(key, (seen.get(key) ?? 0) + 1) }
+        return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([color]) => color)
+      }
+      const house = await shot()
+      await dye(true)
+      await sleep(400)
+      const dyed = await shot()
+      const [paper, card, ink, accent] = await t.ev(`import('/shell/shell.mjs').then(({ store }) => { const set = store.palette['${dark ? 'dark' : 'light'}']; return ['canvas', 'surface', 'ink', 'accent'].map(k => [1, 3, 5].map(i => parseInt(set[k].slice(i, i + 2), 16)).join()) })`)
+      // Fields and ambient dots blend at their edges, so only their paper is exact. Glyph grains are solid ink.
+      check(name+' '+id+' repaints in the new palette', !dyed.some(c => house.includes(c)) && [paper, card].includes(dyed[0]) && (id !== 'motion-glyph' || dyed.includes(ink) && dyed.includes(accent)), JSON.stringify({ house: house.slice(0, 3), dyed: dyed.slice(0, 4), paper, ink, accent }))
+      await dye(false)
+    }
     // Rapid Next presses over the swap: at most one panel is ever in the frame.
     await t.media(dark,false)
     await t.send('Page.navigate', { url: url+'library/#motion-swap?pace=Slow' })
@@ -711,8 +904,8 @@ if (want('overlays')) {
     await show('select')
     const field = '#stage .mb-select-trigger'
     check(name + ' select replaces the native chrome with a named combobox and keeps the native value', await t.ev(`(() => {
-      const b = document.querySelector('${field}'), native = document.querySelector('#cp-edition'), r = b.getBoundingClientRect()
-      return b.getAttribute('role') === 'combobox' && b.getAttribute('aria-label') === 'Edition' && native.hidden && !native.getClientRects().length
+      const b = document.querySelector('${field}'), native = document.querySelector('#cp-sailing'), r = b.getBoundingClientRect()
+      return b.getAttribute('role') === 'combobox' && b.getAttribute('aria-label') === 'Destination' && native.hidden && !native.getClientRects().length
         && b.textContent === native.value && r.height >= 44 && getComputedStyle(b).appearance !== 'menulist'
     })()`))
     await t.ev(`document.querySelector('${field}').focus()`)
@@ -738,18 +931,18 @@ if (want('overlays')) {
     await sleep(250)
     check(name + ' select chooses with Enter, fires change and returns to the field', await t.ev(`(() => {
       const b = document.querySelector('${field}')
-      return document.querySelector('#cp-edition').value === 'Switchyard' && b.textContent === 'Switchyard' && document.activeElement === b
-        && b.getAttribute('aria-expanded') === 'false' && document.querySelector('#stage [role=status]').textContent === 'Edition: Switchyard'
+      return document.querySelector('#cp-sailing').value === 'Saltholm' && b.textContent === 'Saltholm' && document.activeElement === b
+        && b.getAttribute('aria-expanded') === 'false' && document.querySelector('#stage [role=status]').textContent === 'Destination: Saltholm'
     })()`))
     await key('l')
-    const typed = await t.ev(`document.querySelector('#cp-edition').value`)
+    const typed = await t.ev(`document.querySelector('#cp-sailing').value`)
     await key('ArrowDown'); await sleep(200); await key('ArrowUp'); await key('Escape'); await sleep(250)
-    check(name + ' select jumps by typing and Escape leaves the choice unchanged', typed === 'Listening station' && await t.ev(`document.querySelector('#cp-edition').value === 'Listening station' && document.querySelector('${field}').getAttribute('aria-expanded') === 'false'`), typed)
+    check(name + ' select jumps by typing and Escape leaves the choice unchanged', typed === 'Lantern Point' && await t.ev(`document.querySelector('#cp-sailing').value === 'Lantern Point' && document.querySelector('${field}').getAttribute('aria-expanded') === 'false'`), typed)
     await t.click(field)
     await sleep(250)
     await t.click('.mb-listbox [role=option]:first-child')
     await sleep(250)
-    check(name + ' select chooses by pointer and closes', await t.ev(`document.querySelector('#cp-edition').value === 'The crossing' && !document.querySelector('.mb-listbox').matches(':popover-open')`))
+    check(name + ' select chooses by pointer and closes', await t.ev(`document.querySelector('#cp-sailing').value === 'Grey Skerry' && !document.querySelector('.mb-listbox').matches(':popover-open')`))
     await t.ev(`document.querySelector('#controls .mb-select-trigger').scrollIntoView({ block: 'center' })`)
     await sleep(100)
     await t.click('#controls label:nth-child(1) .mb-select-trigger')
@@ -786,14 +979,14 @@ if (want('overlays')) {
       return row.textContent + (r.top >= l.top - 1 && r.bottom <= l.bottom + 1 ? '' : ' (out of view)')
     })()`)
     await key('Escape')
-    check(name + ' select steps over a sold-out option and keeps the active option in view', landed === 'Kelp forest' && end === 'Kelp forest'
+    check(name + ' select steps over a cancelled sailing and keeps the active option in view', landed === 'Whistling Sands' && end === 'Whistling Sands'
       && await t.ev(`document.querySelectorAll('.mb-listbox [role=group]').length === 3`), landed + ' / ' + end)
     // Tab commits the active option and moves on, even from a list long enough to scroll.
     await t.ev(`document.querySelector('${field}').focus()`)
     await key('Enter'); await sleep(200); await key('Home'); await key('End'); await sleep(150)
     await key('Tab', 9); await sleep(300)
-    const tabbed = await t.ev(`[document.activeElement.tagName, document.activeElement.textContent.trim().slice(0, 20), document.querySelector('#cp-edition').value, !!document.querySelector('.mb-listbox:popover-open')]`)
-    check(name + ' Tab from a long open list commits the choice and moves focus to the next control', tabbed[0] !== 'BODY' && tabbed[2] === 'Kelp forest' && !tabbed[3]
+    const tabbed = await t.ev(`[document.activeElement.tagName, document.activeElement.textContent.trim().slice(0, 20), document.querySelector('#cp-sailing').value, !!document.querySelector('.mb-listbox:popover-open')]`)
+    check(name + ' Tab from a long open list commits the choice and moves focus to the next control', tabbed[0] !== 'BODY' && tabbed[2] === 'Whistling Sands' && !tabbed[3]
       && await t.ev(`document.activeElement !== document.querySelector('${field}') && !document.activeElement.closest('.mb-listbox')`), JSON.stringify(tabbed))
 
     if (w === 1280) {
@@ -909,24 +1102,24 @@ if (want('overlays')) {
       await key('Escape'); await sleep(200); await key('Escape'); await sleep(250)
     }
     // Page examples wear the same select: Settings explores without committing, Ledger filters.
-    await t.send('Page.navigate', { url: url + '#kit/settings' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=model] .mb-select-trigger')?.getClientRects().length"), 'settings')
-    const model = '[data-field=model] .mb-select-trigger'
+    await t.send('Page.navigate', { url: url + 'tune/#kit/settings' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('[data-field=vessel] .mb-select-trigger')?.getClientRects().length"), 'settings')
+    const model = '[data-field=vessel] .mb-select-trigger'
     await t.ev(`(() => { const b = document.querySelector('${model}'); b.scrollIntoView({ block: 'center' }); b.focus() })()`)
     await key('Home'); await sleep(250); await key('ArrowDown'); await sleep(120); await key('Escape'); await sleep(250)
-    const kept = await t.ev(`[document.querySelector('#s-model').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
+    const kept = await t.ev(`[document.querySelector('#s-vessel').value, document.querySelector('${model}').textContent, document.querySelector('${model}').getAttribute('aria-label')]`)
     await key('ArrowDown'); await sleep(250); await key('ArrowDown'); await key('Enter'); await sleep(250)
-    check(name + ' the Settings example explores models without committing and chooses with Enter', JSON.stringify(kept) === '["opus-5-5","Opus 5.5","Default model"]'
-      && await t.ev(`document.querySelector('#s-model').value === 'sonnet-5-5' && document.querySelector('${model}').textContent === 'Sonnet 5.5'`), JSON.stringify(kept))
-    await t.send('Page.navigate', { url: url + '#kit/ledger' })
+    check(name + ' the Settings example explores vessels without committing and chooses with Enter', JSON.stringify(kept) === '["marram","Marram","Usual vessel"]'
+      && await t.ev(`document.querySelector('#s-vessel').value === 'fulmar' && document.querySelector('${model}').textContent === 'Fulmar'`), JSON.stringify(kept))
+    await t.send('Page.navigate', { url: url + 'tune/#kit/ledger' })
     await waitFor(() => t.ev("!!document.querySelector('.om-filters .mb-select-trigger')?.getClientRects().length"), 'ledger')
     await t.ev(`document.querySelector('.om-filters .mb-select-trigger').scrollIntoView({ block: 'center' })`)
     await t.click('.om-filters .mb-select-trigger')
     await sleep(300)
-    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Failed').click()`)
+    await t.ev(`[...document.querySelectorAll('.mb-listbox:popover-open [role=option]')].find(o => o.textContent === 'Held').click()`)
     await sleep(250)
-    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'failed'
-      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Failed/.test(r.textContent))`))
+    check(name + ' the Ledger example filters by status through the same select', await t.ev(`document.querySelector('#ledger-status').value === 'held'
+      && [...document.querySelectorAll('[data-view-panel=ledger] .om-table tbody tr')].every(r => /Held/.test(r.textContent))`))
     check(name + ' overlays leave no horizontal overflow', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
     await t.close()
   }
@@ -988,13 +1181,13 @@ if (want('navigation')) {
     await waitFor(() => t.ev("!document.querySelector('#cp-drawer').open"), 'drawer dismissal')
     check(name+' drawer returns focus to its button', await t.ev("document.activeElement === document.querySelector('#stage .mb-pill')"))
     await show('route')
-    await waitFor(() => t.ev("[...document.querySelectorAll('#stage img')].every(img => img.complete)"), 'edition print')
+    await waitFor(() => t.ev("[...document.querySelectorAll('#stage img')].every(img => img.complete)"), 'route print')
     await t.ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
     const first = await t.ev("document.querySelector('.cp-route .mb-title').textContent")
     await t.click('#stage .cp-line:last-child .mb-pill:last-child')
-    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent !== ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'next edition')
+    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent !== ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'next print')
     await t.click('#stage .cp-line:last-child .mb-pill-secondary')
-    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent === ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'previous edition')
+    await waitFor(() => t.ev(`document.querySelector('.cp-route .mb-title').textContent === ${JSON.stringify(first)} && !document.querySelector('.mb-route')`), 'previous print')
     check(name+' route shell travels both ways and settles', await fits())
     const overlap = await t.ev(`new Promise(done => {
       document.querySelector('#stage .cp-line:last-child .mb-pill:last-child').click()
@@ -1102,9 +1295,9 @@ if (want('navigation')) {
       await show('directory-rail')
       await tap('#sc-directory .sc-group .mb-rail-item:nth-child(2)')
       await sleep(700)
-      check(name+' choosing a project on a phone folds the list away to show it', await t.ev(`(() => {
+      check(name+' choosing a place on a phone folds the list away to show it', await t.ev(`(() => {
         const rail = document.querySelector('#sc-directory'), view = rail.nextElementSibling
-        return rail.dataset.collapsed === 'true' && getComputedStyle(view).display !== 'none' && view.querySelector('h3')?.textContent === 'Overmind'
+        return rail.dataset.collapsed === 'true' && getComputedStyle(view).display !== 'none' && view.querySelector('h3')?.textContent === 'Saltholm Ferries'
           && view.getBoundingClientRect().right <= rail.parentElement.getBoundingClientRect().right + 1
       })()`))
       await t.ev("localStorage.removeItem('manaburn.library.rail.projects')")
@@ -1232,7 +1425,8 @@ if (want('play')) {
 if (want('loading')) {
   for (const w of [390,1440]) {
     const t = await tab('loading-' + w, { w, h: 844 })
-    await t.open('')
+    await t.send('Page.navigate', { url: url + 'glyphs/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.shell-end a[href=\"/library/#motion-press\"]')"), 'the shared footer')
     await t.send('Network.enable')
     await t.send('Network.setCacheDisabled', { cacheDisabled: true })
     await t.send('Network.emulateNetworkConditions', {
@@ -1246,7 +1440,10 @@ if (want('loading')) {
         for (const e of list.getEntries()) shifts.push(e.value)
       }).observe({type:'layout-shift',buffered:true})
     ` })
-    await t.click('.valley a[href="library/#motion-press"]')
+    const door = '.shell-end a[href="/library/#motion-press"]'
+    await t.ev(`document.querySelector('${door}').scrollIntoView({ block: 'center' })`)
+    await sleep(300)
+    await t.click(door)
     await waitFor(() => t.ev("!!document.querySelector('#stage .mo-study')"), 'cold motion example')
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)
@@ -1280,7 +1477,7 @@ if (want('library')) {
         return !!inline && !inline.hidden && inline.contains(document.querySelector('#entries'))
           && !document.querySelector('dialog[open]') && !document.querySelector('#index-sheet')
           && document.querySelector('#browse').getAttribute('aria-expanded') === 'true'
-          && title.getBoundingClientRect().top >= inline.getBoundingClientRect().bottom - 1
+          && title.getBoundingClientRect().bottom <= inline.getBoundingClientRect().top && document.querySelector('#stage').getBoundingClientRect().top >= inline.getBoundingClientRect().bottom - 1
       })()`))
       await t.ev("const find = document.querySelector('#find'); find.value='accordion'; find.dispatchEvent(new Event('input')); find.focus()")
       for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
@@ -1347,21 +1544,21 @@ if (want('library')) {
     await t.ev("location.hash = 'motion-capsule?feel=Loose'")
     await waitFor(() => t.ev("!!document.querySelector('#stage .mb-segment')"), 'selection spring')
     check('library ' + w + 'px: direct motion example fits', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelector('#motion').getAttribute('aria-selected') === 'true'"))
-    check('library ' + w + 'px: compact category switch, clear of the mast edges', await t.ev(`(() => {
+    check('library ' + w + 'px: compact category switch, clear of the bar edges', await t.ev(`(() => {
       const segment = document.querySelector('.filter').getBoundingClientRect()
-      const mast = document.querySelector('.mast').getBoundingClientRect()
-      return segment.height <= 54 && segment.top - mast.top >= 8 && mast.bottom - segment.bottom >= 8
+      const bar = document.querySelector('.pagebar').getBoundingClientRect()
+      return bar.height <= 64 && segment.height <= 54 && segment.top - bar.top >= 3 && bar.bottom - segment.bottom >= 3
     })()`))
     await t.ev("location.hash = 'accordions?reveal=Plain'")
     await waitFor(() => t.ev("!!document.querySelector('#control-settle')?.disabled"), 'plain disclosure')
     await t.ev("location.hash = 'range'")
-    await waitFor(() => t.ev("!!document.querySelector('#cp-copies')"), 'print run')
-    await t.ev("document.querySelector('#cp-copies').focus()")
+    await waitFor(() => t.ev("!!document.querySelector('#cp-group')"), 'group size')
+    await t.ev("document.querySelector('#cp-group').focus()")
     for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
     check('library ' + w + 'px: native End key aligns the grip with the final stop', await t.ev(`(() => {
       const rail = document.querySelector('.mb-range-rail')
       const grip = rail.querySelector('.mb-range-thumb').getBoundingClientRect()
-      return document.querySelector('#cp-copies').value === '100' &&
+      return document.querySelector('#cp-group').value === '100' &&
         Math.abs(grip.left + grip.width / 2 - rail.getBoundingClientRect().right) < 1 &&
         getComputedStyle(rail, '::before').backgroundImage.includes('repeating-linear-gradient')
     })()`))
@@ -1411,23 +1608,53 @@ if (want('library')) {
         location.hash === '#identity-kit?type=Sans&ink=Jade'
     })()`))
     await t.ev("location.hash = 'family?product=Spellbook&mark=Emblem'")
-    await waitFor(() => t.ev("!!document.querySelector('.fm-study[data-product=Spellbook]')"), 'product identities')
-    check('library ' + w + 'px: the proposed mark appears in context and downloads independently', await t.ev(`
-      document.querySelector('.fm-name img').src.endsWith('/spellbook-emblem.svg') &&
-      document.querySelector('.fm-caption a[download]').download === 'spellbook-emblem.svg' &&
-      document.documentElement.scrollWidth <= innerWidth`))
+    await waitFor(() => t.ev("document.querySelectorAll('.br-signature svg').length === 6"), 'example marks')
+    check('library ' + w + 'px: a link to the retired product studies opens the six example marks', await t.ev("document.querySelector('#title').textContent === 'Product marks' && document.documentElement.scrollWidth <= innerWidth"))
+    // The palette sampler follows the page's one store, and its trial can be undone.
+    await t.ev("location.hash = 'custom-palette?theme=Side+by+side'")
+    await waitFor(() => t.ev("document.querySelectorAll('.pl-sheet').length === 2 && !!document.querySelector('.pl-study > .pl-row button')"), 'custom palette')
+    const sampler = () => t.ev("[...document.querySelectorAll('.pl-sheet')].map(n => getComputedStyle(n).backgroundColor).concat(document.querySelector('.pl-seeds code').textContent, document.querySelector('.pl-study > .pl-row a').pathname)")
+    const house = await sampler()
+    await t.ev("document.querySelector('.pl-study > .pl-row button').click()")
+    const dyed = await sampler(), marked = await t.ev("!!document.documentElement.dataset.mbDye")
+    await t.ev("document.querySelector('.pl-study > .pl-row button').click()")
+    const undone = await sampler()
+    check('library ' + w + 'px: the custom palette sampler follows the store in both themes and returns to the house colors', house[0] !== house[1] && marked
+      && [0, 1, 2].every(i => dyed[i] !== house[i]) && undone.join() === house.join() && house[3] === '/palettes/' && !await t.ev("!!document.documentElement.dataset.mbDye"), JSON.stringify({ house, dyed }))
+    // Living glyphs share their settings and say nothing until asked.
+    await t.ev("location.hash = 'motion-glyph?form=Kelp&energy=Full'")
+    await waitFor(() => t.ev("!!document.querySelector('.mo-glyph[role=img]')"), 'living glyphs')
+    check('library ' + w + 'px: a living glyph keeps one canvas, updates its link and starts silent', await t.ev(`(() => {
+      const canvas = document.querySelector('.mo-glyph'), speaker = document.querySelector('#stage [data-mb-sound]'), quiet = speaker.getAttribute('aria-pressed') === 'false'
+      const first = canvas.getAttribute('aria-label') === 'Kelp glyph'
+      const form = document.querySelector('#control-form')
+      form.value = 'Shoal'
+      form.dispatchEvent(new Event('change'))
+      speaker.click()
+      const loud = speaker.getAttribute('aria-pressed') === 'true'
+      speaker.click()
+      localStorage.removeItem('manaburn.sound.library')
+      return quiet && first && loud && canvas.isConnected && canvas.getAttribute('aria-label') === 'Shoal glyph' && location.hash === '#motion-glyph?form=Shoal&energy=Full'
+    })()`))
+    for (const [old, now] of [['Bloom', 'Caustics'], ['Orbits', 'Caustics'], ['Cinders', 'Currents']]) {
+      await t.ev(`location.hash = 'motion-field?form=${old}'`)
+      await waitFor(() => t.ev(`document.querySelector('#title').textContent === 'Field and ripple' && !!document.querySelector('.mo-study .br-pick')`), old)
+      const opened = await t.ev("document.querySelector('#control-form').value")
+      check('library ' + w + 'px: a saved ' + old + ' link opens ' + now, opened === now, opened)
+      await t.ev("location.hash = 'buttons'")
+      await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons')
+    }
     await t.ev("location.hash = 'motion-field?form=Currents'")
     await waitFor(() => t.ev("!!document.querySelector('.mo-study .br-pick')"), 'field picks')
     check('library ' + w + 'px: field picks tune a single canvas and update the shared link', await t.ev(`(() => {
       const canvas = document.querySelector('.mo-field canvas')
       const picks = document.querySelectorAll('.mo-study .br-pick')
-      picks[3].click()
+      picks[2].click()
       const select = document.querySelector('#control-form')
-      if (select.value !== 'Bloom' || location.hash !== '#motion-field?form=Bloom') return false
-      select.value = 'Cinders'
+      if (picks.length !== 3 || select.value !== 'Caustics' || location.hash !== '#motion-field?form=Caustics') return false
+      select.value = 'Organic'
       select.dispatchEvent(new Event('change'))
-      return canvas.isConnected && picks[4].getAttribute('aria-pressed') === 'true' &&
-        document.querySelector('.mo-study a').hash.endsWith('form=cinders')
+      return canvas.isConnected && picks[0].getAttribute('aria-pressed') === 'true' && location.hash === '#motion-field'
     })()`))
     await t.send('Page.navigate', { url: url + 'press/#woodblock-product' })
     await waitFor(() => t.ev("document.querySelector('#save')?.disabled === false && !!document.querySelector('#modes button')"), 'cliff print')
@@ -1457,7 +1684,9 @@ if (want('atlas')) {
     await t.send('Page.navigate', { url: url + 'atlas/' })
     const ready = () => waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#strip button')"), 'the visual atlas')
     await ready()
+    await t.ev("document.querySelector('#primary .save').scrollIntoView({ block: 'center' })")
     await t.click('#primary .save')
+    await t.ev('scrollTo(0, 0)')
     await t.click('#compare')
     await waitFor(() => t.ev("!!document.querySelector('#secondary img')"), 'comparison')
     const pair = await t.ev("location.hash === '#woodblock/scene/cyanotype' && document.documentElement.scrollWidth <= document.documentElement.clientWidth")
@@ -1466,9 +1695,11 @@ if (want('atlas')) {
     const restored = await t.ev("document.querySelector('#primary .save').getAttribute('aria-pressed') === 'true' && !document.querySelector('#secondary').hidden")
     check(`atlas ${w}px: compare link, saved study and fit survive reload`, pair && restored)
     await t.click('#compare')
+    await t.ev("document.querySelector('[data-kind=motion]').scrollIntoView({ block: 'center', behavior: 'instant' })")
     await t.click('[data-kind=motion]')
     await waitFor(() => t.ev("document.querySelector('.transport button')?.textContent === 'Play'"), 'motion controls')
     const stopped = await t.ev("document.querySelector('.transport input').value")
+    await t.ev("document.querySelector('.transport button').scrollIntoView({ block: 'center', behavior: 'instant' })"); await sleep(150)
     await t.click('.transport button')
     await waitFor(() => t.ev("document.querySelector('.transport input').value !== '2000'"), 'manual play')
     await t.click('.transport button')
@@ -1477,103 +1708,27 @@ if (want('atlas')) {
   }
 }
 
-if (want('cover')) {
-  for (const dark of [false, true]) {
-    const t = await tab('saved-instrument-' + dark, { w: 990, h: 1595, dark, reduced: true })
-    await t.open('#kit/inbox')
-    await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) => {
-      localStorage.setItem('manaburn.kit', JSON.stringify({v:2,view:'cover',edits:IDENTITIES.instrument.values}))
-    })`)
-    await t.send('Page.navigate', { url: 'about:blank' })
-    await t.open('#kit/cover')
-    const fit = await t.ev(`document.fonts.ready.then(() => {
-      const name = document.querySelector('.cover h1 span')
-      const range = new Range()
-      range.selectNodeContents(name)
-      const { left, right } = name.parentNode.getBoundingClientRect()
-      return range.getClientRects().length === 1 && left >= 0 && right <= innerWidth &&
-        /Instrument Serif/.test(getComputedStyle(name).fontFamily)
-    })`)
-    for (const sel of ['.entrance', '.entrance + .entrance']) {
-      const { x, y } = await t.ev(`document.querySelector('${sel}').getBoundingClientRect().toJSON()`)
-      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + 30, y: y + 25 })
-      await waitFor(() => t.ev(`getComputedStyle(document.querySelector('${sel}')).boxShadow.includes('${dark ? '232, 91, 58' : '210, 63, 30'}')`), 'vermilion hover on ' + sel)
-    }
-    await t.click('.cover a[href="#kit/inbox"]')
-    const restored = await t.ev(`import('./src/design.mjs').then(({IDENTITIES}) =>
-      getComputedStyle(document.querySelector('#stage')).getPropertyValue('--mb-accent').toLowerCase().includes(
-        IDENTITIES.instrument.values['${dark ? 'accentD' : 'accentL'}'].toLowerCase()))`)
-    check('990px saved Instrument: Book fits, both hovers are vermilion and Inbox retains cobalt', fit && restored, JSON.stringify({ fit, restored, dark }))
-    await t.close()
-  }
-  for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
-    for (const dark of [false, true]) {
-      const t = await tab(`cover-${w}-${dark}`, { w, h, dark, reduced: true })
-      await t.open('')
-      const visible = await t.ev(`(() => {
-        const cover = document.querySelector('.cover')
-        const image = getComputedStyle(cover.querySelector('.valley'), '${dark ? '::after' : '::before'}').backgroundImage
-        const stage = document.querySelector('#stage')
-        const art = performance.getEntriesByType('resource').filter(r => r.name.includes('/rider-'))
-        return stage.dataset.view === 'cover' && stage.scrollHeight === stage.clientHeight &&
-          image.includes('rider-${dark ? 'night' : 'day'}.webp') && art.length === 1 &&
-          !document.querySelector('#toggle').getClientRects().length &&
-          cover.querySelectorAll('.entrance').length === 2
-      })()`)
-      const cycle = await t.ev(`(() => {
-        const button = document.querySelector('.cover-light')
-        const icon = () => button.querySelector('use').getAttribute('href')
-        const start = icon()
-        const states = new Set()
-        for (let i = 0; i < 3; i++) { states.add(icon()); button.click() }
-        return states.size === 3 && icon() === start && button.getAttribute('aria-label').includes('Switch to')
-      })()`)
-      check('cover ' + w + 'px: one control cycles through all preferences', cycle)
-      await t.click('.cover a[href="#kit/inbox"]')
-      const inbox = await t.ev(`document.querySelector('#stage').dataset.view === 'inbox'`)
-      await t.click('#toggle')
-      await t.set('radius', 6)
-      await t.click('#toggle')
-      await t.ev('history.back()')
-      await sleep(350)
-      const returned = await t.ev(`document.querySelector('#stage').dataset.view === 'cover' &&
-        document.querySelector('#k-radius').value === '6' && !document.querySelector('#toggle').getClientRects().length`)
-      check(`cover ${w}px ${dark ? 'Dark' : 'Light'}: one print, two entrances, example tools and return`, visible && inbox && returned, JSON.stringify({ visible, inbox, returned }))
-      await t.close()
-    }
-  }
-}
-
 if (want('footers')) {
+  const PAGES = ['craft/', 'specimens/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'privacy', 'terms', 'examples/folio.html', 'examples/instrument.html']
   for (const [w, h] of [[390, 844], [1440, 900]]) {
-    for (const id of ['folio', 'instrument']) {
-      const t = await tab(`footer-${id}-${w}`, { w, h, reduced: true })
-      await t.open('#kit/brand')
-      await t.ev(`document.querySelector('.brand-footers a[href="examples/${id}.html#footer"]').click()`)
-      const painted = (file) => waitFor(() => t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art')
-        return art?.complete && art.naturalWidth > 0 && art.currentSrc.endsWith('/${file}.webp')
-      })()`), file)
-      await painted(id)
-      await t.ev('document.fonts.ready.then(() => true)')
-      const fits = await t.ev(`(() => {
-        const art = document.querySelector('#footer .mb-footer-art').getBoundingClientRect()
-        const credit = document.querySelector('#footer .mb-credit a')
-        return art.width === document.documentElement.clientWidth && art.bottom <= innerHeight + 2 &&
-          art.top > 0 && credit.href === 'https://mistystep.io/' && credit.offsetHeight >= 44
+    const t = await tab(`footers-${w}`, { w, h, reduced: true })
+    for (const path of PAGES) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && /Theme:/.test(document.querySelector('#theme')?.getAttribute('aria-label'))"), path)
+      const end = await t.ev(`(async () => {
+        const wide = document.documentElement.scrollWidth <= innerWidth, below = document.querySelector('.shell-end').getBoundingClientRect().top > innerHeight / 2
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const foot = document.querySelector('.shell-end'), links = [...foot.querySelectorAll('nav a, .shell-legal a')].map(a => a.getBoundingClientRect())
+        return { wide, below, one: document.querySelectorAll('#theme, .shell, .shell-end').length === 3, reached: Math.abs(foot.getBoundingClientRect().bottom - innerHeight) < 2, touch: links.every(r => r.height >= 44), terms: foot.querySelector('a[href="/terms"]').textContent }
       })()`)
-      check(`${id} ${w}px: the entire lower edge and credit are visible from Brand kit`, fits)
-      if (id === 'folio') {
-        await t.media(true, true)
-        await painted('folio-night')
-        await t.click('#theme')
-        await painted('folio')
-        check(`Folio ${w}px: Light overrides the system night print`, await t.ev("document.documentElement.dataset.mbTheme === 'light'"))
-      }
-      await t.ev("document.querySelector('#footer a[href=\"#top\"]').click()")
-      await waitFor(() => t.ev("location.hash === '#top' && scrollY === 0"), 'return to top')
-      await t.close()
+      check(`footers ${w}px ${path}: one shell, a reachable ending and 44px links`, end.wide && end.below && end.one && end.reached && end.touch && end.terms === 'Terms of Service', JSON.stringify(end))
+      await t.ev("document.querySelector('.shell-legal a[href=\"#top\"]').click()")
+      await waitFor(() => t.ev('scrollY === 0'), path + ' back to top')
     }
+    const art = () => t.ev("getComputedStyle(document.querySelector('.shell-valley'), '::before').backgroundImage"), day = await art()
+    await t.media(true, true); const night = await art(); await t.ev("document.querySelector('#theme').click()")
+    check(`footers ${w}px: the valley follows the device, and a chosen Light wins`, day.includes('rider-day') && night.includes('rider-night') && await art() === day)
+    await t.close()
   }
 }
 
@@ -1594,13 +1749,13 @@ if (want('controls')) {
   await t.click('#tab-field')
   check('each tuning tab keeps its own position', await t.ev("document.getElementById('kp-body').scrollTop === 340"))
   const skipped = await t.ev(`(() => {
-    const before = location.href
-    document.getElementById('skip-page').click()
-    const stage = document.activeElement.id
+    document.querySelector('.shell-skip').click()
+    const page = document.activeElement.id
     document.getElementById('skip-controls').click()
-    return stage === 'stage' && document.activeElement.id === 'tab-field' && before === location.href
+    return page === 'content' && document.activeElement.id === 'tab-field' 
   })()`)
-  check('focus shortcuts preserve the complete shared route', skipped)
+  await sleep(150)
+  check('focus shortcuts preserve the complete shared route', skipped && share.endsWith(await t.ev('location.hash')), share)
   const dock = await t.ev(`(() => {
     const toggle = document.getElementById('toggle')
     const panel = document.getElementById('panel')
@@ -1614,14 +1769,19 @@ if (want('controls')) {
   check('hiding controls leaves focus on the named dock and Skip to controls restores the active tab', dock)
 
   await t.go('guide')
-  const footer = await t.ev(`(() => {
-    const [search, credit] = document.querySelectorAll('.sb-guide .mb-footer a')
-    const sizes = [search, credit].map(a => a.getBoundingClientRect())
-    return search.hash === '#kit/spellbook' && credit.href === 'https://mistystep.io/' &&
-      credit.textContent === 'Misty Step' && sizes.every(r => r.width >= 44 && r.height >= 44) &&
-      getComputedStyle(credit).color !== getComputedStyle(search).color
+  const footer = await t.ev(`(async () => {
+    const own = [...document.querySelectorAll('.sb-guide .mb-footer a, [data-view-panel=guide] .ms-foot a, .app .ms-foot a')].filter(a => a.checkVisibility())
+    const frame = () => new Promise(r => setTimeout(r, 300)), end = document.querySelector('.shell-end')
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+    await frame()
+    const panel = document.querySelector('#panel').getBoundingClientRect(), legal = document.querySelector('.shell-legal a[href="/terms"]').getBoundingClientRect()
+    const hit = document.elementFromPoint(legal.x + legal.width / 2, legal.y + legal.height / 2)
+    const out = { own: own.length, big: own.every(a => { const r = a.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 }), last: Math.abs(end.getBoundingClientRect().bottom - innerHeight) < 2, clear: panel.bottom <= end.getBoundingClientRect().top + 1, hit: hit?.getAttribute('href') }
+    document.querySelector('.shell-legal a[href="#top"]').click()
+    for (let i = 0; i < 40 && scrollY > 0; i++) await new Promise(r => setTimeout(r, 100))
+    return { ...out, top: scrollY, hash: location.hash.slice(0, 5) }
   })()`)
-  check('Spellbook closes with product navigation and a secondary studio credit, both touch sized', footer)
+  check('the example keeps its own footer, then the shared footer closes the page and Back to top returns', footer.own > 0 && footer.big && footer.last && footer.clear && footer.hit === '/terms' && footer.top === 0 && footer.hash === '#kit?', JSON.stringify(footer))
   await t.size(667, 375)
   const reachable = await t.ev(`(() => {
     const target = document.querySelector('#tp-field .kp-group-reset')
@@ -1656,10 +1816,11 @@ if (want('controls')) {
   await t.media(false, true)
   const settled = await t.ev(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
     const left = s => document.querySelector(s).getBoundingClientRect().left
-    const offset = left('#cx-tabs .mb-tabs-bar') - left('#cx-tabs button[aria-selected=true]')
-    resolve(Math.abs(offset) < 1 && document.getElementById('cx-p1').getAnimations().length === 0)
+    const bar = document.querySelector('#cx-tabs .mb-tabs-bar').getBoundingClientRect(), tab = document.querySelector('#cx-tabs button[aria-selected=true]'), pad = parseFloat(getComputedStyle(tab).paddingLeft)
+    // The line sits under the words, inside the room the tab keeps for its highlight.
+    resolve({ left: bar.left - left('#cx-tabs button[aria-selected=true]') - pad, width: bar.width - tab.offsetWidth + 2 * pad, pad, running: document.getElementById('cx-p1').getAnimations().length })
   })))`)
-  check('live reduced motion settles the tab underline and active period transition', moving && settled)
+  check('live reduced motion settles the tab underline and active period transition', moving && Math.abs(settled.left) < 1 && Math.abs(settled.width) < 1 && settled.running === 0, JSON.stringify(settled))
   await t.close()
 }
 
@@ -1753,13 +1914,13 @@ if (want('motion')) {
     const transitions = document.querySelector('.kit-lens').getAnimations().filter(a => a instanceof CSSTransition)
     Promise.allSettled(transitions.map(a => a.finished)).then(() => resolve(true))
   }))`)
-  await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 420 })
+  await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 640, y: 420 })
   await lensSettled()
   const lens = await t.ev(`(() => { const l = document.querySelector('.kit-lens'); const r = l.getBoundingClientRect(); return { w: Math.round(r.width), x: Math.round(r.left + r.width / 2), o: getComputedStyle(l).opacity } })()`)
   await t.set('intensity', 100)
   await lensSettled()
   const lensFull = await t.ev(`getComputedStyle(document.querySelector('.kit-lens')).opacity`)
-  check('lens follows the pointer at the tuned reach and strength', lens.w === 800 && Math.abs(lens.x - 900) < 40 && Math.abs(Number(lens.o) - 0.4) < 0.02 && Math.abs(Number(lensFull) - 0.5) < 0.02, JSON.stringify({ ...lens, oFull: lensFull }))
+  check('lens follows the pointer at the tuned reach and strength', lens.w === 800 && Math.abs(lens.x - 640) < 40 && Math.abs(Number(lens.o) - 0.4) < 0.02 && Math.abs(Number(lensFull) - 0.5) < 0.02, JSON.stringify({ ...lens, oFull: lensFull }))
   await t.ev(`document.getElementById('reset').click()`)
   const still = await t.ev(`(async () => { const c = document.querySelector('.mb-field canvas'); return c.classList.contains('ready') })()`)
   check('halftone field renders with WebGL2', still)
@@ -1789,7 +1950,7 @@ if (want('motion')) {
   check('poking the field visibly disturbs the halftone', poked !== f)
 
   // Each selectable field needs a matching glyph and its own still composition.
-  const forms = ['organic', 'currents', 'caustics', 'bloom', 'cinders']
+  const { FIELD_FORMS: forms } = await import('../src/field.mjs')
   const bTab = await tab('motion-behaviors', { w: 1280, h: 900, dark: false, reduced: true })
   await bTab.open()
   const roster = await bTab.ev(`({
@@ -1797,7 +1958,7 @@ if (want('motion')) {
     brandBtns: [...document.querySelectorAll('#brand-behaviors button[data-behavior]')].map((b) => b.dataset.behavior),
     decorativeArrows: [...document.querySelectorAll('button, a[href]')].filter((el) => el.querySelector('use[href="#i-arrow"], use[href="#i-out"]') || /[→↗»]/.test(el.textContent)).map((el) => el.textContent.trim()),
   })`)
-  check('field roster matches the five glyphs with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
+  check('field roster matches the shipped fields with zero decorative arrows', JSON.stringify(roster.formRadios) === JSON.stringify(['auto', ...forms]) && JSON.stringify(roster.brandBtns) === JSON.stringify(forms) && roster.decorativeArrows.length === 0, JSON.stringify(roster))
   await bTab.click('#toggle')
   await sleep(250)
   const bHashes = {}
@@ -1806,7 +1967,7 @@ if (want('motion')) {
     await sleep(140)
     bHashes[form] = await bTab.hash()
   }
-  check('all five living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
+  check('all living field behaviors render distinct halftone compositions', new Set(Object.values(bHashes)).size === forms.length, JSON.stringify(bHashes))
   await bTab.close()
   await t.send('Page.bringToFront')
 
@@ -1858,8 +2019,8 @@ if (want('motion')) {
   const atEmpty = await t.ev(`({ empty: !!document.querySelector('#flow-stage .mb-empty') })`)
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(120)
-  const atReturn = await t.ev(`({ ready: /Preview channel ready/.test(document.getElementById('flow-stage').textContent) })`)
-  // Fresh timeout -> Retry sync (Attempt 2) must report Recovered on retry (attempt 2), NEVER Completed on first pass.
+  const atReturn = await t.ev(`({ ready: /Mill order ready/.test(document.getElementById('flow-stage').textContent) })`)
+  // A fresh timeout, then a resend, must report the second try and never the first.
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-run').click()`)
@@ -1870,16 +2031,16 @@ if (want('motion')) {
   const attempt2Waiting = await t.ev(`document.getElementById('flow-stage').textContent`)
   await sleep(1200)
   const attempt2Done = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
-  // Fresh clean run after Return must report Completed on first pass.
+  // A clean run after starting over reports the first try.
   await t.ev(`document.getElementById('flow-reset').click(); document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
   await sleep(1250)
   const cleanFirstPass = await t.ev(`document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? ''`)
-  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Attempt 3/.test(retryWaiting) && /synced/.test(afterRetry.done) && /Recovered on attempt 3/.test(afterRetry.meta) && !/first pass/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Attempt 2/.test(attempt2Waiting) && /Recovered on retry \(attempt 2\)/.test(attempt2Done.meta) && !/first pass/i.test(attempt2Done.meta) && /Completed on first pass/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
   await t.close()
 
   // Regression: hovered keyboard-selected segment button keeps contrasting foreground/background in Light & Dark, reduced & normal motion, across Components, Folio and Instrument.
   for (const [surfaceName, pageUrl, segSel, daySel] of [
-    ['Components', `${url}#kit?v=2&view=components`, '#cx-seg', '#cx-t1'],
+    ['Components', `${url}tune/#kit?v=2&view=components`, '#cx-seg', '#cx-t1'],
     ['Folio', `${url}examples/folio.html`, '#window-seg', '#f-t1'],
     ['Instrument', `${url}examples/instrument.html`, '#window-seg', '#i-t1'],
   ]) {
@@ -1979,18 +2140,18 @@ if (want('state')) {
   const t = await tab('state')
   await t.open()
   await t.go('spellbook')
-  await t.ev(`(() => { document.querySelector('#q').value = 'design'; document.querySelector('#search').requestSubmit() })()`)
+  await t.ev(`(() => { document.querySelector('#q').value = 'tomato'; document.querySelector('#search').requestSubmit() })()`)
   await t.set('accentL', '#0055ff')
   await t.set('radius', 2)
   const edited = await t.link()
   await t.ev(`document.getElementById('compare').click()`)
-  const comparing = await t.ev(`({ accent: getComputedStyle(document.getElementById('stage')).getPropertyValue('--mb-accent').trim(), q: document.getElementById('q').value, rows: document.querySelectorAll('#results li').length, disabled: document.getElementById('k-radius').disabled })`)
-  check('compare shows the starting point and keeps the search', /D23F1E/i.test(comparing.accent) && comparing.q === 'design' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
+  const comparing = await t.ev(`({ accent: getComputedStyle(document.getElementById('tuned')).getPropertyValue('--mb-accent').trim(), q: document.getElementById('q').value, rows: document.querySelectorAll('#results li').length, disabled: document.getElementById('k-radius').disabled })`)
+  check('compare shows the starting point and keeps the search', /D23F1E/i.test(comparing.accent) && comparing.q === 'tomato' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
   await t.ev(`document.getElementById('compare').click()`)
   await t.go('inbox')
   await t.go('spellbook')
   const back = await t.ev(`({ link: document.querySelector('.kp-link-out').value, q: document.getElementById('q').value })`)
-  check('edits and task state survive compare and a page change', back.q === 'design' && back.link === edited.replace('view=spellbook', 'view=spellbook'))
+  check('edits and task state survive compare and a page change', back.q === 'tomato' && back.link === edited.replace('view=spellbook', 'view=spellbook'))
   await t.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
   const darkLink = await t.link()
   await t.send('Page.reload')
@@ -2024,7 +2185,7 @@ if (want('links')) {
   check('the link reopens the view and design in a fresh browser', replay.link === link && replay.view === 'ledger' && replay.texture === 'hatch', JSON.stringify(replay))
   const old = await tab('links-old')
   await old.open('#kit?accent=moss&type=120&density=compact&shape=square&press=deep&spring=bouncy&texture=hatch&pointer=ripple&intensity=40')
-  const legacy = await old.ev(`(() => { const s = getComputedStyle(document.getElementById('stage')); return { accent: s.getPropertyValue('--mb-accent').trim(), radius: s.getPropertyValue('--mb-pill-radius').trim(), texture: document.querySelector('.mb-field').dataset.mbTexture, size: document.getElementById('k-bodySize').value } })()`)
+  const legacy = await old.ev(`(() => { const s = getComputedStyle(document.getElementById('tuned')); return { accent: s.getPropertyValue('--mb-accent').trim(), radius: s.getPropertyValue('--mb-pill-radius').trim(), texture: document.querySelector('.mb-field').dataset.mbTexture, size: document.getElementById('k-bodySize').value } })()`)
   check('a first-preview link still opens its design', /4A6A26/i.test(legacy.accent) && legacy.radius === '4px' && legacy.texture === 'hatch' && legacy.size === '120', JSON.stringify(legacy))
   await a.close(); await b.close(); await old.close()
 
@@ -2073,17 +2234,9 @@ if (want('links')) {
   await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
 
   // Native browser navigation: real trusted desktop mouse, keyboard Enter, and phone touch
-  // activations on all 7 Studio outbound destinations, internal #kit/<view> links, and standalone
-  // proofs — with zero per-link allowlists, real Browser Back, and preserved design/sharing on return.
-  const expectedExternal = [
-    ['Chrondle', 'https://chrondle.app/'],
-    ['Linejam', 'https://linejam.mistystep.io/'],
-    ['Cantrip', 'https://cantrip.mistystep.io/'],
-    ['Book a call', 'https://mistystep.io/book'],
-    ['Privacy', 'https://mistystep.io/privacy'],
-    ['Terms of Service', 'https://mistystep.io/terms'],
-    ['llms.txt', 'https://mistystep.io/llms.txt'],
-  ]
+  // activations on the studio credit, internal #kit/<view> links, and standalone
+  // proofs, with zero per-link allowlists, real Browser Back, and preserved design/sharing on return.
+  const expectedExternal = [['Studio credit', 'https://mistystep.io']]
   const attachNewTarget = async (targetId, label) => {
     const { sessionId } = await raw('Target.attachToTarget', { targetId, flatten: true })
     sessions.set(sessionId, label)
@@ -2124,7 +2277,7 @@ if (want('links')) {
     await sleep(300)
 
     const boundary = await nt.ev(`(() => {
-      const anchors = [...document.querySelectorAll('#stage a[href]')]
+      const anchors = [...document.querySelectorAll('#content a[href]')]
       return {
         anyExternalAttr: anchors.some((a) => a.hasAttribute('data-external')),
         anyStandaloneAttr: anchors.some((a) => a.hasAttribute('data-standalone')),
@@ -2147,7 +2300,7 @@ if (want('links')) {
     for (const [idx, [name, href]] of expectedExternal.entries()) {
       const beforeIdx = createdTargets.length
       const box = await nt.ev(`(() => {
-        const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+        const a = [...document.querySelectorAll('.shell-end a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
         a.scrollIntoView({ block: 'center', behavior: 'instant' })
         const r = a.getBoundingClientRect()
         return { x: r.left + r.width / 2, y: r.top + r.height / 2, target: a.getAttribute('target'), rel: a.getAttribute('rel') }
@@ -2160,7 +2313,7 @@ if (want('links')) {
       } else if (idx === 0) {
         // Prove keyboard Enter activation on desktop in addition to mouse clicks.
         await nt.ev(`(() => {
-          const a = [...document.querySelectorAll('.ms-ship a, .ms-foot a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
+          const a = [...document.querySelectorAll('.shell-end a')].find((el) => el.getAttribute('href') === ${JSON.stringify(href)})
           a.focus()
         })()`)
         await nt.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r' })
@@ -2215,25 +2368,15 @@ if (want('links')) {
     await sleep(180)
     const backStudio = await nt.ev(`({ view: document.getElementById('stage').dataset.view, hash: location.hash, link: document.querySelector('.kp-link-out').value })`)
 
-    // Standalone proof navigation from Brand kit -> Folio -> Instrument -> Open Studio returns to the same saved design.
-    await activateAnchor('.ms-foot a[href="#kit/brand"]', false)
+    // A finished design opens in its own tab from the panel. Returning to the tuner finds the same saved design.
+    await nt.click('#toggle')
+    await sleep(300)
+    // The drawer slides in; wait for it to rest before aiming at its tabs.
+    await waitFor(() => nt.ev(`Promise.all(document.getElementById('panel').getAnimations().map(a => a.finished)).then(() => true)`), 'the panel to open')
+    await nt.click('#tab-share')
+    await waitFor(() => nt.ev(`document.getElementById('tab-share').getAttribute('aria-selected') === 'true'`), 'the Share tab')
     const beforeProofIdx = createdTargets.length
-    const folioBox = await nt.ev(`(() => {
-      const a = document.querySelector('.brand-id-card a[href="examples/folio.html"]')
-      a.scrollIntoView({ block: 'center', behavior: 'instant' })
-      const r = a.getBoundingClientRect()
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-    })()`)
-    await sleep(50)
-    if (mobile) {
-      await nt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: folioBox.x, y: folioBox.y, radiusX: 5, radiusY: 5, force: 1, id: 1 }] })
-      await sleep(40)
-      await nt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    } else {
-      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-        await nt.send('Input.dispatchMouseEvent', { type, x: folioBox.x, y: folioBox.y, button: 'left', clickCount: 1 })
-      }
-    }
+    await activateAnchor('#panel a[href="/examples/folio.html"]', false)
     const proofTarget = await waitForCreatedTarget(nt.context, beforeProofIdx, 4000).catch(() => null)
     let roundTripOk = false
     let roundTripDetail = {}
@@ -2241,14 +2384,14 @@ if (want('links')) {
       const pt = await attachNewTarget(proofTarget.targetId, `proof-rt-${mode}`)
       await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/folio\\.html$/.test(location.pathname) && !!document.querySelector('a[href="instrument.html"]')`), 'folio load')
       await pt.ev(`document.querySelector('a[href="instrument.html"]').click()`)
-      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/instrument\\.html$/.test(location.pathname) && !!document.querySelector('a[href="../#kit"]')`), 'instrument load')
-      await pt.ev(`document.querySelector('a[href="../#kit"]').click()`)
-      await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-link-out')`), 'return to studio')
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && /examples\\/instrument\\.html$/.test(location.pathname)`), 'instrument load')
+      await pt.send('Page.navigate', { url: url + 'tune/' })
+      await waitFor(() => pt.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-link-out')`), 'return to the tuner')
       await sleep(300)
       roundTripDetail = await pt.ev(`({
         hash: location.hash,
         view: document.getElementById('stage').dataset.view,
-        accent: getComputedStyle(document.getElementById('stage')).getPropertyValue('--mb-accent').trim(),
+        accent: getComputedStyle(document.getElementById('tuned')).getPropertyValue('--mb-accent').trim(),
         radius: document.getElementById('k-radius').value,
         button: document.getElementById('k-button').value,
         form: document.querySelector('input[name="k-form"]:checked')?.value,
@@ -2257,9 +2400,7 @@ if (want('links')) {
       await pt.close()
     }
 
-    // Continue editing & sharing on the returned playground tab.
-    await nt.click('#toggle')
-    await sleep(250)
+    // Continue editing and sharing in the first tab.
     await nt.set('cell', 6)
     const afterReturnLink = await nt.link()
 
@@ -2281,7 +2422,7 @@ if (want('links')) {
       && backAdv.view === 'advisory' && backStudio.view === 'studio' && backStudio.link === tunedLink
       && roundTripOk && /cell=6/.test(afterReturnLink) && /accentL=167048/i.test(afterReturnLink)
       && cxTabsCheck.links === 0 && cxTabsCheck.count === 3 && cxTabsCheck.thirdSelected
-    check(`native navigation (${mode}, ${mobile ? 'touch' : 'mouse+keyboard'}): 7/7 outbound destinations open natively, internal #kit/<view> + Back + standalone proof return preserve design`, ok, JSON.stringify({ boundary, outboundOk: outboundResults.filter((r) => r.ok).length + '/' + outboundResults.length, toAdv: { view: toAdv.view, hash: toAdv.hash, dp: toAdv.click?.defaultPrevented }, toBrand: { view: toBrand.view, hash: toBrand.hash, dp: toBrand.click?.defaultPrevented }, backAdv, backStudio: { view: backStudio.view, sameLink: backStudio.link === tunedLink }, roundTripOk, roundTripDetail, cxTabsCheck }))
+    check(`native navigation (${mode}, ${mobile ? 'touch' : 'mouse+keyboard'}): the studio credit opens natively, internal #kit/<view> + Back + standalone proof return preserve design`, ok, JSON.stringify({ boundary, outboundOk: outboundResults.filter((r) => r.ok).length + '/' + outboundResults.length, toAdv: { view: toAdv.view, hash: toAdv.hash, dp: toAdv.click?.defaultPrevented }, toBrand: { view: toBrand.view, hash: toBrand.hash, dp: toBrand.click?.defaultPrevented }, backAdv, backStudio: { view: backStudio.view, sameLink: backStudio.link === tunedLink }, roundTripOk, roundTripDetail, cxTabsCheck }))
     await nt.close()
   }
 
@@ -2292,7 +2433,7 @@ if (want('links')) {
     await seed.ev(`document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
     await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
-    // The studio footer waits below the fold; scroll to it like a reader.
+    // The page's own footer waits below the fold; scroll to it like a reader.
     await st.ev(`document.querySelector('.ms-foot a[href="#kit/brand"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await st.click('.ms-foot a[href="#kit/brand"]')
     await sleep(200)
@@ -2330,13 +2471,13 @@ if (want('fit')) {
         const r = await t.ev(fitScan)
         check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ${view}: 0px overflow${w < 600 ? ', 44px targets' : ''}`, r.overflow <= 0 && (w >= 600 || r.small.length === 0), `overflow ${r.overflow}px${r.small.length ? '; small: ' + r.small.join(', ') : ''}`)
         if (view === 'ledger') {
-          if (w === 390) check('Ledger phone: sortable rows fit, including repository and status', await t.ev(`(() => {
+          if (w === 390) check('Ledger phone: sortable rows fit, including route and status', await t.ev(`(() => {
             const wrap = document.querySelector('.om-ledger .om-table-wrap')
             const visible = [...wrap.querySelectorAll('tbody tr')].every(row =>
               [row.cells[2], row.cells[4]].every(cell => cell.clientWidth > 0 && cell.scrollWidth <= cell.clientWidth))
             return visible && wrap.scrollWidth <= wrap.clientWidth && document.querySelector('#ledger-order').checkVisibility()
           })()`))
-          // A status pill in a table row is one line: no 'Passe / d' or 'Needs / revie / w'.
+          // A status pill in a table row is one line: no 'Deliver / ed' or 'Needs / paper / s'.
           const split = await t.ev(`[...document.querySelectorAll('td .k-badge')].filter(b => b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).lineHeight) * 1.5 + 8).map(b => b.textContent)`)
           check(`fit ${w}px ${dark ? 'Dark' : 'Light'} ledger: status pills stay on one line`, split.length === 0, split.slice(0, 4).join(', '))
         }
@@ -2354,6 +2495,7 @@ if (want('fit')) {
       const stage = document.getElementById('stage')
       const door = document.querySelector('.ms-door')
       const go = document.querySelector('.ms-door .ms-go')
+      go.scrollIntoView({ block: 'center', behavior: 'instant' })
       const fl = document.querySelector('.kit-float')
       const ab = go.getBoundingClientRect()
       const top = document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
@@ -2368,10 +2510,10 @@ if (want('fit')) {
     })()`)
     await m.click('.ms-door .ms-go')
     await sleep(300)
-    const nav = await m.ev(`({ view: document.getElementById('stage').dataset.view, panel: document.getElementById('kit').dataset.panel })`)
-    check(`fit 390x844 ${label} Studio controls-hidden: Enter Advisory unobstructed and opens Advisory`, hit.scrollTop === 0 && hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
+    const nav = await m.ev(`({ view: document.getElementById('stage').dataset.view, panel: document.getElementById('tuner').dataset.panel })`)
+    check(`fit 390x844 ${label} front page controls-hidden: the door is unobstructed and opens Prices`, hit.disjoint && hit.hitsDoor && !hit.hitsFloat && nav.view === 'advisory' && nav.panel === 'hidden', JSON.stringify({ hit, nav }))
     const advFit = await m.ev(fitScan)
-    await m.click('.ms-rung[data-rung="Build Sprint"]')
+    await m.click('.ms-rung[data-rung="a build"]')
     const advAction = await m.ev(`(() => {
       const req = document.getElementById('request')
       req.scrollIntoView({ block: 'center', behavior: 'instant' })
@@ -2386,8 +2528,8 @@ if (want('fit')) {
     })()`)
     await m.click('#toggle')
     await sleep(350)
-    const reopened = await m.ev(`({ panel: document.getElementById('kit').dataset.panel, view: document.getElementById('stage').dataset.view })`)
-    check(`fit 390x844 ${label} mobile Advisory controls-hidden: rung, CTA and Show controls work with 0px overflow`, advFit.overflow <= 0 && advFit.small.length === 0 && advAction.label === 'Request a Build Sprint' && advAction.hitsRequest && !advAction.hitsFloat && reopened.panel === 'open' && reopened.view === 'advisory', JSON.stringify({ advFit, advAction, reopened }))
+    const reopened = await m.ev(`({ panel: document.getElementById('tuner').dataset.panel, view: document.getElementById('stage').dataset.view })`)
+    check(`fit 390x844 ${label} mobile Prices controls-hidden: rung, CTA and Show controls work with 0px overflow`, advFit.overflow <= 0 && advFit.small.length === 0 && advAction.label === 'Ask about a build' && advAction.hitsRequest && !advAction.hitsFloat && reopened.panel === 'open' && reopened.view === 'advisory', JSON.stringify({ advFit, advAction, reopened }))
     await m.close()
   }
   const ph = await tab('fit-phone-heights', { w: 390, h: 667 })
@@ -2398,10 +2540,12 @@ if (want('fit')) {
     await ph.size(390, h)
     await sleep(150)
     const studio = await ph.ev(`(() => {
+      document.getElementById('tuner').scrollIntoView({ block: 'start', behavior: 'instant' })
       const stage = document.getElementById('stage')
       stage.scrollTop = 0
       const go = document.querySelector('.ms-door .ms-go')
       if (go.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom) go.scrollIntoView({ block: 'center', behavior: 'instant' })
+      document.getElementById('tuner').scrollIntoView({ block: 'start', behavior: 'instant' })
       const ab = go.getBoundingClientRect()
       const fl = document.querySelector('.kit-float').getBoundingClientRect()
       const top = document.elementFromPoint(ab.left + ab.width / 2, ab.top + ab.height / 2)
@@ -2412,7 +2556,7 @@ if (want('fit')) {
       }
     })()`)
     const scan = await ph.ev(fitScan)
-    check(`fit 390x${h} controls-hidden Studio: 0px overflow, 44px targets, Enter Advisory unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
+    check(`fit 390x${h} controls-hidden front page: 0px overflow, 44px targets, the door is unobstructed`, studio.disjoint && studio.hitsDoor && studio.overflow <= 0 && scan.overflow <= 0 && scan.small.length === 0, JSON.stringify({ studio, small: scan.small }))
   }
   await ph.close()
   const dt = await tab('fit-desktop-hidden', { w: 1280, h: 900 })
@@ -2422,9 +2566,10 @@ if (want('fit')) {
   const desk = await dt.ev(`(() => {
     const s = document.getElementById('stage').getBoundingClientRect()
     const f = document.querySelector('.kit-float').getBoundingClientRect()
-    return { stageW: Math.round(s.width), stageH: Math.round(s.height), floatW: Math.round(f.width), floatRight: Math.round(f.right), floatMidY: Math.round(f.top + f.height / 2) }
+    const k = document.getElementById('tuner'), b = k.getBoundingClientRect()
+    return { frameW: k.clientWidth, frameRight: Math.round(b.right), frameMidY: Math.round(b.top + b.height / 2), stageW: Math.round(s.width), stageH: Math.round(s.height), floatW: Math.round(f.width), floatRight: Math.round(f.right), floatMidY: Math.round(f.top + f.height / 2) }
   })()`)
-  check('fit 1280x900 desktop controls-hidden keeps full stage and mid-right float', desk.stageW === 1280 && desk.stageH === 900 && desk.floatW < 100 && desk.floatRight >= 1260 && Math.abs(desk.floatMidY - 450) < 20, JSON.stringify(desk))
+  check('fit 1280x900 desktop controls-hidden gives the page the whole frame and keeps a mid-right float', desk.stageW === desk.frameW && desk.stageH > 700 && desk.floatW < 100 && Math.abs(desk.floatRight - desk.frameRight + 12) < 3 && Math.abs(desk.floatMidY - desk.frameMidY) < 20, JSON.stringify(desk))
   await dt.close()
   const t = await tab('fit-extreme', { w: 390, h: 844 })
   await t.open()
@@ -2436,7 +2581,7 @@ if (want('fit')) {
     check(`fit 390px at extreme type and spacing, ${view}: 0px overflow`, r.overflow <= 0, `overflow ${r.overflow}px`)
   }
   await t.close()
-  // Advisory phone cards at large mono type: price and duration stay readable inside every card.
+  // Price cards on a phone at large mono type: price and duration stay readable inside every card.
   for (const dark of [false, true]) {
     const adv = await tab(`fit-advisory-mono-${dark ? 'dark' : 'light'}`, { w: 390, h: 844, dark })
     await adv.open()
@@ -2468,7 +2613,7 @@ if (want('fit')) {
       }
     })()`)
     const ok = cards.stageOverflow <= 0 && cards.cards.every((c) => c.overflowX <= 0 && c.durFits && c.priceFits && c.nameFits && !c.overlap)
-    check(`fit 390px ${dark ? 'Dark' : 'Light'} Advisory large mono cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
+    check(`fit 390px ${dark ? 'Dark' : 'Light'} large mono price cards: price and duration stay inside every card`, ok, JSON.stringify(cards))
     await adv.close()
   }
   // Inner text ranges and interactive geometry across all views at offered mono/tracking extremes (controls open and hidden, fresh and same-tab).
@@ -2503,13 +2648,13 @@ if (want('fit')) {
     if (mode === 'fresh') await m.open(monoHash)
     else { await m.open('#kit'); await m.ev(`location.hash = ${JSON.stringify(monoHash)}`); await sleep(300) }
     for (const hide of [true, false]) {
-      await m.ev(`(() => { const open = document.getElementById('kit').dataset.panel === 'open'; if (open === ${hide}) document.getElementById('toggle').click() })()`)
+      await m.ev(`(() => { const open = document.getElementById('tuner').dataset.panel === 'open'; if (open === ${hide}) document.getElementById('toggle').click() })()`)
       await sleep(250)
       const issues = []
       for (const view of VIEWS) {
         await m.go(view)
         await sleep(120)
-        if (view === 'advisory') await m.ev(`document.querySelector('.ms-rung[data-rung="Leverage Retainer"]').click()`)
+        if (view === 'advisory') await m.ev(`document.querySelector('.ms-rung[data-rung="upkeep"]').click()`)
         const r = await m.ev(innerRangeScan)
         if (r.docOx > 0 || r.stageOx > 0 || r.badText.length || r.badEl.length) issues.push(`${view}: ${JSON.stringify(r)}`)
       }
@@ -2517,18 +2662,18 @@ if (want('fit')) {
     }
     await m.close()
   }
-  // Empty search for "accessibility" at 160% Mono on a 390px phone in both Light and Dark.
+  // Empty search for "watermelonradish" at 160% Mono on a 390px phone in both Light and Dark.
   for (const dark of [false, true]) {
     const label = dark ? 'Dark' : 'Light'
     const accTab = await tab(`fit-accessibility-${label}`, { w: 390, h: 844, dark })
     await accTab.open(`#kit?v=2&view=spellbook&theme=${dark ? 'dark' : 'light'}&displayFace=mono&displaySize=160&bodyFace=mono&bodySize=160&metaFace=mono&metaSize=160`)
     await accTab.click('#toggle')
     await sleep(250)
-    await accTab.ev(`document.getElementById('q').value = 'accessibility'; document.getElementById('search').requestSubmit()`)
+    await accTab.ev(`document.getElementById('q').value = 'watermelonradish'; document.getElementById('search').requestSubmit()`)
     await sleep(250)
     const r = await accTab.ev(innerRangeScan)
-    const visibleEmpty = await accTab.ev(`!document.getElementById('empty').hidden && document.getElementById('empty-query').textContent === 'accessibility'`)
-    check(`fit 390px ${label} empty search "accessibility" at 160% Mono: 0px overflow and 0 clipped text`, visibleEmpty && r.docOx <= 0 && r.stageOx <= 0 && r.badText.length === 0 && r.badEl.length === 0, JSON.stringify({ visibleEmpty, ...r }))
+    const visibleEmpty = await accTab.ev(`!document.getElementById('empty').hidden && document.getElementById('empty-query').textContent === 'watermelonradish'`)
+    check(`fit 390px ${label} empty search for one long word at 160% Mono: 0px overflow and 0 clipped text`, visibleEmpty && r.docOx <= 0 && r.stageOx <= 0 && r.badText.length === 0 && r.badEl.length === 0, JSON.stringify({ visibleEmpty, ...r }))
     await accTab.close()
   }
 
@@ -2587,7 +2732,7 @@ if (want('fit')) {
       await pt.send('Page.bringToFront')
       await sleep(800)
       const geom = await pt.ev(`(() => {
-        const hdr = document.querySelector('.proof-hdr').getBoundingClientRect()
+        const hdr = document.querySelector('.pagebar').getBoundingClientRect()
         const hero = document.querySelector('.proof-hero-copy').getBoundingClientRect()
         const h1 = document.querySelector('.proof-hero h1')
         const p = document.querySelector('.proof-hero p')
@@ -2652,12 +2797,16 @@ const contrastScan = `(() => {
   }
   const fails = []
   let checked = 0
-  const walker = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT)
-  for (let node; (node = walker.nextNode());) {
+  const hints = [...document.querySelectorAll('[placeholder]')].filter((el) => !el.value).map((el) => ({ textContent: el.placeholder, parentElement: el, hint: true }))
+  const walker = document.createTreeWalker(document.querySelector('.page'), NodeFilter.SHOW_TEXT), nodes = []
+  for (let node; (node = walker.nextNode());) nodes.push(node)
+  const rail = document.querySelector('#shelf')
+  if (rail) for (const el of rail.querySelectorAll('h2, a, span')) if (el.childElementCount === 0) nodes.push({ textContent: el.textContent, parentElement: el })
+  for (const node of [...nodes, ...hints]) {
     const el = node.parentElement
-    if (!node.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.mb-sr, [aria-hidden=true], .ms-door')) continue
+    if (!node.textContent.trim() || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.mb-sr, [aria-hidden=true]')) continue
     if (el.closest('button:disabled, input:disabled, label:has(input:disabled), fieldset:disabled')) continue
-    const css = getComputedStyle(el)
+    const css = getComputedStyle(el, node.hint ? '::placeholder' : null)
     const bg = background(el)
     const fg = over(parse(css.color), bg)
     const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x)
@@ -2667,7 +2816,25 @@ const contrastScan = `(() => {
     checked++
     if (ratio < (large ? 3 : 4.5)) fails.push(node.textContent.trim().slice(0, 24) + ' ' + ratio.toFixed(2) + ':1 @' + size.toFixed(1) + 'px')
   }
-  return { checked, fails }
+  // The edge a field really paints, against the field and against the page around it: 3:1.
+  const edgeOf = (el) => {
+    const css = getComputedStyle(el)
+    if (el.matches('.mb-switch-track, .k-switch-track')) return css.backgroundColor
+    if (parseFloat(css.borderTopWidth) > 0 && css.borderTopStyle !== 'none') return css.borderTopColor
+    return css.boxShadow === 'none' ? null : css.boxShadow
+  }
+  let edges = 0
+  for (const el of document.querySelectorAll('input:not([type=range], [type=radio], [type=color], [type=file]), select, textarea, .mb-select-trigger, .mb-switch-track, .k-switch-track')) {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.matches(':disabled, :focus, :disabled + *') || (el.type === 'checkbox' && getComputedStyle(el).appearance !== 'none')) continue
+    const wearer = [el, el.parentElement].find(edgeOf)
+    // A quiet select is known by its words and chevron. Anything typed into needs an edge.
+    if (!wearer) { if (!el.matches('select, .mb-select-trigger')) fails.push('no edge on ' + (el.id || el.name || el.type)); continue }
+    const track = el.matches('.mb-switch-track, .k-switch-track'), outside = background(wearer.parentElement), inside = track ? outside : background(wearer), edge = over(parse(edgeOf(wearer)), inside)
+    const ratio = Math.min(...[inside, outside].map((bg) => { const [a, b] = [lum(edge), lum(bg)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05) }))
+    edges++
+    if (ratio < 3) fails.push('edge of ' + (el.id || el.name || el.className || el.type) + ' ' + ratio.toFixed(2) + ':1')
+  }
+  return { checked, edges, fails }
 })()`
 if (want('laws')) {
   for (const w of [390, 1280]) for (const dark of [false, true]) {
@@ -2728,7 +2895,7 @@ if (want('table')) {
     const name = 'table ' + w + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h, dark, reduced: false })
     await t.send('Page.navigate', { url: url + 'table-behaviors/' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#runs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#repairs-table')?.dataset.mbColumnsLocked === 'true'"), 'table-behaviors')
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(200)
 
@@ -2743,52 +2910,52 @@ if (want('table')) {
 
     // Fit, footer below fold, and 44px mobile touch targets.
     check(name + ' fits viewport with footer below the fold and 44px controls', await t.ev(`(() => {
-      const foot = document.querySelector('body > .mb-studio-footer')
+      const foot = document.querySelector('body > .shell-end')
       const scrollOk = document.documentElement.scrollWidth <= innerWidth
       const footBelow = foot && foot.getBoundingClientRect().top >= innerHeight - 1
-      const targets = [...document.querySelectorAll('#runs-table .mb-table-sort, #runs-table .mb-table-expand, #runs-table .mb-table-check-wrap')]
+      const targets = [...document.querySelectorAll('#repairs-table .mb-table-sort, #repairs-table .mb-table-expand, #repairs-table .mb-table-check-wrap')]
       const targetOk = targets.length > 0 && targets.every(el => el.getBoundingClientRect().height >= 43.5)
       return scrollOk && footBelow && targetOk
     })()`))
 
     // 1. Gliding sort: tri-state aria-sort, row reordering, FLIP animation, and reduced-motion snap.
-    const origOrder = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
+    const origOrder = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId)`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(40)
-    const midSortAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const midSortAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
     await sleep(360)
     const asc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
-      last: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
+      last: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].at(-1)?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const desc = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      first: document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId,
+      first: document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId,
     })`)
     await t.ev(`document.querySelector('th[data-sort-key=cost] .mb-table-sort').click()`)
     await sleep(360)
     const cleared = await t.ev(`({
       aria: document.querySelector('th[data-sort-key=cost]').getAttribute('aria-sort'),
-      order: [...document.querySelectorAll('#runs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
+      order: [...document.querySelectorAll('#repairs-body > tr.mb-table-row')].map(r => r.dataset.rowId),
     })`)
     check(name + ' gliding sort cycles ascending, descending, and original order with aria-sort and spring FLIP',
-      midSortAnims && asc.aria === 'ascending' && asc.first === 'SB-4131' && asc.last === 'RS-4149'
-      && desc.aria === 'descending' && desc.first === 'RS-4149'
+      midSortAnims && asc.aria === 'ascending' && asc.first === 'RB-372' && asc.last === 'RB-386'
+      && desc.aria === 'descending' && desc.first === 'RB-386'
       && cleared.aria === 'none' && JSON.stringify(cleared.order) === JSON.stringify(origOrder),
       JSON.stringify({ midSortAnims, asc, desc, clearedAria: cleared.aria }))
 
     // Reduced motion sorts immediately with zero running FLIP animations.
     await t.media(dark, true)
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
-    const reducedAnims = await t.ev(`[...document.querySelectorAll('#runs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
-    const reducedFirst = await t.ev(`document.querySelector('#runs-body > tr.mb-table-row')?.dataset.rowId`)
+    const reducedAnims = await t.ev(`[...document.querySelectorAll('#repairs-body > tr.mb-table-row')].some(r => r.getAnimations().some(a => a.playState === 'running'))`)
+    const reducedFirst = await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row')?.dataset.rowId`)
     // Clear back to original order before further checks.
     await t.ev(`document.querySelector('th[data-sort-key=duration] .mb-table-sort').click(); document.querySelector('th[data-sort-key=duration] .mb-table-sort').click()`)
     await t.media(dark, false)
-    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'SB-4131', `${reducedAnims} ${reducedFirst}`)
+    check(name + ' reduced motion sorts immediately with zero row travel', !reducedAnims && reducedFirst === 'RB-372', `${reducedAnims} ${reducedFirst}`)
 
     // 2. Bounded column resize with full-height live guide (desktop pointer drag + keyboard).
     if (w === 1280) {
@@ -2851,10 +3018,10 @@ if (want('table')) {
     }
 
     // 3. Shift-range selection & gliding focus ring without scroll jump.
-    await t.ev(`document.querySelectorAll('#runs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
+    await t.ev(`document.querySelectorAll('#repairs-body > tr.mb-table-row')[1].scrollIntoView({ block: 'center' })`)
     await sleep(60)
     const rowPts = await t.ev(`[1, 4].map(i => {
-      const td = document.querySelectorAll('#runs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
+      const td = document.querySelectorAll('#repairs-body > tr.mb-table-row')[i].querySelector('.tb-task-title')
       const r = td.getBoundingClientRect()
       return [r.left + Math.min(40, r.width / 2), r.top + r.height / 2]
     })`)
@@ -2867,12 +3034,12 @@ if (want('table')) {
     await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rowPts[1][0], y: rowPts[1][1], button: 'left', clickCount: 1, modifiers: 8 })
     await sleep(80)
     const rangeSel = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       indeterminate: document.querySelector('.mb-table-check-all').indeterminate,
       summary: document.querySelector('#tb-summary').textContent,
     })`)
     check(name + ' Shift+Click selects a contiguous row range and marks select-all indeterminate',
-      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'OM-4187' && rangeSel.selected[3] === 'VN-4172'
+      rangeSel.selected.length === 4 && rangeSel.selected[0] === 'RB-409' && rangeSel.selected[3] === 'RB-401'
       && rangeSel.indeterminate && rangeSel.summary.startsWith('4 of 12'),
       JSON.stringify(rangeSel))
 
@@ -2880,7 +3047,7 @@ if (want('table')) {
     await t.ev(`document.querySelector('#tb-clear-sel').click()`)
     await sleep(50)
     const scrollBeforeKeys = await t.ev(`window.scrollY`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row').focus({ preventScroll: true })`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row').focus({ preventScroll: true })`)
     await key('ArrowDown')
     await key('ArrowDown')
     await sleep(260)
@@ -2901,11 +3068,11 @@ if (want('table')) {
     await key('ArrowDown', { shift: true })
     await sleep(80)
     const afterSpaceShift = await t.ev(`({
-      selected: [...document.querySelectorAll('#runs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
+      selected: [...document.querySelectorAll('#repairs-body > tr.mb-table-row[aria-selected=true]')].map(r => r.dataset.rowId),
       scrollY: window.scrollY,
     })`)
     check(name + ' keyboard navigation glides the focus ring and Space / Shift+Arrow select without scroll jumps',
-      afterArrows.rowId === 'SC-4181' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
+      afterArrows.rowId === 'RB-407' && afterArrows.tabIndex === 0 && afterArrows.ringVisible
       && afterArrows.topDelta <= 2 && afterArrows.heightDelta <= 2
       && Math.abs(afterArrows.scrollY - scrollBeforeKeys) <= 2
       && Math.abs(afterSpaceShift.scrollY - scrollBeforeKeys) <= 2
@@ -2913,28 +3080,28 @@ if (want('table')) {
       JSON.stringify({ scrollBeforeKeys, afterArrows, afterSpaceShift }))
 
     // 4. Zero-jump row expand: header alignment stays 0px identical before, during and after expand/collapse.
-    const thRects = () => t.ev(`[...document.querySelectorAll('#runs-table thead th')].map(th => {
+    const thRects = () => t.ev(`[...document.querySelectorAll('#repairs-table thead th')].map(th => {
       const r = th.getBoundingClientRect()
       return [Math.round(r.left * 10) / 10, Math.round(r.width * 10) / 10]
     })`)
     const maxDrift = (a, b) => Math.max(...a.map((p, i) => Math.max(Math.abs(p[0] - b[i][0]), Math.abs(p[1] - b[i][1]))))
     const headersBefore = await thRects()
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(80)
     const headersMid = await thRects()
     await sleep(280)
     const headersOpen = await thRects()
     const expandedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      detailHeight: Math.round(document.querySelector('#runs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      detailHeight: Math.round(document.querySelector('#repairs-body > tr.mb-table-detail-row').getBoundingClientRect().height),
       overflow: document.documentElement.scrollWidth > innerWidth,
     })`)
-    await t.ev(`document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').click()`)
+    await t.ev(`document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').click()`)
     await sleep(340)
     const headersClosed = await thRects()
     const collapsedState = await t.ev(`({
-      aria: document.querySelector('#runs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
-      hidden: document.querySelector('#runs-body > tr.mb-table-detail-row').hidden,
+      aria: document.querySelector('#repairs-body > tr.mb-table-row .mb-table-expand').getAttribute('aria-expanded'),
+      hidden: document.querySelector('#repairs-body > tr.mb-table-detail-row').hidden,
     })`)
     check(name + ' zero-jump row expand keeps header alignment identical before, during and after toggle',
       maxDrift(headersBefore, headersMid) <= 0.5
@@ -2956,19 +3123,142 @@ if (want('table')) {
   }
 }
 
+if (want('palettes')) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, true]]) {
+    const name = `palettes ${w}px ${dark ? 'Dark' : 'Light'}`, t = await tab(name, { w, h, dark, reduced })
+    const visit = async path => { const asked = Date.now(); await t.send('Page.navigate', { url: 'about:blank' }); await t.send('Page.navigate', { url: url + path }); await waitFor(() => t.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`), path); await sleep(500) }
+    // What the page really paints: a probe takes each token's color.
+    const token = (role, at = 'body') => t.ev(`(() => { const probe = document.createElement('i'); document.querySelector('${at}').append(probe); const sheet = new CSSStyleSheet(); sheet.replaceSync('i.probe { color: var(--mb-${role}) !important }'); probe.className = 'probe'; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; const c = getComputedStyle(probe).color; probe.remove(); document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet); return c })()`)
+    const swatches = async () => [await token('canvas'), await token('ink'), await token('accent')].join(' ')
+    await visit('palettes/'); await waitFor(() => t.ev("document.querySelectorAll('.pot').length === 8"), name)
+    const house = await swatches()
+    check(name + ': fits, with 14 starting points and eight pots', await t.ev("document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('.start').length === 14 && !document.querySelector('main [style]')"))
+    const halves = async () => [await token('canvas', '.half[data-mode=light]'), await token('canvas', '.half[data-mode=dark]')]
+    const pair = await halves(); check(name + ': Light and Dark show at once and differ', pair[0] !== pair[1], pair.join(' / '))
+
+    await t.ev("document.querySelector('#pot-day-accent').scrollIntoView({ block: 'center' })"); await sleep(150)
+    const [x, y, pw, ph] = await t.ev("(() => { const r = document.querySelector('#pot-day-accent .jar').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height] })()")
+    const mouse = (type, dx = 0, dy = 0) => t.send('Input.dispatchMouseEvent', { type, x: x + dx, y: y + dy, button: 'left', buttons: 1, clickCount: 1 })
+    await mouse('mousePressed'); for (let i = 1; i <= 8; i++) { await mouse('mouseMoved', pw * .3 * i / 8, ph * .08 * i / 8); await sleep(20) }
+    const during = await token('accent'), unsaved = await t.ev("localStorage.getItem('manaburn.palette')")
+    await mouse('mouseReleased', pw * .3, ph * .08); await sleep(100)
+    const dragged = await swatches()
+    check(name + ': dragging a pot recolors the site, and saves when let go', !house.endsWith(during) && dragged.endsWith(during) && unsaved === null && await t.ev("!!localStorage.getItem('manaburn.palette')"), `${house} > ${dragged}`)
+    const passes = () => t.ev("import('/src/palette.mjs').then(async m => { const { store } = await import('/shell/shell.mjs'), rows = m.auditPalette(store.palette); return rows.length === 14 && rows.every(row => row.ok) && document.querySelector('#verdict').dataset.ok === 'true' })")
+    check(name + ': all 14 pairs are readable after a drag', await passes())
+    for (const path of ['glyphs/', 'specimens/']) { await visit(path); check(`${name}: the colors are there on /${path}`, await swatches() === dragged, await swatches()) }
+
+    await visit('palettes/'); await t.ev("document.querySelector('#pot-day-accent .jar').focus()")
+    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 })
+    await sleep(750); const keyed = await swatches(); await t.ev("document.querySelector('#undo').click()")
+    check(name + ': arrow keys stir a pot and Undo puts it back', keyed !== dragged && await swatches() === dragged, keyed)
+    let surprises = 0; for (let i = 0; i < 6; i++) { await t.ev("document.querySelector('#surprise').click()"); surprises += await passes() }
+    check(name + ': six surprises in a row are readable', surprises === 6)
+    await t.ev("(() => { const code = document.querySelector('#pot-day-accent .pot-codes input'); code.value = '#FFFDE0'; for (const type of ['input', 'change']) code.dispatchEvent(new Event(type, { bubbles: true })); document.querySelector('[value^=EEF0F3]').click(); code.value = '#F4F4F0'; for (const type of ['input', 'change']) code.dispatchEvent(new Event(type, { bubbles: true })) })()")
+    check(name + ': a color that had to move says so, with both swatches', await t.ev("/Accent prints darker in Light/.test(document.querySelector('#moves').textContent) && document.querySelector('#moves li').querySelectorAll('rect').length === 2") && await passes())
+    const night = () => t.ev("document.querySelector('#pot-night-paper input').value + document.querySelector('#night-how').textContent"), chosen = await night()
+    await t.ev("document.querySelector('#own-night').click()"); const worked = await night()
+    check(name + ': the night side can be chosen or worked out', /Chosen by you/.test(chosen) && /Worked out for you/.test(worked) && chosen.slice(0, 7) !== worked.slice(0, 7), `${chosen} > ${worked}`)
+
+    const link = await t.ev("import('/shell/shell.mjs').then(({ store }) => '#p=' + store.palette.code)"), sent = await swatches(), other = await tab(name + ' link', { w, h, dark, reduced })
+    await other.send('Page.navigate', { url: url + 'palettes/' + link }); await waitFor(() => other.ev(`document.documentElement.dataset.mbDye === '${link.slice(3)}' && location.hash === ''`), name + ' link'); await other.close()
+    await t.ev("document.querySelector('#house').click()"); const home = await swatches()
+    check(name + ': one press returns to the house colors', home === house && await t.ev("localStorage.getItem('manaburn.palette') === null && !('mbDye' in document.documentElement.dataset)"), home)
+    await t.ev(`location.hash = '${link}'`); await sleep(200); check(name + ': a link opens the same palette', await swatches() === sent, sent)
+    await t.ev("location.hash = '#p=nonsense'"); await sleep(200)
+    check(name + ': a broken link changes nothing and says so', await swatches() === sent && await t.ev("/nothing changed/.test(document.querySelector('#said').textContent)"))
+    await t.close()
+  }
+}
+
+if (want('glyphs')) {
+  // The stage as numbers: how many of its pixels differ from an earlier look.
+  const look = "look(document.querySelector('#stage'))"
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+    const name = `glyphs ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
+    // Hold on to every meter the page makes, so silence is measured rather than assumed.
+    await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { window.look = from => { const copy = document.createElement('canvas'); copy.width = from.width; copy.height = from.height; const g = copy.getContext('2d', { willReadFrequently: true }); g.drawImage(from, 0, 0); return g.getImageData(0, 0, copy.width, copy.height).data }; window.meters = []; const make = BaseAudioContext.prototype.createAnalyser; BaseAudioContext.prototype.createAnalyser = function () { const meter = make.call(this); window.meters.push(meter); return meter } })()" })
+    await t.send('Page.navigate', { url: url + 'glyphs/#cup' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelectorAll('.choices a').length === 12"), name); await sleep(700)
+    const loud = () => t.ev("Math.max(0, ...meters.map(meter => { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); return wave.reduce((top, v) => Math.max(top, Math.abs(v)), 0) }))")
+    const keepLook = () => t.ev(`(window.seen = ${look}, true)`), changed = () => t.ev(`(() => { const now = ${look}; let n = 0; for (let i = 3; i < now.length; i += 4) n += Math.abs(now[i] - seen[i]) > 40; return n })()`)
+    check(name + ': a link opens its glyph on a stage at least 60% of the screen high', await t.ev("document.querySelector('#name').textContent === 'Cup' && document.querySelector('.choices [aria-current]').hash === '#cup' && document.querySelector('#stage').clientHeight >= innerHeight * .6 - 1 && document.documentElement.scrollWidth <= innerWidth"))
+    const named = await t.ev("document.querySelector('main').textContent + [...document.querySelectorAll('main button')].map(b => b.value)")
+    check(name + ': Bloom and Cinders are gone', !/bloom|cinders/i.test(named))
+    const [x, y, r] = await t.ev("(() => { const b = document.querySelector('#stage').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, Math.min(b.width, b.height) / 2] })()")
+    const mouse = (type, dx, dy = 0) => t.send('Input.dispatchMouseEvent', { type, x: x + dx, y: y + dy, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 })
+    const stroke = async () => { let top = 0; for (let i = 0; i < 40; i++) { await mouse('mouseMoved', Math.sin(i / 3) * r * .6, Math.cos(i / 4) * r * .5); top = Math.max(top, await loud()); await sleep(16) } return top }
+
+    if (reduced) {
+      await keepLook(); await sleep(500); await stroke(); await mouse('mousePressed', 0); await mouse('mouseReleased', 0); await sleep(300)
+      check(name + ': nothing moves, even under the hand', await changed() === 0, String(await changed()))
+    } else {
+      // Freeze the glyph's own motion, so any change left belongs to the hand.
+      const hand = await t.ev(`(async () => {
+        const { mountGlyph } = await import('/src/glyphs.mjs'), wait = ms => new Promise(done => setTimeout(done, ms)), made = [0, 1].map(() => { const c = document.createElement('canvas'); document.querySelector('.stage').append(c); return c })
+        const sheet = new CSSStyleSheet(); sheet.replaceSync('.stage > canvas.twin { position: fixed; inset: 0 auto auto 0; width: 300px; height: 300px; min-height: 0 }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; made.forEach(c => c.classList.add('twin'))
+        const glyphs = made.map(c => mountGlyph(c, { form: 'cup', count: 600, tempo: 0 })); await wait(300)
+        const differ = () => { const [a, b] = made.map(look); let n = 0; for (let i = 3; i < a.length; i += 4) n += Math.abs(a[i] - b[i]) > 40; return n }
+        const before = differ(); for (let i = 0; i < 12; i++) { made[0].dispatchEvent(new PointerEvent('pointermove', { clientX: 190 + i * 4, clientY: 110 + i * 3 })); await wait(16) }
+        const after = differ(); glyphs.forEach(g => g.destroy()); made.forEach(c => c.remove()); return [before, after] })()`)
+      check(name + ': the hand itself moves the grains', hand[0] === 0 && hand[1] > 200, hand.join(' > '))
+    }
+    const quiet = await stroke(); await mouse('mousePressed', 0); await mouse('mouseReleased', 0)
+    check(name + ': silent until somebody asks for sound', quiet === 0 && await t.ev("meters.length === 0 && document.querySelector('#sound').getAttribute('aria-pressed') === 'false' && document.querySelector('#sound-name').textContent === 'Sound off'"))
+    await t.ev("document.querySelector('#sound').click()"); await sleep(900)
+    let heard = 0; for (let i = 0; i < 6 && heard < .002; i++) heard = Math.max(heard, await stroke())
+    check(name + ': water under the hand once sound is on', heard > .002, heard.toFixed(4))
+    await t.ev("document.querySelector('#sound').click()"); await waitFor(async () => await loud() < .0005, name + ' to fall silent', 4000); const muted = await stroke()
+    check(name + ': off is silence again', muted < .0005, muted.toFixed(5))
+
+    await mouse('mouseMoved', 0, -r * 3); await keepLook(); await t.ev("document.querySelector('.choices [href=\"#tide\"]').click()"); await sleep(1300)
+    const poured = await changed()
+    check(name + ': choosing Tide pours the grains into a new shape everywhere', poured > 800 && await t.ev("location.hash === '#tide' && document.querySelector('#name').textContent === 'Tide' && document.querySelector('#snippet').textContent.includes(\"form: 'tide'\")"), `${poured} pixels`)
+    await t.ev("document.querySelector('#water').scrollIntoView()"); await sleep(400)
+    const fields = []; for (const field of ['organic', 'currents', 'caustics']) { await t.ev(`document.querySelector('#fields [value=${field}]').click()`); await sleep(reduced ? 300 : 2200); fields.push(await t.hash()) }
+    check(name + ': three page-sized fields, each its own', await t.ev("document.querySelector('#field canvas').classList.contains('ready')") && new Set(fields).size === 3, fields.join())
+    await t.close()
+  }
+}
+
+if (want('edges')) {
+  // Four colors nobody could read as given. Every page has to stay readable anyway, hints and rail labels included.
+  for (const code of ['777777-777777-777777-777777', 'FFFF00-FFFF66-FFEE00-EEFF00']) for (const dark of [false, true]) {
+    const t = await tab(`contrast-${code.slice(0, 6)}-${dark}`, { dark, reduced: true }), fails = []
+    await t.send('Page.navigate', { url: url + 'palettes/#p=' + code })
+    await waitFor(() => t.ev("!!localStorage.getItem('manaburn.palette')"), 'the palette')
+    let n = 0, edges = 0
+    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/', 'specimens/']) {
+      await t.send('Page.navigate', { url: url + path })
+      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
+      await sleep(350)
+      const r = await t.ev(contrastScan)
+      n += r.checked; edges += r.edges; fails.push(...r.fails.map((f) => `${path}: ${f}`))
+      if (path !== 'palettes/') continue
+      // The number in the table is the number on the paper.
+      const told = await t.ev("(() => { const shown = [...document.querySelectorAll('.ratio[data-role=line-strong]')].map((td) => td.textContent); return ['light', 'dark'].map((mode, i) => { const rgb = (c) => c.match(/\\d+(\\.\\d+)?/g).slice(0, 3).map(Number), lum = (c) => rgb(c).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, k) => s + v * [.2126, .7152, .0722][k], 0), half = document.querySelector('.half[data-mode=' + mode + ']'), field = getComputedStyle(half.querySelector('[name=name]')), edge = lum(field.boxShadow), least = Math.min(...[field.backgroundColor, getComputedStyle(half).backgroundColor].map((bg) => { const [a, b] = [edge, lum(bg)].sort((x, y) => y - x); return (a + .05) / (b + .05) })); return [shown[i], (Math.floor(least * 10) / 10).toFixed(1)] }) })()")
+      check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: the edge ratio shown is the edge painted`, told.every(([shown, painted]) => shown === painted && Number(painted) >= 3), told.join(' / '))
+    }
+    check(`contrast ${dark ? 'Dark' : 'Light'} palette ${code.slice(0, 6)}: every page and field edge stays readable`, n > 300 && edges > 12 && !fails.length, `${n} text runs, ${edges} edges${fails.length ? '; ' + fails.slice(0, 6).join('; ') : ''}`)
+    await t.close()
+  }
+}
+
 if (want('contrast')) {
   for (const dark of [false, true]) {
     const t = await tab(`contrast-${dark ? 'dark' : 'light'}`, { dark })
     await t.open()
     await t.set('bodySize', 85)
     await t.set('metaSize', 85)
-    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum', 'cobalt', 'teal', 'jade', 'amber', 'crimson', 'indigo', 'graphite']) {
+    // SHARD=1/2 checks every second accent, so two runs can split the work.
+    const [part, parts] = (process.env.SHARD ?? '1/1').split('/').map(Number)
+    for (const accent of ['vermilion', 'ultramarine', 'moss', 'ochre', 'plum', 'cobalt', 'teal', 'jade', 'amber', 'crimson', 'indigo', 'graphite'].filter((_, i) => i % parts === part - 1)) {
       await t.ev(`(() => { const r = document.querySelector('input[name=k-accent-preset][value=${accent}]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })()`)
       const fails = []
       let n = 0
       for (const view of VIEWS) {
         await t.go(view)
-        if (view === 'spellbook') await t.ev(`(() => { document.querySelector('#q').value = 'design'; document.querySelector('#search').requestSubmit() })()`)
+        if (view === 'spellbook') await t.ev(`(() => { document.querySelector('#q').value = 'tomato'; document.querySelector('#search').requestSubmit() })()`)
         await t.send('Page.bringToFront')
         // pinFrame keeps the spring overlay paused indefinitely at its painted frame.
         await t.ev(`Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])`)

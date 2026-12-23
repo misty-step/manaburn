@@ -1,6 +1,9 @@
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../src/motion.mjs'
 import { createCadenceMark, createFieldGlyph } from '../src/brand.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
+import { GLYPHS, mountGlyph } from '../src/glyphs.mjs'
+import { createSound, mountSoundToggle } from '../src/sound.mjs'
+import { dyeField } from './dye.mjs'
 import { playExamples } from './showcase.mjs'
 
 const control = (key, label, ...options) => ({ key, label, options })
@@ -46,7 +49,7 @@ function selection(segment) {
   return (stage, { feel }, signal) => {
     const bar = node('div', segment ? 'mb-segment' : 'mb-tabs')
     bar.setAttribute('role', 'tablist')
-    bar.setAttribute('aria-label', segment ? 'Print sales by period' : 'Sales timeline')
+    bar.setAttribute('aria-label', segment ? 'Journeys by period' : 'Journey timeline')
     const prefix = segment ? 'mo-' : 'mo-line-'
     const panel = node('div', 'mo-total')
     panel.id = prefix + 'report'
@@ -66,7 +69,7 @@ function selection(segment) {
         b.removeAttribute('aria-current')
       })
       panel.setAttribute('aria-labelledby', buttons[i].id)
-      panel.replaceChildren(node('span', 'mb-title', ['14', '92', '316'][i] + ' prints'),
+      panel.replaceChildren(node('span', 'mb-title', ['412', '2,908', '12,640'][i] + ' journeys'),
         node('span', 'mb-meta', ['Today', 'This week', 'This month'][i]))
     }
     bar.append(...buttons)
@@ -182,7 +185,7 @@ function waiting(stage, { style }) {
     visual.classList.toggle('mo-paused')
     pause.textContent = visual.classList.contains('mo-paused') ? 'Play' : 'Pause'
   }, 'mb-pill mb-pill-secondary mo-pause')
-  frame(stage, node('div', 'mb-meta', 'Preparing the edition'), visual, pause)
+  frame(stage, node('div', 'mb-meta', 'Reading the tide gauge'), visual, pause)
 }
 
 function recovery(stage, { result, style }, signal) {
@@ -191,25 +194,25 @@ function recovery(stage, { result, style }, signal) {
   const visual = node('div', 'mo-wait')
   const swapper = createSwapper(message)
   const machine = createFlowMachine({ onChange(state) {
-    message.textContent = state.message || 'Print archive'
+    message.textContent = state.message || 'Night trains'
     visual.replaceChildren(...(state.busy ? [indicator(style)] : []))
-    action.textContent = { waiting: 'Cancel', idle: 'Find prints', done: 'Return', error: 'Retry', empty: 'Clear filter' }[state.status]
+    action.textContent = { waiting: 'Cancel', idle: 'Find a berth', done: 'Return', error: 'Retry', empty: 'Try another date' }[state.status]
     swapper.play({ direction: state.busy ? 1 : -1 })
   } })
   let timer
-  const action = button('Find prints', () => {
+  const action = button('Find a berth', () => {
     clearTimeout(timer)
     const { status } = machine.snapshot()
     if (status === 'waiting') return machine.cancel('Search cancelled')
     if (status === 'empty' || status === 'done') return machine.recover()
-    const { gen } = machine.begin('Looking for prints…')
+    const { gen } = machine.begin('Looking for berths…')
     timer = setTimeout(() => {
-      if (result === 'Error' && status !== 'error') machine.fail(gen, 'Archive unavailable')
-      else if (result === 'Empty') machine.empty(gen, 'No prints match')
-      else machine.succeed(gen, '14 prints found')
+      if (result === 'Error' && status !== 'error') machine.fail(gen, 'Timetable unavailable')
+      else if (result === 'Empty') machine.empty(gen, 'No berths on Friday')
+      else machine.succeed(gen, '14 berths free')
     }, 2200)
   })
-  message.textContent = 'Print archive'
+  message.textContent = 'Night trains'
   frame(stage, message, visual, action)
   signal.addEventListener('abort', () => { clearTimeout(timer); swapper.cancel() })
 }
@@ -234,12 +237,13 @@ function field(stage, { form, effect }, signal, select) {
   const controls = node('div', 'mo-row')
   const note = node('span', 'mb-meta')
   const picks = node('div', 'br-picks')
-  const cover = node('a', 'br-link')
+  const cover = node('a', 'br-link', 'Compare the still prints')
   frame(stage, box, picks, controls, note, cover)
   const system = matchMedia('(prefers-color-scheme: dark)')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const theme = () => document.documentElement.dataset.mbTheme || (system.matches ? 'dark' : 'light')
   const field = mountField(box, canvas, theme())
+  dyeField(field)
   field.setForm(form.toLowerCase())
   field.tune({ cell: 3, ripple: effect === 'Lens' ? 0 : 1, lens: effect === 'Ripple' ? 0 : 1 })
   if (!field.inspect().ok) {
@@ -295,17 +299,49 @@ function field(stage, { form, effect }, signal, select) {
       pick.setAttribute('aria-pressed', String(targetForm === FIELD_FORMS[i]))
     }
     note.textContent = label + ' · ' + targetPalette + (reduced.matches ? ' · reduced motion' : '')
-    cover.textContent = 'Try ' + label + ' on the cover'
-    cover.href = '../#kit?v=2&view=cover&theme=' + targetPalette + '&form=' + targetForm
+    cover.href = '#field-glyphs'
   }
   announce()
-  const updateTheme = () => { field.setTheme(theme(), center()); announce() }
+  const updateTheme = () => { dyeField(field); field.setTheme(theme(), center()); announce() }
   const observer = new MutationObserver(updateTheme)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   system.addEventListener('change', updateTheme, { signal })
   reduced.addEventListener('change', announce, { signal })
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })
   return { form: label => choose(label.toLowerCase()) }
+}
+
+const energies = { Calm: .2, Lively: .55, Full: 1 }
+const forms = Object.fromEntries(Object.entries(GLYPHS).map(([id, { label }]) => [label, id]))
+function glyph(stage, values, signal) {
+  const canvas = node('canvas', 'mo-glyph')
+  const caption = node('p', 'br-caption')
+  caption.setAttribute('role', 'status')
+  const speaker = node('button', 'mb-pill mb-pill-secondary mb-icon')
+  const spoken = node('span', 'mb-meta')
+  const controls = node('div', 'mo-row')
+  controls.append(speaker, spoken)
+  const gallery = node('a', 'br-link', 'See all twelve glyphs')
+  gallery.href = '/glyphs/'
+  frame(stage, canvas, caption, controls, gallery)
+  // Silent until someone asks. The choice is kept for the next visit.
+  const sound = createSound({ kind: 'app', key: 'library' })
+  const toggle = mountSoundToggle(speaker, sound)
+  const say = () => { spoken.textContent = sound.on ? 'Sound on' : 'Sound off' }
+  const describe = label => {
+    const { motion, meaning } = GLYPHS[forms[label]]
+    canvas.setAttribute('aria-label', label + ' glyph')
+    caption.textContent = motion + '. Use it for “' + meaning.toLowerCase() + '”.'
+  }
+  const live = mountGlyph(canvas, { form: forms[values.form], energy: energies[values.energy], label: values.form + ' glyph', sound })
+  sound.subscribe(say)
+  say()
+  describe(values.form)
+  signal.addEventListener('abort', () => { live.destroy(); toggle.destroy(); sound.destroy() }, { once: true })
+  return {
+    form(label) { live.set({ form: forms[label] }); describe(label) },
+    energy(label) { live.set({ energy: energies[label] }) },
+  }
 }
 
 export const motions = [
@@ -327,7 +363,9 @@ export const motions = [
     'primitives.css · mb-pulse, mb-progress, mb-skeleton', [loader], waiting),
   study('recovery', 'Wait and recovery', 'Start a search, interrupt it or follow the first error through a successful retry.',
     'motion.mjs · createFlowMachine', [control('result', 'First result', 'Error', 'Empty', 'Success'), loader], recovery),
-  study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the five fields responds differently.',
+  study('field', 'Field and ripple', 'Pick a pattern, then move across the print or tap it. Each of the three fields responds in its own way.',
     'field.mjs · mountField', [control('form', 'Form', ...FIELD_FORMS.map(id => FIELD_BEHAVIORS[id].label)), control('effect', 'Response', 'Both', 'Lens', 'Ripple')], field),
+  study('glyph', 'Living glyphs', 'Move through the grains or press them. Change the form and every grain finds its new place. Sound stays off until you turn it on.',
+    'glyphs.mjs · mountGlyph', [control('form', 'Form', ...Object.keys(forms)), control('energy', 'Energy', ...Object.keys(energies))], glyph),
   ...playExamples,
 ]

@@ -1,6 +1,6 @@
-import '../atlas/appearance.mjs'
 import { plates } from './plates.mjs'
 import { screen } from './screen.mjs'
+import { mountRange } from '../src/range.mjs'
 import { createSwitchyard } from './switchyard.mjs'
 
 const $ = id => document.getElementById(id)
@@ -57,6 +57,7 @@ function paintTrain() {
   if (!train) train = createSwitchyard()
   train(g, time / 8000)
   playhead.value = time
+  slide()
   $('seconds').textContent = (time / 1000).toFixed(1) + ' s'
   playhead.setAttribute('aria-valuetext', (time / 1000).toFixed(1) + ' of 8 seconds')
 }
@@ -149,6 +150,8 @@ $('strength').oninput = () => {
   $('amount').textContent = $('strength').value + '%'
   paint()
 }
+const sliders = ['strength', 'fine', 'scale', 'time'].map(id => mountRange($(id)))
+const slide = () => { for (const slider of sliders) slider.sync() }
 let pending
 function controls(coarse) {
   const adaptive = $('adaptive').checked
@@ -159,6 +162,7 @@ function controls(coarse) {
   $('fine-size').textContent = $('fine').value + ' px'
   $('size').textContent = $('scale').value + ' px'
   $('amount').textContent = $('strength').value + '%'
+  slide()
 }
 function adjust() {
   controls()
@@ -232,7 +236,7 @@ function setMode(value) {
   $('local').textContent = paired ? 'Close comparison' : local ? 'Back to comparison' : 'Compare your result'
   $('title').textContent = local ? 'Your image' : active.title
   $('meta').textContent = local ? 'Local print' :
-    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + '   ·   ' + active.medium
+    String(index() + 1).padStart(2, '0') + ' / ' + String(plates.length).padStart(2, '0') + ' · ' + active.medium
   print.classList.toggle('local', !!local)
   document.body.classList.toggle('pair', paired)
   print.hidden = paired
@@ -316,7 +320,8 @@ plates.forEach((p, i) => {
 })
 $('prev').onclick = () => jump(index() - 1)
 $('next').onclick = () => jump(index() + 1)
-window.addEventListener('hashchange', selectPlate)
+// The skip link and Back to top move the page, not the print.
+window.addEventListener('hashchange', () => { if (!['#top', '#content'].includes(location.hash)) selectPlate() })
 window.addEventListener('keydown', e => {
   if (
     document.querySelector('dialog[open]') ||
@@ -363,7 +368,7 @@ for (const [name, text] of prompts) {
   summary.textContent = name
   p.textContent = text
   button.textContent = 'Copy prompt'
-  button.className = 'text'
+  button.className = 'plain'
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(text)

@@ -86,9 +86,6 @@
 .mo-study:has(.mo-field) { container: field / inline-size; inline-size: 100%; }
 .mo-study .br-picks { inline-size: 100%; }
 .mo-study .br-pick { font-size: .84rem; gap: .4rem; }
-@container field (min-width: 30rem) {
-  .mo-study .br-picks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
 .mo-study .mo-field {
   position: relative;
   display: block;
@@ -102,6 +99,8 @@
   cursor: crosshair;
 }
 .mo-study .mo-field:disabled { cursor: default; }
+.mo-study:has(.mo-glyph) { inline-size: min(100%, 36rem); }
+.mo-glyph { inline-size: 100%; block-size: clamp(16rem, 38vh, 24rem); touch-action: pan-y; }
 @media (prefers-reduced-motion: reduce) {
   .mo-study .mo-pause { display: none; }
 }

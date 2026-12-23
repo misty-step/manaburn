@@ -1,4 +1,3 @@
-import './appearance.mjs'
 import { studies, subjects } from './studies.mjs'
 import { player } from './player.mjs'
 import { plates } from '../press/plates.mjs'
@@ -88,9 +87,9 @@ function recipe(s, k) {
   const ratio = k === 'specimen' ? '1:1' : k === 'ending' ? '21:9' : '16:9'
   const prompt = s.medium + ' ' + p.prompt
   const mj = p.alt + ' ' + s.medium + ' Full bleed, single composition --ar ' + ratio + ' --no words, lettering, watermark'
-  content.append(make('h3','Image brief'),make('p',prompt),button('Copy brief',()=>copy(prompt,'Brief copied'),'solid'))
+  content.append(make('h3','Image brief'),make('p',prompt),button('Copy brief',()=>copy(prompt,'Brief copied'),'mb-pill'))
   if (k !== 'scene') content.append(make('p','Study this medium’s landscape for palette and marks, then change the composition and subject completely.'))
-  content.append(make('h3','Try in Midjourney'),make('p',mj),button('Copy Midjourney prompt',()=>copy(mj,'Midjourney prompt copied'),'solid'),
+  content.append(make('h3','Try in Midjourney'),make('p',mj),button('Copy Midjourney prompt',()=>copy(mj,'Midjourney prompt copied'),'mb-pill'),
     make('p','Generated this study with Nano Banana 3. The Midjourney prompt is a starting point. Use Compare your image to place your result beside this one.'))
 }
 
@@ -121,7 +120,7 @@ function showSaved() {
     row.append(item,button('Remove',()=>{ bookmark(id); showSaved() }))
     grid.append(row)
   }
-  content.append(button('Copy list of links',()=>copy(links.join('\n'),'Links copied'),'solid'),grid)
+  content.append(button('Copy list of links',()=>copy(links.join('\n'),'Links copied'),'mb-pill'),grid)
 }
 $('#saved').onclick = showSaved
 
@@ -172,8 +171,8 @@ function showWork(node,s,k,large = false) {
     const header = make('header')
     const nav = make('nav')
     nav.setAttribute('aria-label','Example footer · ' + s.name)
-    nav.append(link('Studio','../#kit/studio'),link('Components','../#kit/components'))
-    header.append(link('Manaburn','../'),nav)
+    nav.append(link('Walks','../specimens/'),link('Map','../atlas/'))
+    header.append(link('Fen & Fir','../atlas/'),nav)
     img.className = 'mb-footer-art'
     footer.append(header,img)
     node.append(footer)
@@ -221,7 +220,6 @@ function populate(slot,s) {
   const local = s === 'local'
   const select = find('select')
   select.hidden = !right
-  find('h1').hidden = Boolean(right)
   if (right) {
     const secondary = slot.id === 'secondary'
     select.setAttribute('aria-label',secondary?'Second medium':'First medium')
@@ -235,14 +233,11 @@ function populate(slot,s) {
     }
   }
   find('.expand').onclick = () => enlarge(s)
-  find('.actions').hidden = local
+  find('.actions').hidden = find('.save').hidden = local
   find('.inks').hidden = local
-  find('.description').hidden = !!right
   find('.credit').hidden = !!right
   find('.label').textContent = local ? 'Only on this device' : s.plates[kind].title
   if (local) return
-  find('h1').textContent = s.name
-  find('.description').textContent = kind === 'motion' ? s.plates.motion.prompt : s.plates[kind].note ?? s.note
   find('.inks').replaceChildren(...inks(s))
   const motion = kind === 'motion'
   const save = find('.save')
@@ -257,7 +252,11 @@ function populate(slot,s) {
 function render() {
   document.title = left.name + ' · ' + subjects[kind] + ' · Manaburn'
   const plate = plates.find(p => p.id === left.id + '-' + kind)
-  const pressLink = $('.tools a[href^="../press/"]')
+  const name = s => s === 'local' ? 'your image' : s.name.toLowerCase()
+  $('#medium').textContent = right ? `${left.name} and ${name(right)}` : left.name
+  $('#about-medium').textContent = right ? 'Pick a style under each picture to set any two side by side.'
+    : kind === 'motion' ? left.plates.motion.prompt : left.plates[kind].note ?? left.note
+  const pressLink = $('#to-press')
   pressLink.href = '../press/' + (plate ? '#' + plate.id : '')
   pressLink.textContent = plate ? (plate.mask === 'rail' ? 'Play Switchyard' : 'Try this print') : 'Print studies'
   $('#stage').dataset.kind = kind
@@ -278,6 +277,7 @@ function render() {
     if (s === left) $('#strip').scrollLeft = b.offsetLeft - ($('#strip').clientWidth - b.offsetWidth)/2
   }
 }
+const address = () => '#' + key(left,kind) + (right && right !== 'local' ? '/' + right.id : '')
 const offset = (s,d) => studies[(index(s)+d+studies.length)%studies.length]
 function change(a,k,b,write = true) {
   if (a === b) {
@@ -287,8 +287,7 @@ function change(a,k,b,write = true) {
   left = a
   kind = k
   right = b
-  const hash = '#' + key(left,kind) + (right && right !== 'local' ? '/' + right.id : '')
-  if (write && location.hash !== hash) history.pushState(null,'',hash)
+  if (write && location.hash !== address()) history.pushState(null,'',address())
   render()
 }
 function route() {
@@ -306,7 +305,7 @@ function step(d) {
 }
 for (const b of all('[data-step]')) b.onclick = () => step(Number(b.dataset.step))
 $('#compare').onclick = () => change(left,kind,right ? null : offset(left,1))
-$('#link').onclick = () => copy(location.href,'Study link copied')
+$('#link').onclick = () => copy(new URL(address(),location.href).href,'Study link copied')
 document.addEventListener('keydown', e => {
   if (inspector.open || e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
   if (['ArrowLeft','ArrowRight'].includes(e.key)) {
@@ -323,7 +322,7 @@ for (const k of kinds) {
   const grid = make('div',null,'grid')
   for (const s of studies) {
     const a = tile(s,k,s.plates[k].title)
-    a.onclick = () => { window.scrollTo(0,0); $('#subjects button').focus({preventScroll:true}) }
+    a.onclick = () => { window.scrollTo(0,0); $('#subjects [aria-pressed=true]').focus({preventScroll:true}) }
     grid.append(a)
   }
   group.append(grid)
@@ -336,5 +335,6 @@ for (const s of studies) {
   b.append(img,make('span',s.name))
   $('#strip').append(b)
 }
-window.addEventListener('hashchange', route)
+// The skip link and Back to top move the page, not the study.
+window.addEventListener('hashchange', () => { if (!['#top', '#content'].includes(location.hash)) route() })
 route()

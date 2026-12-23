@@ -4,7 +4,6 @@ import { createIcon } from '../src/icons.mjs'
 import { mountPillBar, mountRail } from '../src/navigation.mjs'
 import { mountAmbient } from '../src/ambient.mjs'
 import { pop, shake, spark, stagger } from '../src/tactile.mjs'
-import brand from '../brand/brand.json' with { type: 'json' }
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag)
@@ -17,13 +16,13 @@ const item = (group, id, name, source, description, controls, mount) => ({ group
 const label = text => make('span', { class: 'mb-rail-label' }, text)
 const icon = name => createIcon(name, { size: 20 })
 
-// Sections of one working product, shared by the rail and the tab examples.
+// One clinic's desk, shared by the rail and the tab examples.
 const sections = [
-  ['home', 'Overview', 'Today’s runs, what needs a decision and what shipped.'],
-  ['book', 'Intents', 'The outcomes each product promises, in plain language.'],
-  ['user', 'Simulacra', 'Stand-in readers who try every change before people do.'],
-  ['brush', 'Brand', 'Marks, colour, type and voice for every surface.'],
-  ['refresh', 'Automations', 'Checks that run on a schedule or after each release.', 'New'],
+  ['home', 'Today', 'Fourteen visits, two home calls and a flu clinic from three.'],
+  ['calendar', 'Bookings', 'The next free visit is Thursday at 10:20 with Dr Okafor.'],
+  ['user', 'Patients', 'Find a patient by name, birthday or phone number.'],
+  ['mail', 'Messages', 'Three questions are waiting for a nurse.'],
+  ['refresh', 'Repeats', 'Nine repeat prescriptions are ready to sign.', 'New'],
 ]
 
 function pane(meta, heading, body) {
@@ -47,10 +46,10 @@ const reveal = (view, controller) => { if (getComputedStyle(view).display === 'n
 function primaryRail(stage, values, signal) {
   let controller
   const frame = make('div', { class: 'sc-app' })
-  const rail = make('nav', { class: 'mb-rail sc-rail', id: 'sc-rail', 'aria-label': 'Product' })
+  const rail = make('nav', { class: 'mb-rail sc-rail', id: 'sc-rail', 'aria-label': 'Clinic desk' })
   const view = make('div', { class: 'sc-view' })
-  const home = make('a', { class: 'mb-rail-item sc-logo', href: '../' },
-    make('img', { class: 'mb-rail-icon', src: '../src/manaburn.svg', width: 20, height: 20, alt: '' }), label('Manaburn'))
+  const home = make('a', { class: 'mb-rail-item sc-logo', href: '#rail' },
+    createProductMark('fernhill', { size: 20, className: 'mb-rail-icon' }), label('Fernhill'))
   const links = sections.map(([glyph, name, , tag], i) => {
     const text = label(name)
     if (tag) text.append(' ', make('span', { class: 'mb-badge mb-badge-new' }, tag))
@@ -85,49 +84,46 @@ function primaryRail(stage, values, signal) {
   signal.addEventListener('abort', () => controller.destroy(), { once: true })
 }
 
-const projects = [
-  ['spellbook', 'Spellbook', 'Active', 'Skills for agents, searchable by method.'],
-  ['overmind', 'Overmind', 'Active', 'The factory that builds, checks and ships each change.'],
-  ['S', 'Scry', 'Active', 'Reading lists that follow what you actually finish.'],
-  ['C', 'Cantrip', 'Paused', 'Small spells for the command line.'],
-  ['L', 'Linejam', 'Active', 'A word game for two, one line at a time.'],
-  ['H', 'Chrondle', 'Paused', 'Guess the year from five clues.'],
+const places = [
+  ['oxbow', 'Oxbow Bakery', 'Open', 'Rye and seeded loaves until they run out, usually by two.'],
+  ['saltholm', 'Saltholm Ferries', 'Open', 'Next boat to Grey Skerry at 11:20 from the north quay.'],
+  ['commonseed', 'Common Seed', 'Open', 'Borrow a packet in spring. Bring seed back in autumn.'],
+  ['fernhill', 'Fernhill Clinic', 'Closed', 'Opens Monday at eight. The night line is always staffed.'],
+  ['longwave', 'Long Wave', 'Open', 'Harbour news on the hour and a sea story at ten.'],
+  ['vesper', 'Vesper Line', 'Closed', 'The ticket window opens an hour before the night train.'],
 ]
-function projectMark(id) {
-  if (id.length > 1) return createProductMark(id, { size: 20, className: 'mb-brand-mark mb-rail-icon' })
-  return make('span', { class: 'mb-rail-icon sc-tile', 'aria-hidden': 'true' }, id)
-}
+const placeMark = id => createProductMark(id, { size: 20, className: 'mb-brand-mark mb-rail-icon' })
 
 function directoryRail(stage, values, signal) {
   let controller
   const frame = make('div', { class: 'sc-app' })
-  const rail = make('nav', { class: 'mb-rail sc-rail sc-directory', id: 'sc-directory', 'aria-label': 'Projects' })
+  const rail = make('nav', { class: 'mb-rail sc-rail sc-directory', id: 'sc-directory', 'aria-label': 'Places in town' })
   const view = make('div', { class: 'sc-view' })
-  const input = make('input', { class: 'mb-input', type: 'search', placeholder: 'Find a project', 'aria-label': 'Find a project', autocomplete: 'off' })
+  const input = make('input', { class: 'mb-input', type: 'search', placeholder: 'Find a place', 'aria-label': 'Find a place', autocomplete: 'off' })
   const find = make('label', { class: 'sc-find mb-rail-wide' }, icon('search'), input)
-  const search = make('button', { type: 'button', class: 'mb-rail-item mb-rail-narrow sc-search' }, icon('search'), label('Search projects'))
-  const filter = make('button', { type: 'button', class: 'mb-rail-item', 'aria-pressed': 'false' }, icon('filter'), label('Active only'))
+  const search = make('button', { type: 'button', class: 'mb-rail-item mb-rail-narrow sc-search' }, icon('search'), label('Search places'))
+  const filter = make('button', { type: 'button', class: 'mb-rail-item', 'aria-pressed': 'false' }, icon('filter'), label('Open now'))
   const list = make('div', { class: 'sc-group' })
-  const empty = make('p', { class: 'sc-empty mb-rail-wide', hidden: '' }, 'No projects match.')
+  const empty = make('p', { class: 'sc-empty mb-rail-wide', hidden: '' }, 'No places match.')
   let current = 0
-  const rows = projects.map(([mark, name, state, about], i) => {
-    const row = make('button', { type: 'button', class: 'mb-rail-item' }, projectMark(mark), label(name))
+  const rows = places.map(([mark, name, state, about], i) => {
+    const row = make('button', { type: 'button', class: 'mb-rail-item' }, placeMark(mark), label(name))
     row.onclick = () => { select(i); reveal(view, controller) }
     return row
   })
   function select(i) {
     current = i
     rows.forEach((row, n) => n === i ? row.setAttribute('aria-current', 'true') : row.removeAttribute('aria-current'))
-    const [, name, state, about] = projects[i]
+    const [, name, state, about] = places[i]
     view.replaceChildren(pane(state, name, about))
   }
   function refresh() {
     const term = input.value.trim().toLowerCase()
-    const active = filter.getAttribute('aria-pressed') === 'true'
+    const open = filter.getAttribute('aria-pressed') === 'true'
     let shown = 0
     rows.forEach((row, i) => {
-      const [, name, state] = projects[i]
-      row.hidden = (term && !name.toLowerCase().includes(term)) || (active && state !== 'Active')
+      const [, name, state] = places[i]
+      row.hidden = (term && !name.toLowerCase().includes(term)) || (open && state !== 'Open')
       if (!row.hidden) shown++
     })
     empty.hidden = !!shown
@@ -152,11 +148,12 @@ function directoryRail(stage, values, signal) {
   signal.addEventListener('abort', () => controller.destroy(), { once: true })
 }
 
-const runs = [
-  ['Collapsible rails', 'Running'], ['Brand flipbook', 'Needs review'], ['Spring tabs', 'Shipped'],
-  ['Footer art', 'Shipped'], ['Search results', 'Needs review'], ['Theme switch', 'Shipped'],
+// A repair shop's bench.
+const repairs = [
+  ['Bicycle wheel', 'On the bench'], ['Mantel clock', 'Needs a part'], ['Walnut chair', 'Ready'],
+  ['Desk radio', 'Ready'], ['Enamel kettle', 'Needs a part'], ['Rain jacket', 'Ready'],
 ]
-const filters = ['All', 'Running', 'Needs review', 'Shipped']
+const filters = ['All', 'On the bench', 'Needs a part', 'Ready']
 
 // Section tabs and filters are the same mountPillBar spring; only content differs.
 function sectionTabs(stage, values, signal) {
@@ -176,83 +173,88 @@ function sectionTabs(stage, values, signal) {
   }
   const sectionBar = bar('Sections', sections.map(s => s[1]), withIcons ? sections.map(s => s[0]) : null,
     i => [make('p', { class: 'sc-heading' }, sections[i][1]), make('p', {}, sections[i][2])])
-  const counts = filters.map(f => f === 'All' ? runs.length : runs.filter(r => r[1] === f).length)
+  const counts = filters.map(f => f === 'All' ? repairs.length : repairs.filter(r => r[1] === f).length)
   const filterBar = bar('Filters', filters.map((f, i) => f + ' ' + counts[i]), withIcons ? ['list', 'st-running', 'st-review', 'st-passed'] : null,
-    i => [make('ul', { class: 'sc-runs' }, ...runs.filter(r => !i || r[1] === filters[i])
+    i => [make('ul', { class: 'sc-runs' }, ...repairs.filter(r => !i || r[1] === filters[i])
       .map(([name, state]) => make('li', {}, make('span', {}, name), make('span', { class: 'mb-meta' }, state))))])
   const wrap = row => make('div', { class: 'mb-segment-scroll' }, row)
   stage.append(make('div', { class: 'sc-tabs' },
-    make('p', { class: 'mb-meta' }, 'Sections'), wrap(sectionBar.row), sectionBar.panel,
-    make('p', { class: 'mb-meta' }, 'Filters'), wrap(filterBar.row), filterBar.panel))
+    make('p', { class: 'mb-meta' }, 'Clinic sections'), wrap(sectionBar.row), sectionBar.panel,
+    make('p', { class: 'mb-meta' }, 'Repair filters'), wrap(filterBar.row), filterBar.panel))
   const pills = [mountPillBar(sectionBar.row, sectionBar.pick), mountPillBar(filterBar.row, filterBar.pick)]
   signal.addEventListener('abort', () => pills.forEach(p => p.destroy()), { once: true })
 }
 
-// The app owns its data: it reads brand.json and hands the flipbook finished
-// spread nodes and plain source text. The voice lines quote brand/BRAND.md.
-const hex = (scheme, role) => brand.color[scheme][role]?.$value?.hex
-const roles = [['canvas', 'Paper'], ['surface', 'Surface'], ['ink', 'Ink'], ['muted', 'Muted'], ['accent', 'Accent'], ['accent-text', 'Accent text']]
-const voice = {
-  quote: 'We saved the draft. The upload stopped at page four. Retry the upload.',
-  rules: ['Write as the person responsible for the result.', 'Name the thing that changed, the evidence and what the reader can do.',
-    'A failure should tell people what survived and how to recover.'],
+// The app owns its data: the brand book of an invented night-train company.
+// It hands the flipbook finished spread nodes and plain source text.
+const vesper = {
+  $description: 'Vesper Line, night trains between the coast and the mountains',
+  color: {
+    day: { Linen: '#F2EAD8', Pillow: '#FBF6EA', Midnight: '#17213F', Slate: '#56607C', Signal: '#C8441B', Brass: '#8A6414' },
+    night: { Midnight: '#101831', Berth: '#1B2546', Linen: '#F2EAD8', Mist: '#AEB8D4', Lamp: '#FFB454', Signal: '#FF8A5C' },
+  },
+  type: { titles: 'Instrument Serif', reading: 'IBM Plex Sans', times: 'IBM Plex Mono' },
+  voice: {
+    promise: 'Go to sleep by the sea. Wake up in the mountains.',
+    rules: ['Say the time first, then the platform.', 'If a train is late, say how late and what we are doing.', 'Speak softly. Half the carriage is asleep.'],
+  },
 }
 
 const page = (cls, ...children) => make('div', { class: 'mb-spread ' + cls }, ...children)
-const mark = (file, caption) => make('figure', { class: 'mb-plate-mark' },
-  make('img', { src: '../src/' + file, width: 148, height: 148, alt: caption }), make('figcaption', {}, caption))
-const swatches = scheme => make('div', { class: 'mb-plate-swatches' },
-  ...roles.map(([role, name]) => createSwatch({ name, value: hex(scheme, role) })))
+const mark = caption => make('figure', { class: 'mb-plate-mark' },
+  createProductMark('vesper', { size: 148, label: 'Vesper Line mark' }), make('p', { class: 'sc-wordmark' }, 'Vesper Line'), make('figcaption', {}, caption))
+const swatches = colors => make('div', { class: 'mb-plate-swatches' },
+  ...Object.entries(colors).map(([name, value]) => createSwatch({ name, value })))
 const face = (cls, sample, note) => make('div', { class: 'mb-plate-face' }, make('p', { class: cls }, sample), make('p', {}, note))
-const texture = (file, caption) => make('figure', { class: 'mb-plate-texture sc-texture' },
-  make('img', { src: '../atlas/art/' + file + '.webp', alt: caption, loading: 'lazy' }), make('figcaption', {}, caption))
+const texture = (file, alt, caption) => make('figure', { class: 'mb-plate-texture sc-texture' },
+  make('img', { src: '../atlas/art/' + file + '.webp', alt, loading: 'lazy' }), make('figcaption', {}, caption))
 
 const chapters = () => [
   { label: 'Marks', icon: createIcon('star'), render: () => make('div', { class: 'mb-spread-pair' },
-    page('mb-plate-paper', mark('mark.svg', 'Studio mark on paper')),
-    page('mb-plate-slate', mark('mark-dark.svg', 'Studio mark on slate'))) },
+    page('mb-plate-paper', mark('By day, on linen')),
+    page('mb-plate-slate', mark('By night, on midnight'))) },
   { label: 'Palette', icon: createIcon('brush'), render: () => make('div', { class: 'mb-spread-pair' },
-    page('mb-plate-paper', make('p', { class: 'mb-spread-meta' }, 'Light'), swatches('light')),
-    page('mb-plate-slate', make('p', { class: 'mb-spread-meta' }, 'Dark'), swatches('dark'))) },
+    page('mb-plate-paper', make('p', { class: 'mb-spread-meta' }, 'Day'), swatches(vesper.color.day)),
+    page('mb-plate-slate', make('p', { class: 'mb-spread-meta' }, 'Night'), swatches(vesper.color.night))) },
   { label: 'Type', icon: createIcon('edit'), render: () => page('mb-plate-paper mb-plate-type',
     make('p', { class: 'mb-spread-meta' }, 'Three faces, three jobs'),
-    face('sc-serif', 'Tools and games we run every day.', 'Instrument Serif · titles'),
-    face('sc-sans', 'Name what changed, the evidence and the next step.', 'IBM Plex Sans · working text'),
-    face('sc-mono', '1440 × 900 · 0 px overflow · 4.5:1', 'IBM Plex Mono · measurements')) },
-  { label: 'Texture', icon: createIcon('image'), render: () => make('div', { class: 'mb-spread-pair' },
-    texture('halftone-specimen', 'Halftone · a moth with patterned wings'),
-    texture('woodblock-scene', 'Woodblock · a walker crossing a high bridge')) },
+    face('sc-serif', 'The 22:40 to Hallin', vesper.type.titles + ' · titles and tickets'),
+    face('sc-sans', 'Your berth is made up from ten. Breakfast comes at seven.', vesper.type.reading + ' · everything you read'),
+    face('sc-mono', '22:40  Coach 7  Berth 31', vesper.type.times + ' · times and numbers')) },
+  { label: 'Pictures', icon: createIcon('image'), render: () => make('div', { class: 'mb-spread-pair' },
+    texture('halftone-product', 'A red train cuts across a mesh of black tracks.', 'Leaving the coast, 22:40'),
+    texture('gouache-scene', 'A walker in a sunset valley above a winding river.', 'The valley below Hallin')) },
   { label: 'Voice', icon: createIcon('mail'), render: () => page('mb-plate-slate mb-plate-voice',
-    make('p', { class: 'mb-spread-meta' }, 'Voice'), make('blockquote', {}, voice.quote),
-    make('ul', {}, ...voice.rules.map(rule => make('li', {}, rule)))) },
+    make('p', { class: 'mb-spread-meta' }, 'How we speak'), make('blockquote', {}, vesper.voice.promise),
+    make('ul', {}, ...vesper.voice.rules.map(rule => make('li', {}, rule)))) },
 ]
 
 function flipbook(stage, values, signal) {
-  const root = make('section', { class: 'sc-book', 'aria-label': 'Misty Step brand book' })
+  const root = make('section', { class: 'sc-book', 'aria-label': 'Vesper Line brand book' })
   stage.append(root)
   const spreads = chapters()
   const book = mountFlipbook(root, {
     label: 'Brand chapters',
     spreads,
     start: Math.max(0, spreads.findIndex(c => c.label === values.start)),
-    source: () => JSON.stringify(brand, null, 2),
-    sourceTitle: 'Design tokens',
+    source: () => JSON.stringify(vesper, null, 2),
+    sourceTitle: 'Vesper Line values',
   })
   signal.addEventListener('abort', () => book.destroy(), { once: true })
 }
 
 export const railExamples = [
   item('Navigation', 'rail', 'Collapsible rail', 'mountRail · .mb-rail',
-    'Collapse the product rail to its icons and back. The collapse button stays in the same spot either way. Hover or tab to an icon for its name. Your choice is remembered.', [], primaryRail),
+    'Collapse the clinic’s rail to its icons and back. The collapse button stays in the same spot either way. Hover or tab to an icon for its name. Your choice is remembered.', [], primaryRail),
   item('Navigation', 'directory-rail', 'Directory rail', 'mountRail · .mb-rail',
-    'Find a project, filter to active work, then collapse the list to its marks. Search from the collapsed rail to open it again.', [], directoryRail),
+    'Find a place in town, see what is open, then collapse the list to its marks. Search from the collapsed rail to open it again.', [], directoryRail),
   item('Navigation', 'section-tabs', 'Section tabs', 'mountPillBar · .mb-segment',
     'Move between sections and filters. Both bars use the same spring pill, with labels of any width and an icon in each choice.',
     [choice('icons', 'Icons', 'Show', 'Hide')], sectionTabs),
 ]
 export const flipbookExample = item('Brand', 'flipbook', 'Brand flipbook', 'mountFlipbook · flipbook.css',
-  'Turn through the brand book: marks on paper and slate, colour, type, texture and voice. Use the chapters, the arrows or the arrow keys, then open the design tokens behind it.',
-  [choice('start', 'Open at', 'Marks', 'Palette', 'Type', 'Texture', 'Voice')], flipbook)
+  'Turn through the brand book of a night-train company. Use the chapters, the buttons or the arrow keys, then open the values behind it.',
+  [choice('start', 'Open at', 'Marks', 'Palette', 'Type', 'Pictures', 'Voice')], flipbook)
 
 // A game's title screen over the ambient field: the dots are the backdrop, the
 // words and the button stay on top and fully readable.
@@ -279,9 +281,9 @@ function ambient(stage, values, signal) {
 // One quiz question that answers every tap: a pop and sparks for a right
 // answer, a shake for a wrong one, and a new hand dealt in one card at a time.
 const rounds = [
-  ['Which ink is Manaburn’s accent?', ['Vermilion', 'Cobalt', 'Moss', 'Slate'], 0],
-  ['Which face sets Manaburn titles?', ['IBM Plex Mono', 'Instrument Serif', 'IBM Plex Sans', 'A system font'], 1],
-  ['What does a reduced-motion reader see?', ['Every animation', 'A blank page', 'The same answers, held still', 'Nothing changes'], 2],
+  ['Which bird can sleep while it flies?', ['Swift', 'Heron', 'Wren', 'Barn owl'], 0],
+  ['What turns a cyanotype blue?', ['Sea salt', 'Iron and sunlight', 'Indigo leaves', 'Cold water'], 1],
+  ['Where is the Sea of Tranquility?', ['Off Norway', 'Under Antarctica', 'On the Moon', 'East of Japan'], 2],
 ]
 function tactile(stage, values, signal) {
   let round = 0, score = 0

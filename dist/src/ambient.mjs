@@ -207,7 +207,7 @@ export function mountAmbient(canvas, options = {}) {
   seen.observe(canvas)
   // Theme and register switches repaint the ink without a reload.
   const themer = new MutationObserver(() => { read(); if (!live()) still() })
-  themer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-register', 'data-mb-theme', 'class'] })
+  themer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-register', 'data-mb-theme', 'data-mb-dye', 'class'] })
   resize()
   wake()
   return {

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Twelve living glyphs made of moving ink. Stroke them, press them, pour one into the next.">
+  <script src="/src/theme-init.js"></script>
+  <title>Glyphs · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/glyphs/glyphs.css">
+  <script type="module" src="/glyphs/glyphs.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#play">Play</a><a href="#work">At work</a><a href="#code">Use it</a><a href="#water">Whole page</a></nav></div>
+  <main id="content" class="page glyphs">
+    <section id="play" aria-labelledby="page-name">
+      <header class="opening">
+        <h1 id="page-name">Glyphs</h1>
+        <p>Twelve small shapes made of loose ink. Stroke one to part it. Press to ring it.</p>
+      </header>
+      <div class="bench">
+        <div class="stage mount"><canvas id="stage"></canvas></div>
+        <section class="stage-hands" aria-labelledby="name" aria-live="polite">
+          <div class="panel-head"><h2 class="panel-title" id="name">Signal</h2></div>
+          <p class="row"><span><span id="motion"></span> <span id="meaning"></span></span></p>
+          <div class="row"><label for="energy">Energy</label><span class="mb-range"><input id="energy" type="range" min="0" max="100" value="40"></span></div>
+          <div class="row"><span id="sound-name" aria-hidden="true">Sound off</span><button id="sound" type="button" class="round"></button></div>
+        </section>
+      </div>
+      <nav class="choices" id="choices" aria-label="Glyphs"></nav>
+    </section>
+
+    <section class="part" id="work" aria-labelledby="work-name">
+      <div class="part-head"><h2 id="work-name">Put it to work</h2><p>The same glyph at three sizes. Start the job, type a note or add a bird.</p></div>
+      <div class="work">
+      <div class="work-button">
+        <button class="mb-pill" id="job" type="button"><canvas data-size="24"></canvas><span id="job-text">Sort the seed drawer</span></button>
+        <p>24 px, in a button that is busy</p>
+      </div>
+      <div class="work-bar">
+        <form id="note"><canvas data-size="48"></canvas><input class="mb-input" id="note-text" aria-label="Field note" placeholder="Type a field note" autocomplete="off"><button class="mb-pill" type="submit">Keep</button></form>
+        <p id="note-said" role="status">48 px, listening as you type</p>
+      </div>
+      <div class="work-empty mount">
+        <div id="sightings"><canvas data-size="96"></canvas><h3>No sightings yet</h3><p>The hide opens at dawn. The first bird of the day lands here.</p></div>
+        <ol id="birds" hidden></ol>
+        <button class="mb-pill mb-pill-secondary" id="sight" type="button">Add a heron</button>
+        <p>96 px, keeping an empty page company</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="part" id="code" aria-labelledby="code-name">
+      <div class="part-head"><h2 id="code-name">Use it</h2><p>One canvas and one function. The code follows the glyph, energy and sound you chose.</p></div>
+      <p class="acts code-act"><button class="mb-pill" id="copy" type="button">Copy code</button> <span id="copied" role="status"></span></p>
+      <pre tabindex="0" aria-label="Code for this glyph"><code id="snippet"></code></pre>
+    </section>
+
+    <section class="part" id="water" aria-labelledby="water-name">
+      <div class="part-head"><h2 id="water-name">Fill the whole page</h2><p>Three fields of moving halftone for the space behind a page. Pick one, then touch it.</p></div>
+      <div id="fields" class="choice" role="group" aria-label="Page-sized fields"><button type="button" value="organic">Organic</button><button type="button" value="currents">Currents</button><button type="button" value="caustics">Caustics</button></div>
+      <div class="mb-field mount" id="field"><canvas></canvas></div>
+    </section>
+  </main>
+  </div>
+  <!-- shell:footer -->
+</body>
+</html>

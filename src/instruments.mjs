@@ -1,5 +1,5 @@
-import { mountRange } from './range.mjs'
 import { SVG_NS } from './icons.mjs'
+import { mountRange } from './range.mjs'
 
 /** DOM-free on import. Products supply labels, relationships and events. */
 const element = (tag, className, text) => {

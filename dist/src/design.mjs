@@ -1,3 +1,4 @@
+import { contrast, hex, luminance, mix } from './color.mjs'
 import { fieldName, FIELD_BEHAVIORS, FIELD_FORMS, FIELD_TEXTURES, mountField } from './field.mjs'
 import { EASE_OUT, pinFrame } from './motion.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring, tuneSpring } from './springs.mjs'
@@ -12,32 +13,21 @@ import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring, tuneSprin
  */
 
 // ---- Color math ------------------------------------------------------------
-const HEX = /^#?([0-9a-f]{6})$/i
-export const hex = (value) => {
-  const m = HEX.exec(String(value ?? ''))
-  return m ? `#${m[1].toUpperCase()}` : undefined
-}
-const channels = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-const toHex = (rgb) => `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase()}`
-
-export function luminance(h) {
-  const c = channels(h).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-}
-export function contrast(a, b) {
-  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m)
-  return (x + 0.05) / (y + 0.05)
-}
-/** `a` mixed toward `b` by `t` (0-1), in sRGB like CSS color-mix. */
-export function mix(a, b, t) {
-  const [p, q] = [channels(a), channels(b)]
-  return toHex(p.map((v, i) => v + (q[i] - v) * t))
-}
+export { contrast, hex, luminance, mix }
 /** Small-text accent: keeps `accent` when >= 4.5:1, otherwise steps toward `ink` until >= 4.5:1. */
 export function textAccent(accent, backgrounds, ink) {
   for (let t = 0; t <= 1.0001; t += 0.02) {
     const c = mix(accent, ink, t)
     if (backgrounds.every((bg) => contrast(c, bg) >= 4.5)) return c
+  }
+  return ink
+}
+
+/** A field's edge: the text color, faded until it is only as strong as an edge must be (3:1). */
+export function fieldEdge(ink, backgrounds) {
+  for (let t = 0.54; t > 0; t -= 0.02) {
+    const c = mix(ink, backgrounds[0], t)
+    if (backgrounds.every((bg) => contrast(c, bg) >= 3)) return c
   }
   return ink
 }
@@ -262,6 +252,7 @@ export function cssLines(design) {
   if (any('textL', 'textD')) add('ink', pair(d, 'text'))
   if (any('textL', 'textD', 'canvasL', 'canvasD', 'surfaceL', 'surfaceD')) {
     add('muted', `light-dark(${mix(d.textL, d.canvasL, 0.36)}, ${mix(d.textD, d.canvasD, 0.36)})`)
+    add('line-strong', `light-dark(${fieldEdge(d.textL, [d.canvasL, d.surfaceL])}, ${fieldEdge(d.textD, [d.canvasD, d.surfaceD])})`)
     add('cta-bg', `light-dark(${d.textL}, ${d.textD})`)
     add('cta-fg', `light-dark(${d.surfaceL}, ${d.canvasD})`)
   }
@@ -423,6 +414,13 @@ export function mountSurface({
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)')
   const field = fieldBox && canvas ? mountField(fieldBox, canvas, theme, calmBox) : null
 
+  // People point at the window; the field may start anywhere in it.
+  const within = (x, y) => {
+    const box = fieldBox?.getBoundingClientRect?.()
+    return box ? [x - box.left, y - box.top] : [x, y]
+  }
+  const from = (origin) => origin && within(...origin)
+
   let lensEl = fieldBox?.querySelector('.mb-field-lens, .kit-lens') ?? null
   let createdLens = false
   if (fieldBox && !lensEl) {
@@ -501,7 +499,7 @@ export function mountSurface({
       const f = fieldFor(current, currentFallback)
       field.setColors(f.colors)
       field.tune(f)
-      field.setForm(f.form, origin)
+      field.setForm(f.form, from(origin))
       field.pause(current.texture !== 'halftone')
       if (current.texture === 'off' || current.texture === 'still' || (current.lens === 0 && current.ripple === 0)) {
         field.leave()
@@ -514,19 +512,19 @@ export function mountSurface({
     if (e.pointerType !== 'mouse' && !e.buttons) return
     if (ignorePointer(e.target)) return
     if (current.lens === 0 || current.texture === 'off' || current.texture === 'still') return
-    if (current.texture === 'halftone') field?.pointer(e.clientX, e.clientY)
-    else if (live2D(current) && !motion.matches) cssPointer(e.clientX, e.clientY)
+    if (current.texture === 'halftone') field?.pointer(...within(e.clientX, e.clientY))
+    else if (live2D(current) && !motion.matches) cssPointer(...within(e.clientX, e.clientY))
   }
   const onDown = (e) => {
     if (ignorePointer(e.target)) return
     if (current.texture === 'off' || current.texture === 'still') return
     const doRipple = current.ripple > 0 && isOpenGround(e.target)
     if (current.texture === 'halftone') {
-      if (current.lens > 0) field?.pointer(e.clientX, e.clientY)
-      if (doRipple) field?.poke(e.clientX, e.clientY)
+      if (current.lens > 0) field?.pointer(...within(e.clientX, e.clientY))
+      if (doRipple) field?.poke(...within(e.clientX, e.clientY))
     } else if (!motion.matches) {
-      if (current.lens > 0) cssPointer(e.clientX, e.clientY)
-      if (doRipple) cssRipple(e.clientX, e.clientY)
+      if (current.lens > 0) cssPointer(...within(e.clientX, e.clientY))
+      if (doRipple) cssRipple(...within(e.clientX, e.clientY))
     }
   }
   const leave = () => {
@@ -555,10 +553,10 @@ export function mountSurface({
     field,
     apply,
     setTheme(resolved, origin = null) {
-      field?.setTheme(resolved, origin)
+      field?.setTheme(resolved, from(origin))
     },
     setForm(form, origin = null) {
-      field?.setForm(form, origin)
+      field?.setForm(form, from(origin))
     },
     measureCalm(snap = false) {
       field?.measureCalm(snap)

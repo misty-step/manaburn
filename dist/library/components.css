@@ -36,7 +36,7 @@
 
 .cp-segment.mb-segment { --mb-seg-width: 74px; }
 .mb .cp-segment > button, .cp-segment .mb-segment-ink > span { padding-inline: 6px; }
-.cp-tabs.mb-tabs { gap: 0 var(--mb-space-3); }
+.cp-tabs.mb-tabs { gap: 0 var(--mb-space-4); }
 .cp-panel { margin-block-start: var(--mb-space-2); }
 .cp-route { display: grid; gap: var(--mb-space-2); inline-size: 100%; }
 /* The library capsule opens below its trigger inside reserved stage space so
@@ -187,11 +187,8 @@
 .cp-results .cp-result:focus-visible { outline-offset: -2px; }
 .cp-results .cp-result:is(:hover,:focus-visible), .cp-search .cp-clear:hover { color: var(--mb-accent-text); }
 .cp-no-results { padding-block: var(--mb-space-3); color: var(--mb-muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .cp-result-copy { transition: translate var(--mb-lift-time) var(--mb-ease-out); }
-  .cp-result:is(:hover,:focus-visible) .cp-result-copy { translate: 4px; }
-}
-.cp-preview:has(.cp-line) { gap: 0; }
+.cp-sailing { display: grid; gap: var(--mb-space-1); }
+.cp-sailing .mb-title { font-variant-numeric: tabular-nums; }
 
 .cp-options { inline-size: min(100%, 22rem); }
 .cp-options legend { margin-block-end: var(--mb-space-3); }

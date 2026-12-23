@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en" class="mb kit-root" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <script src="/tune/share-theme.js"></script>
+  <title>Page tuner · Manaburn</title>
+  <meta name="description" content="Change type, space, color and motion on ten whole pages at once, then copy the result as a link or as code.">
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
+  <script type="module" src="/shell/shell.mjs"></script>
+  <link rel="stylesheet" href="/tune/kit.css">
+  <link rel="stylesheet" href="/interaction.css">
+  <script type="module" src="/tune/kit.mjs"></script>
+</head>
+<body>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+      </div>
+      <div><h2>Labs</h2>
+        <a href="/tune/" aria-current="page">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
+  <svg class="mb-sr" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 4.5h7m3 0h2M2 11.5h2m3 0h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="4.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.5" cy="11.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-hide" viewBox="0 0 16 16"><path d="M10.5 3.5 6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 8 8)"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.8v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="m-boat" viewBox="0 0 32 32"><path d="M3 19h26c-1.6 5.6-5.4 8-10 8h-6c-4.8 0-8.4-2.4-10-8Z" fill="currentColor"/><path d="M15 4v12H6.5C10.4 13 13.4 9 15 4Z" fill="currentColor"/><path d="M18 8c3 2 5.4 4.7 7 8h-7Z" fill="var(--mb-accent)"/></symbol>
+    <symbol id="m-seed" viewBox="0 0 32 32"><path d="M15 30c-5-3.2-7.5-7.4-7.5-11.5S10.5 11 15 9c4.5 2 7.5 5.4 7.5 9.5S20 26.8 15 30Z" fill="currentColor"/><path d="M16 8c0-4 3-6.5 8-7 0 5-3 7.5-8 7Z" fill="var(--mb-accent)"/></symbol>
+    <symbol id="m-mend" viewBox="0 0 32 32"><path d="M18 5.2A11 11 0 1 0 26.8 14" fill="none" stroke="currentColor" stroke-width="5"/><path d="m21 4.5 6.5 6.5" fill="none" stroke="var(--mb-accent)" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="m-crate" viewBox="0 0 32 32"><path d="M4 17h11v11H4zM17 17h11v11H17z" fill="currentColor"/><path d="M10.5 4h11v11h-11z" fill="var(--mb-accent)"/></symbol>
+    <symbol id="sk-radio" viewBox="0 0 160 100"><path d="M32 30h96a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8ZM112 30l20-22M84 40h40v13H84zM100 40v13M40 57a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M48 57a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M87 69a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M111 69a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="57" r="22" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+    <symbol id="sk-bicycle" viewBox="0 0 160 100"><path d="M16 66a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M96 66a24 24 0 1 0 48 0a24 24 0 1 0 -48 0M40 66l25-31h38L77 66H40M61 26l16 40M54 26h15M99 24l21 42M91 24h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="66" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+    <symbol id="sk-lamp" viewBox="0 0 160 100"><path d="M46 90h48M70 90 56 54l38-27M94 27l-9-11 24-7 13 30-19 5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="54" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+    <symbol id="sk-machine" viewBox="0 0 160 100"><path d="M22 82h118v9H22zM122 82V30H46a10 10 0 0 0-10 10v17h17v-7h46v32M44 57v22M126 34h6v20h-6M62 30v-9h12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="79" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+    <symbol id="sk-coat" viewBox="0 0 160 100"><path d="M60 12 43 21 29 70l14 5 8-28v45h58V47l8 28 14-5-14-49-17-9c-11 9-29 9-40 0ZM80 19v73M60 12l20 26 20-26M86 52h.1M86 66h.1M86 80h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="60" r="11" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+    <symbol id="sk-clock" viewBox="0 0 160 100"><path d="M36 86V52a44 42 0 0 1 88 0v34M26 86h108v6H26zM80 44V31M80 44l9 6M80 66v9M60 44a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M76 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="79" r="9" fill="none" stroke="var(--mb-accent)" stroke-width="3"/></symbol>
+  </svg>
+
+  <div>
+  <div class="pagebar"><nav class="choice" id="places" aria-label="Pages to tune"><a href="#kit/studio">Boatyard</a><a href="#kit/spellbook">Seed library</a><a href="#kit/inbox">Repair shop</a><a href="#kit/ledger">Freight desk</a><a href="#kit/components">Bakery</a></nav></div>
+  <main id="content" class="page" tabindex="-1">
+  <header class="opening">
+    <h1>Page tuner</h1>
+    <p>Ten finished pages for five small businesses. Change type, space, color or motion and they all follow.</p>
+  </header>
+  <button type="button" class="kit-skip" id="skip-controls">Skip to the controls</button>
+  <div class="kit" id="tuner">
+    <div class="mb-field" aria-hidden="true"><canvas width="480" height="300"></canvas><span class="mb-field-lens kit-lens"></span></div>
+    <div class="kit-stage" id="stage" data-view="studio">
+    <div class="kit-page mb" id="tuned" role="region" tabindex="-1" aria-label="Page being tuned">
+
+      <!-- A boatyard: its front page and price ladder share one header and footer. -->
+      <div class="ms" data-app="studio advisory">
+        <header class="ms-hdr">
+          <a class="ms-mark" href="#kit/studio" aria-label="Hollis Quay Boats"><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg><span>Hollis Quay</span></a>
+          <nav class="mb-segment ms-seg" aria-label="Boatyard">
+            <button type="button" data-go="studio" aria-current="page">Boats</button>
+            <button type="button" data-go="advisory">Prices</button>
+            <div class="mb-segment-ink" aria-hidden="true"><span>Boats</span><span>Prices</span></div>
+          </nav>
+          <button class="mb-pill ms-cta" type="button" data-example="Yard visits run on Fridays. This is an example, so nothing is booked.">
+            <span class="ms-l">Visit the yard</span><span class="ms-s">Visit</span>
+          </button>
+        </header>
+        <div class="ms-main">
+          <section class="ms-view" data-view-panel="studio" aria-labelledby="studio-h">
+            <div class="ms-hero" data-calm data-primary-task>
+              <h1 id="studio-h">Small wooden boats, built to be <em>rowed home.</em></h1>
+              <p class="ms-lede">Four builders and one slipway. We launch nine boats a year.<br>Touch the water behind the page.</p>
+            </div>
+            <div class="ms-grid">
+              <ul class="ms-ship" aria-label="Boats we build">
+                <li><a href="#kit/advisory"><b>Plover</b><span>2.4 m pram, rows and tows</span></a></li>
+                <li><a href="#kit/advisory"><b>Sandling</b><span>3.4 m skiff for two rowers</span></a></li>
+                <li><a href="#kit/advisory"><b>Teal</b><span>4 m dinghy, one tan sail</span></a></li>
+                <li><a href="#kit/advisory"><b>Eider</b><span>4.9 m day boat with a motor well</span></a></li>
+              </ul>
+              <a class="ms-door" href="#kit/advisory">
+                <small>Two places left for 2027</small>
+                <strong>Want one built for you?</strong>
+                <span class="ms-go">See prices</span>
+              </a>
+            </div>
+          </section>
+          <section class="ms-view" data-view-panel="advisory" aria-labelledby="advisory-h" hidden>
+            <div class="ms-hero" data-calm>
+              <h1 id="advisory-h">Commission a boat, <em>one step at a time.</em></h1>
+              <p class="ms-lede">Start with a drawing. Decide on the boat once you know its price, its timber and the week it floats.</p>
+            </div>
+            <ol class="ms-ladder" id="ladder">
+              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="a drawing"><span class="n"><span>01</span><span>2 weeks</span></span><span class="nm">The drawing</span><span class="pr">£450</span><span class="mt">Lines, timber list and a fixed quote. Comes off the price of the boat.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
+              <li><button class="ms-rung key" type="button" aria-pressed="false" data-rung="a build"><span class="n"><span>02</span><span>10 to 14 weeks</span></span><span class="nm">The build</span><span class="pr">£7,800 to £16,500</span><span class="mt">Larch on oak, copper riveted. Come and watch on any Friday.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
+              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="upkeep"><span class="n"><span>03</span><span>every spring</span></span><span class="nm">The upkeep</span><span class="pr">£380 a year</span><span class="mt">Fresh varnish, a rigging check and a dry winter berth.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
+            </ol>
+            <div class="ms-cta-row">
+              <button class="mb-pill ms-btn-lg" type="button" id="request" data-example="The yard would call you back. This is an example, so nothing is sent."><span id="request-label">Ask about a drawing</span></button>
+              <span class="ms-note">Fixed quotes, paid in three parts</span>
+            </div>
+          </section>
+        </div>
+        <footer class="ms-foot">
+          <span>© 2026 Hollis Quay Boats</span>
+          <nav aria-label="Boatyard footer"><a href="#kit/studio">Boats</a><a href="#kit/advisory">Prices</a><a href="#kit/brand">Brand kit</a></nav>
+        </footer>
+      </div>
+
+      <!-- The same yard's brand kit, in the design being tuned. -->
+      <div class="app" data-app="brand" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit/studio"><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg><span>Hollis Quay</span></a>
+          <nav class="app-nav" aria-label="Boatyard pages"><a href="#kit/studio">Boats</a><a href="#kit/advisory">Prices</a><a href="#kit/brand">Brand kit</a></nav>
+        </header>
+        <section class="app-page mb-calm brand-page" data-calm data-view-panel="brand" aria-labelledby="brand-h">
+          <header>
+            <h1 class="mb-title" id="brand-h">Brand kit</h1>
+            <p class="om-sub-lede">Everything that carries the yard’s name, from the transom to the invoice.</p>
+          </header>
+          <section class="brand-sec" aria-labelledby="brand-marks-h">
+            <h2 id="brand-marks-h" class="cx-h">The mark</h2>
+            <ul class="brand-tiles">
+              <li><span class="brand-tile"><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg></span><p>Two inks on sailcloth</p></li>
+              <li><span class="brand-tile is-ink"><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg></span><p>Reversed on tar</p></li>
+              <li><span class="brand-tile is-accent"><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg></span><p>One ink on buoy, for stamps and paint</p></li>
+            </ul>
+          </section>
+          <section class="brand-sec" aria-labelledby="brand-colors-h">
+            <h2 id="brand-colors-h" class="cx-h">Color</h2>
+            <ul class="brand-colors">
+              <li data-role="canvas"><b>Sailcloth</b><span>Behind everything</span><code data-hex="canvas"></code></li>
+              <li data-role="surface"><b>Primer</b><span>Cards and labels</span><code data-hex="surface"></code></li>
+              <li data-role="ink"><b>Tar</b><span>Words and the hull</span><code data-hex="text"></code></li>
+              <li data-role="accent"><b>Buoy</b><span>One thing per page</span><code data-hex="accent"></code></li>
+            </ul>
+          </section>
+          <section class="brand-sec" aria-labelledby="brand-type-h">
+            <h2 id="brand-type-h" class="cx-h">Type</h2>
+            <dl class="brand-type">
+              <div><dt>Headlines</dt><dd class="is-display">Launch day is a Saturday</dd></div>
+              <div><dt>Reading</dt><dd>Varnish wants four dry days and no wind. Book the slipway early and bring something warm to wear.</dd></div>
+              <div><dt>Measures</dt><dd class="is-meta">Sandling · 3.40 m long · 1.32 m wide · 48 kg</dd></div>
+            </dl>
+          </section>
+          <section class="brand-sec" aria-labelledby="brand-use-h">
+            <h2 id="brand-use-h" class="cx-h">Around the yard</h2>
+            <div class="brand-use">
+              <figure><div class="use-transom"><b>Sandling</b><span>Hollis Quay</span></div><figcaption>Name board, cut and painted</figcaption></figure>
+              <figure><div class="use-tin"><span class="use-lid"></span><div><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg><b>Spar varnish</b><span>Coat 3 of 6 · 750 ml</span></div></div><figcaption>Varnish tin</figcaption></figure>
+              <figure><div class="use-bill"><p><svg class="ex-mark" aria-hidden="true"><use href="#m-boat"/></svg><span>No. 118</span></p><b>Sandling, second payment</b><dl><div><dt>Planking done</dt><dd>£3,200</dd></div><div><dt>Drawing, paid</dt><dd>−£450</dd></div><div><dt>To pay</dt><dd>£2,750</dd></div></dl></div><figcaption>Invoice</figcaption></figure>
+            </div>
+          </section>
+          <section class="brand-sec" aria-labelledby="brand-field-h">
+            <h2 id="brand-field-h" class="cx-h">The water behind the page</h2>
+            <p class="om-sub-lede">Pick how it moves. The background changes as you choose.</p>
+            <div class="brand-behaviors" id="brand-behaviors"></div>
+          </section>
+        </section>
+        <footer class="ms-foot">
+          <span>© 2026 Hollis Quay Boats</span>
+          <nav aria-label="Brand kit footer"><a href="#kit/studio">Boats</a><a href="#kit/advisory">Prices</a><a href="#kit/brand">Brand kit</a></nav>
+        </footer>
+      </div>
+
+      <!-- A seed library: catalogue search and a long read. -->
+      <div class="app sb" data-app="spellbook guide" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit/spellbook"><svg class="ex-mark" aria-hidden="true"><use href="#m-seed"/></svg><span>Fallow Lane Seed Library</span></a>
+          <nav class="app-nav" aria-label="Seed library">
+            <a href="#kit/spellbook">Catalogue</a>
+            <a href="#kit/guide">Saving seed</a>
+          </nav>
+        </header>
+        <section class="app-page mb-calm sb-search" data-calm data-view-panel="spellbook" aria-label="Seed catalogue">
+          <form class="kit-search" id="search" role="search">
+            <h1 class="kit-question"><label for="q">What would you like <em>to grow?</em></label></h1>
+            <div class="kit-searchbox">
+              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="A crop, a variety or a month">
+              <button class="mb-pill" type="submit">Search</button>
+            </div>
+            <p class="kit-try"><span class="mb-meta">Try</span>
+              <button class="mb-pill mb-pill-secondary" type="button" data-try="tomato">tomato</button>
+              <button class="mb-pill mb-pill-secondary" type="button" data-try="quick">quick</button>
+              <button class="mb-pill mb-pill-secondary" type="button" data-try="light shade">light shade</button>
+              <button class="mb-pill mb-pill-secondary" type="button" data-try="pineapple">pineapple</button>
+            </p>
+          </form>
+          <p class="mb-meta kit-count" id="count" role="status"></p>
+          <div class="kit-results-stage" id="results-stage">
+            <ol class="kit-results" id="results"></ol>
+            <div class="mb-empty kit-empty" id="empty" hidden>
+              <p>No seed matches <q id="empty-query"></q>.</p>
+              <div class="cx-row">
+                <button class="mb-pill mb-pill-secondary" type="button" id="clear">Clear search</button>
+                <button class="mb-pill mb-pill-ghost" type="button" data-try="bean">Try beans</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <article class="app-page mb-calm sb-guide k-measure" data-calm data-view-panel="guide" aria-labelledby="guide-h" hidden>
+          <header>
+            <p class="mb-meta">Saving seed · 5 min read · best done in September</p>
+            <h1 id="guide-h" class="k-display-h">How to save tomato seed that <em>comes true</em></h1>
+            <p class="sb-standfirst">One ripe tomato holds enough seed for a whole street. You need a jar, a sieve, a plate and about two weeks. Most of that time is waiting.</p>
+          </header>
+          <h2>Start with the right plant</h2>
+          <p>Check the packet your plant came from. If it says F1, eat the fruit and buy fresh seed. An F1 is a first cross between two parents, and its children come out mixed. Anything sold as open-pollinated or heirloom will grow into the same tomato again.</p>
+          <p>Most tomatoes pollinate themselves before the flower has fully opened, so two kinds can share a greenhouse with little crossing. Potato-leaved kinds such as Brandywine, and tiny currant tomatoes, cross more often. Grow those a few metres from the others, or tie a small mesh bag over a truss before it flowers.</p>
+          <p>Save from the healthiest plant, not from the one odd giant fruit. If you can, mix seed from two or three good plants of the same kind.</p>
+          <h2>Pick it later than you would to eat</h2>
+          <p>Leave the fruit until it is fully colored and slightly soft. Seed inside a firm tomato may not have finished growing. If frost is coming, pick early and let the fruit ripen on a windowsill.</p>
+          <h2>Let it ferment</h2>
+          <p>Each seed sits in a clear gel that stops it sprouting inside the fruit. A short ferment loosens the gel and leaves the seed clean. It also clears away some of the diseases that travel on the outside of seed.</p>
+          <ol>
+            <li>Cut the tomato across the middle and squeeze the seed and juice into a jar.</li>
+            <li>Add a splash of water if there is little juice. Write the variety on the jar now.</li>
+            <li>Cover it with a cloth and keep it at 20 to 25 °C, away from the kitchen table. It will smell.</li>
+            <li>Stir once a day. After two to four days you will see bubbles or a pale skin on top, and the seed will slip free and sink.</li>
+          </ol>
+          <blockquote><p>Stop as soon as the seed is clean. Left too long, it starts to sprout in the jar.</p></blockquote>
+          <h2>Rinse, then dry it slowly</h2>
+          <p>Fill the jar with water, stir, and wait a moment. Good seed sinks. Pour off the pulp and the pale seed that floats. Repeat until the water runs clear, then tip the rest into a sieve.</p>
+          <p>Spread the seed in one layer on a china plate or a coffee filter. Kitchen paper sticks to it. Keep the plate somewhere airy, out of the sun and never in an oven: above about 35 °C the seed can die. Stir it with a finger every day so it does not clump. After one to two weeks a dry seed snaps when you bend it.</p>
+          <h2>Label it before you forget</h2>
+          <ul>
+            <li>The variety, and the crop if the name does not say.</li>
+            <li>The month and year you saved it.</li>
+            <li>Which plant it came from, and what was good about it.</li>
+          </ul>
+          <p>Put the seed in a paper envelope, and the envelope in a lidded jar with a spoonful of dry rice or a sachet of silica gel. Keep the jar cool, dark and dry. Stored like this, tomato seed usually stays good for four to six years.</p>
+          <h2>Test ten before you rely on it</h2>
+          <p>In late winter, fold ten seeds into damp kitchen paper, slip it into an open bag and keep it at 20 to 25 °C. Count the sprouts after ten days. Eight or more is good. With five, sow twice as thickly. With fewer than three, ask us for a fresh packet.</p>
+          <p>Then bring some back. A seed library only works when a few of its readers return more than they took.</p>
+          <footer class="mb-footer">
+            <span class="mb-meta">Filed under Saving seed</span>
+            <nav aria-label="More from the seed library"><a href="#kit/spellbook">Search the catalogue</a></nav>
+          </footer>
+        </article>
+        <footer class="ms-foot">
+          <span>Fallow Lane Seed Library</span>
+          <nav aria-label="Seed library footer"><a href="#kit/spellbook">Catalogue</a><a href="#kit/guide">Saving seed</a></nav>
+        </footer>
+      </div>
+
+      <!-- A repair shop: the intake queue and one job with its notes. -->
+      <div class="app om" data-app="inbox run" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit/inbox"><svg class="ex-mark" aria-hidden="true"><use href="#m-mend"/></svg><span>Second Wind Repairs</span></a>
+          <nav class="app-nav" aria-label="Repair shop"><a href="#kit/inbox">Intake</a></nav>
+        </header>
+        <section class="app-page mb-calm om-inbox" data-calm data-view-panel="inbox" aria-labelledby="inbox-h">
+          <div class="inbox-head">
+            <h1 class="mb-title" id="inbox-h">Today’s repairs</h1>
+            <fieldset class="kit-choices inbox-filter">
+              <legend class="mb-sr">Show</legend>
+              <label><input type="radio" name="inbox" value="mine" checked><span>Needs me <b class="mb-meta" id="mine-count"></b></span></label>
+              <label><input type="radio" name="inbox" value="all"><span>All <b class="mb-meta" id="all-count"></b></span></label>
+            </fieldset>
+          </div>
+          <div id="inbox-stage">
+            <ol class="inbox-rows" id="rows"></ol>
+            <div class="mb-empty kit-empty" id="inbox-empty" hidden>
+              <p>Nothing needs you. Put the kettle on.</p>
+              <div class="cx-row">
+                <button class="mb-pill mb-pill-secondary" type="button" id="show-all">Show all jobs</button>
+                <button class="mb-pill mb-pill-ghost" type="button" id="reset-inbox">Start the day again</button>
+              </div>
+            </div>
+          </div>
+          <p class="mb-sr" id="inbox-live" role="status"></p>
+        </section>
+        <section class="app-page mb-calm om-run" data-calm data-view-panel="run" aria-labelledby="run-h" hidden>
+          <a class="om-back" href="#kit/inbox"><svg aria-hidden="true"><use href="#i-back"/></svg>Intake</a>
+          <header class="om-run-head">
+            <p class="mb-meta" id="run-ticket"></p>
+            <h1 class="mb-title" id="run-h"></h1>
+            <p class="om-badge" id="run-status"></p>
+          </header>
+          <dl class="om-facts" id="run-facts"></dl>
+          <h2 class="om-sub">Notes and sketch</h2>
+          <div class="job-notes">
+            <ol class="om-evidence" id="run-notes"></ol>
+            <figure class="job-sketch"><svg role="img" aria-labelledby="run-caption"><use id="run-sketch" href="#sk-radio"/></svg><figcaption id="run-caption"></figcaption></figure>
+          </div>
+          <div class="om-run-actions">
+            <button class="mb-pill" type="button" id="run-act">Start job</button>
+            <button class="mb-pill mb-pill-secondary" type="button" id="run-cancel" hidden>Cancel</button>
+            <button class="mb-pill mb-pill-secondary" type="button" id="run-call">Call the owner</button>
+            <p class="om-feedback" id="run-feedback" role="status"></p>
+          </div>
+        </section>
+        <footer class="ms-foot">
+          <span>Second Wind Repairs · open until 18:00</span>
+          <nav aria-label="Repair shop footer"><a href="#kit/inbox">Intake</a></nav>
+        </footer>
+      </div>
+
+      <!-- A freight desk: a dense ledger and its settings. -->
+      <div class="app om" data-app="ledger settings" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit/ledger"><svg class="ex-mark" aria-hidden="true"><use href="#m-crate"/></svg><span>Kittiwake Freight</span></a>
+          <nav class="app-nav" aria-label="Freight desk">
+            <a href="#kit/ledger">Ledger</a>
+            <a href="#kit/settings">Settings</a>
+          </nav>
+        </header>
+        <section class="app-page mb-calm om-ledger" data-calm data-view-panel="ledger" aria-labelledby="ledger-h">
+          <div class="om-ledger-head">
+            <h1 class="mb-title" id="ledger-h">Freight ledger</h1>
+            <div class="om-sort">
+              <select id="ledger-sort" aria-label="Sort consignments by"></select>
+              <button id="ledger-order" class="mb-pill mb-pill-secondary" type="button"></button>
+            </div>
+            <div class="om-filters">
+              <label class="k-field"><span class="mb-meta">Find</span><input id="ledger-q" type="search" placeholder="Goods, route or vessel" autocomplete="off"></label>
+              <label class="k-field"><span class="mb-meta">Status</span>
+                <select id="ledger-status"><option value="all">All statuses</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="om-table-wrap">
+            <table class="om-table">
+              <caption class="mb-sr">Consignments, sortable by column</caption>
+              <thead><tr id="ledger-cols"></tr></thead>
+              <tbody id="ledger-rows"></tbody>
+              <tfoot><tr id="ledger-total"></tr></tfoot>
+            </table>
+          </div>
+          <div class="mb-empty kit-empty" id="ledger-empty" hidden>
+            <p>Nothing on the ledger matches.</p>
+            <button class="mb-pill mb-pill-secondary" type="button" id="ledger-clear">Clear filters</button>
+          </div>
+          <p class="mb-sr" id="ledger-live" role="status"></p>
+        </section>
+        <section class="app-page mb-calm om-settings" data-calm data-view-panel="settings" aria-labelledby="settings-h" hidden>
+          <header>
+            <h1 class="mb-title" id="settings-h">Settings</h1>
+            <p class="om-sub-lede">How the freight desk treats new consignments. Changes stay on this page.</p>
+          </header>
+          <form class="om-form" id="settings" novalidate>
+            <div class="k-field" data-field="name">
+              <label for="s-name">Desk name</label>
+              <input id="s-name" name="name" type="text" autocomplete="off" aria-describedby="s-name-msg">
+              <p class="k-msg" id="s-name-msg"></p>
+            </div>
+            <div class="k-field" data-field="email">
+              <label for="s-email">Email for messages</label>
+              <input id="s-email" name="email" type="email" autocomplete="off" placeholder="desk@example.com" aria-describedby="s-email-msg">
+              <p class="k-msg" id="s-email-msg"></p>
+            </div>
+            <div class="k-field" data-field="vessel">
+              <label for="s-vessel">Usual vessel</label>
+              <select id="s-vessel" name="vessel" aria-describedby="s-vessel-msg"></select>
+              <p class="k-msg" id="s-vessel-msg"></p>
+            </div>
+            <div class="k-field" data-field="storage">
+              <label for="s-storage">Free storage on the quay <output class="mb-meta" for="s-storage" id="s-storage-out"></output></label>
+              <span class="mb-range"><input id="s-storage" name="storage" type="range" min="1" max="12" step="1" aria-describedby="s-storage-msg"></span>
+              <p class="k-msg" id="s-storage-msg"></p>
+            </div>
+            <fieldset class="k-field" data-field="release">
+              <legend>Who can release held cargo</legend>
+              <label class="k-check"><input type="radio" name="release" value="anyone"><span>Anyone on the desk</span></label>
+              <label class="k-check"><input type="radio" name="release" value="two"><span>Two people together</span></label>
+              <label class="k-check"><input type="radio" name="release" value="harbour"><span>Only the harbour office</span></label>
+              <p class="k-msg" id="s-release-msg"></p>
+            </fieldset>
+            <fieldset class="k-field">
+              <legend>Email me when cargo</legend>
+              <label class="k-check"><input type="checkbox" name="notifyHeld"><span>Is held</span></label>
+              <label class="k-check"><input type="checkbox" name="notifyPapers"><span>Needs papers</span></label>
+              <label class="k-check"><input type="checkbox" name="notifyDelivered"><span>Is delivered</span></label>
+            </fieldset>
+            <label class="k-switch"><input type="checkbox" role="switch" name="archive"><span class="k-switch-track" aria-hidden="true"></span><span>Clear delivered cargo from the ledger after a week</span></label>
+            <div class="om-form-actions">
+              <button class="mb-pill" type="submit" id="s-save">Save settings</button>
+              <button class="mb-pill mb-pill-secondary" type="button" id="s-revert">Undo changes</button>
+              <p class="om-feedback" id="s-feedback" role="status"></p>
+            </div>
+          </form>
+        </section>
+        <footer class="ms-foot">
+          <span>Kittiwake Freight · Holm quay</span>
+          <nav aria-label="Freight desk footer"><a href="#kit/ledger">Ledger</a><a href="#kit/settings">Settings</a></nav>
+        </footer>
+      </div>
+
+      <!-- Every shared part on one page. -->
+      <div class="app cx" data-app="components" hidden>
+        <header class="app-top">
+          <a class="app-brand" href="#kit/components"><img class="ex-mark" src="/src/manaburn.svg" width="26" height="26" alt=""><span>Every part</span></a>
+          <nav class="app-nav" aria-label="Components"><a href="#kit/components">Components</a><a href="/library/">Library</a></nav>
+        </header>
+
+        <section class="app-page mb-calm cx-page" data-calm data-view-panel="components" aria-labelledby="cx-h">
+          <header>
+            <h1 class="mb-title" id="cx-h">Components</h1>
+            <p class="om-sub-lede">Every part on one page, filled in for a bakery’s order desk. Try them one at a time in the <a href="/library/">component library</a>.</p>
+          </header>
+          <div class="cx-grid">
+            <section class="cx-sec" aria-labelledby="cx-nav"><h2 id="cx-nav" class="cx-h">Navigation and selection</h2>
+              <div class="mb-segment cx-seg" id="cx-seg" role="tablist" aria-label="Time window">
+                <button type="button" role="tab" aria-selected="true" id="cx-t1" aria-controls="cx-p1">Day</button>
+                <button type="button" role="tab" aria-selected="false" id="cx-t2" aria-controls="cx-p1" tabindex="-1">Week</button>
+                <button type="button" role="tab" aria-selected="false" id="cx-t3" aria-controls="cx-p1" tabindex="-1">Month</button>
+              </div>
+              <div class="cx-window" id="cx-p1" role="tabpanel" aria-labelledby="cx-t1">
+                <p class="cx-window-title" id="cx-w-title">Today · 214 loaves</p>
+                <dl class="cx-window-stats" id="cx-w-stats">
+                  <div><dt>Sold</dt><dd>93%</dd></div>
+                  <div><dt>Left over</dt><dd>15</dd></div>
+                  <div><dt>Takings</dt><dd>£856</dd></div>
+                </dl>
+              </div>
+              <div class="mb-tabs cx-tabs" id="cx-tabs" role="tablist" aria-label="Tabs example"><button type="button" role="tab" aria-selected="true">Overview</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Orders</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Deliveries with a much longer label</button></div>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-btn"><h2 id="cx-btn" class="cx-h">Buttons and press depth</h2>
+              <div class="cx-row">
+                <button class="mb-pill" type="button">Primary</button>
+                <button class="mb-pill mb-pill-secondary" type="button">Secondary</button>
+                <button class="mb-pill mb-pill-ghost" type="button">Ghost</button>
+                <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+                <button class="mb-pill" type="button" disabled>Disabled</button>
+              </div>
+              <div class="cx-row">
+                <button class="mb-pill" type="button" id="cx-busy"><span>Print labels</span></button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="cx-cancel" hidden>Cancel</button>
+                <button class="mb-pill mb-pill-secondary" type="button" aria-pressed="false" id="cx-toggle">Pin</button>
+                <button class="mb-pill mb-pill-secondary cx-long" type="button">A much longer action label that wraps</button>
+              </div>
+              <p class="mb-meta" id="cx-busy-msg" role="status"></p>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-flow-h"><h2 id="cx-flow-h" class="cx-h">Waiting, recovery, empty and returning</h2>
+              <div class="cx-flow-controls">
+                <button class="mb-pill" type="button" id="flow-run">Send order</button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="flow-cancel" hidden>Cancel</button>
+                <button class="mb-pill mb-pill-secondary" type="button" id="flow-empty">Empty the order</button>
+                <button class="mb-pill mb-pill-ghost" type="button" id="flow-reset">Start over</button>
+                <label class="mb-switch cx-fail-switch"><input type="checkbox" role="switch" id="flow-fail"><span class="mb-switch-track" aria-hidden="true"></span><span>Make it fail</span></label>
+              </div>
+              <div class="cx-flow-stage" id="flow-stage" aria-live="polite"></div>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-link"><h2 id="cx-link" class="cx-h">Links and shortcuts</h2>
+              <p>Read <a href="#kit/guide">how to save seed</a>, or <a href="#kit/ledger">open the freight ledger</a> to see how a link sits inside a sentence long enough to wrap onto a second line.</p>
+              <p><a class="cx-standalone" href="#kit/inbox">Open the repair queue</a></p>
+              <p class="cx-keys"><span class="mb-kbd">Tab</span><span class="mb-kbd">Arrows</span><span class="mb-kbd">Esc</span><span class="mb-meta">Every control works from the keyboard</span></p>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-in"><h2 id="cx-in" class="cx-h">Text inputs and selects</h2>
+              <label class="k-field"><span>Default</span><input type="text" placeholder="Name this batch"></label>
+              <label class="k-field"><span>Filled with long content</span><input type="text" value="Seeded rye, wholemeal, white tin, olive and rosemary, spelt, malted wheat and raisin"></label>
+              <div class="k-field is-error"><label for="cx-err">Error</label><input id="cx-err" type="email" value="orders@" aria-invalid="true" aria-describedby="cx-err-msg"><p class="k-msg" id="cx-err-msg">Use a full address, like orders@example.com.</p></div>
+              <label class="k-field"><span>Disabled</span><input type="text" value="Set by head office" disabled></label>
+              <label class="k-field"><span>Select</span><select><option>Collect at the counter</option><option>Deliver by bike</option><option>Deliver by van</option></select></label>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-ch"><h2 id="cx-ch" class="cx-h">Sliders, checkboxes, radios, switches</h2>
+              <label class="k-field"><span>Oven time <output class="mb-meta" id="cx-range-out">40 min</output></span><span class="mb-range"><input type="range" id="cx-range" min="0" max="100" value="40"></span></label>
+              <label class="k-check"><input type="checkbox" checked><span>Checked</span></label>
+              <label class="k-check"><input type="checkbox"><span>Unchecked</span></label>
+              <label class="k-check"><input type="checkbox" disabled><span>Disabled</span></label>
+              <fieldset class="k-field cx-radios"><legend class="mb-sr">Radio example</legend>
+                <label class="k-check"><input type="radio" name="cx-r" checked><span>First</span></label>
+                <label class="k-check"><input type="radio" name="cx-r"><span>Second</span></label>
+              </fieldset>
+              <label class="k-switch"><input type="checkbox" role="switch" checked><span class="k-switch-track" aria-hidden="true"></span><span>Switch on</span></label>
+              <label class="k-switch"><input type="checkbox" role="switch" disabled><span class="k-switch-track" aria-hidden="true"></span><span>Switch disabled</span></label>
+            </section>
+            <section class="cx-sec" aria-labelledby="cx-list"><h2 id="cx-list" class="cx-h">Lists, cards and badges</h2>
+              <ul class="cx-list">
+                <li><span>Morning bake</span><span class="k-badge is-ok">Done</span></li>
+                <li><span>Rye starter</span><span class="k-badge is-warn">Needs feeding</span></li>
+                <li><span>Walk-in fridge, checked after a long description that needs to wrap</span><span class="k-badge is-bad">Too warm</span></li>
+                <li><span>Evening dough</span><span class="k-badge">Planned</span></li>
+              </ul>
+              <div class="mb-card cx-card mb-lift"><p class="mb-meta">Tomorrow, 04:30</p><p class="cx-card-t">Bake forty rye loaves</p><p>The line, corners, padding and shadow all follow your settings.</p></div>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-tbl"><h2 id="cx-tbl" class="cx-h">Table</h2>
+              <div class="om-table-wrap"><table class="om-table cx-table">
+                <thead><tr><th scope="col">Batch</th><th scope="col">Status</th><th scope="col" class="num">Loaves</th><th scope="col" class="num">Flour cost</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">B-318</td><td><span class="k-badge is-ok">Done</span></td><td class="num">96</td><td class="num">£31.20</td></tr>
+                  <tr aria-selected="true"><td class="mono">B-317</td><td><span class="k-badge is-warn">Proving</span></td><td class="num">64</td><td class="num">£22.40</td></tr>
+                  <tr><td class="mono">B-316</td><td><span class="k-badge is-bad">Burnt</span></td><td class="num">12</td><td class="num">£4.10</td></tr>
+                </tbody>
+              </table></div>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-fb"><h2 id="cx-fb" class="cx-h">Feedback</h2>
+              <p class="k-note is-ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Saved. Tomorrow’s labels use these settings.</p>
+              <p class="k-note is-bad"><svg aria-hidden="true"><use href="#i-x"/></svg>Could not reach the printer. Try again in a minute.</p>
+              <p class="k-note"><svg aria-hidden="true"><use href="#i-info"/></svg>Orders older than a week move to the archive.</p>
+              <div class="k-progress" role="progressbar" aria-label="Bake progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span></div>
+            </section>
+          </div>
+        </section>
+        <footer class="ms-foot">
+          <span>Every part, one page</span>
+          <nav aria-label="Components footer"><a href="#kit/components">Components</a><a href="/library/">Library</a></nav>
+        </footer>
+      </div>
+      <p class="kit-toast" id="toast" role="status" hidden></p>
+    </div>
+    </div>
+
+    <aside class="kit-panel" id="panel" aria-label="Design controls">
+      <div class="kp-head">
+        <p class="kp-title">Tune</p>
+        <button class="kp-btn" type="button" id="compare" aria-pressed="false">Compare</button>
+        <div class="kp-dock" id="dock">
+          <button class="kp-icon" id="toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide controls"><svg aria-hidden="true"><use href="#i-hide"/></svg><span>Tune</span></button>
+        </div>
+      </div>
+      <div class="kp-tabs" role="tablist" aria-label="What to tune" id="tabs"></div>
+      <p class="kp-note"><span id="note" role="status"></span><button class="kp-link" type="button" id="undo" hidden>Undo</button></p>
+      <div class="kp-body" id="kp-body"></div>
+    </aside>
+  </div>
+  </main>
+  </div>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/" aria-current="page">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

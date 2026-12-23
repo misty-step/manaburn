@@ -1,3 +1,4 @@
+import { mountRange } from '../src/range.mjs'
 // Each plate is a standalone eight-second drawing. A removed or obscured
 // player must leave no frame callbacks or listeners behind.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -16,13 +17,18 @@ export function player(container, id, alt) {
   const seek = document.createElement('input')
   Object.assign(seek, { type: 'range', min: 0, max: 8000, step: 1, value: 2000 })
   seek.setAttribute('aria-label', 'Frame in eight-second loop')
-  controls.append(button, seek)
+  const track = document.createElement('span')
+  track.className = 'mb-range'
+  track.append(seek)
+  controls.append(button, track)
+  const slider = mountRange(seek)
   container.append(canvas, controls)
 
   let draw, raf, last, visible = false, elapsed = 2000, playing = !reduced.matches
   function paint() {
     draw?.(ctx, elapsed / 8000)
     seek.value = elapsed
+    slider.sync()
     seek.setAttribute('aria-valuetext', (elapsed / 1000).toFixed(1) + ' seconds')
   }
   function frame(now) {
@@ -63,6 +69,7 @@ export function player(container, id, alt) {
   }
   return () => {
     life.abort()
+    slider.destroy()
     observer.disconnect()
     cancelAnimationFrame(raf)
   }

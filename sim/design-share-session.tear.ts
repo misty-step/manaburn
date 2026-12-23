@@ -2,8 +2,8 @@ import { assert, choice, expect, host, test, type Choice } from '@anomaly/tear/m
 import { FIELD_FORMS } from '../src/field.mjs'
 import {
   ACCENTS, DEFAULTS, FACES, IDENTITIES, VIEWS, accentText, contrast, decode, encode, fieldFor, hashFor, isKitHash,
-  linkThemeEnv, navigateHash, normalize, open, reduce, routeView, save, session, shown,
-} from '../kit/design.mjs'
+  navigateHash, normalize, open, reduce, routeView, save, session, shown,
+} from '../kit/tune/design.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
 type Act =
@@ -99,8 +99,7 @@ function applyHashChange(b: BrowserMock, incomingHash: string) {
   }
   b.state = next
   if (shouldSwap) {
-    b.theme.destroy()
-    b.theme = createTheme(b.state.theme === null ? b.env : linkThemeEnv(b.state.theme, b.env))
+    b.theme.borrow(b.state.theme)
   }
   if (b.state.theme === null) save(b.env.localStorage, b.state)
   syncBrowserHash(b, false)
@@ -266,13 +265,17 @@ const sessionHost = host<BrowserMock, Act, Snap, Snap>({
           const returnedHash = b.hash
           b.state = open(returnedHash, b.env.localStorage)
           b.theme.destroy()
-          b.theme = createTheme(b.state.theme === null ? b.env : linkThemeEnv(b.state.theme, b.env))
+          // A new document starts without a borrowed theme.
+          delete b.env.document.documentElement.dataset.mbThemeBorrowed
+          b.theme = createTheme(b.env)
+          b.theme.borrow(b.state.theme)
           if (b.state.theme === null) save(b.env.localStorage, b.state)
           syncBrowserHash(b, false)
         } else {
           // Simulates clicking Open Studio (`../#kit`) from a standalone proof
           b.state = open('#kit', b.env.localStorage)
           b.theme.destroy()
+          delete b.env.document.documentElement.dataset.mbThemeBorrowed
           b.theme = createTheme(b.env)
           b.history = b.history.slice(0, b.historyIndex + 1)
           b.history.push(hashFor(b.state, b.theme.preference))
@@ -308,6 +311,7 @@ const sessionHost = host<BrowserMock, Act, Snap, Snap>({
         b.historyIndex = b.history.length - 1
         b.hash = '#kit'
         b.state = open('#kit', b.env.localStorage)
+        delete b.env.document.documentElement.dataset.mbThemeBorrowed
         b.theme.destroy()
         b.theme = createTheme(b.env)
         syncBrowserHash(b, false)

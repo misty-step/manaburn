@@ -1,95 +1,119 @@
 <!doctype html>
-<html lang="en" class="mb" data-mb-palette="slate">
+<html lang="en" class="mb" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Craft · Manaburn</title>
-  <meta name="description" content="Touch, tune, hear and check what every Misty Step product shares.">
+  <title>Craft lab · Manaburn</title>
+  <meta name="description" content="Touch, tune, hear and check the feel of a page.">
   <link rel="icon" href="../src/manaburn.svg">
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/instrument-serif-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
   <link rel="stylesheet" href="../src/palettes.css">
+  <script src="/src/palette-init.js"></script>
+  <link rel="stylesheet" href="/shell/shell.css">
+  <link rel="stylesheet" href="/shell/page.css">
+  <script type="module" src="/shell/shell.mjs"></script>
   <link rel="stylesheet" href="craft.css">
   <script type="module" src="craft.mjs"></script>
 </head>
 <body>
-  <a class="skip" href="#play">Skip to the playground</a>
-  <header class="top">
-    <a class="brand" href="../"><img src="../src/manaburn.svg" width="28" height="28" alt="">Manaburn</a>
-    <nav aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a><a href="#about">About</a></nav>
-    <button id="sound" class="icon"></button>
-    <button id="theme" class="icon" type="button"></button>
-  </header>
-  <main>
-    <section class="mast" aria-labelledby="title">
-      <h1 class="mb-sr" id="title">Manaburn craft</h1>
-      <p class="wide what">Manaburn is Misty Step's design system. v0.11.2.</p>
-      <div id="cells" role="group" aria-label="The word manaburn. Press a letter to change its palette."></div>
-      <div class="wide lead">
-        <p class="big">Every product gets its own look. They all feel this good to touch.</p>
-        <p>Tap a letter to change its palette. Then play with the real thing below.</p>
+  <a class="shell-skip" href="#content">Skip to content</a>
+  <header class="shell" data-shell="nav">
+    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <nav class="shell-main" aria-label="Main">
+      <a href="/specimens/">Specimens</a>
+      <a href="/library/">Components</a>
+      <a href="/palettes/">Palettes</a>
+      <a href="/glyphs/">Glyphs</a>
+      <a href="/craft/" aria-current="page">Craft lab</a>
+    </nav>
+    <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
+      <div class="shell-first"><h2>Start here</h2>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/" aria-current="page">Craft lab</a>
       </div>
-    </section>
+      <div><h2>Labs</h2>
+        <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
+        <a href="/library/#motion-press">Motion <small>Springs, transitions and fields</small></a>
+        <a href="/table-behaviors/">Tables <small>Sort, resize, select and expand</small></a>
+        <a href="/press/">Print studies <small>Screen and dither your own image</small></a>
+      </div>
+      <div><h2>Reference</h2>
+        <a href="/laws/">Design laws <small>Spacing and layout rules</small></a>
+        <a href="/atlas/">Artwork <small>Seven print styles compared</small></a>
+        <a href="/changelog/">What’s new <small>Every release in plain words</small></a>
+      </div>
+    </nav>
+  </header>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#play">Play</a><a href="#check">Check</a><a href="#palettes">Palettes</a><a href="#use">Use it</a><a href="#about">About</a></nav></div>
+  <main id="content" class="page">
+    <header class="opening">
+      <h1>Craft lab</h1>
+      <p>Every product gets its own look, and they all feel this good to touch. Tap a letter to change its palette.</p>
+    </header>
+    <div id="cells" class="mount" role="group" aria-label="The word manaburn. Press a letter to change its palette."></div>
 
-    <section id="play" class="wide" aria-labelledby="play-title">
-      <div class="head"><h2 id="play-title">Play with it</h2><p>Drag the number or a row. Everything in the frame works.</p></div>
+    <section id="play" class="part" aria-labelledby="play-title">
+      <div class="part-head"><h2 id="play-title">Play with it</h2><p>Drag the number or a row. Everything in the frame works.</p></div>
       <div class="bar">
         <div class="choice" id="kinds" role="group" aria-label="Specimen"><button type="button" data-value="game" aria-pressed="true">Game</button><button type="button" data-value="app" aria-pressed="false">App</button></div>
         <div class="choice" id="views" role="group" aria-label="Screen size"><button type="button" data-value="desktop" aria-pressed="true">Desktop</button><button type="button" data-value="phone" aria-pressed="false">Phone</button></div>
         <div class="swatches" id="swatches" role="group" aria-label="Palette"></div>
-        <a id="full" href="specimen/" target="_blank" rel="noopener">Open full page</a>
+        <button id="sound" class="round"></button>
       </div>
       <div class="bench">
-        <div id="stage"><iframe id="frame" title="Live specimen" allow="autoplay"></iframe></div>
+        <div id="stage" class="mount"><iframe id="frame" title="Live specimen" allow="autoplay"></iframe></div>
         <form id="tuner" aria-labelledby="tuner-title">
-          <div class="tuner-head"><h3 id="tuner-title">Motion</h3><button type="reset" class="plain" title="Back to the Salt Murmur defaults">Reset</button></div>
+          <div class="panel-head"><h3 class="panel-title" id="tuner-title">Motion</h3><button type="reset" class="plain" title="Back to the Salt Murmur defaults">Reset</button></div>
           <div id="sliders"></div>
           <p id="still" hidden>Your device asks for less motion, so nothing animates. Sliders still change the settings, but only dot spacing shows until motion is allowed.</p>
         </form>
       </div>
-      <p class="note"><span id="sound-note">Games start with sound on, or silent if your device asks for less motion.</span> Either speaker icon, above or in the frame, mutes this whole page.</p>
-      <div class="listen"><h3>Five sounds, computed as they play</h3><p id="heard" role="status"></p><button type="button" class="mb-pill mb-pill-secondary" id="hear"></button></div>
+      <p class="note"><span id="sound-note">Games start with sound on, or silent if your device asks for less motion.</span> Either speaker icon, beside the palettes or in the frame, mutes this whole page.</p>
+      <div class="listen"><h3 class="panel-title">Five sounds</h3><p id="heard" role="status"></p><button type="button" class="mb-pill mb-pill-secondary" id="hear"></button></div>
       <div id="sounds"></div>
     </section>
 
-    <section id="check" class="wide" aria-labelledby="check-title">
-      <div class="head"><h2 id="check-title">Check it</h2><p>Presses, hovers, mutes and repaints the page in the frame, then measures what happened. Flatten it to see the checks fail.</p></div>
+    <section id="check" class="part" aria-labelledby="check-title">
+      <div class="part-head"><h2 id="check-title">Check it</h2><p>Presses, hovers, mutes and repaints the page in the frame, then measures what happened. Flatten it to see the checks fail.</p></div>
       <div class="bar"><button type="button" class="mb-pill" id="run">Check this page</button><button type="button" class="mb-pill mb-pill-secondary" id="flat" aria-pressed="false">Flatten it</button><p id="verdict" role="status"></p></div>
       <table id="results"><thead><tr><th scope="col"><span class="mb-sr">Check</span></th><th scope="col">Desktop <span>1440 × 900</span></th><th scope="col">Phone <span>390 × 844</span></th></tr></thead><tbody></tbody></table>
     </section>
 
-    <section id="palettes" class="wide" aria-labelledby="palettes-title">
-      <div class="head"><h2 id="palettes-title">Six palettes</h2><p>Each one has a Light and a Dark side and follows the device. Pick one to see its colors.</p></div>
+    <section id="palettes" class="part" aria-labelledby="palettes-title">
+      <div class="part-head"><h2 id="palettes-title">Start from six</h2><p>Ready-made palettes, each with a light and a dark side. Pick one to see its colors, open it to change them, or <a href="/palettes/">make your own from four colors</a>.</p></div>
       <div id="families"></div>
       <table id="tokens"><caption></caption><thead><tr><th scope="col">Role</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody></tbody></table>
     </section>
 
-    <section id="use" class="wide" aria-labelledby="use-title">
-      <div class="head"><h2 id="use-title">Use it</h2><p>Three stylesheets and three modules in one package, with no dependencies. Take only the ones you need.</p></div>
+    <section id="use" class="part" aria-labelledby="use-title">
+      <div class="part-head"><h2 id="use-title">Use it</h2><p>Three stylesheets and three modules in one package, with no dependencies. Take only the ones you need.</p></div>
       <div class="codes">
-        <figure class="install"><figcaption><b>Install</b> Once, from GitHub. Then import what you need.</figcaption><pre tabindex="0">npm install github:misty-step/manaburn</pre><button type="button" class="plain">Copy</button></figure>
-        <figure><figcaption><b>Color</b> Load the palettes, then name one.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;manaburn.css"&gt;
+        <figure class="mount install"><figcaption><b>Install</b> Once, from GitHub. Then import what you need.</figcaption><pre tabindex="0">npm install github:misty-step/manaburn</pre><button type="button" class="plain">Copy</button></figure>
+        <figure class="mount"><figcaption><b>Color</b> Load the palettes, then name one.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;manaburn.css"&gt;
 &lt;link rel="stylesheet" href=&quot;primitives.css"&gt;
 &lt;link rel="stylesheet" href=&quot;palettes.css"&gt;
 
 &lt;html class="mb" data-mb-palette="cobalt"&gt;</pre><button type="button" class="plain">Copy</button></figure>
-        <figure><figcaption><b>Motion</b> Ink that gathers, buttons that sink.</figcaption><pre tabindex="0">import { mountInk, mountPress }
+        <figure class="mount"><figcaption><b>Motion</b> Ink that gathers, buttons that sink.</figcaption><pre tabindex="0">import { mountInk, mountPress }
   from '@misty-step/manaburn/ink.mjs'
 
 const ink = mountInk(canvas, {
   paint: g =&gt; g.fillText('1969', 40, 300),
 })
 mountPress(button, () =&gt; ink.motion)</pre><button type="button" class="plain">Copy</button></figure>
-        <figure><figcaption><b>Sound</b> On for a game. Silent for an app, or with reduced motion.</figcaption><pre tabindex="0">import { createSound, mountSoundToggle }
+        <figure class="mount"><figcaption><b>Sound</b> On for a game. Silent for an app, or with reduced motion.</figcaption><pre tabindex="0">import { createSound, mountSoundToggle }
   from '@misty-step/manaburn/sound.mjs'
 
 const sound = createSound({ kind: 'app' })
 mountSoundToggle(iconButton, sound)
 sound.play('confirm')</pre><button type="button" class="plain">Copy</button></figure>
-        <figure><figcaption><b>Checks</b> The same five, on your own page.</figcaption><pre tabindex="0">import { checkCraft }
+        <figure class="mount"><figcaption><b>Checks</b> The same six, on your own page.</figcaption><pre tabindex="0">import { checkCraft }
   from '@misty-step/manaburn/craft.mjs'
 
 const results = await checkCraft()
@@ -98,8 +122,8 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
       <p class="mb-sr" id="copied" role="status"></p>
     </section>
 
-    <section id="about" class="wide" aria-labelledby="about-title">
-      <div class="head"><h2 id="about-title">What Manaburn is</h2><p>Misty Step's shared design system: the type, color, motion, sound and components every product starts from.</p></div>
+    <section id="about" class="part" aria-labelledby="about-title">
+      <div class="part-head"><h2 id="about-title">Know what it is</h2><p>A design system for ambitious web products: type, color, motion, sound and components to start from.</p></div>
       <div class="about">
         <dl id="identity">
           <div><dt>It is</dt><dd>plain CSS and JavaScript modules in <code>src/</code>, proven in a public playground in <code>kit/</code>.</dd></div>
@@ -110,13 +134,30 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
           <div><dt>Versions stay at v0</dt><dd>until the owner graduates it: a minor release may change things, a patch only fixes.</dd></div>
         </dl>
         <div class="release">
-          <p class="version">v0.11.2</p>
-          <p>Released <time datetime="2026-12-22">22 December 2026</time>. It lets you decide the next app in the release queue while the last one is still shipping.</p>
-          <p class="files"><a href="../CHANGELOG.md">Every release</a><a href="../IDENTITY.md">IDENTITY.md</a></p>
+          <h3 class="panel-title">Version 0.13.0</h3>
+          <p>Released <time datetime="2026-12-22">22 December 2026</time>. Everything that lights up now leaves room around its words, and a new check finds any highlight that does not.</p>
+          <p><a class="plain" href="/changelog/">See every release</a></p>
         </div>
       </div>
     </section>
   </main>
-  <footer class="wide"><nav aria-label="Manaburn"><a href="../">Manaburn</a><a href="../library/">Components</a><a href="../specimens/">Live specimens</a><a href="../laws/">Design laws</a><a href="/privacy">Privacy</a><a href="/terms">Terms of Service</a></nav></footer>
+  </div>
+  <footer class="shell-end" data-shell="footer">
+    <div class="shell-end-top">
+      <a class="shell-word" href="/">Manaburn</a>
+      <nav aria-label="Footer">
+        <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/" aria-current="page">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/">What’s new</a></div>
+      </nav>
+    </div>
+    <div class="shell-valley" aria-hidden="true"><canvas id="shell-flock"></canvas></div>
+    <div class="shell-legal">
+      <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
 </body>
 </html>

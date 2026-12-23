@@ -1,11 +1,13 @@
-import { family, proof } from './family.mjs'
-import { marks as directions, faces, pairing, markURL, imprint } from '../identity.mjs'
+import { dyeField } from './dye.mjs'
+import { identityKit } from './identity-kit.mjs'
+import { marks as directions, faces, pairing, markURL, imprint } from '../tune/identity.mjs'
 import { createProductMark, createFieldGlyph, PRODUCT_MARKS } from '../src/brand.mjs'
 import { createIcon, ICON_NAMES } from '../src/icons.mjs'
 import { FIELD_BEHAVIORS, FIELD_FORMS, mountField } from '../src/field.mjs'
 import { mountPrint } from '../src/print.mjs'
 import brand from '../brand/brand.json' with { type: 'json' }
 import { flipbookExample } from './showcase.mjs'
+import { paletteExample } from './custom-palette.mjs'
 
 const option = (key, label, ...options) => ({ key, label, options })
 function node(tag, className = '', ...children) {
@@ -57,27 +59,15 @@ function identity(stage, { mark, type }) {
   stage.append(work)
 }
 
+// Six trades, one drawing style: solid shapes on a 32 pixel grid, one in the accent.
 function marks(stage, { size }) {
-  function emblem(file, theme = '') {
-    const img = node('img', theme)
-    img.src = '../src/' + file + '.svg'
-    img.width = img.height = Number(size)
-    img.alt = ''
-    return img
+  const sheet = node('ul', 'br-signatures')
+  for (const id of ['vesper', 'saltholm', 'oxbow', 'commonseed', 'fernhill', 'longwave']) {
+    const { label, summary } = PRODUCT_MARKS[id]
+    sheet.append(node('li', 'br-signature', createProductMark(id, { size }), node('span', '', label),
+      node('small', 'mb-meta', summary.split(' · ')[0])))
   }
-  const signature = (name, ...symbols) => group('br-signature', ...symbols, node('span', '', name))
-  const logos = group('br-signatures',
-    signature('Manaburn', emblem('manaburn')),
-    signature('Misty Step', emblem('mark', 'br-day'), emblem('mark-dark', 'br-night')))
-  const studies = group('br-signatures')
-  for (const id of ['spellbook', 'overmind']) {
-    studies.append(signature(PRODUCT_MARKS[id].label, createProductMark(id, { size })))
-  }
-  stage.append(group('br-study',
-    node('div', 'mb-meta', 'Manaburn and its studio'), logos,
-    link('Compare Manaburn wordmarks','#identity'),
-    node('div', 'mb-meta br-rule', 'Concepts for review'), studies,
-    link('Try your own identity','#identity-kit')))
+  stage.append(group('br-study', sheet, link('Try your own name and mark', '#identity-kit')))
 }
 
 const aliases = {
@@ -183,8 +173,6 @@ const descriptions = {
   organic: 'Pools of ink gather, overlap and spread into rings.',
   currents: 'Parallel streams part around the pointer and spiral into eddies.',
   caustics: 'Thin ridges meet at bright points, like light under water.',
-  bloom: 'Fine folds fan out from the centre of each flower.',
-  cinders: 'Sparks drift upward in columns of fine ash.',
 }
 
 // One still field per example. Only the transition between prints moves.
@@ -200,6 +188,7 @@ function glyphs(stage, { shape, weight }, signal) {
   const system = matchMedia('(prefers-color-scheme: dark)')
   const theme = () => document.documentElement.dataset.mbTheme || (system.matches ? 'dark' : 'light')
   const field = mountField(print, canvas, theme())
+  dyeField(field)
   field.tune({ cell: 4, speed: 0 })
   print.hidden = !field.inspect().ok
   for (const id of FIELD_FORMS) {
@@ -219,9 +208,9 @@ function glyphs(stage, { shape, weight }, signal) {
     picks.append(button)
   }
   picks.firstChild.click()
-  const update = () => field.setTheme(theme(), [print.clientWidth, 0])
+  const update = () => { dyeField(field); field.setTheme(theme(), [print.clientWidth, 0]) }
   const observer = new MutationObserver(update)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   system.addEventListener('change', update, { signal })
   signal.addEventListener('abort', () => { observer.disconnect(); field.destroy() })
 }
@@ -292,7 +281,7 @@ function imagery(stage, values, signal) {
   poke.onclick = () => print?.poke(.4, .43)
   const refresh = () => print?.refresh()
   const theme = new MutationObserver(refresh)
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme'] })
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye'] })
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh, { signal })
   reduced.addEventListener('change', sync, { signal })
   signal.addEventListener('abort', () => { request++; theme.disconnect(); print?.destroy() })
@@ -310,11 +299,11 @@ export const brandExamples = [
   { id: 'identity', group: 'Brand', name: 'Manaburn identity', source: 'Mark studies',
     description: 'Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.',
     controls: [option('mark','Mark',...directions),option('type','Lettering','Paired',...faces)], mount: identity },
-  { id: 'marks', group: 'Brand', name: 'Product marks', source: 'manaburn.svg · createProductMark',
-    description: 'Compare the Manaburn emblem with Misty Step’s studio mark. Check the two proposed identities at the same size.',
-    controls: [option('size', 'Size', '32', '20', '48', '64')], mount: marks },
-  proof,
-  family,
+  { id: 'marks', group: 'Brand', name: 'Product marks', source: 'createProductMark',
+    description: 'Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.',
+    controls: [option('size', 'Size', '48', '64', '32', '20')], mount: marks },
+  identityKit,
+  paletteExample,
   { id: 'icons', group: 'Brand', name: 'Icons', source: 'createIcon',
     description: 'Search Manaburn’s ' + ICON_NAMES.length + ' original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.',
     controls: [option('size', 'Size', '16', '20', '24', '32')], mount: icons },

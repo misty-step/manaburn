@@ -32,9 +32,9 @@ function pressDemo(stage, v) {
 function button(stage, v, signal) {
   const { button, message } = pressDemo(stage, v)
   const labels = node('span', '', 'mb-action-labels')
-  const ready = node('span', v.label === 'Long' ? 'Save every print in this collection' : 'Save print')
+  const ready = node('span', v.label === 'Long' ? 'Reserve two rye loaves for Saturday morning' : 'Reserve a loaf')
   if (v.label === 'With icon') ready.prepend(createIcon('plus'))
-  const saving = node('span', 'Saving')
+  const saving = node('span', 'Reserving')
   saving.prepend(createCadenceMark())
   const retry = node('span', 'Try again')
   const undo = node('span', 'Undo')
@@ -57,14 +57,14 @@ function button(stage, v, signal) {
   show(ready)
   button.onclick = () => {
     if (active === saving) return
-    if (active === undo) return show(ready, 'Removed from the collection')
+    if (active === undo) return show(ready, 'Reservation removed')
     show(saving)
     timer = setTimeout(() => {
       if (fails) {
         fails = false
-        show(retry, 'Couldn’t save. Try once more.')
+        show(retry, 'Couldn’t reach the bakery. Try once more.')
       } else {
-        show(undo, 'Saved to the collection')
+        show(undo, 'Reserved for Saturday')
       }
     }, 900)
   }
@@ -93,13 +93,13 @@ function accordion(stage, v) {
     group.dataset.settle = v.settle
   }
   const sections = [
-    ['Which paper do you use?', 'We print on uncoated mulberry paper. The fibres catch the ink unevenly, so each impression has a slightly different edge.'],
-    ['How many prints are in the edition?', 'We pull thirty impressions by hand. Each carries a number in pencil beneath the image.'],
-    [v.copy === 'Long' ? 'How can I keep the colours of my print from fading when I hang it at home?' : 'How do I hang the print?', 'Use a cotton mount. Give the print a little air behind the glass and a wall away from direct sun.'],
+    ['Can I bring a bicycle?', 'Yes. Wheel it on after the cars and lean it against the rail on the left. A bicycle travels free on every crossing.'],
+    ['Do boats sail in high wind?', 'Most days they do. When the gusts pass forty knots we wait, and we text everyone with a ticket before they leave home.'],
+    [v.copy === 'Long' ? 'What should I do if I miss the last boat back from the island this evening?' : 'What if I miss the last boat?', 'Ring the harbour office. Someone is there all night, and the island hostel keeps four beds for exactly this.'],
   ]
   for (const [i, [title, copy]] of sections.entries()) {
     const item = node('details')
-    if (v.open === 'One at a time') item.name = 'library-print'
+    if (v.open === 'One at a time') item.name = 'library-ferry'
     item.open = !i && v.start === 'First open'
     const answer = node('p')
     answer.append(v.reveal === 'Reading order' ? node('span', copy, 'mb-reading') : copy)
@@ -130,27 +130,27 @@ function toggle(stage, v) {
   const { button, message } = pressDemo(stage, { ...v, surface: 'Secondary' })
   const icon = node('span', '', 'action-pin')
   icon.append(createIcon('plus'), createIcon('check'))
-  button.append(icon, 'Pin print')
+  button.append(icon, 'Follow stop')
   button.setAttribute('aria-pressed', 'false')
   button.onclick = () => {
     const pinned = button.getAttribute('aria-pressed') !== 'true'
     button.setAttribute('aria-pressed', String(pinned))
     button.classList.toggle('mb-pill-secondary', !pinned)
-    message.textContent = pinned ? 'Pinned' : 'Unpinned'
+    message.textContent = pinned ? 'Following Quay Street' : 'Not following'
   }
 }
 
 export const actions = [
   { id: 'buttons', group: 'Actions', name: 'Buttons', source: '.mb-pill',
-    description: 'Hold to feel the press, then release to save a print. Try undoing the save or recovering from an error.',
+    description: 'Hold to feel the press, then release to reserve a loaf. Try undoing it or recovering from an error.',
     controls: [surface, shape, press, option('label', 'Label', 'With icon', 'Short', 'Long'), state, option('result', 'Result', 'Success', 'Error')], mount: button },
   { id: 'accordions', group: 'Actions', name: 'Accordions', source: '.mb-accordion · details',
     description: 'Open an answer to see ink settle along each line. Compare the whole answer at once or change the settling time.',
     controls: [option('open', 'Expansion', 'One at a time', 'Multiple'), option('start', 'Initial state', 'First open', 'Closed'), option('copy', 'Question', 'Short', 'Long'), option('reveal', 'Reveal', 'Reading order', 'Dither', 'Plain'), settle], mount: accordion },
   { id: 'icon-buttons', group: 'Actions', name: 'Icon buttons', source: '.mb-icon',
-    description: 'Watch the play symbol split into two pause bars. The button announces the next action.',
+    description: 'A radio player. Watch the play symbol split into two pause bars. The button announces the next action.',
     controls: [surface, shape, press, state], mount: playback },
   { id: 'toggle-buttons', group: 'Actions', name: 'Toggle buttons', source: 'button[aria-pressed]',
-    description: 'Pin a print to the top of a collection. The label stays in place as the selection changes.',
+    description: 'Follow a tram stop to hear about delays. The label stays in place as the selection changes.',
     controls: [shape, press, state], mount: toggle },
 ]

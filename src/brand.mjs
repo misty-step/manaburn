@@ -1,5 +1,5 @@
 /**
- * Companion mark studies, halftone glyphs and the Misty Step waiting cadence.
+ * Example product marks, halftone glyphs and the three-bar waiting cadence.
  * The official studio artwork lives in mark.svg and mark-dark.svg.
  */
 const SVG_NS_ATTR = 'xmlns="http://www.w3.org/2000/svg"'
@@ -11,23 +11,59 @@ const svgEl = (doc, tag, attrs = {}) => {
   return node
 }
 
-// Keep demonstration identities addressable by the original kit and shared links.
+// Example identities, each from a different trade. Draw your own the same way:
+// two or three solid shapes on a 32 pixel grid, one of them in the accent.
 export const PRODUCT_MARKS = Object.freeze({
-  spellbook: Object.freeze({
-    label: 'Spellbook',
-    summary: 'Concept · A spark rises from the fold of an open book.',
+  vesper: Object.freeze({
+    label: 'Vesper Line',
+    summary: 'Night trains · A lit window at the front of the sleeper.',
     shapes: [
-      ['path', { d: 'M2 9C7 9 12 12 15 17V28C11 25 7 23.5 2 23Z', fill: 'var(--mb-ink)' }],
-      ['path', { d: 'M30 9C25 9 20 12 17 17V28C21 25 25 23.5 30 23Z', fill: 'var(--mb-ink)' }],
-      ['path', { d: 'M16 1Q16.8 6.2 22 7Q16.8 7.8 16 13Q15.2 7.8 10 7Q15.2 6.2 16 1Z', fill: 'var(--mb-accent)' }],
+      ['path', { d: 'M6 24V14a10 10 0 0 1 20 0V24Z', fill: 'var(--mb-ink)' }],
+      ['circle', { cx: '16', cy: '13.5', r: '4.5', fill: 'var(--mb-accent)' }],
+      ['rect', { x: '2', y: '26.5', width: '28', height: '2.5', fill: 'var(--mb-muted)' }],
     ],
   }),
-  overmind: Object.freeze({
-    label: 'Overmind',
-    summary: 'Concept · Two paths orbit a single watchful eye.',
+  saltholm: Object.freeze({
+    label: 'Saltholm Ferries',
+    summary: 'Harbour ferries · A broad hull with a bright funnel.',
     shapes: [
-      ['path', { d: 'M1 18C5 5 20 1 30 13C21 8 12 8 1 18Z', fill: 'var(--mb-ink)' }],
-      ['path', { d: 'M31 14C27 27 12 31 2 19C11 24 20 24 31 14Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M2 18H30L25.5 27H6.5Z', fill: 'var(--mb-ink)' }],
+      ['rect', { x: '7', y: '11', width: '15', height: '5', fill: 'var(--mb-muted)' }],
+      ['rect', { x: '15', y: '4', width: '5', height: '5', fill: 'var(--mb-accent)' }],
+    ],
+  }),
+  oxbow: Object.freeze({
+    label: 'Oxbow Bakery',
+    summary: 'A town bakery · Three cuts across a round loaf.',
+    shapes: [
+      ['path', { d: 'M2 25V18C2 11 8 7 16 7S30 11 30 18V25Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M7 20 10 12.5H13L10 20ZM14.5 20 17.5 12.5H20.5L17.5 20ZM22 20 25 12.5H26.5L27 14 24.8 20Z', fill: 'var(--mb-accent)' }],
+    ],
+  }),
+  commonseed: Object.freeze({
+    label: 'Common Seed',
+    summary: 'A seed library · Two leaves open under a seed.',
+    shapes: [
+      ['path', { d: 'M15 29C5 28 2 20 3 11 11 12 16 18 15 29Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M17 29C27 28 30 20 29 11 21 12 16 18 17 29Z', fill: 'var(--mb-muted)' }],
+      ['circle', { cx: '16', cy: '6.5', r: '4', fill: 'var(--mb-accent)' }],
+    ],
+  }),
+  fernhill: Object.freeze({
+    label: 'Fernhill Clinic',
+    summary: 'A family clinic · Four leaves make a cross.',
+    shapes: [
+      ['path', { d: 'M16 1.5C21 5 21 9 16 12.5 11 9 11 5 16 1.5ZM16 19.5C21 23 21 27 16 30.5 11 27 11 23 16 19.5Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M1.5 16C5 11 9 11 12.5 16 9 21 5 21 1.5 16ZM19.5 16C23 11 27 11 30.5 16 27 21 23 21 19.5 16Z', fill: 'var(--mb-ink)' }],
+      ['circle', { cx: '16', cy: '16', r: '2.75', fill: 'var(--mb-accent)' }],
+    ],
+  }),
+  longwave: Object.freeze({
+    label: 'Long Wave',
+    summary: 'Coastal radio · A signal leaves in both directions.',
+    shapes: [
+      ['path', { d: 'M7 4.5A16.3 16.3 0 0 0 7 27.5L10 24.5A12 12 0 0 1 10 7.5Z', fill: 'var(--mb-ink)' }],
+      ['path', { d: 'M25 4.5A16.3 16.3 0 0 1 25 27.5L22 24.5A12 12 0 0 0 22 7.5Z', fill: 'var(--mb-ink)' }],
       ['circle', { cx: '16', cy: '16', r: '4.5', fill: 'var(--mb-accent)' }],
     ],
   }),
@@ -54,7 +90,7 @@ export const PRODUCT_MARKS = Object.freeze({
 })
 
 export function createProductMark(variant, { size = 32, className = 'mb-brand-mark', label = '', doc = document } = {}) {
-  const spec = PRODUCT_MARKS[variant] ?? PRODUCT_MARKS.spellbook
+  const spec = PRODUCT_MARKS[variant] ?? PRODUCT_MARKS.folio
   const svg = svgEl(doc, 'svg', { viewBox: '0 0 32 32', width: size, height: size, fill: 'none', focusable: 'false' })
   if (className) svg.setAttribute('class', className)
   if (label) {
@@ -92,20 +128,6 @@ const FIELD_MATRICES = Object.freeze({
     [2, 0, 0, 0, 2],
     [0, 1, 0, 1, 0],
     [3, 0, 2, 0, 3],
-  ],
-  bloom: [
-    [0, 0, 1, 0, 0],
-    [0, 2, 0, 2, 0],
-    [1, 0, 3, 0, 1],
-    [0, 2, 0, 2, 0],
-    [0, 0, 1, 0, 0],
-  ],
-  cinders: [
-    [0, 0, 2, 0, 0],
-    [0, 0, 1, 0, 2],
-    [0, 3, 0, 0, 1],
-    [0, 2, 0, 3, 0],
-    [1, 0, 0, 0, 0],
   ],
 })
 

@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" class="mb">
+<html lang="en" class="mb" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <title>Visual atlas · Manaburn</title>
+  <title>Artwork · Manaburn</title>
   <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../src/manaburn.css">
   <link rel="stylesheet" href="../src/primitives.css">
+  <!-- shell:head -->
   <link rel="stylesheet" href="atlas.css">
   <script type="module" src="atlas.mjs"></script>
-  <link rel="stylesheet" href="../interaction.css">
 </head>
 <body>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
@@ -24,66 +24,56 @@
     <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   </svg>
-  <header class="mast">
-    <div class="wrap">
-      <a class="home" href="../" aria-label="Manaburn playground"><img src="../src/manaburn.svg" width="31" height="31" alt="">Manaburn</a>
-      <span class="edition">Visual atlas</span>
-      <nav aria-label="Atlas tools">
-        <button id="compare" aria-pressed="false" aria-label="Compare" title="Compare"><svg aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></button>
-        <button id="saved" aria-label="Saved" title="Saved"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Saved</span><small id="count" hidden></small></button>
-        <a href="guide.html" aria-label="Field guide" title="Field guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Field guide</span></a>
-        <button id="theme" aria-label="Theme"></button>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="bar">
-      <nav id="subjects" aria-label="Subject"></nav>
-      <div class="stepper"><span class="folio"></span><button data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
-    </div>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar">
+    <nav class="choice" aria-label="Pictures"><a href="/atlas/" aria-current="page">Artwork</a><a href="/press/">Print studies</a><a href="/atlas/guide.html">Field guide</a></nav>
+  </div>
+  <main class="page" id="content">
+    <header class="opening">
+      <h1 id="medium" aria-live="polite"></h1>
+      <p id="about-medium"></p>
+      <div class="acts"><span class="folio-count folio"></span><button type="button" class="plain" id="compare" aria-pressed="false">Compare</button><button type="button" class="plain" id="saved" aria-label="Saved">Saved<small id="count" hidden></small></button><button type="button" class="round" data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" class="round" data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </header>
+    <nav id="subjects" class="choice" aria-label="Subject"></nav>
     <div id="stage">
-      <article id="primary"></article>
+      <article id="primary" class="bench"></article>
       <article id="secondary" hidden></article>
     </div>
     <section class="rail" aria-label="Choose a medium">
       <div id="strip"></div>
     </section>
-    <div class="tools">
-      <a href="../press/">Print studies</a>
-      <button id="upload">Compare your image</button>
+    <div class="acts under">
+      <a class="mb-pill mb-pill-secondary" id="to-press" href="../press/">Print studies</a>
+      <button type="button" class="mb-pill mb-pill-secondary" id="upload">Compare your image</button>
       <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
-      <button id="link">Copy link</button>
+      <button type="button" class="mb-pill mb-pill-secondary" id="link">Copy link</button>
     </div>
-    <section id="wall" aria-labelledby="all"><h2 id="all">All studies</h2></section>
+    <section id="wall" class="part" aria-labelledby="all"><div class="part-head"><h2 id="all">Every study</h2><p>Six subjects in seven print styles. Pick any one to see it large.</p></div></section>
   </main>
-  <footer class="wrap mb-footer"><a href="../library/">Component library</a><a href="../press/">Print studies</a><a href="../">Manaburn playground</a><a href="guide.html">Read the field guide</a><a href="#top">Back to top</a></footer>
+  </div>
+  <!-- shell:footer -->
   <template id="study">
-    <div class="frame">
+    <div class="frame mount">
       <div class="work"></div>
-      <button class="expand" aria-label="View full size"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+      <button type="button" class="expand round" aria-label="View full size"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
     </div>
     <div class="caption">
-      <div class="label"></div>
-      <h1></h1>
-      <select hidden></select>
-      <p class="description"></p>
-      <div class="inks" aria-label="Ink palette"></div>
-      <div class="actions">
-        <button class="save" aria-label="Save study" title="Save study"><svg aria-hidden="true"><use href="#i-save"/></svg></button>
-        <button class="recipe">View prompt</button>
-      </div>
+      <div class="panel-head"><h2 class="label panel-title"></h2><button type="button" class="save round" aria-label="Save study" title="Save study"><svg aria-hidden="true"><use href="#i-save"/></svg></button></div>
+      <select class="mb-input" hidden></select>
+      <div class="inks" role="group" aria-label="Ink palette"></div>
+      <div class="actions"><button type="button" class="recipe mb-pill">View prompt</button></div>
       <small class="credit"></small>
-      <small class="specimen">Reference specimen. Make your product’s own print from the prompt.</small>
     </div>
   </template>
   <dialog id="inspector" aria-labelledby="inspector-title">
-    <header><h2 id="inspector-title">Saved</h2><button data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <header class="panel-head"><h2 class="panel-title" id="inspector-title">Saved</h2><button type="button" class="plain" data-dismiss>Close</button></header>
     <div class="content"></div>
     <div class="notice" role="status"></div>
   </dialog>
   <dialog id="full" aria-label="Full size study">
     <div id="full-art"></div>
-    <div class="full-caption"><span></span><button data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button><button data-dismiss aria-label="Close full size"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="full-caption"><span></span><button class="round" data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button class="round" data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button><button class="round" data-dismiss aria-label="Close full size"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
   </dialog>
   <div class="notice" role="status"></div>
 </body>

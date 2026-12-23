@@ -370,7 +370,7 @@ html:has(.mb-table-wrap) {
   inline-size: 16px;
   block-size: 16px;
   margin: 0;
-  border: var(--mb-stroke) solid color-mix(in srgb, var(--mb-ink) 38%, transparent);
+  border: var(--mb-stroke) solid var(--mb-line-strong);
   border-radius: max(2px, calc(var(--mb-card-radius) * .25));
   background: var(--mb-surface);
   color: var(--mb-cta-fg);

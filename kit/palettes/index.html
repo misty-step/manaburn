@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Pick four colors and see a whole interface in Light and Dark, with every word kept readable.">
+  <script src="/src/theme-init.js"></script>
+  <title>Palettes · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/table.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/palettes/palettes.css">
+  <script type="module" src="/palettes/palettes.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#mix">Mix</a><a href="#read">Check</a><a href="#take">Use it</a></nav></div>
+  <main id="content" class="page mix">
+    <header class="opening" id="mix">
+      <h1>Palettes</h1>
+      <p>Grab a pot. Up is lighter, sideways turns the color. The whole site changes with you.</p>
+      <div class="acts">
+        <button class="mb-pill" id="surprise" type="button">Surprise me</button>
+        <button class="mb-pill mb-pill-secondary" id="undo" type="button" disabled>Undo</button>
+        <button class="mb-pill mb-pill-secondary" id="house" type="button" disabled>House colors</button>
+      </div>
+    </header>
+    <p id="said" class="said" role="status"></p>
+
+    <div class="starts" id="starts" role="group" aria-label="Starting points" tabindex="-1"></div>
+
+    <div class="mixer">
+      <section class="day" aria-label="Your four colors"><div class="shelf" id="day"></div></section>
+      <section class="sheet" id="sheet" aria-label="Your colors on real components"></section>
+      <section class="night" aria-labelledby="night-name">
+        <div class="night-head"><h2 class="panel-title" id="night-name">Night side</h2><p id="night-how"></p><button class="mb-pill mb-pill-secondary" id="own-night" type="button"></button></div>
+        <div class="shelf" id="night"></div>
+      </section>
+    </div>
+
+    <section class="part" id="read" aria-labelledby="read-name">
+      <div class="part-head"><h2 id="read-name">Check it reads</h2><p id="verdict"></p></div>
+        <ul id="moves"></ul>
+        <table class="ratios">
+          <thead><tr><th scope="col">Contrast</th><th scope="col">Needs</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
+          <tbody id="ratios"></tbody>
+        </table>
+    </section>
+
+    <section class="part" id="take" aria-labelledby="take-name">
+      <div class="part-head"><h2 id="take-name">Use it</h2><p>Copy the finished palette as a stylesheet, as code or as a link. See it on the <a href="/specimens/">specimens</a> and the <a href="/library/">components</a> first.</p></div>
+        <div class="acts">
+          <button class="mb-pill" type="button" data-copy="css">Copy CSS</button>
+          <button class="mb-pill mb-pill-secondary" type="button" data-copy="js">Copy JavaScript</button>
+          <button class="mb-pill mb-pill-secondary" type="button" data-copy="link">Copy link</button>
+        </div>
+        <p id="copied" role="status"></p>
+        <textarea class="mb-input" id="by-hand" aria-label="Select this and copy it" rows="4" readonly hidden></textarea>
+        <pre tabindex="0" aria-label="The CSS for this palette"><code id="css"></code></pre>
+    </section>
+  </main>
+  </div>
+
+  <template id="listing">
+    <article class="half">
+      <canvas></canvas>
+      <p class="half-mode"></p>
+      <h3>Low Tide Quartet</h3>
+      <p class="half-when">Friday 12 March, Harbour Hall. Doors 19:30.</p>
+      <p class="half-tags"><span class="mb-badge mb-badge-ok">On sale</span> <span class="mb-badge mb-badge-warn">Few left</span> <span class="mb-badge">All ages</span></p>
+      <form novalidate>
+        <label class="half-place">Where <select class="mb-select" name="place"></select></label>
+        <label class="half-seats"><span>Seats <output></output></span><span class="mb-range"><input type="range" name="seats" min="1" max="6"></span></label>
+        <label class="half-name">Name on the door <input class="mb-input" name="name" autocomplete="off" placeholder="Ines Marlow"></label>
+        <label class="mb-switch"><input type="checkbox" role="switch" name="step"><span class="mb-switch-track"></span>Step-free entrance</label>
+        <div class="acts"><button class="mb-pill" name="hold"></button><button class="mb-pill mb-pill-secondary" name="save" type="button"></button></div>
+        <p class="half-said"></p>
+      </form>
+      <div class="mb-table-wrap"><table class="mb-table"><caption>Later in March</caption>
+        <thead><tr><th scope="col">Act</th><th scope="col">Sales</th><th scope="col">Left</th></tr></thead><tbody></tbody></table></div>
+    </article>
+  </template>
+  <!-- shell:footer -->
+</body>
+</html>

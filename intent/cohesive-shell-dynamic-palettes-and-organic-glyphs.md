@@ -20,3 +20,11 @@
 ## Verification & Done Criteria
 - Inspect live desktop (`1440×900`) and mobile (`390×844`) views across every primary route in both Light and Dark themes, verifying unified nav/footer presence, custom palette live updates, and particle glyph responsiveness.
 - Require independent cold blind review before merging and deploying (`v0.x.y` honest SemVer).
+
+## Ruling, 22 December 2026
+
+Three replacement front pages were built and shown to Phaedrus: Harbour, a waterfront of nine working screens; Score, the interface as a sixteen-beat score; and Dye, a basin of color. He rejected all three. None was better than the front page already live.
+
+- **The front page stays.** Keep the emblem and name over the valley, "A design system for interfaces in motion.", and the two ways in. Improve it in place, inside the shared shell. Do not propose or build another replacement.
+- **Cohesion is the point.** In his words the site felt like "many different, inconsistent experiences kind of just slapped together". Every page shares its opening, type scale, spacing, section rhythm, controls and voice. Someone moving between any two pages should never feel they changed site.
+- **The test.** A fresh independent reviewer walks every page in sequence, on desktop and phone, in Light and Dark, and judges whether it is one application.

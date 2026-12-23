@@ -2,13 +2,22 @@ import { mountInk, mountPress, SALT_MURMUR } from '../../src/ink.mjs'
 import { createSound, mountSoundToggle } from '../../src/sound.mjs'
 import { createIcon } from '../../src/icons.mjs'
 import { pinFrame } from '../../src/motion.mjs'
+import { createPaletteStore } from '../../src/palette.mjs'
 import { createTheme } from '../../src/theme.mjs'
 import { runSprings, snapSpring, spring, stepSpring } from '../../src/springs.mjs'
 
 const query = new URLSearchParams(location.search), kind = query.has('app') ? 'app' : 'game', root = document.documentElement
 const $ = selector => document.querySelector(selector), clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-if (/^[a-z]+$/.test(query.get('palette') ?? '')) root.dataset.mbPalette = query.get('palette')
+createPaletteStore()
+/** One of the six, or `site`: the palette you made for the whole site. */
+function wear(id) {
+  document.mbPaletteSheet.disabled = id !== 'site'
+  if (id === 'site') delete root.dataset.mbPalette; else root.dataset.mbPalette = id
+}
+wear(/^[a-z]+$/.test(query.get('palette') ?? '') ? query.get('palette') : 'cobalt')
+// Only the craft page's frame shows this. Its own address leads there.
+if (window.top === window) location.replace('../#play')
 document.body.dataset.kind = kind
 createTheme()
 
@@ -180,7 +189,7 @@ kind === 'app' ? app() : game()
 
 /** What the craft page can change while this specimen runs. */
 window.specimen = {
-  kind, ink, sound: speaker, defaults: SALT_MURMUR,
+  kind, ink, wear, sound: speaker, defaults: SALT_MURMUR,
   /** Retune and show it: a ripple from the middle, or a moment of waiting. */
   tune(change, show) { ink.set(change); if (show === 'swell') { demo = performance.now() + 2600; ink.wake() } else if (show) ink.touch(innerWidth / 2, innerHeight * .55, 1.4) },
   flatten(on) { flat = on; root.classList.toggle('flat', on) },

@@ -61,20 +61,17 @@ test('the instrument register is vivid and high contrast in Light and Dark', () 
   assert.notEqual(r.display, tokens.registers['editorial-ink'].display)
 })
 
-test('the page shell keeps the Misty Step footer below the fold, even on a short page', () => {
+test('the page shell keeps the quiet footer below the fold, even on a short page', () => {
   assert.match(css, /:root \{\s*color-scheme: light dark;[^}]*--mb-page-fold: 100dvh;/)
   const shell = primitives.slice(primitives.indexOf('.mb-page {'), primitives.indexOf('}', primitives.indexOf('.mb-page {')))
   assert.match(shell, /display: flex;/)
   assert.match(shell, /flex-direction: column;/)
   assert.match(shell, /min-block-size: 100dvh;/)
   assert.match(primitives, /\.mb-page > \.mb-page-main \{\s*flex: 1 0 auto;\s*min-block-size: var\(--mb-page-fold, 100dvh\);/)
-  for (const file of ['kit/404.html', 'kit/library/index.html']) {
-    const html = read(file)
-    assert.match(html, /<body class="[^"]*\bmb-page\b/, file)
-    const main = html.indexOf('mb-page-main'), foot = html.indexOf('<footer class="mb-studio-footer">')
-    assert.ok(main > 0 && foot > main, file + ' puts the footer after the fold-filling content')
-    assert.match(html.slice(foot), /<a class="mb-studio-credit" href="https:\/\/mistystep\.io" target="_blank" rel="noopener noreferrer">/, file)
-  }
+  // The library reserves its own first screen, so the shared footer always starts below it.
+  const library = read('kit/library/index.html')
+  assert.ok(library.indexOf('<!-- shell:footer -->') > library.indexOf('id="library-panel"'))
+  assert.match(read('kit/library/library.css'), /\.layout \{ min-height: calc\(100dvh - var\(--top\)\);/)
 })
 
 // Showcase art (the rider, the atlas and print studies, example products) is a
