@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Particles at work · Manaburn</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../src/manaburn.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="paper.css">
+  <script type="module" src="study.mjs"></script>
+</head>
+<body>
+<template id="bookmark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12L8 10.5 3 14Z"/></svg><span>Keep</span></template>
+<header>
+  <div class="brand"><img width="31" height="31" src="../../src/mark.svg" alt=""><b>Manaburn</b><span>Motion studies</span></div>
+  <div class="settings">
+    <button id="still" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12"/></svg><span>Pause motion</span></button>
+    <button id="theme" aria-label="Switch light and dark" title="Switch light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 1.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<main>
+  <div class="lead">
+    <h1>Particles <i>at work.</i></h1>
+    <p>Six ways to see what’s happening. Try the controls, then mark the ones worth keeping.</p>
+  </div>
+  <nav aria-label="Study views">
+    <button aria-pressed="true" data-view="plates">Studies</button>
+    <button aria-pressed="false" data-view="board">Source board</button>
+    <button aria-pressed="false" data-view="devices">Performance</button>
+    <button aria-pressed="false" id="ink">House ink</button>
+  </nav>
+  <section id="plates" aria-label="Interactive studies">
+    <article id="flow">
+      <div class="stage">
+        <div class="topline">Overmind <span>Inbound / min</span></div>
+        <div class="picture">
+          <canvas aria-hidden="true"></canvas>
+          <div class="routes">
+            <button aria-pressed="false">Voice <b>12</b></button>
+            <button aria-pressed="false">Notes <b>48</b></button>
+            <button aria-pressed="false">Files <b>6</b></button>
+          </div>
+          <div class="target">Kaylee</div>
+        </div>
+        <div class="foot"><output>66 arrivals / min</output><button class="action">Double traffic</button></div>
+      </div>
+      <h2>Confluence</h2>
+      <p>Tap an input to follow it to Kaylee. Busier routes carry more grains.</p>
+    </article>
+    <article id="quorum">
+      <div class="stage">
+        <div class="topline">Needs you <span>Review queue</span></div>
+        <div class="picture"><canvas aria-hidden="true"></canvas><div class="count">3</div></div>
+        <div class="foot"><output>3 waiting</output><button class="action">Resolve one</button></div>
+      </div>
+      <h2>Quorum</h2>
+      <p>Each arc holds one open decision. Clear the last one to see the queue close.</p>
+    </article>
+    <article id="signal" data-mb-pair="grove">
+      <div class="stage">
+        <div class="topline">Field notes <span>Recording · 0:30</span></div>
+        <div class="picture"><canvas aria-hidden="true"></canvas></div>
+        <div class="foot"><output>“At first light”</output><button class="action">Find match</button></div>
+      </div>
+      <h2>Signal</h2>
+      <p>Search a recording. The sound gathers around the matching phrase, then holds its place.</p>
+    </article>
+    <article id="distribution">
+      <div class="stage">
+        <div class="topline">Response time <span>240 requests</span></div>
+        <div class="picture">
+          <canvas aria-hidden="true"></canvas>
+          <input type="range" min="0" max="600" step="20" value="260" aria-label="Minimum response time in milliseconds">
+        </div>
+        <div class="foot"><output></output><span id="threshold"></span></div>
+      </div>
+      <h2>Distribution</h2>
+      <p>Drag across the plot to isolate slow requests. Each dot is one response.</p>
+    </article>
+    <article id="fracture">
+      <div class="stage">
+        <div class="topline">Replica <span>Sync link</span></div>
+        <div class="picture"><canvas aria-hidden="true"></canvas><span>Local</span><span>Cloud</span></div>
+        <div class="foot"><output>Sync interrupted</output><button class="action">Reconnect</button></div>
+      </div>
+      <h2>Fracture</h2>
+      <p>Break and restore the link. The gap shows exactly where sync stopped.</p>
+    </article>
+    <article id="imprint" data-mb-pair="alpine">
+      <div class="stage">
+        <div class="topline">Almanac <span>Issue index</span></div>
+        <div class="picture"><canvas aria-hidden="true"></canvas></div>
+        <div class="foot"><output></output><div class="pager"><button aria-label="Previous issue">←</button><button aria-label="Next issue">→</button></div></div>
+      </div>
+      <h2>Imprint</h2>
+      <p>Turn the page. The title changes at once while the old number reforms into the new one.</p>
+    </article>
+  </section>
+  <section id="board" hidden aria-label="Source board"></section>
+  <section id="devices" hidden aria-label="Performance">
+    <h2>Drawing less</h2>
+    <p id="method"></p>
+    <div id="results"></div>
+    <p>Pause motion shows every resting state. A system request for reduced motion takes precedence. You can still change every value, including by keyboard.</p>
+  </section>
+  <footer>
+    <div><b>Shortlist</b> <output id="picks">None yet</output></div>
+    <span>Sample data · choices stay on this page</span>
+  </footer>
+</main>
+</body>
+</html>

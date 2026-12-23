@@ -1,0 +1,46 @@
+/* Each study owns only the surface, text and three drawing inks. */
+#flow {
+  --ground: #101621;
+  --fg: #f2f6ff;
+  --a: #77b7ff;
+  --b: #ffa364;
+  --c: #66e8d2;
+}
+#quorum {
+  --ground: #f6dec8;
+  --fg: #481807;
+  --a: #c4350a;
+  --b: #f35c25;
+  --c: #6d2412;
+}
+#signal {
+  --ground: var(--mb-field);
+  --fg: var(--mb-figure);
+  --a: var(--mb-figure);
+  --b: light-dark(#279664, #55cbad);
+  --c: light-dark(#397438, #ffff9c);
+}
+#distribution {
+  --ground: #faedba;
+  --fg: #302817;
+  --a: #847350;
+  --b: #a3300e;
+  --c: #d35713;
+}
+#fracture {
+  --ground: #211f29;
+  --fg: #fff8ef;
+  --a: #ff7358;
+  --b: #c4a4ff;
+  --c: #ffd3b1;
+}
+#imprint {
+  --ground: #143fc6;
+  --fg: #fff;
+  --a: #f3f1ff;
+  --b: #aad5ff;
+  --c: #feeb9d;
+}
+:root {
+  --preview-matte: #0d0d10;
+}
