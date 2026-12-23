@@ -1676,10 +1676,11 @@ if (want('controls')) {
   await t.media(false, true)
   const settled = await t.ev(`new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
     const left = s => document.querySelector(s).getBoundingClientRect().left
-    const offset = left('#cx-tabs .mb-tabs-bar') - left('#cx-tabs button[aria-selected=true]')
-    resolve(Math.abs(offset) < 1 && document.getElementById('cx-p1').getAnimations().length === 0)
+    const bar = document.querySelector('#cx-tabs .mb-tabs-bar').getBoundingClientRect(), tab = document.querySelector('#cx-tabs button[aria-selected=true]'), pad = parseFloat(getComputedStyle(tab).paddingLeft)
+    // The line sits under the words, inside the room the tab keeps for its highlight.
+    resolve({ left: bar.left - left('#cx-tabs button[aria-selected=true]') - pad, width: bar.width - tab.offsetWidth + 2 * pad, pad, running: document.getElementById('cx-p1').getAnimations().length })
   })))`)
-  check('live reduced motion settles the tab underline and active period transition', moving && settled)
+  check('live reduced motion settles the tab underline and active period transition', moving && Math.abs(settled.left) < 1 && Math.abs(settled.width) < 1 && settled.running === 0, JSON.stringify(settled))
   await t.close()
 }
 
