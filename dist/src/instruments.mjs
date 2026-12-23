@@ -754,3 +754,38 @@ function mountPlot(root, {plot, chart, positions, start, label, bins, onSelect, 
   root.replaceChildren(plot)
   return { update, destroy() { controller.abort(); plot.remove() } }
 }
+
+/** Justify complete rows, leaving a short last row at the requested scale.
+ * Work backwards so a wide plate can borrow space from the preceding row.
+ * Each result row is a contiguous slice in reading order. No pixels are read. */
+export function contactSheet(aspects, { width, target = 200, gap = 12, minWidth = 96 }) {
+  if (![width, target, gap, minWidth].every(Number.isFinite) || Math.min(width, target, minWidth) <= 0 || gap < 0 ||
+      !Array.isArray(aspects) || !Array.from(aspects).every(a => Number.isFinite(a) && a > 0)) {
+    throw new RangeError('Expected positive dimensions and aspect ratios, and a nonnegative gap')
+  }
+  const n = aspects.length
+  const cost = new Float64Array(n + 1)
+  const rows = new Array(n)
+  for (let start = n - 1; start >= 0; start--) {
+    cost[start] = Infinity
+    let sum = 0, narrowest = Infinity
+    for (let end = start; end < n; end++) {
+      sum += aspects[end]
+      narrowest = Math.min(narrowest, aspects[end])
+      const room = width - (end - start) * gap
+      const fill = room / sum
+      if (end > start && fill * narrowest < minWidth) break
+      const short = end === n - 1 && fill > target * 1.25
+      const height = short ? Math.max(target, Math.min(fill, minWidth / narrowest)) : fill
+      if (!Number.isFinite(height) || height <= 0) throw new RangeError('Unsupported image proportions')
+      const next = cost[end + 1] + (Math.log(height) - Math.log(target)) ** 2 + (short ? .3 * (1 - height / fill) ** 2 : 0)
+      if (next < cost[start]) {
+        cost[start] = next
+        rows[start] = { start, end: end + 1, height }
+      }
+    }
+  }
+  const result = []
+  for (let i = 0; i < n; i = rows[i].end) result.push(rows[i])
+  return result
+}
