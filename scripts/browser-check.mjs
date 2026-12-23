@@ -546,6 +546,124 @@ if (want('specimens')) {
       await t.ev("document.querySelector('.mb-transport button').click()")
       check(mode + ' restart playback', await t.ev("document.querySelector('.mb-transport button').textContent === 'Pause' && document.querySelector('.mb-transport input').value === '0'"))
       await t.ev("document.querySelector('.mb-transport button').click()")
+      check(mode + ' an independent player seeks, stops on input, and tears down', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const playback = mountPlayback(host, {
+          frames: [{ time: 'March' }, { time: 'May' }, { time: 'August' }],
+          initial: 1, label: 'Month', onFrame: (frame, index) => seen.push(frame.time + index)
+        })
+        const slider = host.querySelector('input')
+        const started = slider.value === '1' && slider.getAttribute('aria-valuetext') === 'May'
+        playback.seek(2)
+        playback.play()
+        slider.value = 1
+        slider.dispatchEvent(new Event('input'))
+        const held = host.querySelector('button').textContent === 'Play'
+          && host.querySelector('output').textContent === 'May'
+        playback.destroy()
+        playback.play()
+        playback.seek(0)
+        host.remove()
+        return started && held && !host.childElementCount && seen.join('/') === 'May1/August2/March0/May1'
+      })()`))
+      check(mode + ' frames the requested area of an image and releases the original', await t.ev(`(async () => {
+        const { mountImageFrame } = await import('/src/instruments.mjs')
+        const style = new CSSStyleSheet()
+        style.replaceSync('.mb-frame-test { width:120px; height:100px } .mb-frame-test.narrow { width:80px }')
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, style]
+        const host = document.body.appendChild(document.createElement('div'))
+        host.className = 'mb-image-frame mb-frame-test'
+        const img = host.appendChild(new Image())
+        img.alt = 'Emblem'
+        const frame = mountImageFrame(img, {region:{x:0, y:0, width:.25, height:.25}, padding:0})
+        try {
+          img.src = '/marks/family/overmind-emblem.svg'
+          await img.decode()
+          const draw = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+          await draw()
+          const rect = el => el.getBoundingClientRect()
+          const start = rect(img)
+          if (Math.abs(start.left - rect(host).left) > 1 || Math.abs(start.width - 400) > 1) return false
+          frame.update({x:.75,y:.75,width:.25,height:.25})
+          await Promise.all(img.getAnimations().map(animation => animation.finished))
+          const end = rect(img)
+          if (Math.abs(end.right - rect(host).right) > 1 || Math.abs(end.bottom - rect(host).bottom) > 1) return false
+          host.classList.add('narrow')
+          await draw()
+          if (Math.abs(rect(img).width - 320) > 1) return false
+          frame.destroy()
+          return !img.getAnimations().length && img.alt === 'Emblem' && !img.hasAttribute('style') && !img.hasAttribute('data-mb-framed')
+        } finally {
+          frame.destroy()
+          host.remove()
+          document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== style)
+        }
+      })()`))
+      check(mode + ' viewport tracks its owner, handles arrows and releases listeners', await t.ev(`(async () => {
+        const { mountViewport } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const nav = mountViewport(host, {
+          label: 'Overview', view: { x: -.25, y: 0, width: .5, height: 1 },
+          onMove: ({ x, y }, source) => seen.push([x, y, source].join(','))
+        })
+        const control = host.querySelector('button')
+        const rectangle = host.querySelector('rect')
+        const arrow = key => control.dispatchEvent(new KeyboardEvent('keydown', {key, cancelable:true, bubbles:true}))
+        control.focus()
+        const first = rectangle.getAttribute('x') === '-25%' && !arrow('ArrowRight')
+        nav.update({ x:.5, y:.25, width:.25, height:.25 })
+        arrow('ArrowUp')
+        arrow('Home')
+        const focused = control === document.activeElement && rectangle.getAttribute('width') === '25%'
+        nav.destroy()
+        arrow('ArrowUp')
+        control.click()
+        const gone = !host.childNodes.length
+        host.remove()
+        return first && focused && gone && seen.join('/') === '0.25,0.5,step/0.625,0.25,step/0.5,0.5,center'
+      })()`))
+      check(mode + ' optional playback steps pause, describe and retain focus at an endpoint', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.body.appendChild(document.createElement('div'))
+        const seen = []
+        const player = mountPlayback(host, {
+          frames: [{ time:'01' }, { time:'02', description:'Two readings' }, { time:'03' }],
+          steps:true, onFrame: frame => seen.push(frame.time)
+        })
+        const [back, play, forward] = host.querySelectorAll('button')
+        const slider = host.querySelector('input')
+        back.click()
+        player.play()
+        forward.focus()
+        forward.click()
+        const manual = play.textContent === 'Play' && slider.getAttribute('aria-valuetext') === 'Two readings'
+        forward.click()
+        forward.click()
+        const end = forward.getAttribute('aria-disabled') === 'true' && forward === document.activeElement
+        back.click()
+        player.destroy()
+        forward.click()
+        host.remove()
+        return manual && end && seen.join('/') === '01/02/03/02'
+      })()`))
+      check(mode + ' playback finishes at the last observation and returns to Play', await t.ev(`(async () => {
+        const { mountPlayback } = await import('/src/instruments.mjs')
+        const host = document.createElement('div')
+        const seen = []
+        const player = mountPlayback(host, {
+          frames: [{ time: 0 }, { time: 1 }, { time: 3 }], interval: 20,
+          onFrame: frame => seen.push(frame.time)
+        })
+        player.play()
+        await new Promise(resolve => setTimeout(resolve, 160))
+        const stopped = host.querySelector('button').textContent === 'Play'
+          && host.querySelector('input').getAttribute('aria-valuetext') === '3'
+        player.destroy()
+        return stopped && seen.join(',') === '0,1,3'
+      })()`))
       const plates = new Set()
       for (const process of ['am','fm','bayer']) {
         const image = await t.ev(`document.querySelector('[data-process="${process}"]').click(); document.querySelector('#print canvas').toDataURL()`)
@@ -1194,6 +1312,20 @@ if (want('navigation')) {
     await sleep(450)
     check(name+' flipbook turns by button and arrow key, one spread at a time', second.startsWith('02') && (await folio()).startsWith('01')
       && await t.ev("document.querySelectorAll('.mb-flipbook-stage > *').length === 1") && await fits())
+    if (w === 390) {
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const y = await t.ev(`(() => {
+        const stage = document.querySelector('.mb-flipbook-stage')
+        stage.scrollIntoView({ block: 'start', behavior: 'instant' })
+        return Math.round(stage.getBoundingClientRect().top + 140)
+      })()`)
+      for (const [type,x] of [['touchStart', 290], ['touchMove', 214], ['touchMove', 125], ['touchEnd', 0]]) {
+        await t.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y, id: 1 }] : [] })
+      }
+      await sleep(450)
+      check(name+' one horizontal swipe turns one spread', (await folio()).startsWith('02') && await fits())
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    }
     await t.ev("document.querySelector('.mb-flipbook-stage').focus({ preventScroll: true })")
     await t.ev("scrollTo(0, document.querySelector('.mb-flipbook').getBoundingClientRect().top + scrollY + 400)")
     await sleep(200)

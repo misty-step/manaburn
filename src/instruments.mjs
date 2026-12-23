@@ -115,69 +115,141 @@ export function mountWorkflow(root, { nodes, edges, onInspect, label = 'Workflow
   return { inspect, destroy() { observer.disconnect(); box.remove() } }
 }
 
-/** A replay is an ordered list of observations, not a workflow executor. */
-export function mountSystemGraph(root, { frames, interval = 1600, ...options }) {
-  if (!frames?.length || frames.some(f => !options.nodes.some(n => n.id === f.id)))
-    throw new RangeError('Connect each frame to an existing node')
+/** Drive any view through ordered observations. Time is a label, not a duration. */
+export function mountPlayback(root, { frames, initial = 0, interval = 1600, label = 'Timeline', steps = false, onFrame }) {
+  if (!frames?.length || frames.some(frame => frame?.time == null))
+    throw new RangeError('Provide a time for each frame')
+  if (!Number.isInteger(interval) || interval <= 0 || interval > 2147483647)
+    throw new RangeError('Expected a positive interval in milliseconds')
+  const last = frames.length - 1
+  if (frames[0].stop === false || frames[last].stop === false)
+    throw new RangeError('The first and last frames must be stops')
+  const names = steps === true ? {previous:'Previous step', next:'Next step'} : steps
+  if (steps && [names.previous,names.next].some(label => typeof label !== 'string' || !label.trim()))
+    throw new TypeError('Provide labels for both step buttons')
+  function validate(index) {
+    if (!Number.isInteger(index) || index < 0 || index > last) throw new RangeError('Unknown frame')
+  }
+  validate(initial)
   const bar = element('div', 'mb-transport')
-  const play = element('button', 'mb-pill', 'Play')
-  play.type = 'button'
-  const slider = range('Timeline', 0, frames.length - 1, 0), track = element('span', 'mb-range')
-  track.append(slider)
-  const ink = mountRange(slider)
+  const button = element('button', 'mb-pill', 'Play')
+  button.type = 'button'
+  const track = element('span', 'mb-range')
+  const slider = range(label, 0, last, initial)
+  button.disabled = slider.disabled = last === 0
   const time = element('output')
+  time.setAttribute('aria-live', 'off')
+  track.append(slider)
+  // Seeking still reaches every point on the scale. Only playback and
+  // explicit step buttons advance between observations.
+  function adjacent(delta) {
+    let index = slider.valueAsNumber + delta
+    while (frames[index]?.stop === false) index += delta
+    return index
+  }
+  function stepButton(delta, name) {
+    const control = element('button', 'mb-pill mb-pill-ghost mb-icon')
+    control.type = 'button'
+    control.setAttribute('aria-label', name)
+    const icon = svg('svg', {width:18, height:18, viewBox:'0 0 24 24', 'aria-hidden':'true'})
+    icon.append(svg('path', {
+      d: delta < 0 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7',
+      fill:'none', stroke:'currentColor', 'stroke-width':2, 'stroke-linecap':'round', 'stroke-linejoin':'round',
+    }))
+    control.append(icon)
+    control.onclick = () => {
+      const index = adjacent(delta)
+      if (index >= 0 && index <= last) seek(index)
+    }
+    return control
+  }
+  const previous = steps && stepButton(-1, names.previous)
+  const next = steps && stepButton(1, names.next)
+  if (steps) {
+    bar.classList.add('mb-steppable')
+    bar.append(previous, button, next, track, time)
+  } else bar.append(button, track, time)
+  root.replaceChildren(bar)
+  const rail = mountRange(slider)
   const media = matchMedia('(prefers-reduced-motion: reduce)')
-  let timer
+  let timer = null
+  let disposed = false
   function pause() {
+    if (timer === null) return
     clearInterval(timer)
     timer = null
-    play.textContent = 'Play'
+    button.textContent = 'Play'
   }
   function display(index) {
     const frame = frames[index]
     slider.value = index
-    ink.sync()
+    rail.sync()
     time.textContent = frame.time
-    slider.setAttribute('aria-valuetext', frame.time)
-    if (index === frames.length - 1) pause()
-    options.onFrame?.(frame, index)
+    slider.setAttribute('aria-valuetext', frame.description ?? frame.time)
+    // Retain keyboard focus when a step reaches an end.
+    if (steps) {
+      previous.setAttribute('aria-disabled', String(index === 0))
+      next.setAttribute('aria-disabled', String(index === last))
+    }
+    if (index === last) pause()
+    try { onFrame?.(frame, index) } catch (error) { pause(); throw error }
   }
+  function seek(index) {
+    if (disposed) return
+    validate(index)
+    pause()
+    display(index)
+  }
+  function play() {
+    if (disposed || timer !== null || last === 0 || document.hidden) return
+    button.textContent = 'Pause'
+    timer = setInterval(() => display(adjacent(1)), interval)
+    if (slider.valueAsNumber === last) display(0)
+  }
+  slider.onpointerdown = pause
+  slider.onkeydown = event => {
+    if (/^(Arrow(Left|Right|Up|Down)|Home|End|Page(Up|Down))$/.test(event.key)) pause()
+  }
+  slider.oninput = () => seek(slider.valueAsNumber)
+  button.onclick = () => timer === null ? play() : pause()
+  media.addEventListener('change', pause)
+  document.addEventListener('visibilitychange', pause)
+  function destroy() {
+    if (disposed) return
+    disposed = true
+    pause()
+    media.removeEventListener('change', pause)
+    document.removeEventListener('visibilitychange', pause)
+    rail.destroy()
+    bar.remove()
+  }
+  try { display(initial) } catch (error) { destroy(); throw error }
+  return { seek, play, pause, destroy }
+}
+
+/** A replay is an ordered list of observations, not a workflow executor. */
+export function mountSystemGraph(root, { frames, interval, ...options }) {
+  if (!frames?.length || frames.some(f => !options.nodes.some(n => n.id === f.id)))
+    throw new RangeError('Connect each frame to an existing node')
   let seeking = true
   const graph = mountWorkflow(root, { ...options, initial: frames[0].id, onInspect(node) {
     if (seeking) return
-    pause()
+    replay.pause()
     const index = frames.findIndex(f => f.id === node.id)
-    if (index >= 0) display(index)
+    if (index >= 0) replay.seek(index)
     options.onInspect?.(node)
   } })
-  function seek(index) {
-    if (!Number.isInteger(index) || !frames[index]) throw new RangeError('Unknown frame')
-    const frame = frames[index]
-    seeking = true
-    graph.inspect(frame.id, frame.detail)
-    seeking = false
-    display(index)
-  }
-  seek(0)
-  slider.oninput = () => { pause(); seek(slider.valueAsNumber) }
-  play.onclick = () => {
-    if (timer) return pause()
-    if (slider.valueAsNumber === frames.length - 1) seek(0)
-    if (frames.length < 2) return
-    play.textContent = 'Pause'
-    timer = setInterval(() => seek(slider.valueAsNumber + 1), interval)
-  }
-  bar.append(play, track, time)
-  root.firstElementChild.append(bar)
-  media.addEventListener('change', pause)
-  document.addEventListener('visibilitychange', pause)
-  return { seek(index) { pause(); seek(index) }, pause, destroy() {
-    pause()
-    ink.destroy()
-    media.removeEventListener('change', pause)
-    document.removeEventListener('visibilitychange', pause)
-    graph.destroy()
-  } }
+  const controls = element('div')
+  root.firstElementChild.append(controls)
+  let replay
+  try {
+    replay = mountPlayback(controls, { frames, interval, onFrame(frame, index) {
+      seeking = true
+      try { graph.inspect(frame.id, frame.detail) } finally { seeking = false }
+      options.onFrame?.(frame, index)
+    } })
+  } catch (error) { graph.destroy(); throw error }
+  return { ...replay, destroy() { replay.destroy(); graph.destroy() } }
 }
 
 export function eventsInWindow(events, start, end) {
@@ -273,4 +345,447 @@ export function mountScrubber(root, { events, min = 0, max, start = min, end = m
   observer.observe(chart)
   update()
   return { destroy() { observer.disconnect(); box.remove() } }
+}
+
+function checkedViewport(box) {
+  if (!box || ![box.x, box.y, box.width, box.height].every(Number.isFinite) ||
+      box.width <= 0 || box.height <= 0) throw new RangeError('Expected a finite viewport with positive dimensions')
+  return { ...box }
+}
+
+/** Overlay a caller-rendered overview. Coordinates are fractions of the whole
+ * graphic. The owner reports what is actually visible, including overscroll. */
+export function mountViewport(root, { label, view, onMove }) {
+  let box = checkedViewport(view)
+  if (!label?.trim() || typeof onMove !== 'function') throw new TypeError('Pass a label and onMove to the viewport')
+  const button = element('button', 'mb-viewport')
+  button.type = 'button'
+  button.setAttribute('aria-label', label)
+  button.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight Home')
+  const plane = svg('svg', { 'aria-hidden': 'true', width: '100%', height: '100%' })
+  const ring = svg('rect', { rx: 2 })
+  plane.append(ring)
+  button.append(plane)
+  const events = new AbortController()
+  const { signal } = events
+  const unit = n => Math.max(0, Math.min(1, n))
+  const send = (x, y, source) => onMove({ x: unit(x), y: unit(y) }, source)
+  const aim = (event, source) => {
+    const area = plane.getBoundingClientRect()
+    if (area.width && area.height) send((event.clientX - area.left) / area.width,
+      (event.clientY - area.top) / area.height, source)
+  }
+  let pointer = null
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointer !== null || !event.isPrimary) return
+    button.setPointerCapture(event.pointerId)
+    pointer = event.pointerId
+  }, { signal })
+  button.addEventListener('pointermove', event => {
+    if (pointer === event.pointerId) aim(event, 'drag')
+  }, { signal })
+  button.addEventListener('pointerup', event => {
+    if (pointer !== event.pointerId) return
+    pointer = null
+    aim(event, 'release')
+  }, { signal })
+  for (const name of ['pointercancel', 'lostpointercapture']) {
+    button.addEventListener(name, event => {
+      if (pointer === event.pointerId) pointer = null
+    }, { signal })
+  }
+  button.addEventListener('click', event => {
+    if (event.detail === 0) send(.5, .5, 'center')
+  }, { signal })
+  button.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    let x = unit(box.x + box.width / 2), y = unit(box.y + box.height / 2)
+    const dx = Math.min(.5, box.width / 2), dy = Math.min(.5, box.height / 2)
+    switch (event.key) {
+      case 'ArrowUp': y -= dy; break
+      case 'ArrowDown': y += dy; break
+      case 'ArrowLeft': x -= dx; break
+      case 'ArrowRight': x += dx; break
+      case 'Home': x = y = .5; break
+      default: return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    send(x, y, event.key === 'Home' ? 'center' : 'step')
+  }, { signal })
+  function update(next) {
+    if (signal.aborted) return
+    box = checkedViewport(next)
+    for (const key of ['x', 'y', 'width', 'height']) ring.setAttribute(key, (box[key] * 100) + '%')
+  }
+  function destroy() {
+    events.abort()
+    if (pointer !== null && button.hasPointerCapture(pointer)) button.releasePointerCapture(pointer)
+    pointer = null
+    button.remove()
+  }
+  update(view)
+  root.replaceChildren(button)
+  return { update, destroy }
+}
+
+/** Cover the frame or preserve the entire selected rectangle with its padding.
+ * The image starts at the frame's width and keeps its own aspect ratio. */
+export function imageFrame({ width, height }, aspect, region, { padding = .1, maxZoom = 8, fit = 'cover' } = {}) {
+  const box = checkedViewport(region)
+  if (![width, height, aspect, padding, maxZoom].every(Number.isFinite) || Math.min(width, height, aspect) <= 0 ||
+      padding < 0 || padding >= .5 || maxZoom < 1) throw new RangeError('Expected positive dimensions, padding below .5 and zoom of at least one')
+  if (fit !== 'cover' && fit !== 'region') throw new RangeError('Expected cover or region')
+  const cover = Math.max(1, height * aspect / width)
+  const room = Math.min(1 / box.width, height * aspect / (width * box.height)) * (1 - 2 * padding)
+  const scale = Math.min(maxZoom * cover, fit === 'region' ? room : Math.max(cover, room))
+  function pan(edge, span, start, length) {
+    const center = edge / 2 - (start + length / 2) * span
+    const fill = span <= edge ? (edge - span) / 2 : Math.min(0, Math.max(edge - span, center))
+    if (fit === 'cover') return fill
+    // Retain as much of the surrounding page as fits inside the frame.
+    const first = padding * edge - start * span
+    const last = (1 - padding) * edge - (start + length) * span
+    return Math.max(first, Math.min(last, fill))
+  }
+  return {
+    x: pan(width, width * scale, box.x, box.width),
+    y: pan(height, width * scale / aspect, box.y, box.height),
+    scale,
+  }
+}
+
+/** The caller owns the image, its alt text and the size of .mb-image-frame. */
+export function mountImageFrame(image, { region, padding, maxZoom, fit }) {
+  const host = image.parentElement
+  if (!host || image.tagName !== 'IMG') throw new TypeError('Mount a framed image inside its container')
+  let box = checkedViewport(region)
+  const options = { padding, maxZoom, fit }
+  imageFrame({ width: 1, height: 1 }, 1, box, options)
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  let size = { width: host.clientWidth, height: host.clientHeight }
+  let target, animation, destroyed = false
+  function paint(move = false) {
+    if (destroyed || !image.naturalWidth || !image.naturalHeight || !size.width || !size.height) return
+    const result = imageFrame(size, image.naturalWidth / image.naturalHeight, box, options)
+    const transform = 'translate(' + result.x + 'px,' + result.y + 'px) scale(' + result.scale + ')'
+    if (transform === target) return
+    const glide = move && target && !media.matches
+    const from = glide ? getComputedStyle(image).transform : transform
+    animation?.cancel()
+    animation = image.animate([{ transform: from }, { transform }], {
+      duration: glide ? 320 : 0, fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)',
+    })
+    target = transform
+    image.setAttribute('data-mb-framed', '')
+  }
+  const observer = new ResizeObserver(([entry]) => { size = entry.contentRect; paint() })
+  const loaded = () => paint()
+  const settle = () => { if (media.matches) animation?.finish() }
+  observer.observe(host)
+  image.addEventListener('load', loaded)
+  media.addEventListener('change', settle)
+  paint()
+  return {
+    update(region) {
+      if (destroyed) return
+      box = checkedViewport(region)
+      paint(true)
+    },
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      observer.disconnect()
+      image.removeEventListener('load', loaded)
+      media.removeEventListener('change', settle)
+      animation?.cancel()
+      image.removeAttribute('data-mb-framed')
+    },
+  }
+}
+
+/** Keep an ordered set of thumbnail buttons in step with a player or reader.
+ * The strip owns its scroll position. Updating it never moves the page or
+ * takes focus away from the control the reader is using. */
+export function mountFilmstrip(root, { initial = 0, onSelect }) {
+  const items = [...root.children]
+  if (!items.length || items.some(item => item.tagName !== 'BUTTON' || item.disabled))
+    throw new TypeError('Provide one enabled button per frame')
+  if (typeof onSelect !== 'function') throw new TypeError('Provide onSelect')
+  function validate(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= items.length)
+      throw new RangeError('Unknown frame')
+  }
+  validate(initial)
+  const view = root.ownerDocument.defaultView
+  const motion = view.matchMedia('(prefers-reduced-motion: reduce)')
+  const controller = new AbortController()
+  const { signal } = controller
+  const original = items.map(button => [button.getAttribute('tabindex'), button.getAttribute('aria-current')])
+  let active = initial
+  function reveal(animate) {
+    if (root.scrollWidth <= root.clientWidth) return
+    const rail = root.getBoundingClientRect()
+    const frame = items[active].getBoundingClientRect()
+    const delta = (frame.left + frame.right - rail.left - rail.right) / 2
+    // A long native scroll can leave the focused item offscreen for a second.
+    const glide = animate && !motion.matches && Math.abs(delta) < root.clientWidth
+    root.scrollBy({ left:delta, behavior:glide ? 'smooth' : 'instant' })
+  }
+  function update(index) {
+    if (signal.aborted) return
+    validate(index)
+    const animate = index !== active
+    active = index
+    items.forEach((button,i) => {
+      button.tabIndex = i === active ? 0 : -1
+      if (i === active) button.setAttribute('aria-current', 'step')
+      else button.removeAttribute('aria-current')
+    })
+    reveal(animate)
+  }
+  function choose(index) {
+    update(index)
+    onSelect(index)
+  }
+  items.forEach((button,index) => {
+    button.addEventListener('click', () => choose(index), { signal })
+    button.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const direction = view.getComputedStyle(root).direction === 'rtl' ? -1 : 1
+      const next = { Home:0, End:items.length - 1, ArrowLeft:index - direction, ArrowRight:index + direction }[event.key]
+      if (!Number.isInteger(next)) return
+      event.preventDefault()
+      if (!items[next]) return
+      items[next].focus({ preventScroll:true })
+      choose(next)
+    }, { signal })
+  })
+  update(initial)
+  const size = new view.ResizeObserver(() => reveal(false))
+  size.observe(root)
+  motion.addEventListener('change', () => reveal(false), { signal })
+  return {
+    update,
+    destroy() {
+      if (signal.aborted) return
+      controller.abort()
+      size.disconnect()
+      items.forEach((button,i) => {
+        for (const [j,attr] of ['tabindex','aria-current'].entries()) {
+          const value = original[i][j]
+          if (value == null) button.removeAttribute(attr)
+          else button.setAttribute(attr, value)
+        }
+      })
+    },
+  }
+}
+
+/** A single position in a distribution. Every bin keeps its horizontal
+ * space. The native range moves between observations, skipping empty bins. */
+export function mountHistogram(root, { bins, label, initial, onSelect, onPreview }) {
+  if (!Array.isArray(bins) || !bins.length || bins.some(bin =>
+    !Number.isSafeInteger(bin?.count) || bin.count < 0 || !bin.label?.trim()))
+    throw new RangeError('Provide labelled bins with non-negative integer counts')
+  const positions = bins.flatMap(({count}, i) => count ? [i] : [])
+  const start = initial ?? positions[0]
+  if (!positions.includes(start)) throw new RangeError('Choose a nonempty bin')
+  if (!label?.trim() || typeof onSelect !== 'function') throw new TypeError('Provide a label and onSelect')
+
+  const plot = element('div', 'mb-histogram')
+  const chart = svg('svg', {
+    viewBox:'0 0 ' + bins.length*10 + ' 50', preserveAspectRatio:'none', 'aria-hidden':true,
+  })
+  const marker = svg('rect', { class:'mb-bin-marker', width:10, height:50, rx:1 })
+  chart.append(marker)
+  const peak = bins.reduce((max, bin) => Math.max(bin.count, max), 0)
+  const bars = bins.map(({count}, i) => {
+    const height = count && Math.max(2, count / peak * 44)
+    const bar = svg('rect', { x:i*10 + 1, y:50 - height, width:8, height, rx:.8, class:'mb-bin' })
+    chart.append(bar)
+    return bar
+  })
+  return mountPlot(root, {plot, chart, positions, start, label, bins, onSelect, onPreview,
+    select(index, previous) {
+      if (previous !== undefined) bars[previous].removeAttribute('data-selected')
+      bars[index].setAttribute('data-selected', '')
+      marker.setAttribute('x', index*10)
+    },
+    preview(index, previous) {
+      if (previous !== undefined) bars[previous].removeAttribute('data-preview')
+      if (index !== undefined) bars[index].setAttribute('data-preview', '')
+    },
+  })
+}
+
+/** Equal-width intervals, first series on the baseline. Vertical edges keep
+ * each interval's measured value intact, even when its neighbours are zero. */
+export function stackAreas(bins) {
+  const count = bins?.[0]?.values?.length
+  if (!Array.isArray(bins) || !count || Array.from(bins).some(bin =>
+    !Array.isArray(bin?.values) || bin.values.length !== count ||
+    Array.from(bin.values).some(value => !Number.isFinite(value) || value < 0)))
+    throw new RangeError('Provide aligned series with finite non-negative values')
+  const heights = bins.map(() => 0)
+  const bands = Array.from({length:count}, (_, j) => {
+    const lower = heights.slice()
+    const upper = bins.map(({values}, i) => heights[i] += values[j])
+    return {lower, upper}
+  })
+  const peak = heights.reduce((max, y) => Math.max(max, y), 0)
+  if (!Number.isFinite(peak)) throw new RangeError('Series total is too large')
+  const paths = bands.map(({ lower, upper }) => {
+    let d = 'M0 ' + (peak - upper[0])
+    for (let i = 1; i < upper.length; i++) {
+      if (upper[i] !== upper[i-1]) d += 'H' + i + 'V' + (peak - upper[i])
+    }
+    d += 'H' + lower.length + 'V' + (peak - lower.at(-1))
+    for (let i = lower.length - 1; i > 0; i--) {
+      if (lower[i] !== lower[i-1]) d += 'H' + i + 'V' + (peak - lower[i-1])
+    }
+    return d + 'H0Z'
+  })
+  return { paths, peak }
+}
+
+/** Inspect a value across several series. Zero is an observation too. */
+export function mountStackedArea(root, {bins, label, initial = 0, onSelect, onPreview}) {
+  const { paths, peak } = stackAreas(bins)
+  if (!Number.isInteger(initial) || initial < 0 || initial >= bins.length)
+    throw new RangeError('Choose an existing interval')
+  if (!label?.trim() || typeof onSelect !== 'function' || bins.some(b => !b.label?.trim()))
+    throw new TypeError('Provide a label for the control, each interval and an onSelect function')
+  const plot = element('div', 'mb-stacked-area')
+  const height = peak || 1
+  const chart = svg('svg', {viewBox:'0 0 ' + bins.length + ' ' + height, preserveAspectRatio:'none', 'aria-hidden':true})
+  const defaults = ['accent-secondary', 'accent', 'muted', 'ink']
+  const bands = paths.map((d,i) => {
+    const fallback = 'var(--mb-' + defaults[i % defaults.length] + ',currentColor)'
+    const path = svg('path', {d, 'data-series':i, fill:'var(--mb-series-' + i + ',' + fallback + ')'})
+    chart.append(path)
+    return path
+  })
+  function cursor(name) {
+    const line = svg('line', {class:name, y1:0, y2:height, 'vector-effect':'non-scaling-stroke'})
+    chart.append(line)
+    return index => {
+      const x = index === undefined ? -1 : index + .5
+      line.setAttribute('x1', x)
+      line.setAttribute('x2', x)
+    }
+  }
+  const preview = cursor('mb-area-preview')
+  preview()
+  const picker = mountPlot(root, {plot, chart, bins, start:initial, positions:bins.map((_,i) => i),
+    label, onSelect, onPreview, select:cursor('mb-area-mark'), preview})
+  return { ...picker, peak, highlight(series) {
+    if (series !== undefined && (!Number.isInteger(series) || !bands[series]))
+      throw new RangeError('Unknown series')
+    bands.forEach((band,i) => {
+      if (series === undefined || series === i) band.removeAttribute('data-muted')
+      else band.setAttribute('data-muted', '')
+    })
+  } }
+}
+
+function mountPlot(root, {plot, chart, positions, start, label, bins, onSelect, onPreview, select, preview:showPreview}) {
+  const rangeInput = range(label, 0, positions.length - 1, positions.indexOf(start))
+  plot.append(chart, rangeInput)
+  const controller = new AbortController()
+  const { signal } = controller
+  let current, preview, pointer
+  function update(index) {
+    if (signal.aborted) return
+    const at = positions.indexOf(index)
+    if (at < 0) throw new RangeError('Choose a nonempty bin')
+    select(index, current)
+    current = index
+    rangeInput.value = String(at)
+    rangeInput.setAttribute('aria-valuetext', bins[index].label)
+  }
+  function choose(index) {
+    update(index)
+    onSelect(index)
+  }
+  function point(event) {
+    const { left, width } = plot.getBoundingClientRect()
+    const unit = Math.max(0, Math.min(1, (event.clientX - left) / Math.max(1, width)))
+    const x = unit * bins.length - .5
+    if (positions.length === bins.length) return Math.max(0, Math.min(positions.length-1, Math.ceil(x - .5)))
+    return positions.reduce((a,b) => Math.abs(b-x) < Math.abs(a-x) ? b : a)
+  }
+  function hover(index) {
+    if (preview === index) return
+    showPreview(index, preview)
+    preview = index
+    onPreview?.(index)
+  }
+  function release(event) {
+    if (pointer !== event.pointerId) return
+    pointer = undefined
+    plot.removeAttribute('data-drag')
+    hover(undefined)
+  }
+  rangeInput.addEventListener('input', () => choose(positions[Number(rangeInput.value)]), { signal })
+  plot.addEventListener('pointerdown', event => {
+    if (pointer !== undefined || event.button !== 0 || !event.isPrimary) return
+    event.preventDefault()
+    pointer = event.pointerId
+    plot.setPointerCapture(pointer)
+    plot.setAttribute('data-drag', '')
+    rangeInput.focus({preventScroll:true})
+    hover(undefined)
+    choose(point(event))
+  }, { signal })
+  plot.addEventListener('pointermove', event => {
+    if (pointer === undefined) {
+      if (event.pointerType !== 'touch') hover(point(event))
+    } else if (event.pointerId === pointer) {
+      const next = point(event)
+      if (next !== current) choose(next)
+    }
+  }, { signal })
+  plot.addEventListener('pointerleave', () => hover(undefined), { signal })
+  for (const name of ['pointerup','pointercancel','lostpointercapture'])
+    plot.addEventListener(name, release, { signal })
+  rangeInput.addEventListener('keydown', () => hover(undefined), { signal })
+  update(start)
+  root.replaceChildren(plot)
+  return { update, destroy() { controller.abort(); plot.remove() } }
+}
+
+/** Justify complete rows, leaving a short last row at the requested scale.
+ * Work backwards so a wide plate can borrow space from the preceding row.
+ * Each result row is a contiguous slice in reading order. No pixels are read. */
+export function contactSheet(aspects, { width, target = 200, gap = 12, minWidth = 96 }) {
+  if (![width, target, gap, minWidth].every(Number.isFinite) || Math.min(width, target, minWidth) <= 0 || gap < 0 ||
+      !Array.isArray(aspects) || !Array.from(aspects).every(a => Number.isFinite(a) && a > 0)) {
+    throw new RangeError('Expected positive dimensions and aspect ratios, and a nonnegative gap')
+  }
+  const n = aspects.length
+  const cost = new Float64Array(n + 1)
+  const rows = new Array(n)
+  for (let start = n - 1; start >= 0; start--) {
+    cost[start] = Infinity
+    let sum = 0, narrowest = Infinity
+    for (let end = start; end < n; end++) {
+      sum += aspects[end]
+      narrowest = Math.min(narrowest, aspects[end])
+      const room = width - (end - start) * gap
+      const fill = room / sum
+      if (end > start && fill * narrowest < minWidth) break
+      const short = end === n - 1 && fill > target * 1.25
+      const height = short ? Math.max(target, Math.min(fill, minWidth / narrowest)) : fill
+      if (!Number.isFinite(height) || height <= 0) throw new RangeError('Unsupported image proportions')
+      const next = cost[end + 1] + (Math.log(height) - Math.log(target)) ** 2 + (short ? .3 * (1 - height / fill) ** 2 : 0)
+      if (next < cost[start]) {
+        cost[start] = next
+        rows[start] = { start, end: end + 1, height }
+      }
+    }
+  }
+  const result = []
+  for (let i = 0; i < n; i = rows[i].end) result.push(rows[i])
+  return result
 }
