@@ -27,13 +27,14 @@
       <a href="/library/">Components</a>
       <a href="/palettes/">Palettes</a>
       <a href="/glyphs/">Glyphs</a>
+      <a href="/particles/">Particles</a>
       <a href="/craft/">Craft lab</a>
     </nav>
     <button class="shell-more" type="button" popovertarget="shell-index"><span class="shell-wide">More</span><span class="shell-narrow">Menu</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6.5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
     <nav class="shell-index" id="shell-index" popover aria-label="Everything in Manaburn">
       <div class="shell-first"><h2>Start here</h2>
-        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a>
+        <a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/particles/">Particles</a><a href="/craft/">Craft lab</a>
       </div>
       <div><h2>Labs</h2>
         <a href="/tune/">Page tuner <small>Change type, space and color on whole pages</small></a>
@@ -49,12 +50,27 @@
     </nav>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.13.0">0.13.0</a><a href="#v0.12.1">0.12.1</a><a href="#v0.12.0">0.12.0</a><a href="#v0.11.2">0.11.2</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.16.0">0.16.0</a><a href="#v0.15.0">0.15.0</a><a href="#v0.14.0">0.14.0</a><a href="#v0.13.0">0.13.0</a></nav></div>
   <main id="content" class="page notes-page">
     <header class="opening">
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header>
+    <section class="part prose" id="v0.16.0">
+      <div class="part-head"><h2>0.16.0</h2><p><time datetime="2026-12-24">24 December 2026</time></p></div>
+      <p><strong>Fracture</strong> and <strong>Imprint</strong> complete the six particle forms: where a chain broke, and which one of a series is open.</p>
+      <ul><li><strong>Fracture</strong> draws a chain of named stops and the grains between them. A broken link tears open exactly where it failed; a link on its way back is drawn half mended with its share; a link nobody checked is a dotted line. The sentence names each break, each recovery and each unknown.</li><li><strong>Imprint</strong> prints up to eight characters in grains, in the font of the canvas, and reforms the same grains into the next value, leaving from where they are even halfway through the last change. The sentence says the name and the value.</li><li>The particles page now shows all six forms, each with its own question, its refusal, the close call and a real place in our products. <a href="/particles/">Touch all six</a>.</li></ul>
+    </section>
+    <section class="part prose" id="v0.15.0">
+      <div class="part-head"><h2>0.15.0</h2><p><time datetime="2026-12-24">24 December 2026</time></p></div>
+      <p>Two more particle forms that carry real data: where a word was said in a recording, and how readings are spread.</p>
+      <ul><li><strong>Signal</strong> finds where in a recording a word was said, and how often. Give it loudness levels, the length and the moments; the sound gathers at each moment and the sentence names the times. A word never said is said to be absent. A finger along the picture returns the second beneath it through <code>onPick</code>, so a native range input can follow.</li><li><strong>Distribution</strong> shows single readings one grain each, with up to two threshold lines. Readings on either side of a line lift and turn to the accent ink; the sentence counts them. When readings outgrow the height, one grain stands for several and <code>picture.each</code> says how many.</li><li>Both stand still without data, say why in words, sleep at rest and off screen, and take the product's palette, grain and tempo from CSS. <a href="/particles/">Touch them</a>.</li></ul>
+    </section>
+    <section class="part prose" id="v0.14.0">
+      <div class="part-head"><h2>0.14.0</h2><p><time datetime="2026-12-24">24 December 2026</time></p></div>
+      <p>Two particle forms that carry real data, on one engine that everything made of grains now shares.</p>
+      <ul><li>Add particles.mjs: <code>mountParticles</code> with <strong>Confluence</strong>, for how much is passing and from where, and <strong>Quorum</strong>, for what is still open. Each says its data in a sentence and stands still without any. <a href="/particles/">Touch them</a>.</li><li>Add stage.mjs, one engine for particles, glyphs, prints, the ambient field and ink. They share one clock, sleep at rest, off screen and in a hidden tab, and draw fewer grains on a slow device. Five separate loops are gone.</li><li>A product dresses all of them in its own stylesheet: three inks, <code>--mb-grain-shape</code>, <code>--mb-grain-size</code>, <code>--mb-grain-density</code> and <code>--mb-grain-tempo</code>. <code>data-mb-motion=&quot;still&quot;</code> stops everything inside an element.</li><li>The seeded grains of a glyph fall in slightly different places than before.</li></ul>
+    </section>
     <section class="part prose" id="v0.13.0">
       <div class="part-head"><h2>0.13.0</h2><p><time datetime="2026-12-22">22 December 2026</time></p></div>
       <p>Things that light up now leave <a href="/laws/#room">room around their words</a>, and the words stay in line with what is above and below.</p>
@@ -175,7 +191,7 @@
       <a class="shell-word" href="/">Manaburn</a>
       <nav aria-label="Footer">
         <div><h2>See</h2><a href="/specimens/">Specimens</a><a href="/library/">Components</a><a href="/library/#motion-press">Motion</a><a href="/atlas/">Artwork</a></div>
-        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
+        <div><h2>Make</h2><a href="/palettes/">Palettes</a><a href="/glyphs/">Glyphs</a><a href="/particles/">Particles</a><a href="/craft/">Craft lab</a><a href="/tune/">Page tuner</a></div>
         <div><h2>Use</h2><a href="/laws/">Design laws</a><a href="/table-behaviors/">Tables</a><a href="/press/">Print studies</a><a href="/changelog/" aria-current="page">What’s new</a></div>
       </nav>
     </div>

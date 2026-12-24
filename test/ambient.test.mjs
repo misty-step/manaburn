@@ -61,9 +61,9 @@ test('drawing batches resting dots into one path and lit dots into a few bands',
 })
 
 test('the ambient field honors reduced motion, rests off screen and never blocks the pointer', () => {
-  const js = read('src/ambient.mjs')
-  for (const token of ['prefers-reduced-motion: reduce', 'IntersectionObserver', 'visibilitychange', 'ResizeObserver', 'passive: true'])
-    assert.ok(js.includes(token), token)
+  const js = read('src/ambient.mjs'), stage = read('src/stage.mjs')
+  for (const token of ['mountStage(', 'passive: true']) assert.ok(js.includes(token), token)
+  for (const token of ['prefers-reduced-motion: reduce', 'IntersectionObserver', 'visibilitychange', 'ResizeObserver']) assert.ok(stage.includes(token), token)
   assert.doesNotMatch(js, /innerHTML|\.style\b|setAttribute\('style'/)
   const css = read('src/primitives.css')
   const rule = css.slice(css.indexOf('.mb-ambient {'), css.indexOf('}', css.indexOf('.mb-ambient {')))

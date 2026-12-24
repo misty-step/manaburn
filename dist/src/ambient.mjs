@@ -9,6 +9,8 @@
 // `.mb-ambient` in primitives.css; override with --mb-ambient-ink and
 // --mb-ambient-glow).
 
+import { mountStage, sequence } from './stage.mjs'
+
 export const AMBIENT_DEFAULTS = Object.freeze({
   pitch: 22, // px between dots
   size: 1.1, // resting dot radius in px
@@ -21,11 +23,10 @@ export const AMBIENT_DEFAULTS = Object.freeze({
   seed: 7,
 })
 
-const random = seed => { let s = (seed >>> 0) || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
 
 /** Lay out a deterministic, slightly jittered offset grid covering width × height. */
 export function createDotField({ width, height, pitch = AMBIENT_DEFAULTS.pitch, seed = AMBIENT_DEFAULTS.seed } = {}) {
-  const rand = random(seed)
+  const rand = sequence(seed)
   const cols = Math.max(1, Math.ceil(width / pitch) + 1), rows = Math.max(1, Math.ceil(height / pitch) + 1)
   const count = cols * rows
   const field = { width, height, pitch, count, rand, ripples: [],
@@ -138,93 +139,43 @@ export function drawDotField(ctx, field, { size, rest, glow, ink, accent, scale 
  */
 export function mountAmbient(canvas, options = {}) {
   let opts = { ...AMBIENT_DEFAULTS, ...options }
-  const ctx = canvas.getContext('2d')
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const scheme = matchMedia('(prefers-color-scheme: dark)')
-  const controller = new AbortController()
-  const { signal } = controller
-  let field, box, scale = 1, colors, raf = 0, last = 0, pointer = null, visible = true
-
-  const read = () => {
-    const style = getComputedStyle(canvas)
-    colors = { ink: style.color, accent: style.outlineColor }
+  const ctx = canvas.getContext('2d'), controller = new AbortController(), { signal } = controller
+  let field, pointer = null
+  function paint({ dt, still }) {
+    if (still) {
+      // One quiet frame: a deterministic sprinkle of lit dots and nothing moving.
+      const rand = sequence(opts.seed + 1)
+      field.light.fill(0)
+      for (let i = 0; i < field.count; i++) if (rand() < opts.twinkle * .04) field.light[i] = .35 + .3 * rand()
+    } else stepDotField(field, dt, pointer, opts)
+    drawDotField(ctx, field, { ...opts, ink: stage.css.color, accent: stage.css.outlineColor, scale: stage.D })
+    return 60
   }
-  const paint = () => field && drawDotField(ctx, field, { ...opts, ...colors, scale })
-  const live = () => visible && !document.hidden && !motion.matches
-  function still() {
-    // One quiet frame: a deterministic sprinkle of lit dots and nothing moving.
-    if (!field) return
-    const rand = random(opts.seed + 1)
-    field.light.fill(0)
-    for (let i = 0; i < field.count; i++) if (rand() < opts.twinkle * .04) field.light[i] = .35 + .3 * rand()
-    paint()
-  }
-  function resize() {
-    box = canvas.getBoundingClientRect()
-    const width = Math.max(1, Math.round(box.width)), height = Math.max(1, Math.round(box.height))
-    scale = Math.min(globalThis.devicePixelRatio || 1, 2)
-    canvas.width = Math.round(width * scale)
-    canvas.height = Math.round(height * scale)
-    field = createDotField({ width, height, pitch: opts.pitch, seed: opts.seed })
-    read()
-    if (live()) paint()
-    else still()
-  }
-  function tick(now) {
-    raf = 0
-    if (!live()) return
-    const dt = last ? (now - last) / 1000 : 1 / 60
-    last = now
-    stepDotField(field, dt, pointer, opts)
-    paint()
-    raf = requestAnimationFrame(tick)
-  }
-  function wake() {
-    if (raf) cancelAnimationFrame(raf)
-    raf = 0
-    last = 0
-    if (live()) raf = requestAnimationFrame(tick)
-    else still()
-  }
+  const resize = () => { field = createDotField({ width: stage.W, height: stage.H, pitch: opts.pitch, seed: opts.seed }) }
+  const stage = mountStage(canvas, { paint, resize, paper: false }), live = () => Boolean(field) && stage.moving
   const local = event => {
-    box = canvas.getBoundingClientRect()
-    const x = event.clientX - box.left, y = event.clientY - box.top
+    const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top
     const margin = opts.reach
     return x < -margin || y < -margin || x > box.width + margin || y > box.height + margin ? null : { x, y }
   }
   addEventListener('pointermove', event => { pointer = local(event) }, { signal, passive: true })
   addEventListener('pointerdown', event => {
     const at = local(event)
-    if (at && field && live()) pokeDotField(field, at.x, at.y)
+    if (at && live()) pokeDotField(field, at.x, at.y)
   }, { signal, passive: true })
   document.documentElement.addEventListener('pointerleave', () => { pointer = null }, { signal })
-  document.addEventListener('visibilitychange', wake, { signal })
-  motion.addEventListener('change', wake, { signal })
-  scheme.addEventListener('change', () => { read(); live() ? paint() : still() }, { signal })
-  const resizer = new ResizeObserver(resize)
-  resizer.observe(canvas)
-  const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake() })
-  seen.observe(canvas)
-  // Theme and register switches repaint the ink without a reload.
-  const themer = new MutationObserver(() => { read(); if (!live()) still() })
-  themer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-register', 'data-mb-theme', 'data-mb-dye', 'class'] })
-  resize()
-  wake()
+  stage.open()
   return {
-    poke(x, y) { if (field && live()) pokeDotField(field, x, y) },
+    poke(x, y) { if (live()) pokeDotField(field, x, y) },
     set(next = {}) {
       const regrid = 'pitch' in next || 'seed' in next
       opts = { ...opts, ...next }
-      if (regrid) resize()
-      else if (!live()) still()
+      if (regrid && stage.W) resize()
+      if (stage.still) stage.refresh()
     },
     destroy() {
       controller.abort()
-      resizer.disconnect()
-      seen.disconnect()
-      themer.disconnect()
-      if (raf) cancelAnimationFrame(raf)
-      raf = 0
+      stage.destroy()
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
     },

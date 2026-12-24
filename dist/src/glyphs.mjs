@@ -12,10 +12,8 @@
  * Each form is a pure function of grain, time and energy, so a still frame is the
  * composed glyph. Reduced motion shows that frame.
  */
-const TAU = Math.PI * 2
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v
-const fract = v => v - Math.floor(v)
-const ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+import { clamp, createGrains, ease, fract, mountStage, TAU } from './stage.mjs'
+export { createGrains }
 const { sin, cos, sqrt, abs, exp, hypot } = Math
 
 /* o = [x, y, size, ink]. x runs -A to A where A is width / height, y -1 to 1 downward.
@@ -117,34 +115,30 @@ export const GLYPHS = Object.freeze({
 export const GLYPH_FORMS = Object.freeze(Object.keys(GLYPHS))
 const known = form => { if (!Object.hasOwn(PLACE, form)) throw new RangeError(`Unknown Manaburn glyph: ${form}`); return form }
 
-function random(seed) { let s = seed; return () => { s = s * 16807 % 2147483647; return s / 2147483647 } }
-export function createGrains(count, seed = 11) {
-  const next = random(seed); for (let i = 0; i < 20; i++) next()
-  return Array.from({ length: count }, () => Float64Array.from({ length: 6 }, next))
-}
 /** Where grain `i` of a form sits at time `t`: x, y, size and ink (0 to 2). */
 export function placeGrain(form, i, seeds, t, energy = .5, aspect = 1, out = [0, 0, 0, 0]) { PLACE[known(form)](out, i, seeds, t, energy, aspect); return out }
 
 const STILL = 7.3, MORPH = .9
 export function mountGlyph(canvas, { form = 'signal', energy = .35, count, label = '', sound = null, interactive = true, tempo = 1 } = {}) {
   known(form)
-  const doc = canvas.ownerDocument, win = doc.defaultView, life = new win.AbortController(), { signal } = life, g = canvas.getContext('2d')
-  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)')
-  let W = 0, H = 0, D = 1, n = 0, grains = [], push = new Float32Array(0), inks = ['#000', '#000', '#000'], raf = 0, last = 0, seen = false, clock = STILL, stir = 0
+  const life = new AbortController(), { signal } = life
+  let W = 0, H = 0, n = 0, grains = [], push = new Float32Array(0), clock = STILL, stir = 0
   let from = form, morph = 1, rings = [], hand = null, hot = false, walked = 0
   canvas.classList.add('mb-glyph')
   if (label) { canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', label) } else canvas.setAttribute('aria-hidden', 'true')
   const a = [0, 0, 0, 0], b = [0, 0, 0, 0]
 
-  function draw(dt) {
-    if (!n) return
-    const still = reduced.matches, R = Math.min(W, H) / 2, A = W > H * 1.3 ? W / H : 1, X = W / 2, Y = H / 2, power = clamp(energy + stir, 0, 1), grain = clamp(R * .0145, .95, 2.3)
-    if (!still) { clock += dt * tempo * (.6 + .8 * power); stir *= exp(-dt * 1.6); morph = Math.min(1, morph + dt / MORPH) }
+  function paint({ dt, still }) {
+    dt = Math.min(.04, dt)
+    const { paper, inks, share } = stage, R = Math.min(W, H) / 2, A = W > H * 1.3 ? W / H : 1, X = W / 2, Y = H / 2, power = clamp(energy + stir, 0, 1), grain = clamp(R * .0145, .95, 2.3) * stage.grain
+    if (!still) { clock += dt * tempo * stage.tempo * (.6 + .8 * power); stir *= exp(-dt * 1.6); morph = Math.min(1, morph + dt / MORPH) }
     for (const ring of rings) ring.t += dt
     rings = rings.filter(ring => ring.t < 1.1)
-    const paths = [new win.Path2D(), new win.Path2D(), new win.Path2D()], reach = Math.max(34, R * .5), moving = hand && hand.vx * hand.vx + hand.vy * hand.vy > 4
+    const reach = Math.max(34, R * .5), moving = hand && hand.vx * hand.vx + hand.vy * hand.vy > 4
     let warm = false
+    paper.start()
     for (let i = 0, j = 0; i < n; i++, j += 4) {
+      if (share < 1 && grains[i][5] > share) continue
       PLACE[form](a, i, grains[i], still ? STILL : clock, power, A)
       if (morph < 1) {
         // Grains leave in their own time, so one shape pours into the next.
@@ -165,43 +159,31 @@ export function mountGlyph(canvas, { form = 'signal', energy = .35, count, label
         x += px; y += py
       }
       const r = a[2] * grain
-      if (r > .14) { const path = paths[a[3]]; path.moveTo(x + r, y); path.arc(x, y, r, 0, TAU) }
+      if (r > .14) paper.dot(x, y, r, inks[a[3]])
     }
     hot = warm || rings.length > 0 || Boolean(hand)
     if (hand) { hand.vx *= exp(-dt * 14); hand.vy *= exp(-dt * 14) }
-    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H)
-    paths.forEach((path, k) => { g.fillStyle = inks[k]; g.fill(path) })
+    paper.show()
+    return 60
   }
-  function frame(now) {
-    raf = 0; if (signal.aborted) return
-    draw(last ? Math.min(.04, (now - last) / 1000) : 1 / 60); last = now
-    if (seen && !reduced.matches && !doc.hidden) raf = win.requestAnimationFrame(frame); else last = 0
-  }
-  const wake = () => { if (!raf && !signal.aborted) raf = win.requestAnimationFrame(frame) }
-  function recolor() { const now = win.getComputedStyle(canvas); inks = [now.color, now.outlineColor, now.textDecorationColor]; wake() }
   function resize() {
-    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return
-    D = Math.min(2, win.devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D)
-    n = count ?? Math.round(clamp(W * H / 42, 260, 2100)); if (n > grains.length) grains = createGrains(n); if (push.length !== n * 4) push = new Float32Array(n * 4)
-    draw(0); wake()
+    ({ W, H } = stage)
+    n = Math.round((count ?? clamp(W * H / 42, 260, 2100)) * stage.density); if (n > grains.length) grains = createGrains(n); if (push.length !== n * 4) push = new Float32Array(n * 4)
   }
-  const sizes = new win.ResizeObserver(resize), themes = new win.MutationObserver(recolor), views = new win.IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) wake() }, { rootMargin: '80px' })
-  sizes.observe(canvas); views.observe(canvas)
-  themes.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-palette', 'data-register', 'data-mb-dye', 'class'] })
-  win.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor, { signal }); reduced.addEventListener('change', wake, { signal }); doc.addEventListener('visibilitychange', wake, { signal })
+  const stage = mountStage(canvas, { paint, resize, recolor: resize }), { wake } = stage
 
   const at = event => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top] }
   // Left to right pans, top to bottom is high to low, so a hand can find the same note twice.
   const note = (x, y, v) => { const step = GLYPHS[form].step % 5 + Math.round((1 - y / H) * 5); return { i: step, v, pan: x / W * 1.4 - .7 } }
   function poke(x = W / 2, y = H / 2, power = 1) {
-    if (!reduced.matches) { rings.push({ x, y, t: 0 }); if (rings.length > 4) rings.shift(); stir = Math.min(1, stir + .5 * power); hot = true; wake() }
+    if (!stage.still) { rings.push({ x, y, t: 0 }); if (rings.length > 4) rings.shift(); stir = Math.min(1, stir + .5 * power); hot = true; wake() }
     sound?.play('tap', note(x, y, .55 * power))
   }
   if (interactive) {
     canvas.addEventListener('pointermove', event => {
       const [x, y] = at(event), dt = Math.max(.008, ((event.timeStamp - (hand?.at ?? event.timeStamp - 16)) / 1000)), dx = hand ? x - hand.x : 0, dy = hand ? y - hand.y : 0
       hand = { x, y, vx: clamp(dx / dt, -900, 900) * .06, vy: clamp(dy / dt, -900, 900) * .06, at: event.timeStamp }
-      const step = hypot(dx, dy); if (!reduced.matches) stir = Math.min(.7, stir + step / R0() * .1)
+      const step = hypot(dx, dy); if (!stage.still) stir = Math.min(.7, stir + step / R0() * .1)
       walked += step
       if (sound?.on && step) { sound.flow(clamp(step / dt / 1400, 0, .9), { pan: x / W * 1.4 - .7, tone: 1 - y / H }); if (walked > R0() * .42) { walked = 0; sound.play('tap', { ...note(x, y, .16), tick: true }) } }
       wake()
@@ -210,17 +192,17 @@ export function mountGlyph(canvas, { form = 'signal', energy = .35, count, label
     canvas.addEventListener('pointerdown', event => poke(...at(event)), { signal })
   }
   const R0 = () => Math.min(W, H) / 2 || 1
-  recolor(); resize()
+  stage.open()
   return {
     get form() { return form },
     get energy() { return energy },
     /** Change the glyph or its energy at any moment, even mid-flight. */
     set(next = {}) {
-      if (next.form !== undefined && known(next.form) !== form) { from = morph < .5 ? from : form; form = next.form; morph = reduced.matches ? 1 : 0 }
+      if (next.form !== undefined && known(next.form) !== form) { from = morph < .5 ? from : form; form = next.form; morph = stage.still ? 1 : 0 }
       if (typeof next.energy === 'number' && Number.isFinite(next.energy)) energy = clamp(next.energy, 0, 1)
       wake()
     },
-    poke, recolor,
-    destroy() { life.abort(); win.cancelAnimationFrame(raf); sizes.disconnect(); themes.disconnect(); views.disconnect() },
+    poke, recolor: stage.recolor,
+    destroy() { life.abort(); stage.destroy() },
   }
 }

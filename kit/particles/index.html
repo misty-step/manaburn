@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Particle forms for real values and states. Each answers one question. Find yours, then touch it.">
+  <script src="/src/theme-init.js"></script>
+  <title>Particles · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/palettes.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/particles/particles.css">
+  <script type="module" src="/particles/page.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#choose">Choose</a><a href="#dress">Dress</a><a href="#proposals">Where</a><a href="#measure">Measure</a><a href="#use">Use it</a></nav>
+    <div class="tools"><button type="button" id="motion" aria-pressed="false">Stop motion</button></div></div>
+  <main id="content" class="page particles">
+    <section id="choose" aria-labelledby="page-name">
+      <header class="opening">
+        <h1 id="page-name">Particles</h1>
+        <p>Grains that stand for something real. Each form answers one question, so start with yours.</p>
+      </header>
+      <ul class="asks" aria-label="What do you have to say?">
+        <li><a href="#confluence"><span>How much is passing, and from where?</span><b>Confluence</b></a></li>
+        <li><a href="#quorum"><span>What is still open?</span><b>Quorum</b></a></li>
+        <li><a href="#signal"><span>Where was it said?</span><b>Signal</b></a></li>
+        <li><a href="#distribution"><span>How are they spread?</span><b>Distribution</b></a></li>
+        <li><a href="#fracture"><span>Where did it break?</span><b>Fracture</b></a></li>
+        <li><a href="#imprint"><span>Which one is this?</span><b>Imprint</b></a></li>
+        <!-- asks -->
+      </ul>
+    </section>
+
+    <section class="form" id="confluence" aria-labelledby="confluence-name">
+      <div class="show mount" data-mb-palette="cobalt">
+        <div class="show-top"><b>Front desk</b><span>Messages a minute</span></div>
+        <div class="picture mb-particle-lanes">
+          <ul id="lanes" aria-label="Sources"></ul>
+          <canvas></canvas>
+          <b>Ines</b>
+        </div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill" type="button" data-act="more">Double the mail</button><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="confluence-name">Confluence</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Overmind: voice, notes and files on their way to Kaylee.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="quorum" aria-labelledby="quorum-name">
+      <div class="show mount" data-mb-palette="claret">
+        <div class="show-top"><b>Lease for the workshop</b><span>Before it can be signed</span></div>
+        <div class="picture mb-particle-ring"><canvas></canvas><span class="big" id="quorum-count" aria-hidden="true"></span></div>
+        <div class="settle" role="group" aria-label="Settle a question"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="quorum-name">Quorum</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Linejam: whose line the table is still waiting for before the next round.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="signal" aria-labelledby="signal-name">
+      <div class="show mount" data-mb-palette="volt">
+        <div class="show-top"><b>Field notes, 14 May</b><span>Recorded at dawn</span></div>
+        <div class="picture"><canvas></canvas></div>
+        <div class="settle picks" role="group" aria-label="Find a word"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="signal-name">Signal</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Cantrip: the word you searched for, at its place in a long voice note.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="distribution" aria-labelledby="distribution-name">
+      <div class="show mount" data-mb-palette="signal">
+        <div class="show-top"><b>Kiln firings</b><span>Hours until cool</span></div>
+        <div class="picture"><canvas></canvas></div>
+        <label class="line"><input id="line" type="range" min="6" max="30" step="0.5" value="18"><span>At least <b id="line-at"></b> hours</span></label>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="distribution-name">Distribution</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Scry: every answer you gave, one grain each, against how sure Scry was that you knew it.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="fracture" aria-labelledby="fracture-name">
+      <div class="show mount" data-mb-palette="slate">
+        <div class="show-top"><b>Harbour radio</b><span>Three stations</span></div>
+        <div class="picture stops"><canvas></canvas><ol class="mb-particle-stops" id="stops"></ol></div>
+        <div class="settle links" role="group" aria-label="Cut or mend a link"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="fracture-name">Fracture</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Cantrip: whether a note got from the iPhone to the Mac, and where it stopped if it did not.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="imprint" aria-labelledby="imprint-name">
+      <div class="show mount" data-mb-palette="moss">
+        <div class="show-top"><b>Tide almanac</b><span>One plate for each day</span></div>
+        <div class="picture plate"><canvas></canvas></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="back" aria-label="Previous day">Back</button><button class="mb-pill" type="button" data-act="on" aria-label="Next day">Next</button><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="imprint-name">Imprint</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Chrondle: the year itself, once your range is locked in.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- forms -->
+    <section class="part" id="dress" aria-labelledby="dress-name">
+      <div class="part-head"><h2 id="dress-name">Dress it as your product</h2><p>Colors, grain and tempo live in your stylesheet. The same ring, in six products that do not exist.</p></div>
+      <div class="bench">
+        <div class="show mount" id="wearer" data-mb-palette="slate"><div class="picture mb-particle-ring"><canvas></canvas><span class="big" aria-hidden="true">3</span></div></div>
+        <div>
+          <div class="row"><label for="wear">Palette</label><select class="mb-input" id="wear"><option value="slate">Slate</option><option value="volt">Volt</option><option value="claret">Claret</option><option value="moss">Moss</option><option value="signal">Signal</option><option value="cobalt">Cobalt</option></select></div>
+          <div class="row"><span id="shape-name">Grain</span><div class="choice" id="shape" role="group" aria-labelledby="shape-name"><button type="button" value="round" aria-pressed="true">Round</button><button type="button" value="square" aria-pressed="false">Square</button><button type="button" value="dash" aria-pressed="false">Dash</button></div></div>
+          <div class="row"><label for="size">Size</label><input id="size" type="range" min="0.6" max="2" step="0.1" value="1"></div>
+          <div class="row"><label for="tempo">Tempo</label><input id="tempo" type="range" min="0.3" max="2" step="0.1" value="1"></div>
+          <p class="acts"><button class="mb-pill" type="button" id="settle">Settle one</button></p>
+        </div>
+      </div>
+      <pre tabindex="0" aria-label="The stylesheet for this look"><code id="dress-code"></code></pre>
+    </section>
+
+    <section class="part" id="proposals" aria-labelledby="proposals-name">
+      <div class="part-head"><h2 id="proposals-name">Three places these would help most</h2><p>Proposals only. Nothing here is built into a product.</p></div>
+      <ol class="places">
+        <li><h3>Overmind, Needs you <b>Quorum</b></h3><p>Needs you already lists the open questions, claims and commitments waiting on one person. A Quorum beside the title shows how many are still open before the queue clears, each one named, up to twelve. It is the form for a few things that must reach zero.</p></li>
+        <li><h3>Cantrip, searching a saved note on iPhone <b>Signal</b></h3><p>Search returns the lines that match. Signal shows where in the recording each match was said, so one tap jumps to the moment in a long voice note. It is the form for where in a recording something was said.</p></li>
+        <li><h3>Cloudpost, Did they deliver? <b>Fracture</b></h3><p>A deal runs from proposal to contract to independent finding. Fracture draws each stage and tears the link exactly where a promised target has no record behind it, and leaves a dotted line where nobody has checked. It is the form for whether a chain holds.</p></li>
+      </ol>
+    </section>
+
+    <section class="part" id="measure" aria-labelledby="measure-name">
+      <div class="part-head"><h2 id="measure-name">Measure it on a real phone</h2><p>No physical iPhone, Safari or battery life has been measured yet. In Chrome the forms come to rest once settled, and Confluence keeps about 30 redraws a second at desk and phone sizes, also with the CPU slowed four times. This counts what the six forms draw here.</p></div>
+      <p class="acts"><button class="mb-pill" type="button" id="count">Count redraws for five seconds</button></p>
+      <p><output id="counted" aria-live="polite">Nothing counted yet.</output></p>
+      <ol class="facts">
+        <li><b>Open this page on the iPhone</b> in Safari and leave the form you are shipping on screen.</li>
+        <li><b>Note the battery percentage and the time.</b> Wait ten minutes without touching it, then note them again. Press Stop motion and repeat to see the cost of the motion alone.</li>
+        <li><b>At rest, off screen and in a hidden tab, nothing is drawn.</b> If a form that has settled still counts redraws, that is a fault.</li>
+      </ol>
+    </section>
+
+    <section class="part" id="use" aria-labelledby="use-name">
+      <div class="part-head"><h2 id="use-name">Use it</h2><p>Give a canvas a size, name the form and hand over your data. The words come with it.</p></div>
+      <div class="use">
+        <pre tabindex="0" aria-label="Code"><code>import { mountParticles } from '@misty-step/manaburn/particles.mjs'
+
+const queue = mountParticles(canvas, 'quorum', {
+  noun: 'decisions',
+  items: [
+    { name: 'Rent', open: true },
+    { name: 'Start date', open: false },
+  ],
+}, { output: document.querySelector('output') })
+
+queue.set({ items: next })   // whenever the facts change
+queue.destroy()              // when the page moves on</code></pre>
+        <ul class="facts">
+          <li><b>No data, no motion.</b> A value nobody has measured is a dotted line. An empty form says why it is empty.</li>
+          <li><b>Every picture is also a sentence.</b> It goes into the output you name, or to a screen reader as the picture’s label.</li>
+          <li><b>Without motion it still says the same.</b> Your device’s setting decides. So does <code>data-mb-motion="still"</code> on any element around it.</li>
+          <li><b>Nobody looking, nothing running.</b> A form sleeps once it has settled, off screen and in a hidden tab.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  </div>
+  <!-- shell:footer -->
+</body>
+</html>

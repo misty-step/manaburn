@@ -2,6 +2,31 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.16.0 — 2026-12-24
+
+**Fracture** and **Imprint** complete the six particle forms: where a chain broke, and which one of a series is open.
+
+- **Fracture** draws a chain of named stops and the grains between them. A broken link tears open exactly where it failed; a link on its way back is drawn half mended with its share; a link nobody checked is a dotted line. The sentence names each break, each recovery and each unknown.
+- **Imprint** prints up to eight characters in grains, in the font of the canvas, and reforms the same grains into the next value, leaving from where they are even halfway through the last change. The sentence says the name and the value.
+- The particles page now shows all six forms, each with its own question, its refusal, the close call and a real place in our products. [Touch all six](https://manaburn.mistystep.io/particles/).
+
+## 0.15.0 — 2026-12-24
+
+Two more particle forms that carry real data: where a word was said in a recording, and how readings are spread.
+
+- **Signal** finds where in a recording a word was said, and how often. Give it loudness levels, the length and the moments; the sound gathers at each moment and the sentence names the times. A word never said is said to be absent. A finger along the picture returns the second beneath it through `onPick`, so a native range input can follow.
+- **Distribution** shows single readings one grain each, with up to two threshold lines. Readings on either side of a line lift and turn to the accent ink; the sentence counts them. When readings outgrow the height, one grain stands for several and `picture.each` says how many.
+- Both stand still without data, say why in words, sleep at rest and off screen, and take the product's palette, grain and tempo from CSS. [Touch them](https://manaburn.mistystep.io/particles/).
+
+## 0.14.0 — 2026-12-24
+
+Two particle forms that carry real data, on one engine that everything made of grains now shares.
+
+- Add particles.mjs: `mountParticles` with **Confluence**, for how much is passing and from where, and **Quorum**, for what is still open. Each says its data in a sentence and stands still without any. [Touch them](https://manaburn.mistystep.io/particles/).
+- Add stage.mjs, one engine for particles, glyphs, prints, the ambient field and ink. They share one clock, sleep at rest, off screen and in a hidden tab, and draw fewer grains on a slow device. Five separate loops are gone.
+- A product dresses all of them in its own stylesheet: three inks, `--mb-grain-shape`, `--mb-grain-size`, `--mb-grain-density` and `--mb-grain-tempo`. `data-mb-motion="still"` stops everything inside an element.
+- The seeded grains of a glyph fall in slightly different places than before.
+
 ## 0.13.0 — 2026-12-22
 
 Things that light up now leave [room around their words](https://manaburn.mistystep.io/laws/#room), and the words stay in line with what is above and below.

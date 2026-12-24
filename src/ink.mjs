@@ -8,6 +8,7 @@
  *   ink.set({ stiffness: 400 }) // retune while it moves
  */
 import { pinFrame } from './motion.mjs'
+import { clamp, mountStage } from './stage.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring } from './springs.mjs'
 
 /** The house feel, taken from the Salt Murmur study. */
@@ -28,7 +29,6 @@ export const MOTION_PARAMETERS = Object.freeze([
   ['swell', 'Waiting swell', 0, .9, .01, '', 'The slow wave while you wait'],
 ].map(([key, label, min, max, step, unit, hint]) => Object.freeze({ key, label, min, max, step, unit, hint })))
 
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const RIPPLE_LIFE = 1.3
 
 /** Keep known, finite values inside their ranges; ignore the rest. */
@@ -142,17 +142,11 @@ function createPrinter(canvas) {
  * reread whenever the theme or palette changes.
  */
 export function mountInk(canvas, { paint, quiet, waiting, motion = SALT_MURMUR } = {}) {
-  const doc = canvas.ownerDocument, win = doc.defaultView, life = new AbortController()
-  const printer = createPrinter(canvas), reduced = win.matchMedia('(prefers-reduced-motion: reduce)')
-  const plate = doc.createElement('canvas'), pg = plate.getContext('2d', { willReadFrequently: true })
-  const chip = doc.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  let feel = tuneMotion(SALT_MURMUR, motion), ink = createInk(0, 0, 9), buffer, W = 0, H = 0, D = 1, inks = [[0, 0, 0], [0, 0, 0]], raf = 0, last = 0
-  const rgb = color => { chip.clearRect(0, 0, 1, 1); chip.fillStyle = color; chip.fillRect(0, 0, 1, 1); return [...chip.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255) }
-  function wake() { if (!raf && !life.signal.aborted) raf = win.requestAnimationFrame(frame) }
-  function recolor() { const now = win.getComputedStyle(canvas); inks = [rgb(now.color), rgb(now.outlineColor)]; wake() }
+  const doc = canvas.ownerDocument, life = new AbortController(), { signal } = life
+  const printer = createPrinter(canvas), plate = doc.createElement('canvas'), pg = plate.getContext('2d', { willReadFrequently: true })
+  let feel = tuneMotion(SALT_MURMUR, motion), ink = createInk(0, 0, 9), buffer, W = 0, H = 0
   function resize() {
-    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return
-    D = Math.min(2, win.devicePixelRatio || 1); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D)
+    ({ W, H } = stage)
     // Small screens print finer, so letters keep their shape.
     ink = createInk(W, H, feel.spacing * (W < 761 ? .71 : 1)); buffer = new Float32Array(ink.n * 4)
     plate.width = ink.cols * 3; plate.height = ink.rows * 3
@@ -178,37 +172,31 @@ export function mountInk(canvas, { paint, quiet, waiting, motion = SALT_MURMUR }
     }
     wake()
   }
-  function frame(now) {
-    raf = 0; if (life.signal.aborted || !ink.n) return
-    const dt = last ? Math.min(.034, (now - last) / 1000) : 1 / 60; last = now
-    const rest = stepInk(ink, dt, feel, { waiting: waiting?.(), still: reduced.matches })
+  function draw({ dt, still }) {
+    const rest = stepInk(ink, Math.min(.034, dt), feel, { waiting: waiting?.(), still })
     for (let i = 0, o = 0; i < ink.n; i++, o += 4) {
       buffer[o] = (i % ink.cols + .5) * ink.cell + ink.dx[i]; buffer[o + 1] = (Math.floor(i / ink.cols) + .5) * ink.cell + ink.dy[i]
       buffer[o + 2] = clamp(ink.size[i], 0, 1.15) * ink.cell * .74; buffer[o + 3] = ink.tint[i]
     }
-    printer.draw(buffer, ink.n, W, H, D, inks)
-    if (rest) last = 0; else raf = win.requestAnimationFrame(frame)
+    printer.draw(buffer, ink.n, W, H, stage.D, stage.inks.map(color => color.slice(0, 3).map(v => v / 255)))
+    return rest ? 0 : 60
   }
-  const sizes = new win.ResizeObserver(resize), themes = new win.MutationObserver(recolor), signal = life.signal
-  sizes.observe(canvas)
-  themes.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-mb-theme', 'data-mb-dye', 'data-mb-palette', 'data-register', 'class'] })
-  win.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor, { signal })
-  reduced.addEventListener('change', wake, { signal })
+  const stage = mountStage(canvas, { paint: draw, resize, paper: false }), { wake } = stage
   canvas.addEventListener('webglcontextlost', event => event.preventDefault(), { signal })
   canvas.addEventListener('webglcontextrestored', () => { printer.init(); wake() }, { signal })
   doc.fonts?.ready.then(retarget)
-  recolor(); resize()
+  stage.open()
   return {
     get motion() { return { ...feel } },
-    get resting() { return !raf },
+    get resting() { return !stage.moving },
     /** Send a ripple from a point inside the canvas. Reduced motion skips it. */
     touch(x, y, power = 1) {
-      if (reduced.matches) return
+      if (stage.still) return
       ink.waves.push({ x, y, power, t: 0 }); if (ink.waves.length > 6) ink.waves.shift(); wake()
     },
-    set(change) { const was = feel.spacing; feel = tuneMotion(feel, change); if (feel.spacing !== was) resize(); wake() },
-    retarget, recolor, wake,
-    destroy() { life.abort(); win.cancelAnimationFrame(raf); sizes.disconnect(); themes.disconnect(); printer.destroy() },
+    set(change) { const was = feel.spacing; feel = tuneMotion(feel, change); if (feel.spacing !== was && stage.W) resize(); wake() },
+    retarget, recolor: stage.recolor, wake,
+    destroy() { life.abort(); stage.destroy(); printer.destroy() },
   }
 }
 

@@ -70,6 +70,8 @@
   Content-Type: text/javascript; charset=utf-8
 /palettes/palettes.mjs
   Content-Type: text/javascript; charset=utf-8
+/particles/page.mjs
+  Content-Type: text/javascript; charset=utf-8
 /press/plates.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/print.mjs
@@ -120,6 +122,8 @@
   Content-Type: text/javascript; charset=utf-8
 /src/palette.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/particles.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/popover.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/print.mjs
@@ -131,6 +135,8 @@
 /src/sound.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/springs.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/stage.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/surfaces.mjs
   Content-Type: text/javascript; charset=utf-8

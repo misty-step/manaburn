@@ -1198,3 +1198,32 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   text-decoration-color: var(--mb-accent-secondary);
   touch-action: pan-y;
 }
+
+/* Particle forms (particles.mjs). A product brings its own inks, grain and tempo by setting these on the
+   canvas or anything around it: --mb-particle-ink, -accent and -second, --mb-grain-shape (round, square
+   or dash), --mb-grain-size, --mb-grain-density and --mb-grain-tempo. */
+.mb-particles {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  color: var(--mb-particle-ink, var(--mb-ink));
+  outline: 0 none var(--mb-particle-accent, var(--mb-accent));
+  text-decoration-color: var(--mb-particle-second, var(--mb-accent-secondary));
+}
+/* A finger along the picture picks a value; up and down still scrolls the page. */
+.mb-particles-pick { cursor: ew-resize; touch-action: pan-y; }
+/* Words in the middle of a ring. */
+.mb-particle-ring { display: grid; min-inline-size: 0; }
+.mb-particle-ring > * { grid-area: 1 / 1; min-inline-size: 0; }
+.mb-particle-ring > :not(canvas) { place-self: center; text-align: center; }
+/* Confluence: sources down one side, one row each, so every label meets its lane. */
+.mb-particle-lanes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-inline-size: 0; }
+.mb-particle-lanes > :first-child { display: grid; grid-auto-rows: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.mb-particle-lanes > :first-child > * { align-self: center; }
+.mb-particle-lanes > :last-child { align-self: center; }
+/* Fracture: names under their stops, the first and last flush with the ends. */
+.mb-particle-stops { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mb-particle-stops > * { flex: 1 1 0; min-inline-size: 0; text-align: center; }
+.mb-particle-stops > :first-child { flex-grow: .5; text-align: start; }
+.mb-particle-stops > :last-child { flex-grow: .5; text-align: end; }
