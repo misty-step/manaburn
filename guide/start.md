@@ -14,6 +14,7 @@ Start with a real task and the longest plausible content. Open [lite](lite.md) f
 | The complete index | [Drawer](cards/drawer.md) |
 | Moving between views | [Route shell](cards/route.md) |
 | Drawing one image in ink | [Print](cards/print.md) |
+| Showing a real rate, state or reading in grains | [Particles](cards/particles.md) |
 | Palette, tactile ink, sound and checks | [Craft](https://manaburn.mistystep.io/craft/) |
 | Living fields behind a page | [Field](cards/field.md) |
 

@@ -1,0 +1,83 @@
+// Every form at work on invented data. Each block holds the facts, hands them over and listens; the package draws.
+import { mountParticles, PARTICLES } from '/src/particles.mjs'
+import '/shell/shell.mjs'
+
+const $ = (query, from = document) => from.querySelector(query)
+for (const [id, about] of Object.entries(PARTICLES)) for (const node of document.querySelectorAll(`#${id} [data-of]`)) node.textContent = about[node.dataset.of]
+
+/** One form in its section: the canvas, its sentence, and the button that takes the data away. */
+function stand(id, facts, nothing) {
+  const root = $('#' + id), picture = mountParticles($('canvas', root), id, facts(), { output: $('output', root) })
+  const none = $('[data-act="none"]', root)
+  let empty = false
+  const update = () => picture.set(empty ? nothing : facts())
+  none.addEventListener('click', () => { empty = !empty; none.setAttribute('aria-pressed', empty); root.toggleAttribute('data-empty', empty); update() })
+  return { root, picture, update, get empty() { return empty } }
+}
+function button(parent, text, act) {
+  const node = document.createElement('button'); node.type = 'button'; node.textContent = text; node.addEventListener('click', act); parent.append(node); return node
+}
+
+// ---- Confluence: three sources, one desk ----------------------------------------------
+{
+  const lanes = [{ name: 'Phone', rate: 12 }, { name: 'Mail', rate: 24 }, { name: 'Post', rate: null }]
+  let focus = null
+  const form = stand('confluence', () => ({ lanes, focus, to: 'Ines', unit: 'messages a minute', full: 48 }), { lanes: null })
+  const rows = lanes.map(lane => {
+    const row = document.createElement('li'), value = document.createElement('span'); $('#lanes').append(row)
+    const node = button(row, lane.name, () => { focus = focus === lane.name ? null : lane.name; show() }); node.append(value)
+    return { lane, node, value }
+  })
+  function show() {
+    for (const { lane, node, value } of rows) { value.textContent = lane.rate ?? '–'; node.setAttribute('aria-pressed', focus === lane.name) }
+    more.textContent = lanes[1].rate > 24 ? 'Halve the mail' : 'Double the mail'; if (!form.empty) form.update()
+  }
+  const more = $('[data-act="more"]', form.root)
+  more.addEventListener('click', () => { lanes[1].rate = lanes[1].rate > 24 ? 24 : 48; show() })
+  show()
+}
+
+// ---- Quorum: a lease that waits for four answers ------------------------------------------
+{
+  const items = ['Rent', 'Start date', 'Insurance', 'Keys'].map(name => ({ name, open: true })), count = $('#quorum-count')
+  const form = stand('quorum', () => ({ items, noun: 'questions', done: 'Everything is settled. The lease can be signed.' }), { items: null })
+  const nodes = items.map(item => button($('#quorum .settle'), item.name, () => { item.open = !item.open; show() }))
+  function show() {
+    const left = items.filter(item => item.open).length
+    items.forEach((item, i) => nodes[i].setAttribute('aria-pressed', !item.open))
+    count.textContent = form.empty ? '' : left || 'Settled'; count.toggleAttribute('data-word', !left)
+    if (!form.empty) form.update()
+  }
+  $('[data-act="none"]', form.root).addEventListener('click', show); show()
+}
+
+/* forms */
+
+// ---- Dress: the same facts in somebody else's ink ---------------------------------------------
+{
+  const box = $('#wearer'), sheet = new CSSStyleSheet(), look = { shape: 'round', size: '1', tempo: '1' }
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  let left = 3
+  const items = () => [0, 1, 2].map(i => ({ name: '', open: i < left })), ring = mountParticles($('canvas', box), 'quorum', { items: items(), noun: 'questions' })
+  function show() {
+    const rules = `--mb-grain-shape: ${look.shape};\n  --mb-grain-size: ${look.size};\n  --mb-grain-tempo: ${look.tempo};`
+    sheet.replaceSync(`#wearer { ${rules} }`); box.dataset.mbPalette = $('#wear').value; ring.refresh()
+    $('#dress-code').textContent = `/* Your palette already sets the inks. These set the grain. */\n.your-product {\n  ${rules}\n}`
+  }
+  $('#wear').addEventListener('change', show)
+  for (const name of ['size', 'tempo']) $('#' + name).addEventListener('input', event => { look[name] = event.target.value; show() })
+  $('#shape').addEventListener('click', event => {
+    const chosen = event.target.closest('button'); if (!chosen) return
+    look.shape = chosen.value; for (const node of $('#shape').children) node.setAttribute('aria-pressed', node === chosen); show()
+  })
+  $('#settle').addEventListener('click', () => { left = left ? left - 1 : 3; $('.big', box).textContent = left || 'Done'; $('.big', box).toggleAttribute('data-word', !left); $('#settle').textContent = left ? 'Settle one' : 'Start again'; ring.set({ items: items() }) })
+  show()
+}
+
+// ---- One switch for whoever wants the page to hold still ------------------------------------------
+{
+  const motion = $('#motion'), reduced = matchMedia('(prefers-reduced-motion: reduce)'), page = document.documentElement
+  const show = () => { const off = page.dataset.mbMotion === 'still'; motion.setAttribute('aria-pressed', off || reduced.matches); motion.disabled = reduced.matches; motion.textContent = reduced.matches ? 'Motion is off' : off ? 'Start motion' : 'Stop motion' }
+  motion.addEventListener('click', () => { if (page.dataset.mbMotion === 'still') delete page.dataset.mbMotion; else page.dataset.mbMotion = 'still'; show() })
+  reduced.addEventListener('change', show); show()
+}

@@ -1,16 +1,12 @@
+import { clamp, sequence } from './stage.mjs'
 /** Tone is ink coverage in [0,1]. Positions and displacements use unit coordinates. */
 export const processes = Object.freeze(['am', 'fm', 'bayer', 'atkinson', 'particles'])
-const clamp = value => Math.max(0, Math.min(1, value))
 const still = () => [0, 0]
-
-function randomSequence(seed) {
-  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
-}
 
 /** Bridson sampling in screen units. Each point has a stable activation threshold. */
 export function stipple(width, height, distance, seed = 1) {
   if (!(distance > 0 && width > 0 && height > 0)) throw new RangeError('Positive stipple dimensions required')
-  const random = randomSequence(seed)
+  const random = sequence(seed)
   const cell = distance / Math.SQRT2
   const cols = Math.ceil(width / cell)
   const grid = new Array(cols * Math.ceil(height / cell))
@@ -136,13 +132,13 @@ export function createParticles(targets) {
 
 // Systematic resampling keeps particle count and reading order stable between images.
 function destinations(tone, count, seed) {
-  const random = randomSequence(seed)
+  const random = sequence(seed)
   const mass = new Float64Array(count * 5)
   let total = 0
   for (let i = 0; i < mass.length; i++) {
     mass[i] = total += clamp(tone(random(), i / mass.length))
   }
-  const replay = randomSequence(seed)
+  const replay = sequence(seed)
   const targets = []
   for (let i = 0; i < mass.length; i++) {
     const x = replay()

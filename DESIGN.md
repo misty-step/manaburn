@@ -87,7 +87,7 @@ A starting point to try in the [visual atlas](kit/atlas/guide.html) is a woodblo
 
 ## One shell
 
-Every page wears the same bar and the same closing scene, stamped in from `kit/shell/` at build time so nothing arrives late. The bar names five places people look for: Specimens, Components, Palettes, Glyphs, Craft lab. More holds the rest. On a phone one Menu holds everything. The rider's valley closes each page at day and at night, with a flock that is a living glyph. Under a custom palette the valley is reprinted in that palette's inks.
+Every page wears the same bar and the same closing scene, stamped in from `kit/shell/` at build time so nothing arrives late. The bar names six places people look for: Specimens, Components, Palettes, Glyphs, Particles, Craft lab. More holds the rest. On a phone one Menu holds everything. The rider's valley closes each page at day and at night, with a flock that is a living glyph. Under a custom palette the valley is reprinted in that palette's inks.
 
 ## One page frame
 

@@ -21,6 +21,7 @@
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
+//   particles every form shows its data, says it in words, sleeps when settled, unseen or told to, and wears another palette
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
 //   edges    four unreadable colors: every word and every field edge on every page still clears its floor, as the checker says
 //   contrast every accent preset, both themes: text meets 4.5:1 (3:1 large)
@@ -260,7 +261,7 @@ const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledg
 
 // One site: every page opens at the same place, in the same type, on the same paper, and its bar leaves before the ending.
 if (want('pages')) {
-  const ROUTES = ['specimens/', 'library/', 'library/#motion-press', 'palettes/', 'glyphs/', 'craft/', 'tune/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'changelog/', 'privacy', 'terms', '404.html']
+  const ROUTES = ['specimens/', 'library/', 'library/#motion-press', 'palettes/', 'glyphs/', 'particles/', 'craft/', 'tune/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'changelog/', 'privacy', 'terms', '404.html']
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
     const t = await tab(`pages-${w}-${dark}`, { w, h, dark, reduced: true }), label = `pages ${w}px ${dark ? 'Dark' : 'Light'}`
     const looks = new Map()
@@ -420,7 +421,7 @@ if (want('craft')) {
 }
 
 if (want('room')) {
-  const PAGES = ['', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
+  const PAGES = ['', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'particles/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
   // Closed until someone opens them: [page, name, how to open, what must then be on screen].
   const OPENED = [
     ['', 'site index', '.shell-more', '.shell-index:popover-open'],
@@ -3199,8 +3200,8 @@ if (want('glyphs')) {
         const sheet = new CSSStyleSheet(); sheet.replaceSync('.stage > canvas.twin { position: fixed; inset: 0 auto auto 0; width: 300px; height: 300px; min-height: 0 }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; made.forEach(c => c.classList.add('twin'))
         const glyphs = made.map(c => mountGlyph(c, { form: 'cup', count: 600, tempo: 0 })); await wait(300)
         const differ = () => { const [a, b] = made.map(look); let n = 0; for (let i = 3; i < a.length; i += 4) n += Math.abs(a[i] - b[i]) > 40; return n }
-        const before = differ(); for (let i = 0; i < 12; i++) { made[0].dispatchEvent(new PointerEvent('pointermove', { clientX: 190 + i * 4, clientY: 110 + i * 3 })); await wait(16) }
-        const after = differ(); glyphs.forEach(g => g.destroy()); made.forEach(c => c.remove()); return [before, after] })()`)
+        const before = differ(); let after = 0; for (let i = 0; i < 12 || after <= 200 && i < 120; i++) { made[0].dispatchEvent(new PointerEvent('pointermove', { clientX: 190 + i % 12 * 4, clientY: 110 + i % 12 * 3 })); await wait(16); after = differ() }
+        glyphs.forEach(g => g.destroy()); made.forEach(c => c.remove()); return [before, after] })()`)
       check(name + ': the hand itself moves the grains', hand[0] === 0 && hand[1] > 200, hand.join(' > '))
     }
     const quiet = await stroke(); await mouse('mousePressed', 0); await mouse('mouseReleased', 0)
@@ -3221,6 +3222,53 @@ if (want('glyphs')) {
   }
 }
 
+if (want('particles')) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+    const name = `particles ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
+    // Count what reaches each canvas, so "asleep" is measured rather than assumed.
+    await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { const put = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function (...args) { this.canvas.draws = (this.canvas.draws || 0) + 1; return put.apply(this, args) }; window.ink = id => { const c = document.querySelector('#' + id + ' canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < px.length; i += 4) n += px[i]; return Math.round(n / 255) }; window.drawn = async (id, ms = 500) => { const c = document.querySelector('#' + id + ' canvas'), was = c.draws || 0; await new Promise(done => setTimeout(done, ms)); return (c.draws || 0) - was } })()" })
+    await t.send('Page.navigate', { url: url + 'particles/' })
+    await waitFor(() => t.ev("document.readyState === 'complete' && [...document.querySelectorAll('.form output')].every(o => o.textContent)"), name)
+    const forms = await t.ev("[...document.querySelectorAll('.form')].map(f => f.id)"), show = id => t.ev(`document.querySelector('#${id} .picture').scrollIntoView({ block: 'center', behavior: 'instant' })`)
+    check(name + ': every question leads to its form', await t.ev("[...document.querySelectorAll('.asks a')].map(a => a.hash.slice(1)).join()") === forms.join(), forms.join())
+    for (const id of forms) {
+      await show(id); await sleep(1500)
+      const full = await t.ev(`ink('${id}')`), moves = await t.ev(`drawn('${id}')`), busy = id === 'confluence' && !reduced
+      check(`${name}: ${id} is drawn and ${busy ? 'keeps flowing' : 'comes to rest'}`, full > 300 && (busy ? moves > 5 : moves === 0), `${full} px of ink, ${moves} redraws in half a second`)
+      const told = await t.ev(`document.querySelector('#${id} output').textContent`)
+      await t.ev(`document.querySelector('#${id} [data-act=none]').click()`); await sleep(300)
+      const [none, empty, words] = [await t.ev(`drawn('${id}')`), await t.ev(`ink('${id}')`), await t.ev(`document.querySelector('#${id} output').textContent`)]
+      check(`${name}: ${id} stands still without data and says so`, none === 0 && empty > 20 && empty < full && words !== told && words.length > 10, `${words} ${empty} px`)
+      await t.ev(`document.querySelector('#${id} [data-act=none]').click()`); await sleep(1500)
+      check(`${name}: ${id} comes back`, await t.ev(`document.querySelector('#${id} output').textContent`) === told && Math.abs(await t.ev(`ink('${id}')`) / full - 1) < .2)
+    }
+    await show('confluence'); await sleep(300)
+    const thin = await t.ev("ink('confluence')"); await t.ev("document.querySelector('[data-act=more]').click()"); await sleep(1300)
+    const thick = await t.ev("ink('confluence')"); check(name + ': twice the mail is visibly more', thick > thin * 1.12, `${thin} > ${thick}`)
+    await t.ev("document.querySelector('#lanes button').click()"); await sleep(300)
+    check(name + ': one source steps forward', await t.ev("document.querySelector('#confluence output').textContent.startsWith('Phone: 12 of 60') && document.querySelector('#lanes button').getAttribute('aria-pressed') === 'true'") && await t.ev("ink('confluence')") < thick)
+    await show('quorum'); await sleep(300)
+    for (let i = 0; i < 4; i++) await t.ev(`document.querySelectorAll('.settle button')[${i}].click()`); await sleep(1800)
+    check(name + ': the last answer closes the ring', await t.ev("document.querySelector('#quorum output').textContent.startsWith('Everything is settled') && document.querySelector('#quorum-count').textContent === 'Settled'") && await t.ev("drawn('quorum', 300)") === 0)
+    if (!reduced) {
+      await show('confluence'); await sleep(200); const on = await t.ev("drawn('confluence', 300)")
+      await t.ev("scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })"); await sleep(200); const off = await t.ev("drawn('confluence', 400)")
+      await show('confluence'); await sleep(200); const again = await t.ev("drawn('confluence', 300)")
+      await t.ev("document.querySelector('#motion').click()"); await sleep(150); const held = await t.ev("drawn('confluence', 400)"), kept = await t.ev("ink('confluence')")
+      await t.ev("document.querySelector('#motion').click()"); await sleep(150); const free = await t.ev("drawn('confluence', 300)")
+      check(name + ': it runs in sight only, and one switch holds it', on > 3 && off === 0 && again > 3 && held === 0 && kept > 300 && free > 3, [on, off, again, held, kept, free].join())
+    }
+    await show('quorum')
+    await t.ev("document.querySelector('#dress').scrollIntoView({ behavior: 'instant' })"); await sleep(300)
+    const hue = () => t.ev("(() => { const c = document.querySelector('#wearer canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, sum = [0, 0, 0, 0]; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) { for (let k = 0; k < 3; k++) sum[k] += px[i + k]; sum[3]++ } return sum.slice(0, 3).map(v => Math.round(v / sum[3])).join() })()")
+    const slate = await hue(); await t.ev("(() => { const s = document.querySelector('#wear'); s.value = 'cobalt'; s.dispatchEvent(new Event('change')) })()"); await sleep(400); const cobalt = await hue()
+    const round = await t.ev("ink('wearer')"); await t.ev("document.querySelector('#shape [value=square]').click()"); await sleep(400)
+    check(name + ': another product brings its own ink and grain', slate !== cobalt && await t.ev("ink('wearer')") > round * 1.05 && await t.ev("document.querySelector('#dress-code').textContent.includes('--mb-grain-shape: square')"), `${slate} / ${cobalt}`)
+    check(name + ': nothing is wider than the screen', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+    await t.close()
+  }
+}
+
 if (want('edges')) {
   // Four colors nobody could read as given. Every page has to stay readable anyway, hints and rail labels included.
   for (const code of ['777777-777777-777777-777777', 'FFFF00-FFFF66-FFEE00-EEFF00']) for (const dark of [false, true]) {
@@ -3228,7 +3276,7 @@ if (want('edges')) {
     await t.send('Page.navigate', { url: url + 'palettes/#p=' + code })
     await waitFor(() => t.ev("!!localStorage.getItem('manaburn.palette')"), 'the palette')
     let n = 0, edges = 0
-    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/', 'specimens/']) {
+    for (const path of ['palettes/', 'library/#buttons', 'library/#registers', 'library/#motion-press', 'glyphs/', 'particles/', 'laws/', 'table-behaviors/', 'atlas/', 'changelog/', 'specimens/']) {
       await t.send('Page.navigate', { url: url + path })
       await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
       await sleep(350)

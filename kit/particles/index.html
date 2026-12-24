@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Particle forms for real values and states. Each answers one question. Find yours, then touch it.">
+  <script src="/src/theme-init.js"></script>
+  <title>Particles · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/palettes.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/particles/particles.css">
+  <script type="module" src="/particles/page.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#choose">Choose</a><a href="#dress">Dress</a><a href="#use">Use it</a></nav>
+    <div class="tools"><button type="button" id="motion" aria-pressed="false">Stop motion</button></div></div>
+  <main id="content" class="page particles">
+    <section id="choose" aria-labelledby="page-name">
+      <header class="opening">
+        <h1 id="page-name">Particles</h1>
+        <p>Grains that stand for something real. Each form answers one question, so start with yours.</p>
+      </header>
+      <ul class="asks" aria-label="What do you have to say?">
+        <li><a href="#confluence"><span>How much is passing, and from where?</span><b>Confluence</b></a></li>
+        <li><a href="#quorum"><span>What is still open?</span><b>Quorum</b></a></li>
+        <!-- asks -->
+      </ul>
+    </section>
+
+    <section class="form" id="confluence" aria-labelledby="confluence-name">
+      <div class="show mount" data-mb-palette="cobalt">
+        <div class="show-top"><b>Front desk</b><span>Messages a minute</span></div>
+        <div class="picture mb-particle-lanes">
+          <ul id="lanes" aria-label="Sources"></ul>
+          <canvas></canvas>
+          <b>Ines</b>
+        </div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill" type="button" data-act="more">Double the mail</button><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="confluence-name">Confluence</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Overmind: voice, notes and files on their way to Kaylee.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="quorum" aria-labelledby="quorum-name">
+      <div class="show mount" data-mb-palette="claret">
+        <div class="show-top"><b>Lease for the workshop</b><span>Before it can be signed</span></div>
+        <div class="picture mb-particle-ring"><canvas></canvas><span class="big" id="quorum-count" aria-hidden="true"></span></div>
+        <div class="settle" role="group" aria-label="Settle a question"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="quorum-name">Quorum</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Linejam: whose line the table is still waiting for before the next round.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- forms -->
+
+    <section class="part" id="dress" aria-labelledby="dress-name">
+      <div class="part-head"><h2 id="dress-name">Dress it as your product</h2><p>Colors, grain and tempo live in your stylesheet. The same ring, in six products that do not exist.</p></div>
+      <div class="bench">
+        <div class="show mount" id="wearer" data-mb-palette="slate"><div class="picture mb-particle-ring"><canvas></canvas><span class="big" aria-hidden="true">3</span></div></div>
+        <div>
+          <div class="row"><label for="wear">Palette</label><select class="mb-input" id="wear"><option value="slate">Slate</option><option value="volt">Volt</option><option value="claret">Claret</option><option value="moss">Moss</option><option value="signal">Signal</option><option value="cobalt">Cobalt</option></select></div>
+          <div class="row"><span id="shape-name">Grain</span><div class="choice" id="shape" role="group" aria-labelledby="shape-name"><button type="button" value="round" aria-pressed="true">Round</button><button type="button" value="square" aria-pressed="false">Square</button><button type="button" value="dash" aria-pressed="false">Dash</button></div></div>
+          <div class="row"><label for="size">Size</label><input id="size" type="range" min="0.6" max="2" step="0.1" value="1"></div>
+          <div class="row"><label for="tempo">Tempo</label><input id="tempo" type="range" min="0.3" max="2" step="0.1" value="1"></div>
+          <p class="acts"><button class="mb-pill" type="button" id="settle">Settle one</button></p>
+        </div>
+      </div>
+      <pre tabindex="0" aria-label="The stylesheet for this look"><code id="dress-code"></code></pre>
+    </section>
+
+    <section class="part" id="use" aria-labelledby="use-name">
+      <div class="part-head"><h2 id="use-name">Use it</h2><p>Give a canvas a size, name the form and hand over your data. The words come with it.</p></div>
+      <div class="use">
+        <pre tabindex="0" aria-label="Code"><code>import { mountParticles } from '@misty-step/manaburn/particles.mjs'
+
+const queue = mountParticles(canvas, 'quorum', {
+  noun: 'decisions',
+  items: [
+    { name: 'Rent', open: true },
+    { name: 'Start date', open: false },
+  ],
+}, { output: document.querySelector('output') })
+
+queue.set({ items: next })   // whenever the facts change
+queue.destroy()              // when the page moves on</code></pre>
+        <ul class="facts">
+          <li><b>No data, no motion.</b> A value nobody has measured is a dotted line. An empty form says why it is empty.</li>
+          <li><b>Every picture is also a sentence.</b> It goes into the output you name, or to a screen reader as the picture’s label.</li>
+          <li><b>Without motion it still says the same.</b> Your device’s setting decides. So does <code>data-mb-motion="still"</code> on any element around it.</li>
+          <li><b>Nobody looking, nothing running.</b> A form sleeps once it has settled, off screen and in a hidden tab.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  </div>
+  <!-- shell:footer -->
+</body>
+</html>
