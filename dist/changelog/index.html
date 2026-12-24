@@ -50,12 +50,17 @@
     </nav>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.14.0">0.14.0</a><a href="#v0.13.0">0.13.0</a><a href="#v0.12.1">0.12.1</a><a href="#v0.12.0">0.12.0</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.15.0">0.15.0</a><a href="#v0.14.0">0.14.0</a><a href="#v0.13.0">0.13.0</a><a href="#v0.12.1">0.12.1</a></nav></div>
   <main id="content" class="page notes-page">
     <header class="opening">
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header>
+    <section class="part prose" id="v0.15.0">
+      <div class="part-head"><h2>0.15.0</h2><p><time datetime="2026-12-24">24 December 2026</time></p></div>
+      <p>Two more particle forms that carry real data: where a word was said in a recording, and how readings are spread.</p>
+      <ul><li><strong>Signal</strong> finds where in a recording a word was said, and how often. Give it loudness levels, the length and the moments; the sound gathers at each moment and the sentence names the times. A word never said is said to be absent. A finger along the picture returns the second beneath it through <code>onPick</code>, so a native range input can follow.</li><li><strong>Distribution</strong> shows single readings one grain each, with up to two threshold lines. Readings on either side of a line lift and turn to the accent ink; the sentence counts them. When readings outgrow the height, one grain stands for several and <code>picture.each</code> says how many.</li><li>Both stand still without data, say why in words, sleep at rest and off screen, and take the product's palette, grain and tempo from CSS. <a href="/particles/">Touch them</a>.</li></ul>
+    </section>
     <section class="part prose" id="v0.14.0">
       <div class="part-head"><h2>0.14.0</h2><p><time datetime="2026-12-24">24 December 2026</time></p></div>
       <p>Two particle forms that carry real data, on one engine that everything made of grains now shares.</p>

@@ -1,13 +1,14 @@
 // Every form at work on invented data. Each block holds the facts, hands them over and listens; the package draws.
 import { mountParticles, PARTICLES } from '/src/particles.mjs'
+import { sequence } from '/src/stage.mjs'
 import '/shell/shell.mjs'
 
 const $ = (query, from = document) => from.querySelector(query)
 for (const [id, about] of Object.entries(PARTICLES)) for (const node of document.querySelectorAll(`#${id} [data-of]`)) node.textContent = about[node.dataset.of]
 
 /** One form in its section: the canvas, its sentence, and the button that takes the data away. */
-function stand(id, facts, nothing) {
-  const root = $('#' + id), picture = mountParticles($('canvas', root), id, facts(), { output: $('output', root) })
+function stand(id, facts, nothing, onPick) {
+  const root = $('#' + id), picture = mountParticles($('canvas', root), id, facts(), { output: $('output', root), onPick })
   const none = $('[data-act="none"]', root)
   let empty = false
   const update = () => picture.set(empty ? nothing : facts())
@@ -49,6 +50,29 @@ function button(parent, text, act) {
     if (!form.empty) form.update()
   }
   $('[data-act="none"]', form.root).addEventListener('click', show); show()
+}
+
+// ---- Signal: a minute and a half of dawn, and the words in it -------------------------------
+{
+  // Loudness ten times a second. Speech comes in phrases, with a breath between them.
+  const next = sequence(8), levels = Array.from({ length: 940 }, (_, i) => {
+    const t = i / 10, phrase = Math.max(0, Math.sin(t * .92 + Math.sin(t * .31) * 1.7)) ** .55, word = .45 + .55 * Math.abs(Math.sin(t * 3.1 + Math.sin(t)))
+    return .03 + phrase * word * (.62 + .38 * Math.sin(t * .13 + 1)) * (.72 + .28 * next())
+  })
+  const said = { heron: [21.4], reeds: [9.8, 47.2, 78.6], kingfisher: [] }
+  let word = null
+  const form = stand('signal', () => ({ levels, length: 94, name: word ?? '', at: word ? said[word] : null }), { levels: null })
+  const nodes = Object.keys(said).map(name => button($('#signal .settle'), name, () => { word = word === name ? null : name; show() }))
+  function show() { for (const node of nodes) node.setAttribute('aria-pressed', node.textContent === word); if (!form.empty) form.update() }
+  show()
+}
+
+// ---- Distribution: two hundred and forty firings, one grain each ------------------------------
+{
+  const next = sequence(5), values = Array.from({ length: 240 }, () => Math.round((8 + (next() + next() + next()) * 4.2 + 9 * next() ** 5) * 10) / 10)
+  const line = $('#line'), form = stand('distribution', () => ({ values, min: 6, max: 30, from: line.valueAsNumber, unit: 'hours', noun: 'firings' }), { values: null }, value => { line.value = value; show() })
+  function show() { $('#line-at').textContent = line.value; if (!form.empty) form.update() }
+  line.addEventListener('input', show); show()
 }
 
 /* forms */

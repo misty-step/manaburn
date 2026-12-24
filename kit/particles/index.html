@@ -29,6 +29,8 @@
       <ul class="asks" aria-label="What do you have to say?">
         <li><a href="#confluence"><span>How much is passing, and from where?</span><b>Confluence</b></a></li>
         <li><a href="#quorum"><span>What is still open?</span><b>Quorum</b></a></li>
+        <li><a href="#signal"><span>Where was it said?</span><b>Signal</b></a></li>
+        <li><a href="#distribution"><span>How are they spread?</span><b>Distribution</b></a></li>
         <!-- asks -->
       </ul>
     </section>
@@ -68,6 +70,42 @@
           <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
           <div><dt>Close call</dt><dd data-of="instead"></dd></div>
           <div><dt>In our products</dt><dd>Linejam: whose line the table is still waiting for before the next round.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="signal" aria-labelledby="signal-name">
+      <div class="show mount" data-mb-palette="volt">
+        <div class="show-top"><b>Field notes, 14 May</b><span>Recorded at dawn</span></div>
+        <div class="picture"><canvas></canvas></div>
+        <div class="settle picks" role="group" aria-label="Find a word"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="signal-name">Signal</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Cantrip: the word you searched for, at its place in a long voice note.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="form" id="distribution" aria-labelledby="distribution-name">
+      <div class="show mount" data-mb-palette="signal">
+        <div class="show-top"><b>Kiln firings</b><span>Hours until cool</span></div>
+        <div class="picture"><canvas></canvas></div>
+        <label class="line"><input id="line" type="range" min="6" max="30" step="0.5" value="18"><span>At least <b id="line-at"></b> hours</span></label>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="distribution-name">Distribution</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Scry: every answer you gave, one grain each, against how sure Scry was that you knew it.</dd></div>
         </dl>
       </div>
     </section>

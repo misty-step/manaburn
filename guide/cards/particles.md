@@ -6,6 +6,8 @@ Start with what you have to say. Each form answers one question about real data.
 | --- | --- | --- | --- | --- | --- |
 | How much is passing, and from where? | Confluence | How much is passing between real things right now, and from where. | A single number, a finished total or a link that merely exists. | With no number behind it, take the Confluence glyph. With a number, take this one. | Overmind: voice, notes and files on their way to Kaylee |
 | What is still open? | Quorum | Which few things are still open before something can close. | More than twelve things, or progress nobody is waiting for. | If the total matters more than the names, plain text says it faster. If somebody is waiting for the last one, take Quorum. | Linejam: whose line the table is still waiting for |
+| Where was it said? | Signal | Where in a recording something was said. | Decorating a player, or showing that something is listening. | While a microphone listens, take the Signal glyph. Once there is a recording to look through, take this one. | Cantrip: a searched word at its place in a long voice note |
+| How are they spread? | Distribution | How single readings are spread, and which ones pass a line. | Fewer than about twenty readings, or a trend over time. | For many readings on one scale, take Distribution. For up to twelve things with names, take Quorum. | Scry: every answer, one grain each, against how sure Scry was |
 <!-- rows -->
 
 Two names occur twice on purpose. A **glyph** (`glyphs.mjs`) is a symbol with an energy and no number, for a mood such as listening. A **particle form** (`particles.mjs`) needs data. If you have a value, take the form.
@@ -21,7 +23,11 @@ picture.destroy()
 | --- | --- |
 | `confluence` | `lanes: [{ name, rate }]`, `to`, `unit`, `focus` (a name), `full` (the rate drawn at full density). `rate: null` is a lane nobody measures. |
 | `quorum` | `items: [{ name, open }]`, or `open` and `of`. `noun`, `done`. |
+| `signal` | `levels` (loudness from 0 to 1, any number of them), `length` in seconds, `at` (a second, several, or `[]` for not found), `name` (the words looked for). |
+| `distribution` | `values`, `min`, `max`, `from`, `to`, `unit`, `noun`. When readings outgrow the height one grain stands for several: `picture.each`. |
 <!-- data -->
+
+With `onPick` a finger along Signal or Distribution returns the second or the reading beneath it. Pair it with a native range input, so a keyboard can do the same.
 
 Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-particle-lanes` sets sources beside their lanes, `.mb-particle-ring` centers words in a ring. `output` receives the sentence; without it the canvas carries it as its label. Use `say(data, words)` for another language and `empty` for your own words when there is no data.
 

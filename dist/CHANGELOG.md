@@ -2,6 +2,14 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.15.0 — 2026-12-24
+
+Two more particle forms that carry real data: where a word was said in a recording, and how readings are spread.
+
+- **Signal** finds where in a recording a word was said, and how often. Give it loudness levels, the length and the moments; the sound gathers at each moment and the sentence names the times. A word never said is said to be absent. A finger along the picture returns the second beneath it through `onPick`, so a native range input can follow.
+- **Distribution** shows single readings one grain each, with up to two threshold lines. Readings on either side of a line lift and turn to the accent ink; the sentence counts them. When readings outgrow the height, one grain stands for several and `picture.each` says how many.
+- Both stand still without data, say why in words, sleep at rest and off screen, and take the product's palette, grain and tempo from CSS. [Touch them](https://manaburn.mistystep.io/particles/).
+
 ## 0.14.0 — 2026-12-24
 
 Two particle forms that carry real data, on one engine that everything made of grains now shares.

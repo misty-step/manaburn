@@ -7,6 +7,7 @@
  *   picture.set({ items })      // new facts, at any moment, even halfway through the last change
  *   picture.words               // the same facts in a sentence; a screen reader hears it
  *
+ * `onPick` hears the value under a finger or the pointer: a moment in Signal, a reading in Distribution.
  * `output` is an element that shows the words. `say(data, words)` replaces them, for another language or voice.
  * Color, grain and tempo come from the product's CSS; see stage.mjs.
  */
@@ -22,6 +23,12 @@ export const PARTICLES = Object.freeze(Object.fromEntries([
   ['quorum', 'Quorum', 'Which few things are still open before something can close.',
     'More than twelve things, or progress nobody is waiting for.',
     'If the total matters more than the names, plain text says it faster. If somebody is waiting for the last one, take Quorum.'],
+  ['signal', 'Signal', 'Where in a recording something was said.',
+    'Decorating a player, or showing that something is listening.',
+    'While a microphone listens, take the Signal glyph. Once there is a recording to look through, take this one.'],
+  ['distribution', 'Distribution', 'How single readings are spread, and which ones pass a line.',
+    'Fewer than about twenty readings, or a trend over time.',
+    'For many readings on one scale, take Distribution. For up to twelve things with names, take Quorum.'],
 ].map(([id, name, purpose, avoid, instead]) => [id, Object.freeze({ name, purpose, avoid, instead })])))
 
 // ---- Small tools the forms share --------------------------------------------------
@@ -29,7 +36,7 @@ const known = v => typeof v === 'number' && Number.isFinite(v)
 const list = v => Array.isArray(v) ? v : []
 const say = v => v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 1 : 0 })
 const join = names => names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names.at(-1)
-const upper = text => text.charAt(0).toUpperCase() + text.slice(1)
+const clock = seconds => `${floor(seconds / 60)}:${String(floor(seconds % 60)).padStart(2, '0')}`
 /** Move `box[key]` toward `to` and say whether it is still on its way. */
 function glide(box, key, to, s, tau) {
   const at = box[key] ?? to
@@ -143,12 +150,112 @@ const FORMS = {
     blank(s) { const R = min(s.W, s.H) / 2 * .72, n = round(R * TAU / 9); for (let i = 0; i < n; i++) s.dot(s.W / 2 + R * cos(TAU * i / n), s.H / 2 + R * sin(TAU * i / n), 1.05, 0, .5) },
     unknown: 'Not known yet.',
   },
+
+  signal: {
+    grains: 7000,
+    read({ levels, length, at = null, name = '' }) {
+      const heard = list(levels).filter(known).map(v => clamp(v)); if (!heard.length) return null
+      const long = known(length) && length > 0 ? length : heard.length
+      return { heard, length: long, name, at: at === null ? null : [at].flat().filter(v => known(v) && v >= 0 && v <= long).sort((a, b) => a - b) }
+    },
+    words({ length, at, name }) {
+      const what = name && `“${name}”`
+      if (!at) return `A recording of ${clock(length)}.`
+      if (!at.length) return `${what || 'What you look for'} is not in this recording.`
+      if (at.length === 1) return `${what || 'Found'} at ${clock(at[0])} of ${clock(length)}.`
+      return `${what || 'Found'} ${say(at.length)} times in ${clock(length)}: ${join(at.slice(0, 6).map(clock))}${at.length > 6 ? ' and later' : ''}.`
+    },
+    draw(s, { heard, length, at }) {
+      const { W, H, keep, t } = s, x0 = 10, wide = W - 20, cy = H / 2, C = 120
+      s.clean()
+      // Loudness in 120 steps, each as loud as its loudest moment. It eases, so a recording may grow while it is shown.
+      const env = keep.env ??= []
+      let going = 0, moving = false
+      for (let c = 0; c < C; c++) {
+        const from = floor(c / C * heard.length), to = max(from + 1, floor((c + 1) / C * heard.length))
+        let top = 0; for (let i = from; i < to; i++) top = max(top, heard[i])
+        moving = glide(env, c, top, s, .08) || moving
+      }
+      const marks = keep.marks ??= [], places = (at ?? []).map(v => v / length)
+      for (const u of places) if (!marks.some(mark => mark.u === u)) marks.push({ u, a: s.snap ? 1 : 0 })
+      for (const mark of marks) { const to = +places.includes(mark.u); glide(mark, 'a', to, s, .19); going = max(going, abs(to - mark.a)) }
+      keep.marks = marks.filter(mark => mark.a > 0)
+      const calm = max(0, ...marks.map(mark => mark.a)), near = max(12, wide * .03)
+      for (let i = 0, n = s.count(5200 * clamp(W / 560, .5, 1.35)); i < n; i++) {
+        const grain = s.grains[i], [p, b, c, d, e, k] = grain; if (s.away(grain)) continue
+        const f = p * (C - 1), loud = mix(env[floor(f)], env[min(C - 1, floor(f) + 1)], fract(f)); if (e > .3 + loud * 1.4) continue
+        let x = x0 + p * wide, close = 0, home = x
+        for (const { u, a } of marks) { const far = (x - x0 - u * wide) / near, q = a * exp(-far * far); if (q > close) { close = q; home = x0 + u * wide } }
+        const hush = calm * (1 - close), shake = going * sin(b * TAU + t * 7) * 5
+        const y = cy + (b + c + d - 1.5) * (.02 + loud) * H * .36 * (1 - .88 * hush)
+        s.dot(mix(x, home, .55 * close) + shake, y + shake, .7 + 1.35 * k * k, close > .4 ? 1 : k < .16 && !calm ? 2 : 0, .84 - .56 * hush)
+      }
+      for (const { u, a } of marks) dots(s, x0 + u * wide, H * .06, x0 + u * wide, H * .94, 1, a, 5, 1.1)
+      return going || moving ? 60 : 0
+    },
+    pick: (s, { length }, x) => clamp((x - 10) / (s.W - 20)) * length,
+    blank(s) { dots(s, 10, s.H / 2, s.W - 10, s.H / 2, 0, .5) },
+    unknown: 'There is no recording yet.',
+  },
+
+  distribution: {
+    grains: 1,
+    read({ values, min: low, max: high, from = null, to = null, unit = '', noun = 'readings' }) {
+      const all = list(values).filter(known); if (!all.length) return null
+      const lo = known(low) ? low : all.reduce((a, b) => min(a, b)), hi = known(high) && high > lo ? high : max(lo + 1e-9, all.reduce((a, b) => max(a, b)))
+      return { values: all.sort((a, b) => a - b), lo, hi: hi > lo ? hi : lo + 1, from: known(from) ? from : null, to: known(to) ? to : null, unit: unit && ` ${unit}`, noun }
+    },
+    words({ values, from, to, unit, noun }) {
+      const n = values.length, picked = values.filter(v => (from === null || v >= from) && (to === null || v <= to)).length, of = `${say(picked)} of ${say(n)} ${noun}`
+      if (from !== null && to !== null) return `${of} between ${say(from)} and ${say(to)}${unit}.`
+      if (from !== null) return `${of} at ${say(from)}${unit} or more.`
+      if (to !== null) return `${of} at ${say(to)}${unit} or less.`
+      return `${say(n)} ${noun} from ${say(values[0])} to ${say(values.at(-1))}${unit}. Half are at ${say(values[floor(n / 2)])}${unit} or less.`
+    },
+    draw(s, { values, lo, hi, from, to }) {
+      const { W, H, keep } = s, inset = 16, wide = W - 2 * inset, foot = H - 18, X = v => inset + clamp((v - lo) / (hi - lo)) * wide
+      s.clean()
+      // One grain is one reading and keeps its place. Too many for the height: one grain is five, ten, twenty, and `each` says so.
+      const name = [W, H, lo, hi, values.length, values.reduce((a, b) => a * .7 + b, 0)].join()
+      if (keep.name !== name) Object.assign(keep, stack(values, lo, hi, wide, foot - 26), { name })
+      const { piles, each, step } = keep, dx = wide / piles.length, place = keep.place ??= []
+      let i = 0, moving = false
+      piles.forEach((pile, c) => {
+        for (let k = 0; k < pile.length; k += each, i++) {
+          const v = pile[min(pile.length - 1, k + (each >> 1))], on = (from !== null || to !== null) && (from === null || v >= from) && (to === null || v <= to)
+          const grain = place[i] ??= { a: s.snap ? 1 : 0 }
+          for (const [key, goal, tau] of [['a', 1, .15], ['on', +on, .06], ['x', inset + (c + .5) * dx, .16], ['y', foot - 8 - (k / each + .5) * step, .16], ['r', step * .4, .16]]) moving = glide(grain, key, goal, s, tau) || moving
+          s.dot(grain.x, grain.y - 12 * grain.on, min(9, grain.r) * (1 + .16 * grain.on), on ? 1 : 0, grain.a * (from === null && to === null ? .85 : .5 + .5 * grain.on))
+        }
+      })
+      place.length = i
+      dots(s, inset, foot, W - inset, foot, 0, .45, 6, .9)
+      for (const line of [from, to]) if (line !== null) { const x = X(line); dots(s, x, 8, x, foot, 0, 1, 1.4, .9); s.dot(x, foot, 5.5, 0) }
+      return moving ? 60 : 0
+    },
+    pick: (s, { lo, hi }, x) => lo + clamp((x - 16) / (s.W - 32)) * (hi - lo),
+    blank(s) { dots(s, 16, s.H - 18, s.W - 16, s.H - 18, 0, .5) },
+    unknown: 'There are no readings yet.',
+  },
+}
+
+/** Piles of single grains, as wide as they are high, so a pile reads as grains and not as a bar. */
+function stack(values, lo, hi, wide, room) {
+  let best
+  for (let cols = 8, most = clamp(floor(wide / 5), 8, 72); cols <= most; cols += 2) {
+    const count = Array(cols).fill(0); for (const v of values) count[min(cols - 1, floor(clamp((v - lo) / (hi - lo)) * cols))]++
+    const tall = max(...count), each = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 5000].find(k => tall / k * 4 <= room) ?? 10000
+    const step = min(wide / cols, room / Math.ceil(tall / each)), area = step * step * (1 / each)
+    if (!best || area >= best.area) best = { cols, each, step, area }
+  }
+  const piles = Array.from({ length: best.cols }, () => []); for (const v of values) piles[min(best.cols - 1, floor(clamp((v - lo) / (hi - lo)) * best.cols))].push(v)
+  return { piles, each: best.each, step: best.step }
 }
 
 /** Put one form on a canvas. The canvas takes the size its CSS gives it. */
-export function mountParticles(canvas, form, data = {}, { output = null, say: speak } = {}) {
+export function mountParticles(canvas, form, data = {}, { output = null, say: speak, onPick } = {}) {
   if (!Object.hasOwn(FORMS, form)) throw new RangeError(`Unknown Manaburn particle form: ${form}`)
-  const { read, words, draw, blank, unknown, grains: many, load } = FORMS[form]
+  const { read, words, draw, blank, unknown, pick, grains: many, load } = FORMS[form]
   let facts, sentence = '', time = 7
   const s = {
     keep: {}, grains: seeds(many),
@@ -180,15 +287,24 @@ export function mountParticles(canvas, form, data = {}, { output = null, say: sp
   canvas.classList.add('mb-particles')
   // Words that already stand on the page are not read out twice.
   if (output) canvas.setAttribute('aria-hidden', 'true'); else canvas.setAttribute('role', 'img')
+  const life = new AbortController(), { signal } = life
+  if (onPick && pick) {
+    canvas.classList.add('mb-particles-pick')
+    const at = event => { if (facts && stage.W) onPick(pick(stage, facts, event.clientX - canvas.getBoundingClientRect().left)) }
+    canvas.addEventListener('pointerdown', event => { if (event.button) return; canvas.setPointerCapture(event.pointerId); at(event) }, { signal })
+    canvas.addEventListener('pointermove', event => { if (canvas.hasPointerCapture(event.pointerId)) at(event) }, { signal })
+  }
   tell(); stage.open()
   load?.(stage, () => { s.keep.dirty = true; stage.refresh() })
   return {
     get words() { return sentence },
     get moving() { return stage.moving },
+    /** How many readings one grain of a Distribution stands for. */
+    get each() { return s.keep.each ?? 1 },
     /** Change some of the data, or all of it. */
     set(next = {}) { data = { ...data, ...next }; tell(); stage.wake(); if (stage.still) stage.refresh() },
     refresh: stage.recolor,
-    destroy() { stage.destroy(); canvas.classList.remove('mb-particles') },
+    destroy() { life.abort(); stage.destroy(); canvas.classList.remove('mb-particles', 'mb-particles-pick') },
   }
 }
 

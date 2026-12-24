@@ -44,6 +44,25 @@ test('Quorum names what is open and tells closed from never asked', () => {
   assert.equal(readParticles('quorum', { open: 9, of: 4 }).facts.open, 4)
 })
 
+test('Signal says when, how often and when it was never said', () => {
+  const data = { levels: [.2, .9, .1], length: 94, name: 'reeds' }
+  assert.equal(words('signal', data), 'A recording of 1:34.')
+  assert.equal(words('signal', { ...data, at: 21.4 }), '“reeds” at 0:21 of 1:34.')
+  assert.equal(words('signal', { ...data, at: [47, 9.8] }), '“reeds” 2 times in 1:34: 0:09 and 0:47.')
+  assert.equal(words('signal', { ...data, at: [] }), '“reeds” is not in this recording.')
+  assert.deepEqual(readParticles('signal', { ...data, at: [-1, 40, 900] }).facts.at, [40], 'a moment outside the recording is no moment')
+})
+
+test('Distribution counts real readings on either side of a line', () => {
+  const values = [5, 1, 3, 2, 4, NaN, null], data = { values, unit: 'ms', noun: 'answers' }
+  assert.equal(words('distribution', data), '5 answers from 1 to 5 ms. Half are at 3 ms or less.')
+  assert.equal(words('distribution', { ...data, from: 4 }), '2 of 5 answers at 4 ms or more.')
+  assert.equal(words('distribution', { ...data, to: 1 }), '1 of 5 answers at 1 ms or less.')
+  assert.equal(words('distribution', { ...data, from: 2, to: 4 }), '3 of 5 answers between 2 and 4 ms.')
+  assert.deepEqual(values.slice(0, 2), [5, 1], 'the caller’s list is left alone')
+  const { lo, hi } = readParticles('distribution', { values: [7] }).facts; assert.ok(hi > lo)
+})
+
 test('grains land on paper as printed ink: round, clipped at the edge, and only the changed part is sent', () => {
   const sent = [], canvas = { getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: (image, x, y, ...rect) => sent.push({ image, rect }) }) }
   const paper = createPaper(canvas), ink = [200, 40, 10, 255]

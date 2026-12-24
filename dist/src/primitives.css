@@ -1211,6 +1211,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   outline: 0 none var(--mb-particle-accent, var(--mb-accent));
   text-decoration-color: var(--mb-particle-second, var(--mb-accent-secondary));
 }
+/* A finger along the picture picks a value; up and down still scrolls the page. */
+.mb-particles-pick { cursor: ew-resize; touch-action: pan-y; }
 /* Words in the middle of a ring. */
 .mb-particle-ring { display: grid; min-inline-size: 0; }
 .mb-particle-ring > * { grid-area: 1 / 1; min-inline-size: 0; }
