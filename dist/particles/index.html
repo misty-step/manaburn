@@ -50,7 +50,7 @@
     </nav>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#choose">Choose</a><a href="#dress">Dress</a><a href="#use">Use it</a></nav>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#choose">Choose</a><a href="#dress">Dress</a><a href="#proposals">Where</a><a href="#measure">Measure</a><a href="#use">Use it</a></nav>
     <div class="tools"><button type="button" id="motion" aria-pressed="false">Stop motion</button></div></div>
   <main id="content" class="page particles">
     <section id="choose" aria-labelledby="page-name">
@@ -193,6 +193,26 @@
         </div>
       </div>
       <pre tabindex="0" aria-label="The stylesheet for this look"><code id="dress-code"></code></pre>
+    </section>
+
+    <section class="part" id="proposals" aria-labelledby="proposals-name">
+      <div class="part-head"><h2 id="proposals-name">Three places these would help most</h2><p>Proposals only. Nothing here is built into a product.</p></div>
+      <ol class="places">
+        <li><h3>Overmind, Needs you <b>Quorum</b></h3><p>Needs you already lists the open questions, claims and commitments waiting on one person. A Quorum beside the title shows how many are still open before the queue clears, each one named, up to twelve. It is the form for a few things that must reach zero.</p></li>
+        <li><h3>Cantrip, searching a saved note on iPhone <b>Signal</b></h3><p>Search returns the lines that match. Signal shows where in the recording each match was said, so one tap jumps to the moment in a long voice note. It is the form for where in a recording something was said.</p></li>
+        <li><h3>Cloudpost, Did they deliver? <b>Fracture</b></h3><p>A deal runs from proposal to contract to independent finding. Fracture draws each stage and tears the link exactly where a promised target has no record behind it, and leaves a dotted line where nobody has checked. It is the form for whether a chain holds.</p></li>
+      </ol>
+    </section>
+
+    <section class="part" id="measure" aria-labelledby="measure-name">
+      <div class="part-head"><h2 id="measure-name">Measure it on a real phone</h2><p>No physical iPhone, Safari or battery life has been measured yet. In Chrome the forms come to rest once settled, and Confluence keeps about 30 redraws a second at desk and phone sizes, also with the CPU slowed four times. This counts what the six forms draw here.</p></div>
+      <p class="acts"><button class="mb-pill" type="button" id="count">Count redraws for five seconds</button></p>
+      <p><output id="counted" aria-live="polite">Nothing counted yet.</output></p>
+      <ol class="facts">
+        <li><b>Open this page on the iPhone</b> in Safari and leave the form you are shipping on screen.</li>
+        <li><b>Note the battery percentage and the time.</b> Wait ten minutes without touching it, then note them again. Press Stop motion and repeat to see the cost of the motion alone.</li>
+        <li><b>At rest, off screen and in a hidden tab, nothing is drawn.</b> If a form that has settled still counts redraws, that is a fault.</li>
+      </ol>
     </section>
 
     <section class="part" id="use" aria-labelledby="use-name">

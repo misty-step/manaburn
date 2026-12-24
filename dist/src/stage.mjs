@@ -139,10 +139,10 @@ const number = (style, name) => { const v = parseFloat(style.getPropertyValue(na
 export function mountStage(canvas, { paint, resize, recolor, paper: wanted = true }) {
   const doc = canvas.ownerDocument, win = doc.defaultView, life = new win.AbortController(), { signal } = life
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)'), paper = wanted ? createPaper(canvas) : null
-  let seen = false, stale = true, last = 0, rate = 60, held = false
+  let seen = false, stale = true, last = 0, rate = 60, held = false, frames = 0
 
   const stage = {
-    W: 0, H: 0, D: 1, paper, inks: [[0, 0, 0, 255], [0, 0, 0, 255], [0, 0, 0, 255]], css: {}, tempo: 1, density: 1, grain: 1,
+    W: 0, H: 0, D: 1, frames: 0, paper, inks: [[0, 0, 0, 255], [0, 0, 0, 255], [0, 0, 0, 255]], css: {}, tempo: 1, density: 1, grain: 1,
     get still() { return reduced.matches || held },
     /** True while frames are being asked for. */
     get moving() { return awake.has(step) },
@@ -154,7 +154,7 @@ export function mountStage(canvas, { paint, resize, recolor, paper: wanted = tru
     recolor: colors,
     destroy() { life.abort(); awake.delete(step); sizes.disconnect(); looks.disconnect(); sights.disconnect() },
   }
-  function draw(dt, snap) { stale = false; rate = stage.still ? (paint({ dt: 0, still: true, snap: true }), 0) : paint({ dt, still: false, snap }) || 0; return rate }
+  function draw(dt, snap) { stale = false; frames++; stage.frames = frames; rate = stage.still ? (paint({ dt: 0, still: true, snap: true }), 0) : paint({ dt, still: false, snap }) || 0; return rate }
   function step(now) {
     if (!seen || doc.hidden || !stage.W) { awake.delete(step); stale = true; last = 0; return false }
     if (last && rate && now - last < 1000 / rate - 3) return false

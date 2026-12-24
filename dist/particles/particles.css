@@ -61,3 +61,11 @@
   .mb #lanes button { min-width: 0; gap: 8px; padding: 0 8px; font-size: .9375rem; }
   #lanes + canvas + b { font-size: 1.5rem; }
 }
+
+.places { margin: 0; padding: 0; list-style: none; counter-reset: place; display: grid; gap: 0 clamp(28px,4vw,64px); grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+.places li { padding-block: 16px; border-top: 1px solid var(--mb-line); counter-increment: place; }
+.places h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px; font: 400 1.5rem/1.15 var(--mb-display); letter-spacing: -.02em; }
+.places h3::before { content: counter(place) '.'; font: 500 .875rem/1 var(--mb-mono); color: var(--mb-muted); }
+.places h3 b { font: 400 1rem/1 var(--mb-sans); color: var(--mb-accent-text); }
+.places p { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+#measure output { font: 500 1.0625rem/1.4 var(--mb-sans); }

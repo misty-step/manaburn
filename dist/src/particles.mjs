@@ -384,6 +384,8 @@ export function mountParticles(canvas, form, data = {}, { output = null, say: sp
   return {
     get words() { return sentence },
     get moving() { return stage.moving },
+    /** How many frames this picture has drawn since it was mounted. */
+    get frames() { return stage.frames },
     /** How many readings one grain of a Distribution stands for. */
     get each() { return s.keep.each ?? 1 },
     /** Change some of the data, or all of it. */

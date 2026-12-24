@@ -77,6 +77,14 @@ test('Imprint reads out what it prints', () => {
   assert.equal(words('imprint', { text: 0 }), '0.'); assert.equal(readParticles('imprint', { text: '  ' }).facts, null)
 })
 
+test('the particles page proposes three real places and offers a way to measure a phone', () => {
+  const page = read('kit/particles/index.html')
+  for (const name of ['Overmind', 'Cantrip', 'Cloudpost']) assert.ok(page.includes(name), name)
+  for (const form of ['Quorum', 'Signal', 'Fracture']) assert.match(page.slice(page.indexOf('id="proposals"'), page.indexOf('id="measure"')), new RegExp(`<b>${form}</b>`), form)
+  assert.match(page.slice(page.indexOf('id="measure"')), /iPhone[^<]*battery|battery[^<]*iPhone/i)
+  assert.match(read('src/particles.mjs'), /get frames\(\) \{ return stage\.frames \}/)
+})
+
 test('grains land on paper as printed ink: round, clipped at the edge, and only the changed part is sent', () => {
   const sent = [], canvas = { getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: (image, x, y, ...rect) => sent.push({ image, rect }) }) }
   const paper = createPaper(canvas), ink = [200, 40, 10, 255]

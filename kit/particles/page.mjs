@@ -6,9 +6,11 @@ import '/shell/shell.mjs'
 const $ = (query, from = document) => from.querySelector(query)
 for (const [id, about] of Object.entries(PARTICLES)) for (const node of document.querySelectorAll(`#${id} [data-of]`)) node.textContent = about[node.dataset.of]
 
+const pictured = []
 /** One form in its section: the canvas, its sentence, and the button that takes the data away. */
 function stand(id, facts, nothing, onPick) {
   const root = $('#' + id), picture = mountParticles($('canvas', root), id, facts(), { output: $('output', root), onPick })
+  pictured.push({ id, picture })
   const none = $('[data-act="none"]', root)
   let empty = false
   const update = () => picture.set(empty ? nothing : facts())
@@ -114,6 +116,23 @@ function button(parent, text, act) {
   })
   $('#settle').addEventListener('click', () => { left = left ? left - 1 : 3; $('.big', box).textContent = left || 'Done'; $('.big', box).toggleAttribute('data-word', !left); $('#settle').textContent = left ? 'Settle one' : 'Start again'; ring.set({ items: items() }) })
   show()
+}
+
+// ---- Counting, so a phone can be measured without a meter beside it ------------------------------
+{
+  const button = $('#count'), out = $('#counted')
+  button.addEventListener('click', async () => {
+    button.disabled = true; out.textContent = 'Counting now. Leave the page as it is.'
+    const was = pictured.map(({ picture }) => picture.frames), from = performance.now()
+    await new Promise(done => setTimeout(done, 5000))
+    const seconds = (performance.now() - from) / 1000
+    const rows = pictured.map(({ id, picture }, i) => ({ id, rate: (picture.frames - was[i]) / seconds }))
+    const moving = rows.filter(row => row.rate >= .5), idle = rows.filter(row => row.rate < .5)
+    out.textContent = moving.length
+      ? `${moving.map(row => `${PARTICLES[row.id].name} drew ${Math.round(row.rate)} a second`).join(', ')}. ${idle.length ? `${idle.map(row => PARTICLES[row.id].name).join(', ')} drew none.` : ''}`
+      : 'No form drew anything. Every one is at rest or off screen.'
+    button.disabled = false
+  })
 }
 
 // ---- One switch for whoever wants the page to hold still ------------------------------------------

@@ -31,7 +31,7 @@ picture.destroy()
 | `imprint` | `text` (up to eight characters, in the font of the canvas) and `name`, read before it. |
 <!-- data -->
 
-With `onPick` a finger along Signal or Distribution returns the second or the reading beneath it. Pair it with a native range input, so a keyboard can do the same.
+With `onPick` a finger along Signal or Distribution returns the second or the reading beneath it. Pair it with a native range input, so a keyboard can do the same. `picture.frames` counts the frames a picture has drawn, so a page can show how much a phone is asked to draw without a meter.
 
 Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-particle-lanes` sets sources beside their lanes, `.mb-particle-ring` centers words in a ring, `.mb-particle-stops` names the stops of a chain. `output` receives the sentence; without it the canvas carries it as its label. Use `say(data, words)` for another language and `empty` for your own words when there is no data.
 
