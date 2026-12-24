@@ -1222,3 +1222,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-particle-lanes > :first-child { display: grid; grid-auto-rows: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 .mb-particle-lanes > :first-child > * { align-self: center; }
 .mb-particle-lanes > :last-child { align-self: center; }
+/* Fracture: names under their stops, the first and last flush with the ends. */
+.mb-particle-stops { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mb-particle-stops > * { flex: 1 1 0; min-inline-size: 0; text-align: center; }
+.mb-particle-stops > :first-child { flex-grow: .5; text-align: start; }
+.mb-particle-stops > :last-child { flex-grow: .5; text-align: end; }

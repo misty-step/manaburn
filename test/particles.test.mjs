@@ -63,6 +63,20 @@ test('Distribution counts real readings on either side of a line', () => {
   const { lo, hi } = readParticles('distribution', { values: [7] }).facts; assert.ok(hi > lo)
 })
 
+test('Fracture says where, tells broken from not known, and a chain needs two ends', () => {
+  const stops = ['Phone', 'Relay', 'Cloud']
+  assert.equal(words('fracture', { stops, links: [true, true] }), 'Connected from Phone to Cloud.')
+  assert.equal(words('fracture', { stops, links: [true, false] }), 'Broken between Relay and Cloud.')
+  assert.equal(words('fracture', { stops, links: [.6, null] }), 'Coming back between Phone and Relay, 60%. Not known between Relay and Cloud.')
+  assert.equal(words('fracture', { stops }), 'Not known between Phone and Relay and between Relay and Cloud.')
+  assert.equal(readParticles('fracture', { stops: ['Phone'], links: [] }).facts, null)
+})
+
+test('Imprint reads out what it prints', () => {
+  assert.equal(words('imprint', { text: 18, name: 'Spring tide, June' }), 'Spring tide, June: 18.')
+  assert.equal(words('imprint', { text: 0 }), '0.'); assert.equal(readParticles('imprint', { text: '  ' }).facts, null)
+})
+
 test('grains land on paper as printed ink: round, clipped at the edge, and only the changed part is sent', () => {
   const sent = [], canvas = { getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: (image, x, y, ...rect) => sent.push({ image, rect }) }) }
   const paper = createPaper(canvas), ink = [200, 40, 10, 255]

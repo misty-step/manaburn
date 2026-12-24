@@ -75,6 +75,24 @@ function button(parent, text, act) {
   line.addEventListener('input', show); show()
 }
 
+// ---- Fracture: three stations, two links -------------------------------------------------------
+{
+  const stops = ['Harbour', 'Lighthouse', 'Island'], links = [true, false]
+  for (const stop of stops) { const node = document.createElement('li'); node.textContent = stop; $('#stops').append(node) }
+  const form = stand('fracture', () => ({ stops, links }), { stops: null })
+  const nodes = links.map((_, i) => button($('#fracture .settle'), '', () => { links[i] = !links[i]; show() }))
+  function show() { nodes.forEach((node, i) => { node.textContent = `${links[i] ? 'Cut' : 'Mend'} ${stops[i]} to ${stops[i + 1]}` }); if (!form.empty) form.update() }
+  show()
+}
+
+// ---- Imprint: turn a day, and the same grains print the next -------------------------------------
+{
+  const days = ['18', '19', '20', '21'], tide = ['Low water at noon', 'Neap tide', 'Rising', 'Spring tide']
+  let day = 0
+  const form = stand('imprint', () => ({ text: days[day], name: `${tide[day]}, June` }), { text: '' })
+  for (const [act, by] of [['back', -1], ['on', 1]]) $(`[data-act="${act}"]`, form.root).addEventListener('click', () => { day = (day + by + days.length) % days.length; if (!form.empty) form.update() })
+}
+
 /* forms */
 
 // ---- Dress: the same facts in somebody else's ink ---------------------------------------------

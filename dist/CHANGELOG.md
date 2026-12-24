@@ -2,6 +2,14 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.16.0 — 2026-12-24
+
+**Fracture** and **Imprint** complete the six particle forms: where a chain broke, and which one of a series is open.
+
+- **Fracture** draws a chain of named stops and the grains between them. A broken link tears open exactly where it failed; a link on its way back is drawn half mended with its share; a link nobody checked is a dotted line. The sentence names each break, each recovery and each unknown.
+- **Imprint** prints up to eight characters in grains, in the font of the canvas, and reforms the same grains into the next value, leaving from where they are even halfway through the last change. The sentence says the name and the value.
+- The particles page now shows all six forms, each with its own question, its refusal, the close call and a real place in our products. [Touch all six](https://manaburn.mistystep.io/particles/).
+
 ## 0.15.0 — 2026-12-24
 
 Two more particle forms that carry real data: where a word was said in a recording, and how readings are spread.

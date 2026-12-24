@@ -19,16 +19,22 @@ const { PI, abs, cos, exp, floor, log2, max, min, round, sin, sqrt } = Math
 export const PARTICLES = Object.freeze(Object.fromEntries([
   ['confluence', 'Confluence', 'How much is passing between real things right now, and from where.',
     'A single number, a finished total or a link that merely exists.',
-    'With no number behind it, take the Confluence glyph. With a number, take this one.'],
+    'For how much passes over a link, take Confluence. For whether the link works at all, take Fracture.'],
   ['quorum', 'Quorum', 'Which few things are still open before something can close.',
     'More than twelve things, or progress nobody is waiting for.',
-    'If the total matters more than the names, plain text says it faster. If somebody is waiting for the last one, take Quorum.'],
+    'If a number has to reach zero, take Quorum. If it only changes, take Imprint.'],
   ['signal', 'Signal', 'Where in a recording something was said.',
     'Decorating a player, or showing that something is listening.',
     'While a microphone listens, take the Signal glyph. Once there is a recording to look through, take this one.'],
   ['distribution', 'Distribution', 'How single readings are spread, and which ones pass a line.',
     'Fewer than about twenty readings, or a trend over time.',
     'For many readings on one scale, take Distribution. For up to twelve things with names, take Quorum.'],
+  ['fracture', 'Fracture', 'Whether a chain holds, and exactly where it broke.',
+    'Errors in general, a slow answer or how far a task has got.',
+    'For whether a link works, take Fracture. For how much passes over it, take Confluence.'],
+  ['imprint', 'Imprint', 'Which one of a series is open, at the moment it changes.',
+    'Words somebody has to read to act, or anything longer than eight characters.',
+    'If a number only changes, take Imprint. If it has to reach zero, take Quorum.'],
 ].map(([id, name, purpose, avoid, instead]) => [id, Object.freeze({ name, purpose, avoid, instead })])))
 
 // ---- Small tools the forms share --------------------------------------------------
@@ -237,6 +243,85 @@ const FORMS = {
     blank(s) { dots(s, 16, s.H - 18, s.W - 16, s.H - 18, 0, .5) },
     unknown: 'There are no readings yet.',
   },
+
+  fracture: {
+    grains: 3000,
+    read({ stops, links }) {
+      const names = list(stops).map(String); if (names.length < 2) return null
+      // true holds, false is broken, a share between them is on its way back. Anything else is not known.
+      return { names, links: names.slice(1).map((_, i) => { const v = list(links)[i]; return typeof v === 'boolean' ? +v : known(v) ? clamp(v) : null }) }
+    },
+    words({ names, links }) {
+      const where = test => links.flatMap((v, i) => test(v) ? [`between ${names[i]} and ${names[i + 1]}`] : [])
+      const broken = where(v => v === 0), back = links.flatMap((v, i) => v > 0 && v < 1 ? [`between ${names[i]} and ${names[i + 1]}, ${round(v * 100)}%`] : []), unknown = where(v => v === null)
+      if (!broken.length && !back.length && !unknown.length) return `Connected from ${names[0]} to ${names.at(-1)}.`
+      return [broken.length && `Broken ${join(broken)}.`, back.length && `Coming back ${join(back)}.`, unknown.length && `Not known ${join(unknown)}.`].filter(Boolean).join(' ')
+    },
+    draw(s, { names, links }) {
+      const { W, H, keep, t } = s, n = links.length, x0 = 16, reach = (W - 32) / n, cy = H / 2, long = reach / 2, high = min(cy * .92, long * 1.15)
+      s.clean()
+      const gaps = keep.gaps ??= []; gaps.length = n
+      let going = 0
+      for (let j = 0; j < n; j++) { if (links[j] === null) continue; glide(gaps, j, 1 - links[j], s, .17); going = max(going, abs(1 - links[j] - gaps[j])) }
+      for (let i = 0, all = s.count(2700 * clamp(W / 520, .5, 1.3)); i < all; i++) {
+        const j = i % n; if (links[j] === null) continue
+        const grain = s.grains[i]; if (s.away(grain)) continue
+        // Each half holds on to its own end. Only the middle lets go.
+        const [a, b, c, d, e, k] = grain, side = floor(i / n) % 2 ? 1 : -1, gap = gaps[j], u = 1 - a, spread = gap * u * u, bend = sin(a * TAU + TAU * (i % 3) / 3)
+        const tear = spread * (.12 + .36 * k + .16 * sin(12 * b)), x = x0 + (j + .5) * reach + side * long * min(1, a + tear)
+        const y = cy + (b + c + d - 1.5) * (7 + spread * high * .8) + side * (bend * 9 * sin(a * PI) + spread * high * .26) + going * 3 * sin(t * 9 + a * 20)
+        s.dot(x, y, .62 + 1.25 * e ** 3, gap > .3 && u > .55 ? 1 : i % 5 ? 0 : 2, .38 + .62 * b)
+      }
+      for (let j = 0; j < n; j++) if (links[j] === null) dots(s, x0 + j * reach + 12, cy, x0 + (j + 1) * reach - 12, cy, 0, .6)
+      names.forEach((_, j) => { s.wipe(x0 + j * reach, cy, 10); s.dot(x0 + j * reach, cy, 6, 0) })
+      return going ? 60 : 0
+    },
+    blank(s) { dots(s, 16, s.H / 2, s.W - 16, s.H / 2, 0, .5); for (const x of [16, s.W - 16]) s.dot(x, s.H / 2, 4, 0, .5) },
+    unknown: 'Nobody has checked this yet.',
+  },
+
+  imprint: {
+    grains: 5200,
+    read({ text, name = '' }) { const shown = String(text ?? '').trim(); return shown ? { text: shown, name } : null },
+    words: ({ text, name }) => name ? `${name}: ${text}.` : `${text}.`,
+    draw(s, { text }) {
+      const { W, H, keep } = s, name = [text, W, H].join('|')
+      s.clean()
+      if (keep.dirty || keep.name !== name) {
+        // Leave from where the grains are now, even in the middle of the last change.
+        if (keep.at && keep.rise) for (let i = 0; i < keep.at.length; i += 2) { const g = s.grains[i / 2]; keep.at[i] += keep.rise * (g[4] - .5) * W * .16; keep.at[i + 1] += keep.rise * (g[2] - .5) * H * .42 }
+        if (keep.name !== name) keep.phase = keep.at && !s.snap ? 0 : 1
+        const all = s.count(4000 * clamp(W * H / 150000, .4, 1.3)), { points, area } = printed(text, W, H, s.css)
+        keep.goal = new Float32Array(all * 2)
+        for (let i = 0; i < all; i++) { const p = 2 * floor((i + s.grains[i][0]) / all * points.length / 2); keep.goal[2 * i] = points[p]; keep.goal[2 * i + 1] = points[p + 1] }
+        if (keep.at?.length !== all * 2) keep.at = keep.goal.slice()
+        Object.assign(keep, { name, dirty: false, size: clamp(sqrt(area / all) * .62, .6, 3.4) })
+      }
+      keep.phase = s.snap ? 1 : min(1, keep.phase + s.dt * s.tempo / .8)
+      const { at, goal, size, phase } = keep, rise = keep.rise = phase < 1 ? sin(PI * phase) : 0
+      for (let i = 0; i < goal.length; i += 2) {
+        const grain = s.grains[i / 2], [, b, c, d, e, k] = grain, step = phase >= 1 ? 1 : 1 - exp(-s.dt * s.tempo / (.06 + .1 * b))
+        const x = at[i] = mix(at[i], goal[i], step), y = at[i + 1] = mix(at[i + 1], goal[i + 1], step); if (s.away(grain)) continue
+        s.dot(x + rise * (e - .5) * W * .16, y + rise * (c - .5) * H * .42, size * (.72 + .56 * d), k < .07 ? 1 : k < .14 ? 2 : 0, .7 + .3 * c)
+      }
+      return phase < 1 ? 60 : 0
+    },
+    blank(s) { dots(s, s.W * .3, s.H * .72, s.W * .7, s.H * .72, 0, .5) },
+    unknown: 'Nothing is open yet.',
+    /** Print again once the product's own letters have arrived. */
+    load(stage, again) { const { font } = stage.css, doc = stage.paper.g.canvas.ownerDocument; doc.fonts?.load(`${font.fontStyle} ${font.fontWeight} 40px ${font.fontFamily}`, '0123456789Aa').then(again, () => {}) },
+  },
+}
+
+/** Every pixel inside the letters, as large as they fit. The letters come from the canvas's own font. */
+function printed(text, W, H, { fontStyle, fontWeight, fontFamily }) {
+  const plate = Object.assign(document.createElement('canvas'), { width: Math.ceil(W), height: Math.ceil(H) }), g = plate.getContext('2d', { willReadFrequently: true }), points = []
+  const font = size => { g.font = `${fontStyle} ${fontWeight} ${size}px ${fontFamily}`; const m = g.measureText(text); return { left: m.actualBoundingBoxLeft, wide: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, up: m.actualBoundingBoxAscent, tall: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent } }
+  const trial = font(100), size = 100 * min(W * .9 / trial.wide, H * .84 / trial.tall), box = font(size)
+  g.fillText(text, (W - box.wide) / 2 + box.left, (H - box.tall) / 2 + box.up)
+  const { data, width } = g.getImageData(0, 0, plate.width, plate.height)
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 127) { const p = (i - 3) / 4; points.push(p % width + .5, floor(p / width) + .5) }
+  return { points: points.length ? points : [W / 2, H / 2], area: points.length / 2 }
 }
 
 /** Piles of single grains, as wide as they are high, so a pile reads as grains and not as a bar. */

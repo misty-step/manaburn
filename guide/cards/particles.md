@@ -4,10 +4,12 @@ Start with what you have to say. Each form answers one question about real data.
 
 | Say | Take | For | Not for | Close call | Real example |
 | --- | --- | --- | --- | --- | --- |
-| How much is passing, and from where? | Confluence | How much is passing between real things right now, and from where. | A single number, a finished total or a link that merely exists. | With no number behind it, take the Confluence glyph. With a number, take this one. | Overmind: voice, notes and files on their way to Kaylee |
-| What is still open? | Quorum | Which few things are still open before something can close. | More than twelve things, or progress nobody is waiting for. | If the total matters more than the names, plain text says it faster. If somebody is waiting for the last one, take Quorum. | Linejam: whose line the table is still waiting for |
+| How much is passing, and from where? | Confluence | How much is passing between real things right now, and from where. | A single number, a finished total or a link that merely exists. | For how much passes over a link, take Confluence. For whether the link works at all, take Fracture. | Overmind: voice, notes and files on their way to Kaylee |
+| What is still open? | Quorum | Which few things are still open before something can close. | More than twelve things, or progress nobody is waiting for. | If a number has to reach zero, take Quorum. If it only changes, take Imprint. | Linejam: whose line the table is still waiting for |
 | Where was it said? | Signal | Where in a recording something was said. | Decorating a player, or showing that something is listening. | While a microphone listens, take the Signal glyph. Once there is a recording to look through, take this one. | Cantrip: a searched word at its place in a long voice note |
 | How are they spread? | Distribution | How single readings are spread, and which ones pass a line. | Fewer than about twenty readings, or a trend over time. | For many readings on one scale, take Distribution. For up to twelve things with names, take Quorum. | Scry: every answer, one grain each, against how sure Scry was |
+| Where did it break? | Fracture | Whether a chain holds, and exactly where it broke. | Errors in general, a slow answer or how far a task has got. | For whether a link works, take Fracture. For how much passes over it, take Confluence. | Cantrip: whether a note got from the iPhone to the Mac |
+| Which one is this? | Imprint | Which one of a series is open, at the moment it changes. | Words somebody has to read to act, or anything longer than eight characters. | If a number only changes, take Imprint. If it has to reach zero, take Quorum. | Chrondle: the year, once your range is locked in |
 <!-- rows -->
 
 Two names occur twice on purpose. A **glyph** (`glyphs.mjs`) is a symbol with an energy and no number, for a mood such as listening. A **particle form** (`particles.mjs`) needs data. If you have a value, take the form.
@@ -25,11 +27,13 @@ picture.destroy()
 | `quorum` | `items: [{ name, open }]`, or `open` and `of`. `noun`, `done`. |
 | `signal` | `levels` (loudness from 0 to 1, any number of them), `length` in seconds, `at` (a second, several, or `[]` for not found), `name` (the words looked for). |
 | `distribution` | `values`, `min`, `max`, `from`, `to`, `unit`, `noun`. When readings outgrow the height one grain stands for several: `picture.each`. |
+| `fracture` | `stops` (two or more names) and `links` between them: `true` holds, `false` is broken, 0 to 1 is on its way back, `null` is not known. |
+| `imprint` | `text` (up to eight characters, in the font of the canvas) and `name`, read before it. |
 <!-- data -->
 
 With `onPick` a finger along Signal or Distribution returns the second or the reading beneath it. Pair it with a native range input, so a keyboard can do the same.
 
-Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-particle-lanes` sets sources beside their lanes, `.mb-particle-ring` centers words in a ring. `output` receives the sentence; without it the canvas carries it as its label. Use `say(data, words)` for another language and `empty` for your own words when there is no data.
+Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-particle-lanes` sets sources beside their lanes, `.mb-particle-ring` centers words in a ring, `.mb-particle-stops` names the stops of a chain. `output` receives the sentence; without it the canvas carries it as its label. Use `say(data, words)` for another language and `empty` for your own words when there is no data.
 
 Dress it in your stylesheet, never in script: `--mb-particle-ink`, `--mb-particle-accent` and `--mb-particle-second` default to the palette. `--mb-grain-shape` is `round`, `square` or `dash`. `--mb-grain-size`, `--mb-grain-density` and `--mb-grain-tempo` start at 1.
 

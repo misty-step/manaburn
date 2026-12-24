@@ -31,6 +31,8 @@
         <li><a href="#quorum"><span>What is still open?</span><b>Quorum</b></a></li>
         <li><a href="#signal"><span>Where was it said?</span><b>Signal</b></a></li>
         <li><a href="#distribution"><span>How are they spread?</span><b>Distribution</b></a></li>
+        <li><a href="#fracture"><span>Where did it break?</span><b>Fracture</b></a></li>
+        <li><a href="#imprint"><span>Which one is this?</span><b>Imprint</b></a></li>
         <!-- asks -->
       </ul>
     </section>
@@ -110,8 +112,42 @@
       </div>
     </section>
 
-    <!-- forms -->
+    <section class="form" id="fracture" aria-labelledby="fracture-name">
+      <div class="show mount" data-mb-palette="slate">
+        <div class="show-top"><b>Harbour radio</b><span>Three stations</span></div>
+        <div class="picture stops"><canvas></canvas><ol class="mb-particle-stops" id="stops"></ol></div>
+        <div class="settle links" role="group" aria-label="Cut or mend a link"></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="fracture-name">Fracture</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Cantrip: whether a note got from the iPhone to the Mac, and where it stopped if it did not.</dd></div>
+        </dl>
+      </div>
+    </section>
 
+    <section class="form" id="imprint" aria-labelledby="imprint-name">
+      <div class="show mount" data-mb-palette="moss">
+        <div class="show-top"><b>Tide almanac</b><span>One plate for each day</span></div>
+        <div class="picture plate"><canvas></canvas></div>
+        <div class="show-foot"><output></output><div class="acts"><button class="mb-pill mb-pill-secondary" type="button" data-act="back" aria-label="Previous day">Back</button><button class="mb-pill" type="button" data-act="on" aria-label="Next day">Next</button><button class="mb-pill mb-pill-secondary" type="button" data-act="none" aria-pressed="false">No data</button></div></div>
+      </div>
+      <div class="brief">
+        <h2 id="imprint-name">Imprint</h2>
+        <dl>
+          <div><dt>Take it for</dt><dd data-of="purpose"></dd></div>
+          <div><dt>Not for</dt><dd data-of="avoid"></dd></div>
+          <div><dt>Close call</dt><dd data-of="instead"></dd></div>
+          <div><dt>In our products</dt><dd>Chrondle: the year itself, once your range is locked in.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- forms -->
     <section class="part" id="dress" aria-labelledby="dress-name">
       <div class="part-head"><h2 id="dress-name">Dress it as your product</h2><p>Colors, grain and tempo live in your stylesheet. The same ring, in six products that do not exist.</p></div>
       <div class="bench">
