@@ -1,0 +1,2141 @@
+<!doctype html>
+<html lang="en" data-register="editorial-ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Manaburn Shift-Left v2 Verdict &amp; Rule Studio</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --mb-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --mb-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mb-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  --mb-canvas: light-dark(#ECE7DB, #0E1115);
+  --mb-surface: light-dark(#F3EFE5, #13171C);
+  --mb-surface-inset: light-dark(#E5E0D5, #080B0F);
+  --mb-float: light-dark(#FAF7F1, #1C2128);
+  --mb-ink: light-dark(#1B1A16, #ECE8DE);
+  --mb-muted: light-dark(#58544A, #A5ADB6);
+  --mb-line: light-dark(#C5C0B6, #32373E);
+  --mb-line-strong: light-dark(#757060, #7D8590);
+  --mb-accent: light-dark(#D23F1E, #E85B3A);
+  --mb-accent-text: light-dark(#A62200, #FF8D72);
+  --mb-accent-secondary: light-dark(#2F4FC4, #7EA2FF);
+  --mb-cta-bg: light-dark(#1B1A16, #ECE8DE);
+  --mb-cta-fg: light-dark(#F3EFE5, #0E1115);
+
+  --mb-good-ink: light-dark(#165A40, #76DEB5);
+  --mb-good-bg: light-dark(rgb(22 90 64 / 0.09), rgb(118 222 181 / 0.12));
+  --mb-good-line: light-dark(rgb(22 90 64 / 0.32), rgb(118 222 181 / 0.36));
+  --mb-bad-ink: light-dark(#A62200, #FF8D72);
+  --mb-bad-bg: light-dark(rgb(210 63 30 / 0.09), rgb(232 91 58 / 0.14));
+  --mb-bad-line: light-dark(rgb(210 63 30 / 0.34), rgb(232 91 58 / 0.42));
+  --mb-warn-ink: light-dark(#7C3E06, #F2B45E);
+  --mb-warn-bg: light-dark(rgb(180 83 9 / 0.09), rgb(242 180 94 / 0.14));
+  --mb-warn-line: light-dark(rgb(180 83 9 / 0.32), rgb(242 180 94 / 0.40));
+  --mb-info-ink: light-dark(#1E3F99, #95B4FF);
+  --mb-info-bg: light-dark(rgb(47 79 196 / 0.09), rgb(126 162 255 / 0.14));
+  --mb-info-line: light-dark(rgb(47 79 196 / 0.30), rgb(126 162 255 / 0.38));
+
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 7%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 13%, transparent);
+
+  --mb-gap-fact: 2px;
+  --mb-gap-label: 4px;
+  --mb-gap-siblings: 8px;
+  --mb-gap-groups: 16px;
+  --mb-gap-sections: 24px;
+  --mb-gap-regions: 40px;
+  --mb-card-radius: 14px;
+  --mb-pill-radius: 9999px;
+  --mb-gutter: clamp(16px, 3vw, 40px);
+  --mb-tap: 44px;
+  --mb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html[data-theme='light'] { color-scheme: light; }
+html[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  font: 400 15px/1.55 var(--mb-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: 2px;
+}
+
+code, pre, textarea, .mono {
+  font-family: var(--mb-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  width: min(1240px, 100% - 2 * var(--mb-gutter));
+  margin: 0 auto;
+}
+
+/* Sticky Studio Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--mb-float);
+  border-bottom: 1px solid var(--mb-line);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--mb-ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font: 600 15px/1.15 var(--mb-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font: 400 12px/1.2 var(--mb-mono);
+  color: var(--mb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--mb-tap);
+  padding: 0 14px;
+  border: 1px solid var(--mb-line-strong);
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  font: 500 13px/1 var(--mb-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms var(--mb-ease-out), background-color 140ms var(--mb-ease-out);
+}
+
+.theme-toggle:hover {
+  border-color: var(--mb-accent);
+  background: var(--mb-wash-hover);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* Scrollable Tab Strip (0px font-weight shift, never overflow:hidden) */
+.tab-bar-band {
+  border-top: 1px solid var(--mb-line);
+  background: var(--mb-surface);
+}
+
+.tab-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 6px 0;
+}
+
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: var(--mb-tap);
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--mb-pill-radius);
+  background: transparent;
+  color: var(--mb-muted);
+  font: 500 14px/1.2 var(--mb-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 140ms var(--mb-ease-out), background-color 140ms var(--mb-ease-out), border-color 140ms var(--mb-ease-out);
+}
+
+.tab-btn:hover {
+  color: var(--mb-ink);
+  background: var(--mb-wash-hover);
+}
+
+/* Constant font-weight: 500 across states -> 0px horizontal jitter */
+.tab-btn[aria-selected='true'] {
+  color: var(--mb-cta-fg);
+  background: var(--mb-cta-bg);
+  border-color: var(--mb-cta-bg);
+}
+
+.tab-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* Main Content */
+main {
+  padding: clamp(24px, 3vw, 40px) 0 64px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.opening {
+  margin-bottom: var(--mb-gap-sections);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font: 500 12px/1.2 var(--mb-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mb-accent-text);
+}
+
+.opening h1 {
+  margin: 0 0 10px;
+  font: 400 clamp(34px, 4.6vw, 56px)/1.02 var(--mb-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.opening p.lead {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--mb-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--mb-gap-sections);
+}
+
+.kpi-card {
+  padding: 16px;
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-card-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font: 500 12px/1.2 var(--mb-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mb-muted);
+}
+
+.kpi-value {
+  font: 400 clamp(28px, 3vw, 38px)/1.06 var(--mb-display);
+  letter-spacing: -0.02em;
+  color: var(--mb-ink);
+}
+
+.kpi-value.accent {
+  color: var(--mb-accent-text);
+}
+
+.kpi-value.good {
+  color: var(--mb-good-ink);
+}
+
+.kpi-note {
+  font-size: 13px;
+  color: var(--mb-muted);
+}
+
+/* Cards & Sections */
+.section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: var(--mb-gap-sections);
+}
+
+.card {
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-card-radius);
+  padding: 20px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.card-head h2 {
+  margin: 0;
+  font: 400 clamp(22px, 2.2vw, 28px)/1.1 var(--mb-display);
+  letter-spacing: -0.015em;
+}
+
+.card-head .meta {
+  font: 400 12px/1.2 var(--mb-mono);
+  color: var(--mb-muted);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--mb-pill-radius);
+  border: 1px solid var(--mb-line);
+  font: 500 11.5px/1.2 var(--mb-mono);
+  white-space: nowrap;
+}
+
+.badge.good {
+  color: var(--mb-good-ink);
+  background: var(--mb-good-bg);
+  border-color: var(--mb-good-line);
+}
+
+.badge.bad {
+  color: var(--mb-bad-ink);
+  background: var(--mb-bad-bg);
+  border-color: var(--mb-bad-line);
+}
+
+.badge.warn {
+  color: var(--mb-warn-ink);
+  background: var(--mb-warn-bg);
+  border-color: var(--mb-warn-line);
+}
+
+.badge.info {
+  color: var(--mb-info-ink);
+  background: var(--mb-info-bg);
+  border-color: var(--mb-info-line);
+}
+
+/* Data Tables */
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--mb-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+table.data-table th {
+  font: 500 11.5px/1.2 var(--mb-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mb-muted);
+  border-bottom-color: var(--mb-line-strong);
+}
+
+table.data-table td.num,
+table.data-table th.num {
+  text-align: right;
+  font-family: var(--mb-mono);
+}
+
+table.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Real Catch Callout Cards */
+.catch-list {
+  display: grid;
+  gap: 12px;
+}
+
+.catch-item {
+  padding: 14px;
+  background: var(--mb-canvas);
+  border: 1px solid var(--mb-line);
+  border-radius: 10px;
+}
+
+.catch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.catch-loc {
+  font: 500 12.5px/1.2 var(--mb-mono);
+  color: var(--mb-ink);
+}
+
+.diff-pair {
+  display: grid;
+  gap: 6px;
+  font: 400 12.5px/1.45 var(--mb-mono);
+}
+
+.diff-line {
+  padding: 6px 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.diff-line.before {
+  background: var(--mb-bad-bg);
+  color: var(--mb-bad-ink);
+  border: 1px solid var(--mb-bad-line);
+}
+
+.diff-line.after {
+  background: var(--mb-good-bg);
+  color: var(--mb-good-ink);
+  border: 1px solid var(--mb-good-line);
+}
+
+/* Architecture Pipeline SVG */
+.pipeline-box {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0 4px;
+}
+
+.pipeline-svg {
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  display: block;
+}
+
+/* Live Rule Studio */
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--mb-tap);
+  padding: 0 14px;
+  border-radius: var(--mb-pill-radius);
+  border: 1px solid var(--mb-line-strong);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  font: 500 13px/1.2 var(--mb-sans);
+  cursor: pointer;
+  transition: background-color 140ms var(--mb-ease-out), border-color 140ms var(--mb-ease-out), color 140ms var(--mb-ease-out);
+}
+
+.pill-btn:hover {
+  background: var(--mb-wash-hover);
+  border-color: var(--mb-ink);
+}
+
+.pill-btn.primary {
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  border-color: var(--mb-cta-bg);
+}
+
+.pill-btn.primary:hover {
+  opacity: 0.92;
+}
+
+.pill-btn[aria-pressed='true'] {
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  border-color: var(--mb-cta-bg);
+}
+
+.pill-btn.accent-btn {
+  border-color: var(--mb-accent);
+  color: var(--mb-accent-text);
+  background: var(--mb-bad-bg);
+}
+
+.pill-btn.accent-btn:hover {
+  background: var(--mb-accent);
+  color: var(--mb-cta-fg);
+}
+
+.studio-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.editor-shell {
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-card-radius);
+  overflow: hidden;
+}
+
+.editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--mb-surface-inset);
+  border-bottom: 1px solid var(--mb-line);
+}
+
+.file-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.file-input-wrap label {
+  font: 500 12px/1 var(--mb-mono);
+  color: var(--mb-muted);
+}
+
+.file-input {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mb-line-strong);
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  font: 500 12.5px/1.2 var(--mb-mono);
+  width: 180px;
+  max-width: 100%;
+}
+
+.family-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: var(--mb-pill-radius);
+  border: 1px solid var(--mb-line-strong);
+  background: var(--mb-float);
+  color: var(--mb-muted);
+  font: 500 12px/1 var(--mb-mono);
+  cursor: pointer;
+}
+
+.chip-toggle[aria-pressed='true'] {
+  color: var(--mb-ink);
+  border-color: var(--mb-accent);
+  background: var(--mb-bad-bg);
+}
+
+.code-editor {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  padding: 14px 16px;
+  border: 0;
+  resize: vertical;
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  font: 400 13px/1.55 var(--mb-mono);
+  tab-size: 2;
+}
+
+.editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--mb-line);
+  background: var(--mb-surface-inset);
+}
+
+.findings-panel {
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-card-radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.findings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--mb-line);
+}
+
+.findings-list {
+  display: grid;
+  gap: 10px;
+}
+
+.finding-card {
+  padding: 12px 14px;
+  background: var(--mb-float);
+  border: 1px solid var(--mb-line);
+  border-radius: 10px;
+}
+
+.finding-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.finding-loc {
+  font: 500 12px/1.2 var(--mb-mono);
+  color: var(--mb-muted);
+}
+
+.finding-msg {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mb-ink);
+}
+
+.clean-banner {
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--mb-good-bg);
+  border: 1px solid var(--mb-good-line);
+  color: var(--mb-good-ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.clean-banner svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Visual Gate Simulator */
+.gate-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.slider-group {
+  display: grid;
+  gap: 12px;
+}
+
+.slider-row {
+  display: grid;
+  gap: 4px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.slider-label span.mono {
+  color: var(--mb-muted);
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--mb-accent);
+  min-height: 28px;
+}
+
+.verdict-box {
+  padding: 18px;
+  border-radius: var(--mb-card-radius);
+  border: 1px solid var(--mb-line-strong);
+  background: var(--mb-float);
+  margin-bottom: 14px;
+}
+
+.verdict-box.keep {
+  border-color: var(--mb-info-line);
+  background: var(--mb-info-bg);
+}
+
+.verdict-box.adopt {
+  border-color: var(--mb-good-line);
+  background: var(--mb-good-bg);
+}
+
+.verdict-box.block {
+  border-color: var(--mb-bad-line);
+  background: var(--mb-bad-bg);
+}
+
+.verdict-title {
+  margin: 6px 0 6px;
+  font: 400 clamp(24px, 2.8vw, 32px)/1.08 var(--mb-display);
+}
+
+/* Rule Reference Grid */
+.rule-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rule-card {
+  padding: 16px;
+  background: var(--mb-surface);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-card-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rule-id {
+  font: 600 13.5px/1.2 var(--mb-mono);
+  color: var(--mb-ink);
+}
+
+.rule-summary {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mb-muted);
+}
+
+.cli-block {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--mb-surface-inset);
+  border: 1px solid var(--mb-line);
+  border-radius: 10px;
+  overflow-x: auto;
+  font: 400 12.5px/1.6 var(--mb-mono);
+  color: var(--mb-ink);
+}
+
+/* Footer */
+footer.studio-footer {
+  border-top: 1px solid var(--mb-line);
+  padding: 20px 0 36px;
+  color: var(--mb-muted);
+  font-size: 13px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive (Phone 390px and narrow viewports) */
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .section-grid, .studio-split, .gate-grid, .rule-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .header-row { gap: 8px; }
+  .brand-sub { display: none; }
+  .card { padding: 16px; }
+  .file-input { width: 140px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="3.5,26 9.5,6 14.3,6 8.3,26" fill="var(--mb-ink)"></polygon>
+        <polygon points="11.3,26 17.3,6 22.1,6 16.1,26" fill="var(--mb-muted)"></polygon>
+        <polygon points="19.1,26 25.1,6 29.5,6 23.5,26" fill="var(--mb-accent)"></polygon>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Manaburn Shift-Left v2</span>
+        <span class="brand-sub">@misty-step/manaburn/lint + Original-Can-Win Gate</span>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.2"></circle>
+          <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"></path>
+        </svg>
+        <span id="themeLabel">Switch to Dark</span>
+      </button>
+    </div>
+  </div>
+  <div class="tab-bar-band">
+    <div class="wrap">
+      <nav class="tab-strip" role="tablist" aria-label="Shift-Left Studio views">
+        <button type="button" class="tab-btn" role="tab" id="tab-verdict" aria-selected="true" aria-controls="panel-verdict" data-tab="verdict">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="9" width="3" height="5" rx="0.5"></rect>
+            <rect x="6.5" y="5.5" width="3" height="8.5" rx="0.5"></rect>
+            <rect x="11" y="2" width="3" height="12" rx="0.5"></rect>
+          </svg>
+          <span>Verdict &amp; Benchmarks</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-studio" aria-selected="false" aria-controls="panel-studio" data-tab="studio">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3 7 13"></path>
+          </svg>
+          <span>Live Rule Studio</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-gate" aria-selected="false" aria-controls="panel-gate" data-tab="gate">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M8 2 13.5 4.5v3.8c0 3.1-2.3 5.2-5.5 6.2-3.2-1-5.5-3.1-5.5-6.2V4.5L8 2Z"></path>
+            <path d="M5.5 8.1 7.2 9.8 10.6 6.4"></path>
+          </svg>
+          <span>Original-Can-Win Gate</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" data-tab="rules">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 4h10M3 8h10M3 12h6"></path>
+          </svg>
+          <span>Rule Reference &amp; CLI</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- PANEL 1: VERDICT & BENCHMARKS -->
+  <section class="panel" id="panel-verdict" role="tabpanel" aria-labelledby="tab-verdict">
+    <div class="opening">
+      <div class="eyebrow">Wave 2 E6 + Wave 3 Shift-Left Synthesis</div>
+      <h1>Two opt-in craft linters, zero false positives on Manaburn</h1>
+      <p class="lead">
+        Upgraded <code>src/lint.mjs</code> and <code>bin/manaburn-check</code> with opt-in <code>ux-writing</code> and <code>ui-slop</code> families plus an Original-Can-Win visual gate evaluator. Default <code>manaburn-check</code> remains backwards-compatible and all 224 Manaburn tests pass.
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Clean Manaburn FP Rate</span>
+        <span class="kpi-value good">0.0%</span>
+        <span class="kpi-note">0 false positives across 157 files in kit, guide, examples &amp; src</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Seeded Defect Recall</span>
+        <span class="kpi-value good">18 / 18</span>
+        <span class="kpi-note">100.0% catch rate across all 10 core, ux-writing &amp; ui-slop rules</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Real Latent Catches</span>
+        <span class="kpi-value accent">2</span>
+        <span class="kpi-note">Genuine fallback copy flaws found in <code>src/motion.mjs</code></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Full Repo Scan Speed</span>
+        <span class="kpi-value">100 ms</span>
+        <span class="kpi-note">All 3 families across 157 Manaburn files, zero dependencies</span>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Manaburn Corpus Calibration</h2>
+          <span class="meta">bin/manaburn-check --all --json</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Directory</th>
+                <th class="num">Files</th>
+                <th class="num">Core</th>
+                <th class="num">UX-Writing</th>
+                <th class="num">UI-Slop</th>
+                <th class="num">Elapsed</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>kit/</code></td>
+                <td class="num">99</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">68.3 ms</td>
+                <td><span class="badge good">0% FP</span></td>
+              </tr>
+              <tr>
+                <td><code>guide/</code></td>
+                <td class="num">14</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">5.0 ms</td>
+                <td><span class="badge good">0% FP</span></td>
+              </tr>
+              <tr>
+                <td><code>examples/</code></td>
+                <td class="num">5</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">0</td>
+                <td class="num">9.0 ms</td>
+                <td><span class="badge good">0% FP</span></td>
+              </tr>
+              <tr>
+                <td><code>src/</code></td>
+                <td class="num">39</td>
+                <td class="num">0</td>
+                <td class="num">2</td>
+                <td class="num">0</td>
+                <td class="num">36.6 ms</td>
+                <td><span class="badge warn">2 real catches</span></td>
+              </tr>
+              <tr>
+                <td><strong>Seeded fixtures</strong></td>
+                <td class="num"><strong>18</strong></td>
+                <td class="num"><strong>2/2</strong></td>
+                <td class="num"><strong>9/9</strong></td>
+                <td class="num"><strong>7/7</strong></td>
+                <td class="num"><strong>&lt; 2 ms</strong></td>
+                <td><span class="badge good">100% recall</span></td>
+              </tr>
+              <tr>
+                <td><strong>Golden controls</strong></td>
+                <td class="num"><strong>10</strong></td>
+                <td class="num"><strong>0</strong></td>
+                <td class="num"><strong>0</strong></td>
+                <td class="num"><strong>0</strong></td>
+                <td class="num"><strong>&lt; 1 ms</strong></td>
+                <td><span class="badge good">0% FP</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Real Latent Catches in Manaburn</h2>
+          <span class="badge warn">True positives, untouched</span>
+        </div>
+        <div class="catch-list">
+          <div class="catch-item">
+            <div class="catch-top">
+              <span class="catch-loc">src/motion.mjs:610:32</span>
+              <span class="badge bad">ux-generic-error</span>
+            </div>
+            <div class="diff-pair">
+              <div class="diff-line before">- fail(token, errorMessage = 'Something went wrong.')</div> <!-- manaburn-allow-ux -->
+              <div class="diff-line after">+ fail(token, errorMessage = 'Action failed. Try again.')</div>
+            </div>
+          </div>
+          <div class="catch-item">
+            <div class="catch-top">
+              <span class="catch-loc">src/motion.mjs:623:32</span>
+              <span class="badge bad">ux-dead-empty-state</span>
+            </div>
+            <div class="diff-pair">
+              <div class="diff-line before">- empty(token, nextMessage = 'No results.')</div>
+              <div class="diff-line after">+ empty(token, nextMessage = 'No matching items. Adjust filters or try again.')</div>
+            </div>
+          </div>
+          <p class="kpi-note" style="margin:0;">
+            Both findings are genuine default fallback strings in <code>createFlowMachine()</code>. Production callers in <code>kit/tune/kit.mjs</code> and <code>examples/instrument.mjs</code> already supply recovery-rich messages and pass cleanly.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="card-head">
+        <h2>Three-Layer Shift-Left &amp; Original-Can-Win Pipeline</h2>
+        <span class="meta">Cheap static first, Chrome DOM second, blind vision last</span>
+      </div>
+      <div class="pipeline-box">
+        <svg class="pipeline-svg" viewBox="0 0 920 170" role="img" aria-label="Three-layer Manaburn craft gate from static lint to headless Chrome to Original-Can-Win blind vision">
+          <defs>
+            <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1 1.5 8.5 5 1 8.5Z" fill="var(--mb-line-strong)"></path>
+            </marker>
+          </defs>
+          <!-- Layer 1 -->
+          <rect x="8" y="16" width="268" height="136" rx="12" fill="var(--mb-canvas)" stroke="var(--mb-line-strong)" stroke-width="1.25"></rect>
+          <text x="26" y="42" fill="var(--mb-accent-text)" font-family="var(--mb-mono)" font-size="11" font-weight="600">LAYER 1 · ~100 MS · $0</text>
+          <text x="26" y="68" fill="var(--mb-ink)" font-family="var(--mb-display)" font-size="22">manaburn-check v2</text>
+          <text x="26" y="92" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">core + --ux-writing + --ui-slop</text>
+          <text x="26" y="112" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">Blocks vague CTAs, dead errors, emoji</text>
+          <text x="26" y="130" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">tofu, tab jitter &amp; clipped strips pre-build.</text>
+
+          <line x1="278" y1="84" x2="318" y2="84" stroke="var(--mb-line-strong)" stroke-width="1.5" marker-end="url(#arrowHead)"></line>
+
+          <!-- Layer 2 -->
+          <rect x="326" y="16" width="268" height="136" rx="12" fill="var(--mb-canvas)" stroke="var(--mb-line-strong)" stroke-width="1.25"></rect>
+          <text x="344" y="42" fill="var(--mb-info-ink)" font-family="var(--mb-mono)" font-size="11" font-weight="600">LAYER 2 · CHROME CDP · $0</text>
+          <text x="344" y="68" fill="var(--mb-ink)" font-family="var(--mb-display)" font-size="22">browser-check.mjs</text>
+          <text x="344" y="92" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">1440px &amp; 390px · Light &amp; Dark</text>
+          <text x="344" y="112" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">Verifies 0px overflow, scrollable tabs,</text>
+          <text x="344" y="130" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">44px tap floor, contrast &amp; 0 CSP errors.</text>
+
+          <line x1="596" y1="84" x2="636" y2="84" stroke="var(--mb-line-strong)" stroke-width="1.5" marker-end="url(#arrowHead)"></line>
+
+          <!-- Layer 3 -->
+          <rect x="644" y="16" width="268" height="136" rx="12" fill="var(--mb-canvas)" stroke="var(--mb-good-line)" stroke-width="1.5"></rect>
+          <text x="662" y="42" fill="var(--mb-good-ink)" font-family="var(--mb-mono)" font-size="11" font-weight="600">LAYER 3 · SYSTEM 1 · $0.0002/IMG</text>
+          <text x="662" y="68" fill="var(--mb-ink)" font-family="var(--mb-display)" font-size="22">Original-Can-Win Gate</text>
+          <text x="662" y="92" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">google/gemini-decision-2 + commit-best</text>
+          <text x="662" y="112" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">9/9 Wave 2 defects caught; 0% churn on</text>
+          <text x="662" y="130" fill="var(--mb-muted)" font-family="var(--mb-sans)" font-size="12.5">already-clean Manaburn surfaces.</text>
+        </svg>
+      </div>
+    </article>
+  </section>
+
+  <!-- PANEL 2: LIVE RULE STUDIO -->
+  <section class="panel" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio" hidden>
+    <div class="opening">
+      <div class="eyebrow">Interactive Browser Engine</div>
+      <h1>Paste or pick a snippet, watch all 10 rules fire live</h1>
+      <p class="lead">
+        Runs the exact zero-dependency <code>src/lint.mjs</code> logic right in the browser. Load a realistic preset, toggle rule families, edit the source, or apply the one-click Manaburn fix.
+      </p>
+    </div>
+
+    <div class="studio-toolbar">
+      <div class="preset-strip" id="presetStrip" aria-label="Code presets"></div>
+      <button type="button" class="pill-btn primary" id="toggleFixBtn">Apply clean fix</button>
+    </div>
+
+    <div class="studio-split">
+      <div class="editor-shell">
+        <div class="editor-bar">
+          <div class="file-input-wrap">
+            <label for="fileNameInput">File</label>
+            <input type="text" id="fileNameInput" class="file-input" value="billing-panel.html" spellcheck="false">
+          </div>
+          <div class="family-toggles" role="group" aria-label="Active rule families">
+            <button type="button" class="chip-toggle" data-family="core" aria-pressed="true">core</button>
+            <button type="button" class="chip-toggle" data-family="ux-writing" aria-pressed="true">ux-writing</button>
+            <button type="button" class="chip-toggle" data-family="ui-slop" aria-pressed="true">ui-slop</button>
+          </div>
+        </div>
+        <textarea id="codeEditor" class="code-editor" spellcheck="false" aria-label="Source code to lint"></textarea>
+        <div class="editor-foot">
+          <span class="mono" id="editorStats" style="font-size:12px;color:var(--mb-muted);">0 lines · 0.0 ms</span>
+          <button type="button" class="pill-btn" id="resetPresetBtn">Reset preset</button>
+        </div>
+      </div>
+
+      <aside class="findings-panel" aria-live="polite">
+        <div class="findings-header">
+          <strong id="findingsHeading">Findings</strong>
+          <span class="badge good" id="findingsBadge">0 issues</span>
+        </div>
+        <div class="findings-list" id="findingsList"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PANEL 3: ORIGINAL-CAN-WIN GATE -->
+  <section class="panel" id="panel-gate" role="tabpanel" aria-labelledby="tab-gate" hidden>
+    <div class="opening">
+      <div class="eyebrow">Wave 2 E6 Commit-Best Contract</div>
+      <h1>Simulate the Original-Can-Win visual gate</h1>
+      <p class="lead">
+        Tests <code>evaluateVisualGate()</code> from <code>@misty-step/manaburn/lint</code>. Clean baselines refuse noisy cosmetic edits (0% false-positive churn); genuine mechanical or blind vision defect fixes are adopted only with zero regressions.
+      </p>
+    </div>
+
+    <div class="studio-toolbar">
+      <div class="preset-strip" id="gateScenarioStrip" aria-label="Visual gate scenarios"></div>
+    </div>
+
+    <div class="gate-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Baseline vs. Candidate Signals</h2>
+          <span class="meta">Chrome DOM + gemini-decision-2</span>
+        </div>
+        <div class="slider-group" id="gateControls"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Gate Verdict</h2>
+          <span class="meta">evaluateVisualGate()</span>
+        </div>
+        <div class="verdict-box keep" id="gateVerdictBox">
+          <span class="badge info" id="gateVerdictBadge">KEEP_ORIGINAL</span>
+          <h3 class="verdict-title" id="gateWinnerTitle">Original wins</h3>
+          <p id="gateVerdictReasons" style="margin:0;font-size:14px;"></p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="num">Baseline</th>
+                <th class="num">Candidate</th>
+                <th class="num">Delta</th>
+              </tr>
+            </thead>
+            <tbody id="gateScoreRows"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 4: RULE REFERENCE & CLI -->
+  <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+    <div class="opening">
+      <div class="eyebrow">Single-Source Rule Catalog</div>
+      <h1>All 10 rules, opt-out comments, and CLI usage</h1>
+      <p class="lead">
+        Zero-dependency, text-only static analysis. Default <code>npx manaburn-check</code> runs <code>core</code> only so existing CI pipelines never break unexpectedly; opt into <code>--ux-writing</code>, <code>--ui-slop</code>, or <code>--all</code> per repository.
+      </p>
+    </div>
+
+    <article class="card" style="margin-bottom:20px;">
+      <div class="card-head">
+        <h2>CLI &amp; Programmatic Usage</h2>
+        <span class="meta">bin/manaburn-check · @misty-step/manaburn/lint</span>
+      </div>
+      <pre class="cli-block"># Default (backwards-compatible: focused-test + raw-color only)
+npx manaburn-check
+
+# Opt-in shift-left v2 families
+npx manaburn-check --ux-writing
+npx manaburn-check --ui-slop
+npx manaburn-check --rules=ux-writing,ui-slop --json src kit
+
+# Everything at once (core + ux-writing + ui-slop)
+npx manaburn-check --all
+
+# Programmatic API
+import { check, evaluateVisualGate } from '@misty-step/manaburn/lint'
+const findings = check('view.html', source, { rules: 'ux-writing,ui-slop' })</pre>
+    </article>
+
+    <div class="studio-toolbar">
+      <div class="preset-strip" id="catalogFilterStrip" aria-label="Filter rules by family">
+        <button type="button" class="pill-btn" data-cat-filter="all" aria-pressed="true">All 10 rules</button>
+        <button type="button" class="pill-btn" data-cat-filter="core" aria-pressed="false">core (2)</button>
+        <button type="button" class="pill-btn" data-cat-filter="ux-writing" aria-pressed="false">ux-writing (4)</button>
+        <button type="button" class="pill-btn" data-cat-filter="ui-slop" aria-pressed="false">ui-slop (4)</button>
+      </div>
+    </div>
+
+    <div class="rule-cards" id="ruleCatalogGrid"></div>
+  </section>
+</main>
+
+<footer class="studio-footer">
+  <div class="wrap footer-row">
+    <span>Misty Step · Manaburn Shift-Left v2 Prototype · Editorial Ink register</span>
+    <span class="mono">0 external requests · 0 raw emoji/PUA · Light &amp; Dark</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Theme toggle (follows system by default, switches cleanly with 0 FOUC) ---
+  const rootEl = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+
+  function effectiveDark() {
+    const forced = rootEl.getAttribute('data-theme');
+    if (forced === 'dark') return true;
+    if (forced === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function syncThemeLabel() {
+    themeLabel.textContent = effectiveDark() ? 'Switch to Light' : 'Switch to Dark';
+  }
+
+  themeBtn.addEventListener('click', () => {
+    rootEl.setAttribute('data-theme', effectiveDark() ? 'light' : 'dark');
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
+  // --- Accessible Tab Navigation (constant weight, arrow keys, zero shift) ---
+  const tabBtns = [...document.querySelectorAll('.tab-btn')];
+  const panels = [...document.querySelectorAll('.panel')];
+
+  function selectTab(name) {
+    for (const btn of tabBtns) {
+      const on = btn.dataset.tab === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.id !== 'panel-' + name;
+    }
+  }
+
+  for (const btn of tabBtns) {
+    btn.addEventListener('click', () => selectTab(btn.dataset.tab));
+    btn.addEventListener('keydown', (e) => {
+      const idx = tabBtns.indexOf(btn);
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = tabBtns[(idx + 1) % tabBtns.length];
+        selectTab(next.dataset.tab);
+        next.focus();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+        selectTab(prev.dataset.tab);
+        prev.focus();
+      }
+    });
+  }
+
+  // --- Browser mirror of src/lint.mjs (exact matching semantics, zero external deps) ---
+  const testFile = /(?:^|[/.])(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)(?:__tests__|tests?)\/.*\.[cm]?[jt]sx?$/i;
+  const cssFile = /\.css$/i;
+  const tokenCssFile = /^(?:manaburn|tokens|palettes)\.css$/i;
+  const coreTokenCssFile = /^(?:manaburn|tokens)\.css$/i;
+  const markupFile = /\.(?:html?|jsx|tsx|vue|svelte)$/i;
+  const scriptFile = /\.[cm]?[jt]sx?$/i;
+  const blank = (text) => text.replace(/[^\n]/g, ' ');
+  const jsLiteral = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|`(?:\\[\s\S]|[^`\\])*`|(?<=[=(:,!;?{}[\n]|^)[ \t]*\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[dgimsuvy]*/g;
+  const focusRe = /(?<![\w$])(?:(?:it|test|describe|suite|context|specify|bench|t)(?:\s*\.\s*\w+)*?\s*\.\s*only(?:\s*\.\s*each)?|fit|fdescribe)(?=\s*\()/g;
+  const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi;
+  const hexRe = /(?<!\\)#(?:[\da-f]{6}|[\da-f]{3})(?![\w\\-]|[^\x00-\x7f])/gi;
+
+  const uxAllowComment = /(?:\/\*[ \t]*manaburn-allow-(?:ux|vague-cta|error|confirm|empty)[ \t]*\*\/|\/\/[ \t]*manaburn-allow-(?:ux|vague-cta|error|confirm|empty)\b|<!--[ \t]*manaburn-allow-(?:ux|vague-cta|error|confirm|empty)[ \t]*-->)/g;
+  const slopAllowComment = /(?:\/\*[ \t]*manaburn-allow-(?:slop|emoji|tab-weight|tab-overflow|hex)[ \t]*\*\/|\/\/[ \t]*manaburn-allow-(?:slop|emoji|tab-weight|tab-overflow|hex)\b|<!--[ \t]*manaburn-allow-(?:slop|emoji|tab-weight|tab-overflow|hex)[ \t]*-->)/g;
+
+  const VAGUE_BUTTON_LABELS = new Set(['submit', 'ok', 'okay', 'click here', 'tap here', 'press here', 'here', 'go', 'yes', 'proceed']);
+  const VAGUE_LINK_LABELS = new Set(['click here', 'tap here', 'press here', 'here', 'learn more', 'read more', 'more info', 'this link', 'link']);
+  const GENERIC_ERROR_RE = /\b(?:something went wrong|an?\s+(?:unexpected|unknown)\s+error\s+occurred|unknown\s+error|unexpected\s+error|operation\s+failed|request\s+failed|failed\s+to\s+load|error\s+loading|oops[!,.]?)\b/i;
+  const ERROR_RECOVERY_RE = /\b(?:try\s+again|retry|reload|refresh|check\s+(?:your|the)|contact|reconnect|sign\s+in|log\s+in|clear\s+|reset\s+|verify\s+|offline|timed\s+out|permission|quota|invalid\s+|missing\s+|must\s+be|expected\s+|cannot\s+connect|network|press\s+|click\s+|choose\s+|select\s+|open\s+|switch\s+|re-?enter|inspect\s+)\b/i;
+  const UNNAMED_CONFIRM_RE = /\b(?:are\s+you\s+sure(?:\s+you\s+want\s+to\s+(?:continue|proceed|delete(?:\s+this)?|remove(?:\s+this)?|do\s+this))?\s*\?|confirm\s+(?:this\s+)?action\s*\?|do\s+you\s+want\s+to\s+(?:continue|proceed)\s*\?|(?:delete|remove)\s+(?:this|item)\s*\?)/i;
+  const CONFIRM_CALL_BARE_RE = /^\s*(?:are\s+you\s+sure(?:\s+you\s+want\s+to\s+(?:continue|proceed|delete(?:\s+this)?|remove(?:\s+this)?|do\s+this))?\s*\??|confirm(?:\s+this)?(?:\s+action|\s+delete)?\s*\??|proceed\s*\??|(?:delete|remove)\s+(?:this|item)\s*\??)\s*$/i;
+  const DEAD_EMPTY_RE = /^(?:no\s+(?:results?|items?|data|records?|entries?|matches?|files?|messages?|tasks?|notifications?)(?:\s+found|\s+available|\s+yet)?|nothing\s+(?:here|to\s+show|found)(?:\s+yet)?|list\s+is\s+empty|0\s+(?:results?|items?))[.!]*$/i;
+  const EMPTY_ACTION_CUE_RE = /\b(?:clear|create|add|adjust|try|import|filter|search|start|upload|connect|press|click|new\s+|reset|broaden|browse|invite)\b/i;
+  const EMOJI_OR_PUA_CLUSTER = /(?:[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}](?:[\uFE0F\u200D][\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]?)*)|\uFE0F/gu;
+  const TAB_ITEM_SELECTOR_RE = /(?:\.(?:[\w-]+-)?tab(?:s-item|-item|-btn|-button|-link)?(?![a-z])|\[role\s*=\s*['"]?tab['"]?\]|\.mb-tabs\b|\.mb-segment\b)/i;
+  const TAB_ACTIVE_STATE_RE = /(?:\.(?:is-)?active\b|:active\b|\[aria-selected\s*=\s*['"]?true['"]?\]|\[aria-current\b|\[data-active(?:\s*=\s*['"]?true['"]?)?\]|\[data-state\s*=\s*['"]?active['"]?\])/i;
+  const TAB_STRIP_SELECTOR_RE = /(?:\.(?:[\w-]+-)?(?:tabs|tabbar|tablist|tabstrip|tab-bar|tab-list|tab-strip|tab-row|tab-nav|mb-tabs)(?![a-z])|\[role\s*=\s*['"]?tablist['"]?\])/i;
+  const TAB_STRIP_NON_CONTAINER_RE = /(?:\s+(?:a|button|li|span|svg|\.(?:[\w-]+-)?tab(?![a-z]))\b|::(?:before|after)|:(?:hover|focus|active)|-panel\b|-content\b|-tabs-bar\b|-indicator\b|-ink\b)/i;
+
+  const lineStartOf = (src, idx) => src.lastIndexOf('\n', idx);
+  function collectAllows(src, re) {
+    const out = new Set();
+    for (const m of src.matchAll(re)) out.add(lineStartOf(src, m.index));
+    return out;
+  }
+  function normalizeLabel(raw) {
+    return raw.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')
+      .replace(/\s+/g, ' ').trim().replace(/[.!?…>→]+$/g, '').trim().toLowerCase();
+  }
+  function stripHtmlNonVisible(src) {
+    return src.replace(/<!--[\s\S]*?-->/g, blank)
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, blank)
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, blank);
+  }
+  function scanCssHex(src, report, ruleName, baseOffset, reported) {
+    const allowed = new Set();
+    const css = src.replace(cssLiteral, (text, index) => {
+      if (/^\/\*[ \t]*manaburn-allow-(?:hex|slop)[ \t]*\*\/$/.test(text)) allowed.add(lineStartOf(src, index));
+      return blank(text);
+    });
+    for (const part of css.matchAll(/[^{};]+(?:[;{}]|$)/g)) {
+      if (part[0].endsWith('{')) continue;
+      const decl = /^\s*([\w-]+)\s*:/.exec(part[0]);
+      if (!decl || decl[1].startsWith('--mb-')) continue;
+      for (const c of part[0].matchAll(hexRe)) {
+        const idx = part.index + c.index;
+        const abs = baseOffset + idx;
+        if (reported.has(abs)) continue;
+        if (!allowed.has(lineStartOf(src, idx))) {
+          reported.add(abs);
+          report(abs, ruleName, 'Replace ' + c[0] + ' with a color token.');
+        }
+      }
+    }
+  }
+  function extractCssBlocks(cssText) {
+    const blocks = [];
+    let i = 0;
+    const n = cssText.length;
+    const skipQuote = (q) => { i++; while (i < n && cssText[i] !== q) { if (cssText[i] === '\\') i++; i++; } if (i < n) i++; };
+    while (i < n) {
+      while (i < n && /\s/.test(cssText[i])) i++;
+      if (i >= n) break;
+      const start = i;
+      while (i < n && cssText[i] !== '{' && cssText[i] !== ';' && cssText[i] !== '}') {
+        if (cssText[i] === '"' || cssText[i] === "'") skipQuote(cssText[i]);
+        else i++;
+      }
+      if (i >= n) break;
+      if (cssText[i] === ';' || cssText[i] === '}') { i++; continue; }
+      const header = cssText.slice(start, i).trim();
+      const bodyStart = i + 1;
+      let depth = 1;
+      i++;
+      while (i < n && depth > 0) {
+        if (cssText[i] === '"' || cssText[i] === "'") skipQuote(cssText[i]);
+        else { if (cssText[i] === '{') depth++; else if (cssText[i] === '}') depth--; i++; }
+      }
+      const body = cssText.slice(bodyStart, i - 1);
+      if (/^@(?:media|supports|layer|container)\b/i.test(header)) {
+        for (const child of extractCssBlocks(body)) {
+          blocks.push({ selector: child.selector, selectorOffset: bodyStart + child.selectorOffset, body: child.body, bodyOffset: bodyStart + child.bodyOffset });
+        }
+      } else if (!header.startsWith('@')) {
+        blocks.push({ selector: header, selectorOffset: start, body, bodyOffset: bodyStart });
+      }
+    }
+    return blocks;
+  }
+  function scanEmoji(slice, allowed, report, baseOffset, rootSrc) {
+    for (const m of slice.matchAll(EMOJI_OR_PUA_CLUSTER)) {
+      const abs = baseOffset + m.index;
+      if (allowed.has(lineStartOf(rootSrc, abs))) continue;
+      const cp = m[0].codePointAt(0);
+      const isPua = (cp >= 0xE000 && cp <= 0xF8FF) || (cp >= 0xF0000 && cp <= 0xFFFFD) || (cp >= 0x100000 && cp <= 0x10FFFD);
+      const hexCode = 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+      report(abs, 'slop-emoji-tofu', 'Raw ' + (isPua ? 'PUA' : 'emoji') + ' glyph (' + hexCode + ') risks tofu boxes or OS drift. Replace with an inline SVG icon.');
+    }
+  }
+  function scanInlineHex(slice, allowed, report, baseOffset, rootSrc) {
+    for (const attr of slice.matchAll(/(?<![\w$-])style\s*=\s*(["'])([\s\S]*?)\1/gi)) {
+      const val = attr[2];
+      const valOffset = attr.index + attr[0].indexOf(val);
+      for (const c of val.matchAll(hexRe)) {
+        const abs = baseOffset + valOffset + c.index;
+        if (!allowed.has(lineStartOf(rootSrc, abs))) {
+          report(abs, 'slop-inline-hex', 'Inline hex ' + c[0] + ' bypasses --mb-* tokens. Use a var(--mb-*) semantic token.');
+        }
+      }
+    }
+    for (const jsx of slice.matchAll(/(?<![\w$-])style\s*=\s*\{\{([\s\S]*?)\}\}/gi)) {
+      const body = jsx[1];
+      const bodyOffset = jsx.index + jsx[0].indexOf(body);
+      for (const str of body.matchAll(/(['"`])([^'"`]*)\1/g)) {
+        const innerOffset = bodyOffset + str.index + 1;
+        for (const c of str[2].matchAll(hexRe)) {
+          const abs = baseOffset + innerOffset + c.index;
+          if (!allowed.has(lineStartOf(rootSrc, abs))) {
+            report(abs, 'slop-inline-hex', 'Inline JSX hex ' + c[0] + ' bypasses --mb-* tokens. Use a var(--mb-*) semantic token.');
+          }
+        }
+      }
+    }
+  }
+  function scanCssSlop(cssSrc, report, baseOffset, includeHex, reported) {
+    const allowed = collectAllows(cssSrc, slopAllowComment);
+    for (const m of cssSrc.matchAll(cssLiteral)) {
+      if (m[0][0] === "'" || m[0][0] === '"') {
+        const before = cssSrc.slice(Math.max(0, m.index - 24), m.index);
+        if (/\bcontent\s*:\s*$/i.test(before)) {
+          scanEmoji(m[0], allowed, (i, r, msg) => report(baseOffset + i, r, msg), m.index, cssSrc);
+        }
+      }
+    }
+    if (includeHex) scanCssHex(cssSrc, report, 'slop-inline-hex', baseOffset, reported);
+    const stripped = cssSrc.replace(/\/\*[\s\S]*?\*\//g, blank);
+    const blocks = extractCssBlocks(stripped);
+    const baseWeights = new Map();
+    const safeStrips = new Set();
+    for (const b of blocks) {
+      const sels = b.selector.split(',').map(s => s.trim()).filter(Boolean);
+      const fw = /\bfont-weight\s*:\s*([^;}\n]+)/i.exec(b.body);
+      const safe = /\bflex-wrap\s*:\s*wrap\b/i.test(b.body) || /\boverflow(?:-x)?\s*:\s*(?:auto|scroll)\b/i.test(b.body);
+      for (const sel of sels) {
+        if (TAB_ITEM_SELECTOR_RE.test(sel) && !TAB_ACTIVE_STATE_RE.test(sel) && fw) baseWeights.set(sel, fw[1].trim().toLowerCase());
+        if (safe) safeStrips.add(sel);
+      }
+    }
+    for (const b of blocks) {
+      const sels = b.selector.split(',').map(s => s.trim()).filter(Boolean);
+      const fw = /\bfont-weight\s*:\s*([^;}\n]+)/i.exec(b.body);
+      if (fw) {
+        const w = fw[1].trim().toLowerCase();
+        if (w !== 'inherit' && !allowed.has(lineStartOf(cssSrc, b.bodyOffset + fw.index))) {
+          const activeSel = sels.find(s => TAB_ITEM_SELECTOR_RE.test(s) && TAB_ACTIVE_STATE_RE.test(s));
+          if (activeSel) {
+            const baseKey = activeSel.replace(TAB_ACTIVE_STATE_RE, '').trim();
+            if (!baseWeights.get(baseKey) || baseWeights.get(baseKey) !== w) {
+              report(baseOffset + b.bodyOffset + fw.index, 'slop-tab-weight-shift', 'Changing font-weight on active tab "' + activeSel + '" causes horizontal jitter. Keep weight constant.');
+            }
+          }
+        }
+      }
+      const stripSel = sels.find(s => TAB_STRIP_SELECTOR_RE.test(s) && !TAB_STRIP_NON_CONTAINER_RE.test(s) && !/scroll\s*>\s*/i.test(s));
+      if (stripSel) {
+        if (/\bflex-direction\s*:\s*column\b/i.test(b.body)) continue;
+        const hidden = /\boverflow(?:-x)?\s*:\s*(?:hidden|clip)\b/i.exec(b.body);
+        if (hidden) {
+          if (!allowed.has(lineStartOf(cssSrc, b.bodyOffset + hidden.index))) {
+            report(baseOffset + b.bodyOffset + hidden.index, 'slop-tab-strip-overflow', 'Tab strip "' + stripSel + '" hides overflow and silently clips tabs on narrow viewports. Use overflow-x: auto.');
+          }
+          continue;
+        }
+        const horiz = /\bdisplay\s*:\s*(?:inline-)?flex\b/i.test(b.body) || /\bwhite-space\s*:\s*nowrap\b/i.test(b.body);
+        const wraps = /\bflex-wrap\s*:\s*wrap\b/i.test(b.body);
+        const scrolls = /\boverflow(?:-x)?\s*:\s*(?:auto|scroll)\b/i.test(b.body);
+        if (horiz && !wraps && !scrolls && !safeStrips.has(stripSel) && !allowed.has(lineStartOf(cssSrc, b.selectorOffset))) {
+          report(baseOffset + b.selectorOffset, 'slop-tab-strip-overflow', 'Horizontal tab strip "' + stripSel + '" lacks overflow-x: auto or flex-wrap: wrap.');
+        }
+      }
+    }
+  }
+  function checkUxText(text, idx, src, allowed, report) {
+    if (allowed.has(lineStartOf(src, idx))) return;
+    const clean = text.replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    if (GENERIC_ERROR_RE.test(clean) && !ERROR_RECOVERY_RE.test(clean)) {
+      report(idx, 'ux-generic-error', 'Generic recovery-free error "' + clean + '". Explain what failed and offer a next step.');
+      return;
+    }
+    if (UNNAMED_CONFIRM_RE.test(clean) && !/\$\{[^}]+\}/.test(clean)) {
+      report(idx, 'ux-unnamed-confirm', 'Unnamed confirmation "' + clean + '". Name the specific item and consequence.');
+    }
+  }
+  function scanMarkupUx(src, report, baseOffset) {
+    const allowed = collectAllows(src, uxAllowComment);
+    const visible = stripHtmlNonVisible(src);
+    for (const m of visible.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+      if (VAGUE_BUTTON_LABELS.has(normalizeLabel(m[2])) && !allowed.has(lineStartOf(src, m.index))) {
+        report(baseOffset + m.index, 'ux-vague-cta', 'Vague button label "' + m[2].replace(/<[^>]+>/g, ' ').trim() + '". Name the verb and target object.');
+      }
+    }
+    for (const m of visible.matchAll(/<input\b[^>]*>/gi)) {
+      if (!/\btype\s*=\s*["'](?:submit|button)["']/i.test(m[0])) continue;
+      const val = /\bvalue\s*=\s*["']([^"']*)["']/i.exec(m[0]);
+      if (val && VAGUE_BUTTON_LABELS.has(normalizeLabel(val[1])) && !allowed.has(lineStartOf(src, m.index))) {
+        report(baseOffset + m.index + val.index, 'ux-vague-cta', 'Vague button label "' + val[1].trim() + '". Name the verb and target object.');
+      }
+    }
+    for (const m of visible.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      if (VAGUE_LINK_LABELS.has(normalizeLabel(m[2])) && !allowed.has(lineStartOf(src, m.index))) {
+        report(baseOffset + m.index, 'ux-vague-cta', 'Vague link label "' + m[2].replace(/<[^>]+>/g, ' ').trim() + '". Describe the destination.');
+      }
+    }
+    for (const m of visible.matchAll(/<(p|div|span|li|td|h[1-6]|section|output|dialog)\b([^>]*)>([^<]+)<\/\1>/gi)) {
+      const trimmed = m[3].replace(/\s+/g, ' ').trim();
+      if (!trimmed) continue;
+      const contentOffset = m.index + m[0].indexOf(m[3]);
+      checkUxText(trimmed, contentOffset, src, allowed, (i, r, msg) => report(baseOffset + i, r, msg));
+      if (DEAD_EMPTY_RE.test(trimmed) && !EMPTY_ACTION_CUE_RE.test(trimmed)) {
+        const ahead = visible.slice(m.index + m[0].length, m.index + m[0].length + 220);
+        const hasAction = /<(?:button|a)\b/i.test(ahead) && !/<\/(?:section|main|article|dialog|table)\b/i.test(ahead.split(/<(?:button|a)\b/i)[0]);
+        if (!hasAction && !allowed.has(lineStartOf(src, contentOffset))) {
+          report(baseOffset + contentOffset, 'ux-dead-empty-state', 'Dead empty state "' + trimmed + '". Explain why it is empty and guide a next action.');
+        }
+      }
+    }
+  }
+  function scanScriptUx(src, report, baseOffset) {
+    const allowed = collectAllows(src, uxAllowComment);
+    for (const m of src.matchAll(jsLiteral)) {
+      const tok = m[0];
+      if (tok[0] !== "'" && tok[0] !== '"' && tok[0] !== '`') continue;
+      const inner = tok.slice(1, -1);
+      const idx = m.index;
+      if (allowed.has(lineStartOf(src, idx))) continue;
+      const before = src.slice(Math.max(0, idx - 64), idx);
+      if (/(?:window\.)?\bconfirm\s*\(\s*$/.test(before) && CONFIRM_CALL_BARE_RE.test(inner) && !/\$\{[^}]+\}/.test(inner)) {
+        report(baseOffset + idx, 'ux-unnamed-confirm', 'Unnamed confirmation "' + inner.trim() + '". Name the specific item and consequence.');
+        continue;
+      }
+      if (/\b(?:buttonText|buttonLabel|ctaLabel|ctaText|submitLabel|confirmLabel|actionLabel)\s*[:=]\s*$/.test(before) && VAGUE_BUTTON_LABELS.has(normalizeLabel(inner))) {
+        report(baseOffset + idx, 'ux-vague-cta', 'Vague button label "' + inner.trim() + '". Name the verb and target object.');
+        continue;
+      }
+      const isEmptyCtx = /(?:\bempty\s*\([^)]*$|(?:\b(?:emptyText|emptyMessage|emptyState|noResults|emptyLabel|defaultEmpty)\s*[:=]\s*$))/.test(before);
+      if (isEmptyCtx && DEAD_EMPTY_RE.test(inner.trim()) && !EMPTY_ACTION_CUE_RE.test(inner)) {
+        report(baseOffset + idx, 'ux-dead-empty-state', 'Dead empty state "' + inner.trim() + '". Explain why it is empty and guide a next action.');
+        continue;
+      }
+      if (inner.length <= 240 && !inner.includes('\n')) {
+        checkUxText(inner, idx, src, allowed, (i, r, msg) => report(baseOffset + i, r, msg));
+      }
+    }
+  }
+
+  function runBrowserCheck(file, source, families) {
+    const raw = [];
+    const reportedHex = new Set();
+    const report = (index, rule, message) => raw.push({ index, rule, message });
+    const path = file.replaceAll('\\', '/');
+    const isTest = testFile.test(path);
+
+    if (families.has('core')) {
+      if (isTest) {
+        const code = source.replace(jsLiteral, blank);
+        for (const m of code.matchAll(focusRe)) {
+          if (m[0].startsWith('f')) {
+            if (/(?:\bfunction|\.)\s*$/.test(code.slice(0, m.index))) continue;
+            if (/^\s*\([^()]*\)\s*\{/.test(code.slice(m.index + m[0].length))) continue;
+          }
+          report(m.index, 'focused-test', 'Remove test focus so the full suite runs.');
+        }
+      } else if (cssFile.test(path) && !coreTokenCssFile.test(path.split('/').pop())) {
+        scanCssHex(source, report, 'raw-color', 0, reportedHex);
+      }
+    }
+    if (families.has('ux-writing') && !isTest) {
+      if (markupFile.test(path)) {
+        scanMarkupUx(source, report, 0);
+        if (/\.(?:html?|vue|svelte)$/i.test(path)) {
+          for (const s of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+            scanScriptUx(s[1], report, s.index + s[0].indexOf(s[1]));
+          }
+        }
+      }
+      if (scriptFile.test(path)) scanScriptUx(source, report, 0);
+    }
+    if (families.has('ui-slop') && !isTest) {
+      if (cssFile.test(path)) {
+        scanCssSlop(source, report, 0, !tokenCssFile.test(path.split('/').pop()), reportedHex);
+      } else if (markupFile.test(path)) {
+        const allowed = collectAllows(source, slopAllowComment);
+        const noScriptOrComment = /\.(?:html?|vue|svelte)$/i.test(path)
+          ? source.replace(/<!--[\s\S]*?-->/g, blank).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, blank)
+          : source;
+        scanEmoji(stripHtmlNonVisible(source), allowed, report, 0, source);
+        scanInlineHex(noScriptOrComment, allowed, report, 0, source);
+        if (/\.(?:html?|vue|svelte)$/i.test(path)) {
+          for (const b of noScriptOrComment.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+            scanCssSlop(b[1], report, b.index + b[0].indexOf(b[1]), true, reportedHex);
+          }
+        }
+      } else if (scriptFile.test(path)) {
+        const allowed = collectAllows(source, slopAllowComment);
+        for (const tok of source.matchAll(jsLiteral)) {
+          if (tok[0][0] === "'" || tok[0][0] === '"' || tok[0][0] === '`') {
+            scanEmoji(tok[0], allowed, report, tok.index, source);
+          }
+        }
+      }
+    }
+
+    raw.sort((a, b) => a.index - b.index || a.rule.localeCompare(b.rule));
+    const findings = [];
+    let line = 1, start = 0, nl = source.indexOf('\n');
+    for (const f of raw) {
+      while (nl !== -1 && nl < f.index) { line++; start = nl + 1; nl = source.indexOf('\n', start); }
+      findings.push({ file, line, column: f.index - start + 1, rule: f.rule, message: f.message });
+    }
+    return findings;
+  }
+
+  // Construct demo emoji & PUA codepoints at runtime so this HTML file itself holds 0 raw emoji/PUA bytes.
+  const DEMO_FIRE = String.fromCodePoint(0x1F525);
+  const DEMO_PUA = String.fromCodePoint(0xE0A0);
+  const DEMO_BOLT = String.fromCodePoint(0x26A1);
+
+  const PRESETS = [
+    {
+      id: 'slop-tabs',
+      label: 'Clipped Tabs + Tofu',
+      file: 'billing-panel.html',
+      bad: `<style>
+  .tab-bar { display: flex; gap: 8px; overflow: hidden; }
+  .tab { font-weight: 400; color: var(--mb-muted); }
+  .tab.active { font-weight: 700; color: #D23F1E; }
+</style>
+<nav class="tab-bar" role="tablist">
+  <button class="tab active" role="tab">${DEMO_FIRE} Overview</button>
+  <button class="tab" role="tab">${DEMO_PUA} Usage</button>
+</nav>
+<button style="background: #1B1A16; color: #ECE7DB">Submit</button>`,
+      good: `<style>
+  .tab-bar { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; }
+  .tab { font-weight: 500; color: var(--mb-muted); }
+  .tab.active { font-weight: 500; color: var(--mb-accent-text); border-bottom: 2px solid var(--mb-accent); }
+</style>
+<nav class="tab-bar" role="tablist">
+  <button class="tab active" role="tab">Overview</button>
+  <button class="tab" role="tab">Usage</button>
+</nav>
+<button class="mb-pill">Save billing settings</button>`,
+    },
+    {
+      id: 'ux-copy',
+      label: 'Vague Copy & Dead States',
+      file: 'release-dialog.html',
+      bad: `<section>
+  <p class="alert">Something went wrong.</p>
+  <p class="empty">No results found.</p>
+  <dialog>
+    <p>Are you sure you want to delete this?</p>
+    <button type="button">OK</button>
+    <a href="/docs">Click here</a>
+  </dialog>
+</section>`,
+      good: `<section>
+  <p class="alert">Release upload timed out. Check your connection and try again.</p>
+  <div class="empty">
+    <p>No matching releases.</p>
+    <button type="button">Clear filters</button>
+  </div>
+  <dialog>
+    <p>Delete draft release v0.16.1 and its preview bundle?</p>
+    <button type="button">Delete draft release</button>
+    <a href="/docs/releases">Read the release checklist</a>
+  </dialog>
+</section>`,
+    },
+    {
+      id: 'real-motion',
+      label: 'Real src/motion.mjs Catch',
+      file: 'src/motion.mjs',
+      bad: `export function createFlowDefaults() {
+  return {
+    fail(token, errorMessage = 'Something went wrong.') { // manaburn-allow-ux
+      return { token, status: 'error', message: errorMessage }
+    },
+    empty(token, nextMessage = 'No results.') {
+      return { token, status: 'empty', message: nextMessage }
+    },
+  }
+}`.replace(' // manaburn-allow-ux', ''),
+      good: `export function createFlowDefaults() {
+  return {
+    fail(token, errorMessage = 'Action failed. Try again.') {
+      return { token, status: 'error', message: errorMessage }
+    },
+    empty(token, nextMessage = 'No matching items. Adjust filters or try again.') {
+      return { token, status: 'empty', message: nextMessage }
+    },
+  }
+}`,
+    },
+    {
+      id: 'jsx-slop',
+      label: 'JSX Inline Hex + Emoji',
+      file: 'DeployCard.tsx',
+      bad: `export function DeployCard() {
+  const onDelete = () => window.confirm('Are you sure?') // manaburn-allow-ux
+  return (
+    <section style={{ background: '#13171C', color: '#ECE8DE' }}>
+      <button onClick={onDelete}>${DEMO_BOLT} OK</button>
+    </section>
+  )
+}`.replace(' // manaburn-allow-ux', ''),
+      good: `export function DeployCard({ name }: { name: string }) {
+  const onDelete = () => window.confirm(\`Delete deployment "\${name}" permanently?\`)
+  return (
+    <section className="mb-card">
+      <button className="mb-pill" onClick={onDelete}>Delete deployment</button>
+    </section>
+  )
+}`,
+    },
+    {
+      id: 'core-test',
+      label: 'Core Focus + Raw CSS',
+      file: 'palette.test.mjs',
+      bad: `import { test } from 'node:test'
+test.only('keeps 4.5:1 contrast across four surfaces', () => {
+  // Focused test blocks CI from running the full 224-test suite.
+})`,
+      good: `import { test } from 'node:test'
+test('keeps 4.5:1 contrast across four surfaces', () => {
+  // Full suite runs with zero skipped cases.
+})`,
+    },
+  ];
+
+  const presetStrip = document.getElementById('presetStrip');
+  const fileNameInput = document.getElementById('fileNameInput');
+  const codeEditor = document.getElementById('codeEditor');
+  const toggleFixBtn = document.getElementById('toggleFixBtn');
+  const resetPresetBtn = document.getElementById('resetPresetBtn');
+  const editorStats = document.getElementById('editorStats');
+  const findingsBadge = document.getElementById('findingsBadge');
+  const findingsList = document.getElementById('findingsList');
+  const familyBtns = [...document.querySelectorAll('.chip-toggle')];
+
+  const activeFamilies = new Set(['core', 'ux-writing', 'ui-slop']);
+  let currentPreset = PRESETS[0];
+  let showingFix = false;
+
+  function renderFindings() {
+    const t0 = performance.now();
+    const src = codeEditor.value;
+    const file = fileNameInput.value.trim() || 'snippet.html';
+    const findings = runBrowserCheck(file, src, activeFamilies);
+    const ms = (performance.now() - t0).toFixed(2);
+    const lines = src.split('\n').length;
+    editorStats.textContent = lines + ' lines · ' + ms + ' ms';
+
+    findingsList.textContent = '';
+    if (findings.length === 0) {
+      findingsBadge.className = 'badge good';
+      findingsBadge.textContent = '0 issues';
+      const clean = document.createElement('div');
+      clean.className = 'clean-banner';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.8');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', 'M3.2 8.4 6.5 11.6 12.8 4.8');
+      svg.appendChild(p);
+      const wrap = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = 'Clean pass — zero findings';
+      const desc = document.createElement('div');
+      desc.textContent = 'All active rule families cleared ' + file + ' in ' + ms + ' ms.';
+      wrap.append(strong, desc);
+      clean.append(svg, wrap);
+      findingsList.appendChild(clean);
+      return;
+    }
+
+    findingsBadge.className = 'badge bad';
+    findingsBadge.textContent = findings.length + (findings.length === 1 ? ' issue' : ' issues');
+
+    for (const f of findings) {
+      const card = document.createElement('div');
+      card.className = 'finding-card';
+      const top = document.createElement('div');
+      top.className = 'finding-top';
+      const ruleBadge = document.createElement('span');
+      ruleBadge.className = f.rule.startsWith('ux-') ? 'badge warn' : f.rule.startsWith('slop-') ? 'badge bad' : 'badge info';
+      ruleBadge.textContent = f.rule;
+      const loc = document.createElement('span');
+      loc.className = 'finding-loc';
+      loc.textContent = f.file + ':' + f.line + ':' + f.column;
+      top.append(ruleBadge, loc);
+      const msg = document.createElement('p');
+      msg.className = 'finding-msg';
+      msg.textContent = f.message;
+      card.append(top, msg);
+      findingsList.appendChild(card);
+    }
+  }
+
+  function loadPreset(preset, useFix = false) {
+    currentPreset = preset;
+    showingFix = useFix;
+    fileNameInput.value = preset.file;
+    codeEditor.value = useFix ? preset.good : preset.bad;
+    toggleFixBtn.textContent = useFix ? 'Show defective before' : 'Apply clean fix';
+    for (const b of presetStrip.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', b.dataset.presetId === preset.id ? 'true' : 'false');
+    }
+    renderFindings();
+  }
+
+  for (const preset of PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn';
+    b.dataset.presetId = preset.id;
+    b.textContent = preset.label;
+    b.addEventListener('click', () => loadPreset(preset, false));
+    presetStrip.appendChild(b);
+  }
+
+  toggleFixBtn.addEventListener('click', () => loadPreset(currentPreset, !showingFix));
+  resetPresetBtn.addEventListener('click', () => loadPreset(currentPreset, false));
+  codeEditor.addEventListener('input', renderFindings);
+  fileNameInput.addEventListener('input', renderFindings);
+
+  for (const btn of familyBtns) {
+    btn.addEventListener('click', () => {
+      const fam = btn.dataset.family;
+      if (activeFamilies.has(fam) && activeFamilies.size > 1) {
+        activeFamilies.delete(fam);
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        activeFamilies.add(fam);
+        btn.setAttribute('aria-pressed', 'true');
+      }
+      renderFindings();
+    });
+  }
+
+  loadPreset(PRESETS[0], false);
+
+  // --- Original-Can-Win Visual Gate Simulator (exact mirror of evaluateVisualGate) ---
+  function evaluateVisualGate({ baseline, candidate }) {
+    const policy = { maxVisionDefectProb: 0.15, minVisionImprovement: 0.10, maxTabShiftPx: 0.5, minTouchTargetPx: 44 };
+    const mech = (s) => {
+      const out = [];
+      if (s.staticErrors > 0) out.push('static-lint:' + s.staticErrors);
+      if (s.overflowPx > 0) out.push('overflow:' + s.overflowPx + 'px');
+      if (s.clippedTabs > 0) out.push('clipped-tabs:' + s.clippedTabs);
+      if (s.tabShiftPx > policy.maxTabShiftPx) out.push('tab-shift:' + s.tabShiftPx + 'px');
+      if (s.tofuCount > 0) out.push('tofu:' + s.tofuCount);
+      if (s.contrastFails > 0) out.push('contrast:' + s.contrastFails);
+      return out;
+    };
+    const baseIssues = mech(baseline);
+    const candIssues = mech(candidate);
+    const baseVis = baseline.visionDefectProb;
+    const candVis = candidate.visionDefectProb;
+    const visDelta = Number((baseVis - candVis).toFixed(3));
+    const baseClean = baseIssues.length === 0 && baseVis <= policy.maxVisionDefectProb;
+    const candClean = candIssues.length === 0 && candVis <= policy.maxVisionDefectProb;
+
+    if (candIssues.length > baseIssues.length || (baseIssues.length === 0 && candIssues.length > 0)) {
+      return {
+        winner: 'original',
+        verdict: baseClean ? 'KEEP_ORIGINAL' : 'BLOCK_BOTH',
+        reason: 'Candidate introduced mechanical regression(s): ' + candIssues.join(', ') + '.',
+        baseIssues, candIssues, visDelta,
+      };
+    }
+    if (candVis > baseVis + 0.03) {
+      return {
+        winner: 'original',
+        verdict: baseClean ? 'KEEP_ORIGINAL' : 'BLOCK_BOTH',
+        reason: 'Candidate worsened blind vision defect probability (' + baseVis.toFixed(3) + ' -> ' + candVis.toFixed(3) + ').',
+        baseIssues, candIssues, visDelta,
+      };
+    }
+    if (baseClean && visDelta < policy.minVisionImprovement) {
+      return {
+        winner: 'original',
+        verdict: 'KEEP_ORIGINAL',
+        reason: 'Baseline already clears mechanical and blind vision gates; Original-Can-Win prevents cosmetic churn.',
+        baseIssues, candIssues, visDelta,
+      };
+    }
+    if (candIssues.length < baseIssues.length || visDelta >= policy.minVisionImprovement) {
+      const parts = [];
+      if (candIssues.length < baseIssues.length) parts.push('Fixed ' + (baseIssues.length - candIssues.length) + ' mechanical defect(s).');
+      if (visDelta >= policy.minVisionImprovement) parts.push('Dropped blind vision peak defect by ' + visDelta.toFixed(3) + ' (' + baseVis.toFixed(3) + ' -> ' + candVis.toFixed(3) + ').');
+      return {
+        winner: 'candidate',
+        verdict: candClean ? 'ADOPT_CANDIDATE' : 'ADOPT_PARTIAL',
+        reason: parts.join(' '),
+        baseIssues, candIssues, visDelta,
+      };
+    }
+    return {
+      winner: 'original',
+      verdict: baseClean ? 'KEEP_ORIGINAL' : 'BLOCK_BOTH',
+      reason: 'Candidate did not improve upon baseline defects; Original wins.',
+      baseIssues, candIssues, visDelta,
+    };
+  }
+
+  const GATE_SCENARIOS = [
+    {
+      id: 'golden',
+      label: 'Golden Control (0% Churn)',
+      baseline: { staticErrors: 0, overflowPx: 0, clippedTabs: 0, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.064 },
+      candidate: { staticErrors: 0, overflowPx: 0, clippedTabs: 0, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.052 },
+    },
+    {
+      id: 'wave2-fix',
+      label: 'Wave 2 E6 Full Fix (9/9)',
+      baseline: { staticErrors: 4, overflowPx: 24, clippedTabs: 2, tabShiftPx: 3.1, tofuCount: 3, contrastFails: 2, visionDefectProb: 0.991 },
+      candidate: { staticErrors: 0, overflowPx: 0, clippedTabs: 0, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.064 },
+    },
+    {
+      id: 'regression',
+      label: 'Mobile Overflow Regression',
+      baseline: { staticErrors: 0, overflowPx: 0, clippedTabs: 0, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.056 },
+      candidate: { staticErrors: 0, overflowPx: 18, clippedTabs: 1, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.049 },
+    },
+    {
+      id: 'silent-clip',
+      label: 'Silent Tab Clip (DOM-Only Rescue)',
+      baseline: { staticErrors: 1, overflowPx: 0, clippedTabs: 2, tabShiftPx: 2.4, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.010 },
+      candidate: { staticErrors: 0, overflowPx: 0, clippedTabs: 0, tabShiftPx: 0, tofuCount: 0, contrastFails: 0, visionDefectProb: 0.010 },
+    },
+  ];
+
+  const gateState = {
+    baseline: { ...GATE_SCENARIOS[0].baseline },
+    candidate: { ...GATE_SCENARIOS[0].candidate },
+  };
+
+  const gateScenarioStrip = document.getElementById('gateScenarioStrip');
+  const gateControls = document.getElementById('gateControls');
+  const gateVerdictBox = document.getElementById('gateVerdictBox');
+  const gateVerdictBadge = document.getElementById('gateVerdictBadge');
+  const gateWinnerTitle = document.getElementById('gateWinnerTitle');
+  const gateVerdictReasons = document.getElementById('gateVerdictReasons');
+  const gateScoreRows = document.getElementById('gateScoreRows');
+
+  const SLIDER_SPECS = [
+    { key: 'staticErrors', label: 'Candidate static lint errors', min: 0, max: 8, step: 1, unit: '' },
+    { key: 'overflowPx', label: 'Candidate 390px horizontal overflow', min: 0, max: 40, step: 1, unit: 'px' },
+    { key: 'clippedTabs', label: 'Candidate silently clipped mobile tabs', min: 0, max: 4, step: 1, unit: '' },
+    { key: 'tabShiftPx', label: 'Candidate active-tab width jitter', min: 0, max: 5, step: 0.1, unit: 'px' },
+    { key: 'tofuCount', label: 'Candidate raw emoji / PUA tofu glyphs', min: 0, max: 5, step: 1, unit: '' },
+    { key: 'visionDefectProb', label: 'Candidate blind vision peak defect p', min: 0, max: 1, step: 0.01, unit: '' },
+  ];
+
+  function renderGate() {
+    const res = evaluateVisualGate(gateState);
+    gateVerdictBadge.textContent = res.verdict;
+    gateVerdictBadge.className = res.winner === 'candidate' ? 'badge good' : res.verdict === 'BLOCK_BOTH' ? 'badge bad' : 'badge info';
+    gateVerdictBox.className = 'verdict-box ' + (res.winner === 'candidate' ? 'adopt' : res.verdict === 'BLOCK_BOTH' ? 'block' : 'keep');
+    gateWinnerTitle.textContent = res.winner === 'candidate' ? 'Adopt candidate' : 'Original wins';
+    gateVerdictReasons.textContent = res.reason;
+
+    gateScoreRows.textContent = '';
+    const rows = [
+      ['Mechanical issues', res.baseIssues.length, res.candIssues.length, res.candIssues.length - res.baseIssues.length],
+      ['Static lint errors', gateState.baseline.staticErrors, gateState.candidate.staticErrors, gateState.candidate.staticErrors - gateState.baseline.staticErrors],
+      ['390px overflow (px)', gateState.baseline.overflowPx, gateState.candidate.overflowPx, gateState.candidate.overflowPx - gateState.baseline.overflowPx],
+      ['Clipped tabs', gateState.baseline.clippedTabs, gateState.candidate.clippedTabs, gateState.candidate.clippedTabs - gateState.baseline.clippedTabs],
+      ['Blind vision peak p', gateState.baseline.visionDefectProb.toFixed(3), gateState.candidate.visionDefectProb.toFixed(3), (-res.visDelta).toFixed(3)],
+    ];
+    for (const [label, b, c, d] of rows) {
+      const tr = document.createElement('tr');
+      const td0 = document.createElement('td'); td0.textContent = label;
+      const td1 = document.createElement('td'); td1.className = 'num'; td1.textContent = String(b);
+      const td2 = document.createElement('td'); td2.className = 'num'; td2.textContent = String(c);
+      const td3 = document.createElement('td'); td3.className = 'num'; td3.textContent = (Number(d) > 0 ? '+' : '') + String(d);
+      tr.append(td0, td1, td2, td3);
+      gateScoreRows.appendChild(tr);
+    }
+  }
+
+  function buildGateSliders() {
+    gateControls.textContent = '';
+    for (const spec of SLIDER_SPECS) {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      const head = document.createElement('div');
+      head.className = 'slider-label';
+      const lab = document.createElement('label');
+      lab.htmlFor = 'gate-' + spec.key;
+      lab.textContent = spec.label;
+      const valSpan = document.createElement('span');
+      valSpan.className = 'mono';
+      const fmt = (v) => (spec.step < 1 ? Number(v).toFixed(spec.step === 0.01 ? 2 : 1) : String(v)) + spec.unit;
+      valSpan.textContent = 'base ' + fmt(gateState.baseline[spec.key]) + ' -> cand ' + fmt(gateState.candidate[spec.key]);
+      head.append(lab, valSpan);
+
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.id = 'gate-' + spec.key;
+      input.min = String(spec.min);
+      input.max = String(spec.max);
+      input.step = String(spec.step);
+      input.value = String(gateState.candidate[spec.key]);
+      input.addEventListener('input', () => {
+        gateState.candidate[spec.key] = Number(input.value);
+        valSpan.textContent = 'base ' + fmt(gateState.baseline[spec.key]) + ' -> cand ' + fmt(gateState.candidate[spec.key]);
+        renderGate();
+      });
+      row.append(head, input);
+      gateControls.appendChild(row);
+    }
+  }
+
+  function loadGateScenario(sc) {
+    gateState.baseline = { ...sc.baseline };
+    gateState.candidate = { ...sc.candidate };
+    for (const b of gateScenarioStrip.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', b.dataset.scId === sc.id ? 'true' : 'false');
+    }
+    buildGateSliders();
+    renderGate();
+  }
+
+  for (const sc of GATE_SCENARIOS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn';
+    b.dataset.scId = sc.id;
+    b.textContent = sc.label;
+    b.addEventListener('click', () => loadGateScenario(sc));
+    gateScenarioStrip.appendChild(b);
+  }
+  loadGateScenario(GATE_SCENARIOS[0]);
+
+  // --- Rule Catalog Tab ---
+  const CATALOG = [
+    { id: 'focused-test', family: 'core', summary: 'Blocks it.only, test.only, describe.only, fit and fdescribe in JS/TS tests.', bad: 'test.only("draws field", fn)', good: 'test("draws field", fn)' },
+    { id: 'raw-color', family: 'core', summary: 'Flags raw 3/6-digit hex colors in CSS declarations outside --mb-* tokens.', bad: '.card { background: #FAF7F1; }', good: '.card { background: var(--mb-surface); }' },
+    { id: 'ux-vague-cta', family: 'ux-writing', summary: 'Flags vague buttons and links (Submit, OK, Click here, Learn more) that hide the action.', bad: '<button>Submit</button>', good: '<button>Publish release notes</button>' },
+    { id: 'ux-generic-error', family: 'ux-writing', summary: 'Flags recovery-free errors without cause or concrete next step.', bad: 'errorMessage = "Request failed."', good: 'errorMessage = "Request failed. Check connection and try again."' }, // manaburn-allow-ux
+    { id: 'ux-unnamed-confirm', family: 'ux-writing', summary: 'Flags bare destructive confirmations that omit the target object or consequence.', bad: 'confirm("Delete this?")', good: 'confirm(`Delete draft "${title}" permanently?`)' }, // manaburn-allow-ux
+    { id: 'ux-dead-empty-state', family: 'ux-writing', summary: 'Flags dead-end empty states with no explanation or next action.', bad: '<p>No items found.</p>', good: '<p>No matching jobs.</p><button>Clear filters</button>' },
+    { id: 'slop-emoji-tofu', family: 'ui-slop', summary: 'Flags raw Unicode emojis, dingbats and PUA glyphs that render as tofu boxes across OSes.', bad: '<button>[emoji] Deploy</button>', good: '<button><svg>...</svg> Deploy</button>' },
+    { id: 'slop-tab-weight-shift', family: 'ui-slop', summary: 'Flags font-weight changes on active/selected tabs that cause horizontal sibling jitter.', bad: '.tab.active { font-weight: 700; }', good: '.tab.active { color: var(--mb-ink); border-bottom: 2px solid var(--mb-accent); }' },
+    { id: 'slop-tab-strip-overflow', family: 'ui-slop', summary: 'Flags horizontal tab strips that hide overflow (silent clip) or omit overflow-x: auto / wrap.', bad: '.tab-bar { display: flex; overflow: hidden; }', good: '.tab-bar { display: flex; overflow-x: auto; }' },
+    { id: 'slop-inline-hex', family: 'ui-slop', summary: 'Flags raw inline hex colors in HTML/JSX style attributes and <style> blocks bypassing --mb-*.', bad: '<div style="color: #D23F1E">', good: '<div class="mb-accent-text">' },
+  ];
+
+  const ruleCatalogGrid = document.getElementById('ruleCatalogGrid');
+  const catalogFilterBtns = [...document.querySelectorAll('[data-cat-filter]')];
+
+  function renderCatalog(filter) {
+    ruleCatalogGrid.textContent = '';
+    for (const r of CATALOG.filter(item => filter === 'all' || item.family === filter)) {
+      const card = document.createElement('article');
+      card.className = 'rule-card';
+      const head = document.createElement('div');
+      head.className = 'rule-card-head';
+      const idEl = document.createElement('span');
+      idEl.className = 'rule-id';
+      idEl.textContent = r.id;
+      const famBadge = document.createElement('span');
+      famBadge.className = r.family === 'ux-writing' ? 'badge warn' : r.family === 'ui-slop' ? 'badge bad' : 'badge info';
+      famBadge.textContent = r.family;
+      head.append(idEl, famBadge);
+
+      const p = document.createElement('p');
+      p.className = 'rule-summary';
+      p.textContent = r.summary;
+
+      const diff = document.createElement('div');
+      diff.className = 'diff-pair';
+      const bad = document.createElement('div');
+      bad.className = 'diff-line before';
+      bad.textContent = '- ' + r.bad;
+      const good = document.createElement('div');
+      good.className = 'diff-line after';
+      good.textContent = '+ ' + r.good;
+      diff.append(bad, good);
+
+      card.append(head, p, diff);
+      ruleCatalogGrid.appendChild(card);
+    }
+  }
+
+  for (const btn of catalogFilterBtns) {
+    btn.addEventListener('click', () => {
+      for (const b of catalogFilterBtns) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      renderCatalog(btn.dataset.catFilter);
+    });
+  }
+  renderCatalog('all');
+})();
+</script>
+</body>
+</html>

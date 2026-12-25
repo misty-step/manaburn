@@ -1,27 +1,124 @@
 #!/usr/bin/env node
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { check, supports } from '../src/lint.mjs'
+import { performance } from 'node:perf_hooks'
+import { check, resolveFamilies, RULE_CATALOG, supports } from '../src/lint.mjs'
 
 const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
 
-function scan(file) {
-  const stat = lstatSync(file)
-  if (stat.isDirectory()) {
-    for (const entry of readdirSync(file)) {
-      if (!excluded.has(entry)) scan(join(file, entry))
-    }
-  } else if (stat.isFile() && supports(file)) {
-    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'))) {
-      console.error(`${file}:${line}:${column} ${rule}: ${message}`)
-      process.exitCode = 1
-    }
-  }
+function printHelp() {
+  console.log(`Usage: manaburn-check [options] [paths...]
+
+Options:
+  --rules=<list>   Comma-separated rule families: core, ux-writing, ui-slop, all (default: core)
+  --ux-writing     Enable opt-in ux-writing rules alongside core
+  --ui-slop        Enable opt-in ui-slop rules alongside core
+  --all            Enable all rule families (core, ux-writing, ui-slop)
+  --json           Output structured JSON summary to stdout
+  --list-rules     List available rule families and rule IDs
+  -h, --help       Show this help text`)
 }
 
-const paths = process.argv.slice(2)
+function parseArgs(argv) {
+  const paths = []
+  const ruleTokens = []
+  let uxWriting = false
+  let uiSlop = false
+  let all = false
+  let json = false
+  let listRules = false
+  let help = false
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === '--') {
+      paths.push(...argv.slice(i + 1))
+      break
+    }
+    if (arg === '-h' || arg === '--help') {
+      help = true
+    } else if (arg === '--list-rules') {
+      listRules = true
+    } else if (arg === '--json') {
+      json = true
+    } else if (arg === '--ux-writing') {
+      uxWriting = true
+    } else if (arg === '--ui-slop') {
+      uiSlop = true
+    } else if (arg === '--all') {
+      all = true
+    } else if (arg.startsWith('--rules=')) {
+      ruleTokens.push(arg.slice('--rules='.length))
+    } else if (arg === '--rules') {
+      const next = argv[++i]
+      if (!next) throw new Error('Missing value for --rules (e.g. --rules=ux-writing,ui-slop).')
+      ruleTokens.push(next)
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option "${arg}". Run with --help to see supported options.`)
+    } else {
+      paths.push(arg)
+    }
+  }
+
+  const options = {}
+  if (ruleTokens.length) options.rules = ruleTokens.join(',')
+  if (uxWriting) options.uxWriting = true
+  if (uiSlop) options.uiSlop = true
+  if (all) options.all = true
+
+  return { paths, options, json, listRules, help }
+}
+
+const t0 = performance.now()
 try {
+  const { paths, options, json, listRules, help } = parseArgs(process.argv.slice(2))
+  if (help) {
+    printHelp()
+    process.exit(0)
+  }
+  if (listRules) {
+    for (const rule of RULE_CATALOG) {
+      console.log(`[${rule.family}] ${rule.id}: ${rule.summary}`)
+    }
+    process.exit(0)
+  }
+
+  const families = resolveFamilies(options)
+  const checkOptions = { families: [...families] }
+  let filesScanned = 0
+  const allFindings = []
+
+  function scan(file) {
+    const stat = lstatSync(file)
+    if (stat.isDirectory()) {
+      for (const entry of readdirSync(file)) {
+        if (!excluded.has(entry)) scan(join(file, entry))
+      }
+    } else if (stat.isFile() && supports(file, checkOptions)) {
+      filesScanned++
+      const findings = check(file, readFileSync(file, 'utf8'), checkOptions)
+      for (const finding of findings) {
+        allFindings.push(finding)
+        if (!json) {
+          console.error(`${finding.file}:${finding.line}:${finding.column} ${finding.rule}: ${finding.message}`)
+        }
+        process.exitCode = 1
+      }
+    }
+  }
+
   for (const file of paths.length ? paths : ['.']) scan(file)
+
+  if (json) {
+    const elapsedMs = Number((performance.now() - t0).toFixed(2))
+    console.log(JSON.stringify({
+      families: [...families],
+      filesScanned,
+      findingsCount: allFindings.length,
+      elapsedMs,
+      findings: allFindings,
+    }, null, 2))
+  }
 } catch (error) {
   console.error(`manaburn-check: ${error.message}`)
   process.exitCode = 2
