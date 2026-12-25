@@ -32,7 +32,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   :root {
     --mb-accent: light-dark(#4A6A26, #9CBF6A);
     --mb-accent-secondary: light-dark(#4A6A26, #9CBF6A);
-    --mb-accent-text: light-dark(#4A6A26, #9CBF6A);
+    --mb-accent-text: light-dark(#3F5E19, #9CBF6A);
     --mb-display: 'IBM Plex Sans', sans-serif;
     --mb-display-scale: 1.2;
     --mb-measure: 60ch;

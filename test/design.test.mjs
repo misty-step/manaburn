@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ACCENTS, DEFAULTS, FACES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, baseFor, contrast, css, cssLines, decode, dressFor, encode, exportJSON,
+  ACCENTS, DEFAULTS, FACES, IDENTITIES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, baseFor, contrast, css, cssLines, decode, dressFor, encode, exportJSON,
   fieldFor, hashFor, isKitHash, keysIn, load, navigateHash, normalize, open, rebase, reduce, routeView, save, session, shown,
   exportConsumerCode, exportDesign, springFor, viewHash,
 } from '../kit/tune/design.mjs'
 import { FIELD_FORMS, fieldName } from '../src/field.mjs'
-import { createPalette } from '../src/palette.mjs'
+import { mix } from '../src/color.mjs'
+import { createPalette, surfaceLadder } from '../src/palette.mjs'
 import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
 const variation = {
@@ -132,16 +133,36 @@ test('standalone exports pin the visible field while links keep following the pa
   }
 })
 
-test('accent text keeps 4.5:1 for presets and for any custom accent or canvas', () => {
+test('accent text keeps 4.5:1 across all four surfaces and 8%/14% washes for presets, identities and custom colors', () => {
+  const lightSurfaces = ['#E5E0D5', '#ECE7DB', '#F3EFE5', '#FAF7F1']
+  const darkSurfaces = ['#080B0F', '#0E1115', '#13171C', '#23262A']
+  const lightAll = [...lightSurfaces, ...lightSurfaces.slice(1).flatMap((b) => [mix(b, DEFAULTS.textL, 0.08), mix(b, DEFAULTS.textL, 0.14)])]
+  const darkAll = [...darkSurfaces, ...darkSurfaces.slice(1).flatMap((b) => [mix(b, DEFAULTS.textD, 0.08), mix(b, DEFAULTS.textD, 0.14)])]
   for (const [id, { light, dark, text }] of Object.entries(ACCENTS)) {
-    for (const paper of ['#ECE7DB', '#F3EFE5']) assert.ok(contrast(light, paper) >= 3 && contrast(text[0], paper) >= 4.5, id)
-    for (const slate of ['#0E1115', '#13171C']) assert.ok(contrast(dark, slate) >= 3 && contrast(text[1], slate) >= 4.5, id)
+    for (const back of lightSurfaces) assert.ok(contrast(light, back) >= 3, `${id} light mark on ${back}`)
+    for (const back of darkSurfaces) assert.ok(contrast(dark, back) >= 3, `${id} dark mark on ${back}`)
+    for (const back of lightAll) assert.ok(contrast(text[0], back) >= 4.5, `${id} light text ${text[0]} on ${back}: ${contrast(text[0], back).toFixed(2)}`)
+    for (const back of darkAll) assert.ok(contrast(text[1], back) >= 4.5, `${id} dark text ${text[1]} on ${back}: ${contrast(text[1], back).toFixed(2)}`)
     assert.deepEqual(accentText({ ...DEFAULTS, accentL: light, accentD: dark }), text)
+  }
+  const backsFor = (canvas, surface, ink, isDefault, side) => {
+    const lad = isDefault ? null : surfaceLadder(canvas)
+    const inset = isDefault ? (side === 'light' ? '#E5E0D5' : '#080B0F') : lad['surface-inset']
+    const flt = isDefault ? (side === 'light' ? '#FAF7F1' : '#23262A') : lad.float
+    return [inset, canvas, surface, flt, ...[canvas, surface, flt].flatMap((b) => [mix(b, ink, 0.08), mix(b, ink, 0.14)])]
   }
   for (const [accentL, canvasL] of [['#FFD000', '#FFFFFF'], ['#FF8A00', '#F4E1C1'], ['#00FFAA', '#ECE7DB']]) {
     const d = normalize({ accentL, canvasL })
     const [t] = accentText(d)
-    assert.ok(contrast(t, d.canvasL) >= 4.5 && contrast(t, d.surfaceL) >= 4.5, `${accentL} on ${canvasL}: ${t}`)
+    for (const back of backsFor(d.canvasL, d.surfaceL, d.textL, d.canvasL === DEFAULTS.canvasL, 'light')) {
+      assert.ok(contrast(t, back) >= 4.5, `${accentL} on ${canvasL} (${back}): ${t}`)
+    }
+  }
+  for (const [id, ident] of Object.entries(IDENTITIES)) {
+    const d = normalize(ident.values)
+    const [tl, td] = accentText(d)
+    for (const back of backsFor(d.canvasL, d.surfaceL, d.textL, false, 'light')) assert.ok(contrast(tl, back) >= 4.5, `${id} light ${tl} on ${back}`)
+    for (const back of backsFor(d.canvasD, d.surfaceD, d.textD, false, 'dark')) assert.ok(contrast(td, back) >= 4.5, `${id} dark ${td} on ${back}`)
   }
 })
 

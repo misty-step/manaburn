@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { test } from 'node:test'
 import { contrast, mix } from '../src/color.mjs'
+import { ACCENTS } from '../src/design.mjs'
 import { auditPalette, auditSurfaces, createPalette, HOUSE, LINE_TARGET, paletteCSS, toLch } from '../src/palette.mjs'
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
@@ -150,4 +151,18 @@ test('HOUSE vermilion #D23F1E and flat editorial cards stay untouched while floa
   assert.match(primitives, /\.mb-popover \{[\s\S]*?background: var\(--mb-float\);[\s\S]*?box-shadow: var\(--mb-shadow-float\);/)
   assert.match(primitives, /background-color: var\(--mb-wash-hover\);/)
   assert.match(primitives, /background-color: var\(--mb-wash-press\);/)
+})
+
+test('all 12 design.mjs accent presets clear 4.5:1 across all 4 editorial-ink surfaces and 8%/14% washes', () => {
+  const ed = tokens.registers['editorial-ink']
+  for (const mode of ['light', 'dark']) {
+    const backs = [ed['surface-inset'][mode], ed.canvas[mode], ed.surface[mode], ed.float[mode]]
+    const washes = [ed.canvas[mode], ed.surface[mode], ed.float[mode]].flatMap(b => [mix(b, ed.ink[mode], .08), mix(b, ed.ink[mode], .14)])
+    const all10 = [...backs, ...washes]
+    const idx = mode === 'light' ? 0 : 1
+    for (const [id, preset] of Object.entries(ACCENTS)) {
+      assert.ok(backs.every(b => contrast(preset[mode], b) >= 3), `${id} ${mode} accent < 3:1 on 4 surfaces`)
+      assert.ok(all10.every(b => contrast(preset.text[idx], b) >= 4.5), `${id} ${mode} accent-text ${preset.text[idx]} < 4.5:1 on 4 surfaces + washes`)
+    }
+  }
 })

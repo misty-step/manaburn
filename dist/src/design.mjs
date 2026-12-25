@@ -1,4 +1,5 @@
 import { contrast, hex, luminance, mix } from './color.mjs'
+import { solve, surfaceLadder } from './palette.mjs'
 import { fieldName, FIELD_BEHAVIORS, FIELD_FORMS, FIELD_TEXTURES, mountField } from './field.mjs'
 import { EASE_OUT, pinFrame } from './motion.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring, tuneSpring } from './springs.mjs'
@@ -34,7 +35,8 @@ export function fieldEdge(ink, backgrounds) {
 
 // ---- Expressive accents (12 WCAG-verified editorial pairs) -----------------
 // `light`/`dark` drive marks, rules, focus and display type (>= 3:1);
-// `text` carries the same hue at >= 4.5:1 on both paper and slate.
+// `text` carries the same hue at >= 4.5:1 across all four surfaces
+// (including --mb-surface-inset) and 8%/14% hover/press washes in Light and Dark.
 /** Built-in stylistic registers. Set one with data-register on the root or an .mb wrapper. */
 export const REGISTERS = Object.freeze({
   'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Archival paper, slate, Instrument Serif display, vermilion and round pills. The default.' }),
@@ -43,16 +45,16 @@ export const REGISTERS = Object.freeze({
 
 export const ACCENTS = Object.freeze({
   vermilion: Object.freeze({ label: 'Vermilion', light: '#D23F1E', dark: '#E85B3A', text: Object.freeze(['#A62200', '#FF8D72']) }),
-  ultramarine: Object.freeze({ label: 'Ultramarine', light: '#2F4FC4', dark: '#7EA2FF', text: Object.freeze(['#2F4FC4', '#7EA2FF']) }),
-  moss: Object.freeze({ label: 'Moss', light: '#4A6A26', dark: '#9CBF6A', text: Object.freeze(['#4A6A26', '#9CBF6A']) }),
-  ochre: Object.freeze({ label: 'Ochre', light: '#946500', dark: '#E0A93B', text: Object.freeze(['#8A5E00', '#E0A93B']) }),
-  plum: Object.freeze({ label: 'Plum', light: '#8A3A78', dark: '#D98CC6', text: Object.freeze(['#8A3A78', '#D98CC6']) }),
-  cobalt: Object.freeze({ label: 'Cobalt', light: '#0B63B8', dark: '#5EB5FF', text: Object.freeze(['#0B5CA8', '#5EB5FF']) }),
-  teal: Object.freeze({ label: 'Teal', light: '#0E6E6B', dark: '#4AC7BE', text: Object.freeze(['#0D6663', '#4AC7BE']) }),
-  jade: Object.freeze({ label: 'Jade', light: '#167048', dark: '#54CF95', text: Object.freeze(['#146642', '#54CF95']) }),
-  amber: Object.freeze({ label: 'Amber', light: '#B54F07', dark: '#F59542', text: Object.freeze(['#A34605', '#F59542']) }),
-  crimson: Object.freeze({ label: 'Crimson', light: '#B81D3D', dark: '#FF6B84', text: Object.freeze(['#AD1B39', '#FF6B84']) }),
-  indigo: Object.freeze({ label: 'Indigo', light: '#523CC9', dark: '#A28FFF', text: Object.freeze(['#4E38C2', '#A28FFF']) }),
+  ultramarine: Object.freeze({ label: 'Ultramarine', light: '#2F4FC4', dark: '#7EA2FF', text: Object.freeze(['#2B4ABF', '#89ABFF']) }),
+  moss: Object.freeze({ label: 'Moss', light: '#4A6A26', dark: '#9CBF6A', text: Object.freeze(['#3F5E19', '#9CBF6A']) }),
+  ochre: Object.freeze({ label: 'Ochre', light: '#946500', dark: '#E0A93B', text: Object.freeze(['#744E00', '#E0A93B']) }),
+  plum: Object.freeze({ label: 'Plum', light: '#8A3A78', dark: '#D98CC6', text: Object.freeze(['#863674', '#E193CE']) }),
+  cobalt: Object.freeze({ label: 'Cobalt', light: '#0B63B8', dark: '#5EB5FF', text: Object.freeze(['#0055A4', '#5EB5FF']) }),
+  teal: Object.freeze({ label: 'Teal', light: '#0E6E6B', dark: '#4AC7BE', text: Object.freeze(['#005F5D', '#4AC7BE']) }),
+  jade: Object.freeze({ label: 'Jade', light: '#167048', dark: '#54CF95', text: Object.freeze(['#00633C', '#54CF95']) }),
+  amber: Object.freeze({ label: 'Amber', light: '#B54F07', dark: '#F59542', text: Object.freeze(['#903C00', '#F59542']) }),
+  crimson: Object.freeze({ label: 'Crimson', light: '#B81D3D', dark: '#FF6B84', text: Object.freeze(['#AB0533', '#FF8A99']) }),
+  indigo: Object.freeze({ label: 'Indigo', light: '#523CC9', dark: '#A28FFF', text: Object.freeze(['#4E38C2', '#AEA0FF']) }),
   graphite: Object.freeze({ label: 'Graphite', light: '#4B525C', dark: '#B4BCC7', text: Object.freeze(['#4B525C', '#B4BCC7']) }),
 })
 
@@ -231,12 +233,33 @@ const SHADOWS = ['none', '0 1px 2px #0000000f, 0 2px 8px #0000000a', '0 2px 4px 
 const SPACE = [1, 2, 3, 4, 5, 6, 8, 12]
 const ms = (n) => `${Math.round(n)}ms`
 
+const EDITORIAL_SURFACES = Object.freeze({
+  light: Object.freeze({ inset: '#E5E0D5', float: '#FAF7F1' }),
+  dark: Object.freeze({ inset: '#080B0F', float: '#23262A' }),
+})
+
+function accentBackgrounds(canvas, surface, ink, isDefaultCanvas, side) {
+  const ladder = isDefaultCanvas ? null : surfaceLadder(canvas)
+  const inset = isDefaultCanvas ? EDITORIAL_SURFACES[side].inset : ladder['surface-inset']
+  const flt = isDefaultCanvas ? EDITORIAL_SURFACES[side].float : ladder.float
+  const bases = [canvas, surface, flt]
+  return [inset, ...bases, ...bases.flatMap((b) => [mix(b, ink, 0.08), mix(b, ink, 0.14)])]
+}
+
 export function accentText(design) {
+  const textL = design.textL ?? DEFAULTS.textL
+  const textD = design.textD ?? DEFAULTS.textD
   const preset = Object.values(ACCENTS).find((a) => a.light === design.accentL && a.dark === design.accentD)
-  if (preset && design.canvasL === DEFAULTS.canvasL && design.surfaceL === DEFAULTS.surfaceL && design.canvasD === DEFAULTS.canvasD && design.surfaceD === DEFAULTS.surfaceD) return [...preset.text]
+  if (
+    preset &&
+    design.canvasL === DEFAULTS.canvasL && design.surfaceL === DEFAULTS.surfaceL && textL === DEFAULTS.textL &&
+    design.canvasD === DEFAULTS.canvasD && design.surfaceD === DEFAULTS.surfaceD && textD === DEFAULTS.textD
+  ) return [...preset.text]
+  const backsL = accentBackgrounds(design.canvasL, design.surfaceL, textL, design.canvasL === DEFAULTS.canvasL, 'light')
+  const backsD = accentBackgrounds(design.canvasD, design.surfaceD, textD, design.canvasD === DEFAULTS.canvasD, 'dark')
   return [
-    textAccent(design.accentL, [design.canvasL, design.surfaceL], design.textL),
-    textAccent(design.accentD, [design.canvasD, design.surfaceD], design.textD),
+    solve(design.accentL, backsL, 4.5) ?? textAccent(design.accentL, backsL, textL),
+    solve(design.accentD, backsD, 4.5) ?? textAccent(design.accentD, backsD, textD),
   ]
 }
 const pair = (design, base) => `light-dark(${design[`${base}L`]}, ${design[`${base}D`]})`
