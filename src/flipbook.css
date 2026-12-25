@@ -66,9 +66,9 @@
 }
 @container mb-flipbook (inline-size >= 34rem) {
   .mb-spread-pair { grid-template-columns: 1fr 1fr; }
-  .mb-spread-pair > :first-child { box-shadow: inset -18px 0 24px -22px #0006; }
+  .mb-spread-pair > :first-child { box-shadow: inset -18px 0 24px -22px rgb(0 0 0 / 0.4); }
 }
-.mb-spread-title { margin: 0; font: 400 clamp(2.25rem, 7cqi, 4.5rem)/.95 var(--mb-display); letter-spacing: -.02em; text-wrap: balance; }
+.mb-spread-title { margin: 0; font: 400 clamp(2.25rem, 1.125rem + 5.625cqi, 4.5rem)/.95 var(--mb-display); letter-spacing: -.02em; text-wrap: balance; }
 .mb-spread-meta { margin: 0; font: 500 .75rem/1.3 var(--mb-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mb-accent-text); }
 
 /* Plates hold their own paper whatever the page theme. */
@@ -87,12 +87,12 @@
 
 .mb-plate-type { display: grid; gap: var(--mb-space-5); }
 .mb-plate-face { display: grid; gap: var(--mb-space-1); padding-block-start: var(--mb-space-4); border-block-start: var(--mb-hairline); }
-.mb-plate-face > :first-child { margin: 0; font-size: clamp(1.5rem, 5cqi, 3rem); line-height: 1.05; overflow-wrap: anywhere; }
+.mb-plate-face > :first-child { margin: 0; font-size: clamp(1.5rem, 0.75rem + 3.75cqi, 3rem); line-height: 1.05; overflow-wrap: anywhere; }
 .mb-plate-face > :last-child { margin: 0; font: 400 .75rem/1.4 var(--mb-mono); color: var(--mb-muted); }
 
 .mb-plate-texture { margin: 0; display: grid; min-block-size: 0; overflow: hidden; }
 .mb-plate-texture img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 220px; object-fit: cover; }
 
-.mb-plate-voice blockquote { margin: 0; font: 400 clamp(1.75rem, 5.2cqi, 3.25rem)/1.08 var(--mb-display); letter-spacing: -.01em; text-wrap: balance; }
+.mb-plate-voice blockquote { margin: 0; font: 400 clamp(1.75rem, 1rem + 3.75cqi, 3.25rem)/1.08 var(--mb-display); letter-spacing: -.01em; text-wrap: balance; }
 .mb-plate-voice ul { display: grid; gap: var(--mb-space-2); margin: 0; padding: 0; list-style: none; }
 .mb-plate-voice li { padding-block-start: var(--mb-space-2); border-block-start: var(--mb-hairline); font: 400 1rem/1.5 var(--mb-sans); }

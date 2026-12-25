@@ -42,7 +42,7 @@ export const REGISTERS = Object.freeze({
 })
 
 export const ACCENTS = Object.freeze({
-  vermilion: Object.freeze({ label: 'Vermilion', light: '#D23F1E', dark: '#E85B3A', text: Object.freeze(['#BB381B', '#E85B3A']) }),
+  vermilion: Object.freeze({ label: 'Vermilion', light: '#D23F1E', dark: '#E85B3A', text: Object.freeze(['#A62200', '#FF8D72']) }),
   ultramarine: Object.freeze({ label: 'Ultramarine', light: '#2F4FC4', dark: '#7EA2FF', text: Object.freeze(['#2F4FC4', '#7EA2FF']) }),
   moss: Object.freeze({ label: 'Moss', light: '#4A6A26', dark: '#9CBF6A', text: Object.freeze(['#4A6A26', '#9CBF6A']) }),
   ochre: Object.freeze({ label: 'Ochre', light: '#946500', dark: '#E0A93B', text: Object.freeze(['#8A5E00', '#E0A93B']) }),

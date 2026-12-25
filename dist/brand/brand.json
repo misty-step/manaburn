@@ -25,6 +25,28 @@
           "hex": "#F3EFE5"
         }
       },
+      "surface-inset": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9076,
+            0.0157498,
+            86.4287
+          ],
+          "hex": "#E5E0D5"
+        }
+      },
+      "float": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9767894,
+            0.0085692,
+            84.57251
+          ],
+          "hex": "#FAF7F1"
+        }
+      },
       "ink": {
         "$value": {
           "colorSpace": "oklch",
@@ -40,34 +62,33 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.4679295,
-            0.0179939,
-            90.35989
+            0.4465415,
+            0.0167055,
+            88.77888
           ],
-          "hex": "#5E5A4F"
+          "hex": "#58544A"
         }
       },
       "line": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.2173971,
-            0.0077597,
-            95.41613
+            0.8090182,
+            0.01492,
+            84.58784
           ],
-          "hex": "#1B1A16",
-          "alpha": 0.14901960784313725
+          "hex": "#C5C0B6"
         }
       },
       "line-strong": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.5801843,
-            0.0248139,
-            89.87934
+            0.5449672,
+            0.0248218,
+            92.66404
           ],
-          "hex": "#807A6A"
+          "hex": "#757060"
         }
       },
       "accent": {
@@ -85,11 +106,22 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.5322014,
-            0.1723876,
-            33.76744
+            0.4721067,
+            0.1717723,
+            33.54013
           ],
-          "hex": "#BB381B"
+          "hex": "#A62200"
+        }
+      },
+      "accent-secondary": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.4783621,
+            0.1862124,
+            267.13514
+          ],
+          "hex": "#2F4FC4"
         }
       },
       "cta-bg": {
@@ -138,6 +170,28 @@
           "hex": "#13171C"
         }
       },
+      "surface-inset": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1480577,
+            0.0101293,
+            254.66988
+          ],
+          "hex": "#080B0F"
+        }
+      },
+      "float": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2672061,
+            0.0086332,
+            255.58012
+          ],
+          "hex": "#23262A"
+        }
+      },
       "ink": {
         "$value": {
           "colorSpace": "oklch",
@@ -153,34 +207,33 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.70865,
-            0.0159865,
-            251.21194
+            0.7440666,
+            0.015792,
+            251.20174
           ],
-          "hex": "#9AA2AB"
+          "hex": "#A5ADB6"
         }
       },
       "line": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.9313649,
-            0.014038,
-            88.68678
+            0.3511272,
+            0.004416,
+            247.95249
           ],
-          "hex": "#ECE8DE",
-          "alpha": 0.12156862745098039
+          "hex": "#393B3D"
         }
       },
       "line-strong": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.5491879,
-            0.0163766,
-            254.67573
+            0.6372421,
+            0.015772,
+            254.65312
           ],
-          "hex": "#6B727B"
+          "hex": "#858C95"
         }
       },
       "accent": {
@@ -198,11 +251,11 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.6496077,
-            0.1817696,
-            34.52466
+            0.7614131,
+            0.1440394,
+            34.3499
           ],
-          "hex": "#E85B3A"
+          "hex": "#FF8D72"
         }
       },
       "accent-secondary": {

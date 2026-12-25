@@ -12,8 +12,9 @@
   margin: auto 1rem 1rem auto;
   inline-size: min(20rem, 100% - 2rem);
   border-radius: 32px;
+  background: var(--mb-float);
   transform-origin: bottom right;
-  box-shadow: 0 14px 28px -6px light-dark(#1208001f, #00000080);
+  box-shadow: var(--mb-shadow-float);
 }
 .mb-drawer {
   margin: 0 0 0 auto;
@@ -124,7 +125,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 .mb-rail > .mb-rail-foot ~ .mb-rail-toggle { margin-block-start: 0; }
 .mb-rail-foot { display: flex; flex-direction: column; gap: 2px; }
 .mb-rail :is(.mb-rail-item, .mb-rail-toggle) > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
-:where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
+@media (hover: hover) and (pointer: fine) { :where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: var(--mb-wash-hover); } }
 .mb-rail-item:is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
   background: var(--mb-surface);
   color: var(--mb-accent-text);
@@ -158,8 +159,9 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 .mb-rail:not([data-collapsed='true']) .mb-rail-narrow,
 .mb-rail[data-collapsed='true'][data-rail-moving] .mb-rail-narrow,
 .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-wide { display: none; }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) { overflow: visible; }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:hover, :focus-visible) .mb-rail-label {
+/* Keyboard focus and touch press reveal the collapsed rail label chip on every device. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) .mb-rail-label {
   position: absolute;
   inset-inline-start: calc(100% + 8px);
   inset-block-start: 50%;
@@ -173,6 +175,31 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   opacity: 1;
   pointer-events: none;
   overflow: visible;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label {
+    position: absolute;
+    inset-inline-start: calc(100% + 8px);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    z-index: 3;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--mb-cta-bg);
+    color: var(--mb-cta-fg);
+    font: 500 .8125rem/1.2 var(--mb-sans);
+    opacity: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  /* Touch devices have no hover; pressing or focusing a collapsed item reveals its label immediately. */
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-visible, :focus-within) .mb-rail-label {
+    opacity: 1;
+    box-shadow: var(--mb-shadow-float);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }
@@ -189,8 +216,10 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
     .mb-rail[data-rail-live] .mb-rail-wide:not(.mb-rail-label *) { opacity: 0; translate: -4px 0; }
     .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { opacity: 0; }
   }
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-visible .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { mountPageTurns } from '../src/flipbook.mjs'
 
@@ -61,4 +62,12 @@ test('one swipe or key produces one signed step until the reader unmounts', () =
   assert.equal(swipe(),true)
   assert.equal(key('ArrowLeft'),true)
   assert.deepEqual(turns,[1,-1,-1,1])
+})
+
+test('fluid headings in flipbook.css include a rem intercept so 200% browser zoom scales text', () => {
+  const css = readFileSync(new URL('../src/flipbook.css', import.meta.url), 'utf8')
+  for (const match of css.matchAll(/(?:font-size|font):[^;]*clamp\(([^)]+)\)/g)) {
+    const middle = match[1].split(',')[1]?.trim() ?? ''
+    assert.match(middle, /\drem\b/, `fluid clamp() must include a rem intercept: ${match[0]}`)
+  }
 })

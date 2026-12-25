@@ -24,7 +24,7 @@ test('every palette fills every role in CSS and tokens.json, in Light and Dark',
   for (const [name, { light, dark }] of Object.entries(tokens.palettes)) {
     const block = css.split(`[data-mb-palette='${name}'] {`)[1].split('}')[0]
     assert.deepEqual(Object.keys(light), Object.keys(dark), name)
-    assert.deepEqual(Object.keys(light).sort(), ['accent', 'accent-secondary', 'accent-text', 'canvas', 'cta-bg', 'cta-fg', 'ink', 'line', 'line-strong', 'muted', 'surface'])
+    assert.deepEqual(Object.keys(light).sort(), ['accent', 'accent-secondary', 'accent-text', 'canvas', 'cta-bg', 'cta-fg', 'float', 'ink', 'line', 'line-strong', 'muted', 'surface', 'surface-inset'])
     for (const role of Object.keys(light)) assert.ok(block.includes(`--mb-${role}: light-dark(${light[role]}, ${dark[role]});`), `${name} ${role}`)
     assert.equal(block.match(/--mb-/g).length, Object.keys(light).length, name)
   }

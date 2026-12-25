@@ -123,17 +123,19 @@
 :root, [data-register='editorial-ink'] {
   --mb-canvas: light-dark(#ECE7DB, #0E1115);
   --mb-surface: light-dark(#F3EFE5, #13171C);
+  --mb-surface-inset: light-dark(#E5E0D5, #080B0F);
+  --mb-float: light-dark(#FAF7F1, #23262A);
   --mb-ink: light-dark(#1B1A16, #ECE8DE);
-  --mb-muted: light-dark(#5E5A4F, #9AA2AB);
-  --mb-line: light-dark(#1B1A1626, #ECE8DE1F);
-  /* Edges a person has to find, like an input or an outlined button: 3:1. */
-  --mb-line-strong: light-dark(#807A6A, #6B727B);
+  --mb-muted: light-dark(#58544A, #A5ADB6);
+  --mb-line: light-dark(#C5C0B6, #393B3D);
+  --mb-line-strong: light-dark(#757060, #858C95);
   --mb-accent: light-dark(#D23F1E, #E85B3A);
-  /* The accent for small text: 4.5:1 on paper and slate. --mb-accent is for marks, rules and large type. */
-  --mb-accent-text: light-dark(#BB381B, #E85B3A);
-  --mb-accent-secondary: light-dark(#D23F1E, #7EA2FF);
+  --mb-accent-text: light-dark(#A62200, #FF8D72);
+  --mb-accent-secondary: light-dark(#2F4FC4, #7EA2FF);
   --mb-cta-bg: light-dark(#1B1A16, #ECE8DE);
   --mb-cta-fg: light-dark(#F3EFE5, #0E1115);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
   --mb-display: 'Instrument Serif', serif;
   --mb-display-weight: 400;
   --mb-display-leading: 0.96;
@@ -144,6 +146,7 @@
   --mb-stroke: 1px;
   --mb-hairline: var(--mb-stroke) solid var(--mb-line);
   --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
   --mb-press-scale: 0.97;
 }
 
@@ -151,15 +154,19 @@
 [data-register='instrument'] {
   --mb-canvas: light-dark(#E6EAEF, #06080C);
   --mb-surface: light-dark(#F7F9FB, #0E131B);
+  --mb-surface-inset: light-dark(#E0E3E8, #030407);
+  --mb-float: light-dark(#FFFFFF, #1D2127);
   --mb-ink: light-dark(#05080C, #F4F8FF);
   --mb-muted: light-dark(#3A4452, #A9B6C8);
-  --mb-line: light-dark(#05080C3D, #F4F8FF38);
-  --mb-line-strong: light-dark(#6C7685, #6C7D95);
+  --mb-line: light-dark(#B0B4B9, #3A3D41);
+  --mb-line-strong: light-dark(#677180, #798AA3);
   --mb-accent: light-dark(#0047D6, #4D9BFF);
-  --mb-accent-text: light-dark(#0047D6, #6AACFF);
-  --mb-accent-secondary: light-dark(#C2300A, #FF8A4C);
+  --mb-accent-text: light-dark(#0046D5, #6AACFF);
+  --mb-accent-secondary: light-dark(#BF2D05, #FF8A4C);
   --mb-cta-bg: light-dark(#0047D6, #4D9BFF);
   --mb-cta-fg: light-dark(#FFFFFF, #05080C);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
   --mb-display: 'IBM Plex Sans', sans-serif;
   --mb-display-weight: 600;
   --mb-display-leading: 1.02;
@@ -170,6 +177,7 @@
   --mb-stroke: 1px;
   --mb-hairline: var(--mb-stroke) solid var(--mb-line);
   --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
   --mb-press-scale: 0.94;
 }
 :root[data-mb-theme='light'] { color-scheme: light; }

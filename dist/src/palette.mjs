@@ -10,14 +10,23 @@
  * Dark is not an inversion. Ink becomes the paper, paper becomes the ink, and the
  * two accents keep their hue. Pass `dark: { paper, ink, accent, second }` to choose it yourself.
  */
-import { contrast, hex, mix } from './color.mjs'
+import { contrast, hex, luminance, mix } from './color.mjs'
 
 export const PALETTE_KEY = 'manaburn.palette'
 export const SEEDS = Object.freeze(['paper', 'ink', 'accent', 'second'])
 /** The house colors, as four seeds. */
 export const HOUSE = Object.freeze({ paper: '#ECE7DB', ink: '#1B1A16', accent: '#D23F1E', second: '#2F4FC4' })
-/** What each role must clear against both the page and a card. */
+/** What each role must clear across all surfaces (and interactive washes for muted, accent-text and line-strong). */
 export const TARGETS = Object.freeze({ ink: 7, muted: 4.5, 'line-strong': 3, accent: 3, 'accent-text': 4.5, 'accent-secondary': 4.5 })
+/** Minimum contrast for structural hairlines against all four surfaces. */
+export const LINE_TARGET = 1.35
+
+const COLOR_ROLES = Object.freeze([
+  'canvas', 'surface', 'surface-inset', 'float',
+  'ink', 'muted', 'line', 'line-strong',
+  'accent', 'accent-text', 'accent-secondary', 'cta-bg', 'cta-fg',
+])
+const FLOAT_LAYERS = Object.freeze([[40, 80, 0.56], [20, 40, 0.67], [10, 20, 0.78], [5, 10, 0.89], [2.5, 5, 1]])
 
 // ---- OKLCH, so a lighter red is still that red ------------------------------
 const linear = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
@@ -36,43 +45,137 @@ const channels = (L, C, h) => {
   return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]
 }
 const fits = rgb => rgb.every(v => v > -.0005 && v < 1.0005)
-/** Nearest printable color: keep lightness and hue, give up only as much chroma as needed. */
-export function fromLch(L, C, h) {
+const fromLchRgb = (L, C, h) => {
   L = Math.min(1, Math.max(0, L))
   let lo = 0, hi = C
   if (!fits(channels(L, C, h))) { for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; fits(channels(L, mid, h)) ? lo = mid : hi = mid } C = lo }
-  return `#${channels(L, C, h).map(v => Math.round(255 * gamma(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, '0')).join('').toUpperCase()}`
+  return channels(L, C, h).map(v => Math.round(255 * gamma(Math.min(1, Math.max(0, v)))))
 }
+const rgbHex = rgb => `#${rgb.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`
+const rgbLum = rgb => {
+  const r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255
+  return 0.2126 * (r <= 0.03928 ? r / 12.92 : ((r + 0.055) / 1.055) ** 2.4)
+    + 0.7152 * (g <= 0.03928 ? g / 12.92 : ((g + 0.055) / 1.055) ** 2.4)
+    + 0.0722 * (b <= 0.03928 ? b / 12.92 : ((b + 0.055) / 1.055) ** 2.4)
+}
+/** Nearest printable color: keep lightness and hue, give up only as much chroma as needed. */
+export function fromLch(L, C, h) { return rgbHex(fromLchRgb(L, C, h)) }
 
-const clears = (color, backs, ratio) => backs.every(back => contrast(color, back) >= ratio)
-/** Walk a color lighter and darker at once; the first shade that clears every background wins. */
-export function solve(color, backs, ratio) {
-  if (clears(color, backs, ratio)) return color
+const clearsLum = (lum, backLums, ratio) => {
+  for (let i = 0; i < backLums.length; i++) {
+    const b = backLums[i], hi = lum > b ? lum : b, lo = lum > b ? b : lum
+    if ((hi + .05) / (lo + .05) < ratio) return false
+  }
+  return true
+}
+function solveLum(color, backLums, ratio) {
+  if (clearsLum(luminance(color), backLums, ratio)) return color
   const [L, C, h] = toLch(color)
   for (let step = .004; step <= 1; step += .004) for (const next of [L - step, L + step]) {
     if (next < 0 || next > 1) continue
-    const shade = fromLch(next, C, h)
-    if (clears(shade, backs, ratio)) return shade
+    const rgb = fromLchRgb(next, C, h)
+    if (clearsLum(rgbLum(rgb), backLums, ratio)) return rgbHex(rgb)
   }
-  return ['#000000', '#FFFFFF'].find(end => clears(end, backs, ratio)) ?? null
+  if (clearsLum(0, backLums, ratio)) return '#000000'
+  if (clearsLum(1, backLums, ratio)) return '#FFFFFF'
+  return null
 }
-const cardOn = paper => { const [L, C, h] = toLch(paper); return fromLch(L > .965 ? L - .022 : L + (L < .4 ? .035 : .024), C * .8, h) }
+/** Walk a color lighter and darker at once; the first shade that clears every background wins. */
+export function solve(color, backs, ratio) {
+  return solveLum(color, backs.map(luminance), ratio)
+}
 
-/** Four seeds to eleven roles, for one theme. */
+/** Four-role OKLCH surface hierarchy (recessed inset, page canvas, flat card surface, elevated float). */
+export function surfaceLadder(paper) {
+  const [L, C, h] = toLch(paper)
+  if (L < .5) {
+    // OKLCH L < 0.14 quantizes to #000000 in 8-bit sRGB; clamp the lift floor so pure black separates cleanly.
+    const base = Math.max(.155, L)
+    const surface = fromLch(base + .04, C * .95, h)
+    const surfaceL = toLch(surface)[0]
+    let fltL = base + .09, flt = fromLch(fltL, C * .65, h)
+    while ((toLch(flt)[0] - surfaceL < .04 || contrast(flt, surface) < 1.12) && fltL < .9) {
+      fltL += .004
+      flt = fromLch(fltL, C * .65, h)
+    }
+    return {
+      'surface-inset': fromLch(Math.max(0, L - .028), C * 1.05, h),
+      canvas: paper,
+      surface,
+      float: flt,
+    }
+  }
+  if (L > .965) {
+    return {
+      'surface-inset': fromLch(L - .04, C * .92, h),
+      canvas: paper,
+      surface: fromLch(L - .02, C * .8, h),
+      float: fromLch(Math.min(1, L + .015), C * .5, h),
+    }
+  }
+  const surfL = Math.min(.99, L + .024)
+  return {
+    'surface-inset': fromLch(Math.max(.05, L - .02), C * .92, h),
+    canvas: paper,
+    surface: fromLch(surfL, C * .8, h),
+    float: fromLch(Math.min(1, surfL + .024), C * .65, h),
+  }
+}
+
+const fmtAlpha = n => Number(n.toFixed(3))
+/** Five-layer geometric shadow for floating layers only (cards stay flat via --mb-shadow: none). */
+export function floatShadow(isDark) {
+  const base = isDark ? .42 : .14
+  return FLOAT_LAYERS.map(([y, blur, scale]) => `0 ${y}px ${blur}px rgb(0 0 0 / ${fmtAlpha(base * scale)})`).join(', ')
+}
+/** Paired light-dark() shadow declaration value for floating layers with zero raw hex colors. */
+export function floatShadowCSS(lightIsDark = false, darkIsDark = true) {
+  const aL = lightIsDark ? .42 : .14, aD = darkIsDark ? .42 : .14
+  return FLOAT_LAYERS.map(([y, blur, scale]) =>
+    `0 ${y}px ${blur}px light-dark(rgb(0 0 0 / ${fmtAlpha(aL * scale)}), rgb(0 0 0 / ${fmtAlpha(aD * scale)}))`
+  ).join(', ')
+}
+
+/** Four seeds to the full 4-surface, wash-safe role set for one theme. */
 function roles(seeds) {
-  let canvas = seeds.paper, surface = cardOn(canvas), ink = solve(seeds.ink, [canvas, surface], TARGETS.ink)
+  let ladder = surfaceLadder(seeds.paper)
+  let backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
+  let backLums = backs.map(luminance)
+  let ink = solveLum(seeds.ink, backLums, TARGETS.ink)
   // Mid greys can't carry 7:1 text in either direction. Move the paper, least first.
   for (const [L, C, h] = toLch(seeds.paper), away = L >= .5 ? .01 : -.01; !ink;) {
-    const [now] = toLch(canvas); canvas = fromLch(now + away, C, h); surface = cardOn(canvas); ink = solve(seeds.ink, [canvas, surface], TARGETS.ink)
+    const [now] = toLch(ladder.canvas)
+    ladder = surfaceLadder(fromLch(now + away, C, h))
+    backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
+    backLums = backs.map(luminance)
+    ink = solveLum(seeds.ink, backLums, TARGETS.ink)
     if (now <= 0 || now >= 1) break
   }
-  const backs = [canvas, surface], on = (role, color, more = []) => solve(color, [...backs, ...more], TARGETS[role])
-  // Table heads, hovered rows and side panels tint the paper a little. Quiet words are read there too.
-  const tints = backs.map(back => mix(back, ink, .05))
+  const { canvas, surface, float: flt } = ladder, inset = ladder['surface-inset']
+  // Interactive .mb-lit hover (8%) and press (14%) washes paint over canvas, surface and float.
+  const washes = [canvas, surface, flt].flatMap(back => [mix(back, ink, .08), mix(back, ink, .14)])
+  const allLums = [...backLums, ...washes.map(luminance)]
+  const on4 = (role, color) => solveLum(color, backLums, TARGETS[role])
+  const on10 = (role, color) => solveLum(color, allLums, TARGETS[role])
+  const isDark = toLch(canvas)[0] < .5
   return {
-    canvas, surface, ink, muted: on('muted', mix(ink, canvas, .36), tints), line: mix(canvas, ink, .17), 'line-strong': on('line-strong', mix(canvas, ink, .46), tints),
-    accent: on('accent', seeds.accent), 'accent-text': on('accent-text', seeds.accent, tints), 'accent-secondary': on('accent-secondary', seeds.second),
-    'cta-bg': ink, 'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
+    canvas,
+    surface,
+    'surface-inset': inset,
+    float: flt,
+    ink,
+    muted: on10('muted', mix(ink, canvas, .36)),
+    line: solveLum(mix(canvas, ink, .17), backLums, LINE_TARGET),
+    'line-strong': on10('line-strong', mix(canvas, ink, .46)),
+    accent: on4('accent', seeds.accent),
+    'accent-text': on10('accent-text', seeds.accent),
+    'accent-secondary': on4('accent-secondary', seeds.second),
+    'cta-bg': ink,
+    'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
+    'wash-hover': mix(surface, ink, .08),
+    'wash-press': mix(surface, ink, .14),
+    shadow: 'none',
+    'shadow-float': floatShadow(isDark),
   }
 }
 
@@ -107,11 +210,45 @@ export function auditPalette(palette) {
   })
 }
 
-/** Declarations for any selector. Paired figure, field and spot inks follow along. */
+/** Full 4-surface, 8%/14% interactive wash, hairline and dark-float elevation audit for both themes. */
+export function auditSurfaces(palette) {
+  const washRoles = new Set(['muted', 'accent-text', 'line-strong'])
+  return ['light', 'dark'].flatMap(theme => {
+    const set = palette[theme]
+    const backs = [set['surface-inset'] ?? set.canvas, set.canvas, set.surface, set.float ?? set.surface]
+    const washes = [set.canvas, set.surface, set.float ?? set.surface].flatMap(back => [mix(back, set.ink, .08), mix(back, set.ink, .14)])
+    const allBacks = [...backs, ...washes]
+    const rows = [
+      ...Object.entries(TARGETS).map(([role, target]) => ({
+        theme, role, target,
+        ratio: Math.min(...(washRoles.has(role) ? allBacks : backs).map(back => contrast(set[role], back))),
+      })),
+      { theme, role: 'line', target: LINE_TARGET, ratio: Math.min(...backs.map(back => contrast(set.line, back))) },
+      { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) },
+    ].map(row => ({ ...row, ok: row.ratio >= row.target }))
+    if (toLch(set.canvas)[0] < .5) {
+      const ratio = contrast(set.float ?? set.surface, set.surface)
+      const deltaL = toLch(set.float ?? set.surface)[0] - toLch(set.surface)[0]
+      rows.push({ theme, role: 'float', target: 1.12, ratio, deltaL, ok: ratio >= 1.12 && deltaL >= .04 })
+    }
+    return rows
+  })
+}
+
+/** Declarations for any selector. Paired figure, field, spot, wash and float-shadow roles follow along. */
 export function paletteCSS(palette, selector = ':root') {
   const pair = role => `light-dark(${palette.light[role]}, ${palette.dark[role]})`
-  const lines = Object.keys(palette.light).map(role => `  --mb-${role}: ${pair(role)};`)
-  lines.push(`  --mb-field: ${pair('canvas')};`, `  --mb-figure: ${pair('ink')};`, `  --mb-spot: ${pair('accent')};`, '  --mb-hairline: var(--mb-stroke) solid var(--mb-line);')
+  const lines = COLOR_ROLES.map(role => `  --mb-${role}: ${pair(role)};`)
+  const shadowFloat = floatShadowCSS(toLch(palette.light.canvas)[0] < .5, toLch(palette.dark.canvas)[0] < .5)
+  lines.push(
+    '  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);',
+    '  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);',
+    `  --mb-shadow-float: ${shadowFloat};`,
+    `  --mb-field: ${pair('canvas')};`,
+    `  --mb-figure: ${pair('ink')};`,
+    `  --mb-spot: ${pair('accent')};`,
+    '  --mb-hairline: var(--mb-stroke) solid var(--mb-line);',
+  )
   return `${selector} {\n${lines.join('\n')}\n}`
 }
 
