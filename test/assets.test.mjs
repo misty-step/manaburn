@@ -12,12 +12,12 @@ const css = read('src/manaburn.css')
 
 const colors = {
   light: {
-    canvas: '#ECE7DB', surface: '#F3EFE5', ink: '#1B1A16', muted: '#5E5A4F',
-    line: '#1B1A1626', 'line-strong': '#807A6A', accent: '#D23F1E', 'accent-text': '#BB381B', 'cta-bg': '#1B1A16', 'cta-fg': '#F3EFE5',
+    canvas: '#ECE7DB', surface: '#F3EFE5', 'surface-inset': '#E5E0D5', float: '#FAF7F1', ink: '#1B1A16', muted: '#58544A',
+    line: '#C5C0B6', 'line-strong': '#757060', accent: '#D23F1E', 'accent-text': '#A62200', 'accent-secondary': '#2F4FC4', 'cta-bg': '#1B1A16', 'cta-fg': '#F3EFE5',
   },
   dark: {
-    canvas: '#0E1115', surface: '#13171C', ink: '#ECE8DE', muted: '#9AA2AB',
-    line: '#ECE8DE1F', 'line-strong': '#6B727B', accent: '#E85B3A', 'accent-text': '#E85B3A', 'accent-secondary': '#7EA2FF', 'cta-bg': '#ECE8DE', 'cta-fg': '#0E1115',
+    canvas: '#0E1115', surface: '#13171C', 'surface-inset': '#080B0F', float: '#23262A', ink: '#ECE8DE', muted: '#A5ADB6',
+    line: '#393B3D', 'line-strong': '#858C95', accent: '#E85B3A', 'accent-text': '#FF8D72', 'accent-secondary': '#7EA2FF', 'cta-bg': '#ECE8DE', 'cta-fg': '#0E1115',
   },
 }
 

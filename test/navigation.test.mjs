@@ -97,7 +97,8 @@ test('mid-flight, rail labels clip and fade in place; chips wait until the rail 
   const css = read('src/navigation.css')
   assert.match(css, /\.mb-rail\[data-rail-moving\] \{ overflow-x: clip; \}/)
   assert.match(css, /\.mb-rail\[data-rail-moving\] \.mb-rail-label \{ text-overflow: clip; \}/)
-  assert.match(css, /\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:is\(:hover, :focus-visible\) \.mb-rail-label \{\s+position: absolute;/)
+  assert.match(css, /\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:is\(:focus-visible, :focus-within, :active\) \.mb-rail-label \{\s+position: absolute;/)
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\[data-collapsed='true'\]:not\(\[data-rail-moving\]\) \.mb-rail-item:hover \.mb-rail-label \{\s+position: absolute;/)
   assert.doesNotMatch(css, /@keyframes mb-rail-label/)
   const head = '.mb-rail :is(.mb-rail-item, .mb-rail-toggle) {'
   const row = css.slice(css.indexOf(head), css.indexOf('}', css.indexOf(head)))

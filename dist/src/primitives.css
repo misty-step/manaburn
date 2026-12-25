@@ -117,7 +117,7 @@
   pointer-events: none;
   background: radial-gradient(var(--mb-muted) .75px, transparent 1.1px) 0 0 / 6px 6px;
   opacity: .32;
-  mask-image: linear-gradient(transparent, #0003 30%, black 95%);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.2) 30%, black 95%);
 }
 .mb-studio-footer > .mb-studio-row {
   display: flex;
@@ -361,7 +361,7 @@
   color: var(--mb-ink);
   box-shadow: none;
 }
-.mb .mb-pill-ghost:active { background-color: color-mix(in srgb, var(--mb-ink) 10%, transparent); }
+.mb .mb-pill-ghost:active { background-color: var(--mb-wash-press); }
 .mb .mb-pill-accent {
   background: var(--mb-accent-text);
   color: var(--mb-surface);
@@ -535,7 +535,7 @@
     border-color: color-mix(in srgb, var(--mb-ink) 26%, transparent);
   }
   .mb .mb-pill-secondary:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-ink) 36%, transparent); }
-  .mb .mb-pill-ghost:hover { background-color: color-mix(in srgb, var(--mb-ink) 7%, transparent); }
+  .mb .mb-pill-ghost:hover { background-color: var(--mb-wash-hover); }
   .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
   .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
 }
@@ -821,9 +821,9 @@
   padding: var(--mb-space-1);
   border: var(--mb-hairline);
   border-radius: var(--mb-card-radius);
-  background: var(--mb-surface);
+  background: var(--mb-float);
   color: var(--mb-ink);
-  box-shadow: 0 12px 40px #0000002e, 0 2px 6px #0000001a;
+  box-shadow: var(--mb-shadow-float);
   font: inherit;
 }
 .mb-listbox { max-block-size: min(20rem, calc(100dvh - 16px)); }
@@ -848,7 +848,7 @@
 }
 .mb-listbox-option > span, .mb-menu-item > span { flex: 1; min-inline-size: 0; }
 .mb-listbox-option[data-active], .mb-menu-item:is(:hover, :focus-visible, [aria-expanded='true']) {
-  background: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  background: var(--mb-wash-hover);
   outline: none;
 }
 .mb-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--mb-accent); }
@@ -895,7 +895,7 @@
   inline-size: 20px;
   border-radius: max(1px, calc(var(--mb-pill-radius) - 3px));
   background: var(--mb-surface);
-  box-shadow: 0 1px 3px #0003;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
   transition: transform var(--mb-press-time) var(--mb-ease-out);
 }
 .mb-switch input:checked + .mb-switch-track { background: var(--mb-cta-bg); }
@@ -907,11 +907,11 @@
 .mb-popover {
   margin: 0;
   padding: var(--mb-space-1);
-  background: var(--mb-surface);
+  background: var(--mb-float);
   color: var(--mb-ink);
   border: var(--mb-hairline);
   border-radius: var(--mb-card-radius);
-  box-shadow: 0 12px 44px #0002;
+  box-shadow: var(--mb-shadow-float);
 }
 .mb-options { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
 .mb-option {
@@ -926,7 +926,7 @@
   cursor: pointer;
 }
 .mb-option:has(:checked), .mb-option:hover {
-  background: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  background: var(--mb-wash-hover);
 }
 .mb-option:has(:focus-visible) { outline: 2px solid var(--mb-accent); outline-offset: -2px; }
 .mb-option input { margin: 0; accent-color: var(--mb-cta-bg); }
@@ -948,7 +948,7 @@
   color: var(--mb-ink);
 }
 .mb-dialog:open { animation: mb-drawer-in var(--mb-drawer-time) var(--mb-ease-drawer) both; }
-.mb-dialog::backdrop { background: #06070975; }
+.mb-dialog::backdrop { background: rgb(6 7 9 / 0.46); }
 @keyframes mb-drawer-in {
   from { transform: var(--mb-drawer-offset); }
   to { transform: none; }
@@ -1082,7 +1082,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-card .mb-card {
   border: 0;
   box-shadow: none;
-  background: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface));
+  background: var(--mb-surface-inset);
   border-radius: var(--mb-inner-radius);
 }
 
@@ -1118,9 +1118,9 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 /* Between words there is only a space to spare, so the ring stays inside the highlight. */
 .mb :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])):focus-visible, .mb .mb-footer .mb-credit a:focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
-  .mb .mb-lit:not(:disabled, [aria-disabled='true']):hover, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):hover) { background-color: color-mix(in srgb, var(--mb-ink) 8%, transparent); }
+  .mb .mb-lit:not(:disabled, [aria-disabled='true']):hover, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):hover) { background-color: var(--mb-wash-hover); }
 }
-.mb .mb-lit:not(:disabled, [aria-disabled='true']):active, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):active) { background-color: color-mix(in srgb, var(--mb-ink) 14%, transparent); }
+.mb .mb-lit:not(:disabled, [aria-disabled='true']):active, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):active) { background-color: var(--mb-wash-press); }
 
 /* Ambient dot field (ambient.mjs). A canvas that fills its positioned
    container behind the content and never takes the pointer. Its colour is
