@@ -8,6 +8,8 @@
   <script src="/src/theme-init.js"></script>
   <title>Glyphs · Manaburn</title>
   <link rel="icon" href="/src/manaburn.svg">
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <!-- shell:head -->
@@ -25,7 +27,7 @@
         <p>Twelve small shapes made of loose ink. Stroke one to part it. Press to ring it.</p>
       </header>
       <div class="bench">
-        <div class="stage mount"><canvas id="stage"></canvas></div>
+        <div class="stage mount"><canvas id="stage" class="mb-glyph"></canvas></div>
         <section class="stage-hands" aria-labelledby="name" aria-live="polite">
           <div class="panel-head"><h2 class="panel-title" id="name">Signal</h2></div>
           <p class="row"><span><span id="motion"></span> <span id="meaning"></span></span></p>
