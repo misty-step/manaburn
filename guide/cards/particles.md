@@ -38,3 +38,29 @@ Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-parti
 Dress it in your stylesheet, never in script: `--mb-particle-ink`, `--mb-particle-accent` and `--mb-particle-second` default to the palette. `--mb-grain-shape` is `round`, `square` or `dash`. `--mb-grain-size`, `--mb-grain-density` and `--mb-grain-tempo` start at 1.
 
 Never feed it invented values to make it move. Put `data-mb-motion="still"` on any element to stop everything inside it. For something of your own, stand on `mountStage` from `stage.mjs` and keep to its clock.
+
+## Activity
+
+For the state of a single task, use [Ember, Current or Orbit](https://manaburn.mistystep.io/particles/#activity). The three shapes express the same states. None reports a percentage or an elapsed time. Keep real durations and status text in HTML next to the canvas.
+
+```js
+import '@misty-step/manaburn/manaburn.css'
+import { mountActivity } from '@misty-step/manaburn/activity.mjs'
+
+const turn = mountActivity(canvas, {
+  variant: 'current',
+  state: 'thinking',
+  size: 24,
+  palette: { accent: 'var(--mb-accent-secondary)' },
+})
+turn.set({ state: 'waiting' })
+turn.set({ variant: 'orbit', size: 'stage', palette: null })
+turn.destroy()
+```
+
+- **Variant** defaults to `ember`. Its sparks gather around a ring. `current` streams across the available width. `orbit` follows a dotted path clockwise.
+- **State** defaults to `idle`. Only `thinking` and `active` move. `waiting`, `complete` and `error` carry a pause, check or cross. `ACTIVITY_STATES` lists all six. Reduced motion and `data-mb-motion="still"` stop animation while preserving state changes.
+- **Size** takes a positive number of CSS pixels for a square (default 24, try 20–32 inline). For `'stage'`, give the canvas a parent with a definite width and height. It fills that space and follows resizes.
+- **Palette** accepts CSS colors or `var(...)` expressions for `ink`, `accent` and `second`. Each omitted color inherits its `--mb-particle-*` token, falling back to `--mb-ink`, `--mb-accent` and `--mb-accent-secondary`. Replace the palette on a mode change, or pass `null` to inherit all three again. The stage tracks Manaburn themes. Call `refresh()` after changing an unrelated stylesheet.
+- **Label** defaults to the state name. Pass translated text alongside each state, or `label: ''` when nearby text already communicates the status. Keep a visible mode name even when its color changes.
+- **Lifecycle** uses `set(patch)` for changes. Call `destroy()` before removing or reusing the canvas. The stage sleeps out of view and in hidden tabs.

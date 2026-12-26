@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { ACTIVITY_STATES, mountActivity } from '@misty-step/manaburn/activity.mjs'
 import { mountParticles, PARTICLES, readParticles } from '../src/particles.mjs'
 import { createGrains, createPaper, sequence } from '../src/stage.mjs'
 
@@ -108,9 +109,16 @@ test('the same seed draws the same grains', () => {
 })
 
 test('one engine: nothing else in the package keeps its own clock for grains', () => {
-  for (const file of ['particles', 'glyphs', 'ambient', 'print', 'ink']) {
+  for (const file of ['activity', 'particles', 'glyphs', 'ambient', 'print', 'ink']) {
     const code = read(`src/${file}.mjs`)
     assert.match(code, /mountStage\(canvas/, file); assert.doesNotMatch(code, /requestAnimationFrame|new (?:\w+\.)?(?:Resize|Intersection|Mutation)Observer/, file)
   }
   assert.ok(!readdirSync(new URL('../src', import.meta.url)).some(file => /particle.*particle/.test(file)))
+})
+
+test('activity is an importable module and rejects invalid settings before touching the canvas', () => {
+  assert.deepEqual(ACTIVITY_STATES, ['idle', 'thinking', 'active', 'waiting', 'complete', 'error'])
+  for (const variant of ['toString', 'snow', null]) assert.throws(() => mountActivity(null, { variant }), RangeError)
+  for (const state of ['running', 'paused', '']) assert.throws(() => mountActivity(null, { state }), RangeError)
+  for (const size of [0, -5, NaN, Infinity, '24px']) assert.throws(() => mountActivity(null, { size }), RangeError)
 })

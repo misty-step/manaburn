@@ -2,6 +2,12 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.17.0 — 2026-12-26
+
+**Ember**, **Current** and **Orbit** show six states of work in particles. Use `mountActivity` from `activity.mjs` to change the state, size or palette in place. Each state has a still frame for reduced motion.
+
+[Compare the three shapes](https://manaburn.mistystep.io/particles/#activity) on an Overmind turn, switch between Cantrip cleanup colors and copy the matching example.
+
 ## 0.16.0 — 2026-12-24
 
 **Fracture** and **Imprint** complete the six particle forms: where a chain broke, and which one of a series is open.
