@@ -7,7 +7,7 @@ const messages = {
   idle: 'Ready to check the release.',
   thinking: 'Planning the release check.',
   active: 'Checking tag, assets and live page.',
-  waiting: 'Waiting for the preview.',
+  waiting: 'Paused until the preview is ready.',
   complete: 'Release verified on the live page.',
   error: 'The preview request failed.',
 }
@@ -29,7 +29,7 @@ function choices(selector, values, initial, choose) {
     const button = document.createElement('button')
     button.type = 'button'
     button.value = value
-    button.textContent = title(value)
+    button.textContent = value === 'waiting' ? 'Paused' : value === 'active' ? 'Working' : title(value)
     group.append(button)
   }
   function mark(value) {
@@ -69,9 +69,9 @@ function compare(id, keys, settings) {
       update()
     })
     const config = settings(key)
-    const icon = mountActivity(node.querySelector('h3 canvas'), { ...config, size: 24, label: '' })
+    const inline = mountActivity(node.querySelector('h3 canvas'), { ...config, size: 24, label: '' })
     const picture = mountActivity(node.querySelector('.activity-art canvas'), config)
-    return { key, icon, picture, button }
+    return { key, inline, picture, button }
   })
   source.querySelector('button').addEventListener('click', async () => {
     try {
@@ -87,9 +87,9 @@ function compare(id, keys, settings) {
     row.classList.toggle('inline-size', size !== 'stage')
     source.hidden = !selected
     status.textContent = ''
-    for (const { key, icon, picture, button } of examples) {
+    for (const { key, inline, picture, button } of examples) {
       const config = settings(key), open = key === selected
-      icon.set({ state: config.state, variant: config.variant })
+      inline.set({ ...config, size: 24 })
       picture.set(config)
       button.setAttribute('aria-expanded', open)
       button.textContent = open ? 'Hide code' : 'Show code'

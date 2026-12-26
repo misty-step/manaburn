@@ -3255,7 +3255,14 @@ if (want('activity')) {
           for (const [i, c] of pictures('turn').entries()) {
             if (!( ${size === 'stage' ? 'c.width > 90 && c.height > 90' : 'c.width === ' + size + ' && c.height === ' + size} )) return false
             if (c.getAttribute('aria-label') !== button.value || !document.querySelector('#turn-code pre').textContent.includes(button.value)) return false
-            if (!c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, k) => k % 4 === 3 && v > 100)) return false
+            const ctx = c.getContext('2d')
+            const visible = (v, k) => k % 4 === 3 && v > 100
+            if (!ctx.getImageData(0, 0, c.width, c.height).data.some(visible)) return false
+            // No state glyph in the open centers of Ember and Orbit.
+            if (i !== 1 && c.height > 90) {
+              const r = Math.floor(Math.min(c.width, c.height) * .06)
+              if (ctx.getImageData(c.width/2 - r, c.height/2 - r, 2*r, 2*r).data.some(visible)) return false
+            }
             images[i].add(c.toDataURL())
           }
         }
@@ -3266,10 +3273,43 @@ if (want('activity')) {
     await select('turn-state', 'active')
     await t.media(dark, false)
     check(name + ' active resumes', await changing() === 3)
+    await select('activity-size', 'stage')
+    await t.ev("document.querySelector('#turn .activity-example button').click(); inView('turn')")
+    await select('turn-state', 'idle')
+    check(name + ' idle drifts', await changing() === 3)
+    await select('turn-state', 'active')
+    await sleep(400)
+    // Count actual uploads to each visible canvas against Chrome's own clock.
+    // A busy machine may miss a frame, but halving the paint rate must fail.
+    const rates = await t.ev(`(async () => {
+      const counts = [0, 0, 0]
+      const contexts = pictures('turn').map(c => c.getContext('2d'))
+      for (const [i, ctx] of contexts.entries()) {
+        const put = ctx.putImageData
+        ctx.putImageData = function (...args) { counts[i]++; put.apply(this, args) }
+      }
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+      const start = await frame()
+      let now = start, frames = 0
+      while (now - start < 1000) { now = await frame(); frames++ }
+      for (const ctx of contexts) delete ctx.putImageData
+      return { counts, expected: Math.min(frames, (now - start) * .06) }
+    })()`)
+    check(name + ' draws up to 60 frames a second', rates.counts.every(n => n >= rates.expected * .9), rates.counts.join(' / ') + ' paints')
+    for (const state of ['waiting', 'complete', 'error']) {
+      await select('turn-state', state)
+      check(name + ' ' + state + ' moves into place', await changing() === 3)
+      await sleep(600)
+      check(name + ' ' + state + ' rests', await changing() === 0)
+    }
     await select('turn-state', 'complete')
-    check(name + ' completed work rests', await changing() === 0)
+    await sleep(125)
     await t.media(dark, true)
-    await t.ev("inView('cleanup'); document.querySelector('#cleanup .activity-example:nth-child(2) button').click()")
+    check(name + ' reduced motion interrupts convergence', await changing() === 0)
+    await t.media(dark, false)
+    check(name + ' settled work does not replay', await changing() === 0)
+    await t.media(dark, true)
+    await t.ev("document.querySelector('#turn .activity-example button').click(); inView('cleanup'); document.querySelector('#cleanup .activity-example:nth-child(2) button').click()")
     await select('cleanup-variant', 'orbit')
     await sleep(180)
     check(name + ' one shape in three inks and matching code', await t.ev(`new Set(framesOf('cleanup')).size === 3 &&
