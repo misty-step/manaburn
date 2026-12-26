@@ -54,7 +54,7 @@ function styles(source, report) {
       report(offset, 'slop/colored-left-border', 'Remove the accent stripe. Use a hairline around the whole surface.')
     }
     if (active && ((name === 'font-weight' && !/^inherit$/i.test(value)) ||
-        (/^border(?:-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
+        (/^border(?:-top|-right|-bottom|-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
       report(offset, 'layout/cls-layout-shift', 'Keep text weight and border width steady across interactive states.')
     }
     for (const color of part[0].matchAll(hex)) {
