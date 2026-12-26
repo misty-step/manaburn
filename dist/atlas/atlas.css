@@ -6,6 +6,9 @@
 .save[aria-pressed='true'] svg { fill: currentColor; }
 #count { color: var(--mb-accent-text); font: 500 .825rem var(--mb-mono); }
 #subjects { margin-bottom: 20px; }
+#subjects:empty { min-height: 46px; }
+#primary:empty::before { content: ''; display: block; aspect-ratio: 16/9; border: 1px solid var(--mb-line); border-radius: var(--frame); background: var(--mb-surface); }
+#strip:empty::before { content: ''; display: block; aspect-ratio: 16/9; margin-bottom: 38px; }
 
 /* One study large, its inks and prompt beside it. */
 .frame { position: relative; container-type: inline-size; overflow: clip; }

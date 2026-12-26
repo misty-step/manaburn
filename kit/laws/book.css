@@ -66,7 +66,7 @@ main h3 { font: 600 1.0625rem/1.35 var(--mb-sans); }
 .demos h3 { font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
 .rules p, .demos p:not(.mb-meta) { color: var(--mb-muted); }
 .figure { height: 160px; background: var(--mb-surface); border: 1px solid var(--mb-line); border-radius: var(--frame); display: grid; place-items: center; margin-bottom: var(--mb-gap-siblings); }
-.corners { --mb-card-radius: 32px; place-items: stretch; }
+.corners { --mb-card-radius: 32px; border-radius: var(--mb-card-radius); place-items: stretch; }
 .corners > div { display: grid; place-items: center; }
 .type { display: flex; justify-content: center; flex-direction: row; gap: var(--mb-gap-groups); }
 .type strong { font: 400 2rem var(--mb-display); }
@@ -74,6 +74,8 @@ main h3 { font: 600 1.0625rem/1.35 var(--mb-sans); }
 .quiet { background: radial-gradient(var(--mb-ink) 1px,transparent 1.5px) 0 0 / 5px 5px; }
 .optical span { display: grid; place-items: center; width: 56px; aspect-ratio: 1; background: var(--mb-cta-bg); color: var(--mb-cta-fg); border-radius: 50%; }
 .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#controls .demos { align-items: stretch; }
+#controls .demos > .mb-stack > .mb-cluster:last-child { margin-top: auto; }
 .mb-rail-layout { --mb-rail-width: 10rem; }
 .mb-rail-layout > div { justify-content: center; }
 .mb-rail { background: var(--mb-surface); border-radius: 12px; }

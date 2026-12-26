@@ -7,6 +7,8 @@ main canvas, #source { display: block; width: 100%; height: auto; }
 
 /* Four treatments, one of them on. */
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-block: 16px; border-bottom: 1px solid var(--mb-line); }
+#modes:empty { min-height: 96px; }
+#strip:empty::before { content: ''; display: block; aspect-ratio: 16/9; margin-bottom: 38px; }
 .mb .modes button { min-height: 44px; border: 1px solid var(--mb-line-strong); border-radius: 99px; background: none; font: 500 .9375rem/1.2 var(--mb-sans); cursor: pointer; }
 .mb .modes button:not([aria-pressed='true']):hover { background: color-mix(in srgb,var(--mb-ink) 9%,transparent); }
 .mb .modes [aria-pressed='true'] { border-color: transparent; background: var(--mb-cta-bg); color: var(--mb-cta-fg); }

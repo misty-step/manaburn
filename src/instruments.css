@@ -87,6 +87,7 @@
 }
 .mb .mb-node[aria-pressed=true] {
   background: var(--mb-ink);
+  border-color: var(--mb-ink);
   color: var(--mb-surface);
   box-shadow: 2px 4px 0 var(--mb-accent);
 }

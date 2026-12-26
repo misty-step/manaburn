@@ -852,7 +852,7 @@
   outline: none;
 }
 .mb-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--mb-accent); }
-.mb-listbox-option[aria-selected='true'] { font-weight: 500; }
+.mb-listbox-option[aria-selected='true'] { color: var(--mb-accent-text); }
 .mb-listbox-check { flex: none; inline-size: 16px; block-size: 16px; color: var(--mb-accent-text); visibility: hidden; }
 .mb-listbox-option[aria-selected='true'] .mb-listbox-check { visibility: visible; }
 .mb-listbox-option[aria-disabled='true'], .mb-menu-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; }
