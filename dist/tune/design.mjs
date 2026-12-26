@@ -42,13 +42,24 @@ export function exportDesign(design, view) {
   return { ...design, form: formFor(design, view) }
 }
 
+// Pre-neutral v2 base (editorial-ink) preserved so previously shared v2 links reopen verbatim.
+export const V2_DEFAULTS = Object.freeze({
+  ...DEFAULTS,
+  canvasL: '#ECE7DB', canvasD: '#0E1115', surfaceL: '#F3EFE5', surfaceD: '#13171C',
+  textL: '#1B1A16', textD: '#ECE8DE', accentL: '#D23F1E', accentD: '#E85B3A',
+  lineL: '#1B1A16', lineD: '#ECE8DE', lineAlphaL: 15, lineAlphaD: 12,
+  displayFace: 'serif', displayWeight: 400, displayLeading: 96, displayTracking: -15,
+  radius: 16, button: 25,
+})
+
 // ---- Links -------------------------------------------------------------------
-// v2: `#kit?v=2&view=advisory&theme=dark&form=currents&accentL=167048…`, only what
-// differs from defaults, plus the chosen theme (`system` | `light` | `dark`) when
+// v3: `#kit?v=3&view=advisory&theme=dark&form=currents&accentL=167048…`, only what
+// differs from neutral DEFAULTS, plus the chosen theme (`system` | `light` | `dark`) when
 // shared so the default page + System stays distinct from bare `#kit` resume.
+// Previously shared v2 links omitted keys matching the old editorial-ink base (V2_DEFAULTS).
 export function encode(design, view = DEFAULT_VIEW, theme) {
   const params = new URLSearchParams()
-  params.set('v', '2')
+  params.set('v', '3')
   if (Object.hasOwn(VIEWS, view) && view !== DEFAULT_VIEW) params.set('view', view)
   if (THEMES.includes(theme)) params.set('theme', theme)
   for (const key of changed(design)) {
@@ -56,7 +67,7 @@ export function encode(design, view = DEFAULT_VIEW, theme) {
     params.set(key, SCHEMA[key].kind === 'color' ? value.slice(1) : String(value))
   }
   const query = params.toString()
-  return query === 'v=2' ? '#kit' : `#kit?${query}`
+  return query === 'v=3' ? '#kit' : `#kit?${query}`
 }
 
 // First-preview link translation preserved verbatim for backward compatibility.
@@ -111,7 +122,8 @@ export function decode(hash) {
   const params = new URLSearchParams(match[2] ?? '')
   const viewName = params.get('view') ?? match[1]
   const view = viewName && Object.hasOwn(VIEWS, viewName) ? viewName : null
-  if (params.get('v') !== '2') return { design: fromLegacy((k) => params.get(k)), view, theme: null }
+  const version = params.get('v')
+  if (version !== '2' && version !== '3') return { design: fromLegacy((k) => params.get(k)), view, theme: null }
   const rawTheme = params.get('theme')
   const theme = THEMES.includes(rawTheme) ? rawTheme : null
   const found = {}
@@ -121,7 +133,12 @@ export function decode(hash) {
     const candidate = SCHEMA[key].kind === 'color' ? `#${raw}` : raw
     if (coerce(key, candidate) !== undefined) found[key] = candidate
   }
-  return { design: Object.keys(found).length ? normalize(found) : null, view, theme }
+  const hasEdits = Object.keys(found).length > 0
+  if (version === '2') {
+    const design = hasEdits ? normalize({ ...V2_DEFAULTS, ...found }) : theme ? V2_DEFAULTS : null
+    return { design, view, theme }
+  }
+  return { design: hasEdits ? normalize(found) : null, view, theme }
 }
 
 // ---- Session ---------------------------------------------------------------------
@@ -205,9 +222,12 @@ export function load(storage) {
   try {
     const saved = JSON.parse(storage?.getItem(STORE_KEY) ?? 'null')
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-      const v2 = saved.v === 2
-      const start = revive(saved.start, v2) ?? DEFAULTS
-      return session(start, revive(saved.edits, v2) ?? start, saved.view, null, normalize(saved.base))
+      const modern = saved.v === 2 || saved.v === 3
+      const start = revive(saved.start, modern) ?? DEFAULTS
+      const base = saved.v === 2 && saved.base && typeof saved.base === 'object'
+        ? normalize({ ...V2_DEFAULTS, ...saved.base })
+        : normalize(saved.base)
+      return session(start, revive(saved.edits, modern) ?? start, saved.view, null, base)
     }
   } catch {
     // Fall through to defaults.
@@ -216,7 +236,7 @@ export function load(storage) {
 }
 export function save(storage, state) {
   try {
-    storage?.setItem(STORE_KEY, JSON.stringify({ v: 2, view: state.view, start: state.start, edits: state.edits, base: Object.fromEntries(changed(state.base).map((key) => [key, state.base[key]])) }))
+    storage?.setItem(STORE_KEY, JSON.stringify({ v: 3, view: state.view, start: state.start, edits: state.edits, base: Object.fromEntries(changed(state.base).map((key) => [key, state.base[key]])) }))
   } catch {
     // Private modes may refuse; the tab keeps working.
   }

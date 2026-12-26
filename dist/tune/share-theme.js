@@ -4,8 +4,9 @@
   const root = document.documentElement
   const route = /^#kit(?:\/[a-z]+)?\?(.*)$/.exec(location.hash)
   const params = new URLSearchParams(route?.[1])
+  const version = params.get('v')
   const mode = params.get('theme')
-  if (params.get('v') !== '2' || !['system', 'light', 'dark'].includes(mode)) return
+  if ((version !== '2' && version !== '3') || !['system', 'light', 'dark'].includes(mode)) return
   root.dataset.mbThemeBorrowed = mode
   if (mode === 'system') delete root.dataset.mbTheme
   else root.dataset.mbTheme = mode

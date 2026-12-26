@@ -1794,7 +1794,7 @@ if (want('footers')) {
 
 if (want('controls')) {
   const t = await tab('controls', { w: 390, h: 844 })
-  await t.open('?source=private#kit?v=2&view=inbox&theme=dark&radius=6')
+  await t.open('?source=private#kit?v=3&view=inbox&theme=dark&radius=6')
   const share = await t.link()
   await t.click('#tab-field')
   await t.ev("document.getElementById('kp-body').scrollTop = 340")
@@ -1851,7 +1851,7 @@ if (want('controls')) {
   })()`)
   check('the last Field control is reachable on a short landscape screen', reachable)
   await t.size(1020, 800)
-  await t.open('#kit?v=2&theme=light&bodyFace=mono&bodySize=160&bodyTracking=40&size=60&margin=200&gap=200')
+  await t.open('#kit?v=3&theme=light&bodyFace=mono&bodySize=160&bodyTracking=40&size=60&margin=200&gap=200')
   const fit = await t.ev(`(() => {
     const stage = document.getElementById('stage')
     const ink = document.querySelector('.ms-seg .mb-segment-ink')
@@ -2363,6 +2363,47 @@ if (want('links')) {
   check('a first-preview link still opens its design', /4A6A26/i.test(legacy.accent) && legacy.radius === '4px' && legacy.texture === 'hatch' && legacy.size === '120', JSON.stringify(legacy))
   await a.close(); await b.close(); await old.close()
 
+  // Pre-neutral v2 Folio links (omitting displayFace, displayWeight, and button) still open with Instrument Serif and 9999px pill buttons in Light & Dark at 1440px and 390px.
+  const preNeutralFolioParams = 'canvasL=F4EFE3&canvasD=0D1411&surfaceL=FAF7F0&surfaceD=131D19&textL=1E1B16&textD=EAE7DD&accentL=167048&accentD=54CF95&lineL=1E1B16&lineD=EAE7DD&lineAlphaL=13&lineAlphaD=14&displaySize=110&displayLeading=94&displayTracking=-18&bodySize=105&bodyLeading=164&metaSize=95&metaTracking=10&measure=62&margin=110&gap=115&pad=24&row=48&radius=22&elevation=1&size=46&press=2.5&timing=220&stiffness=250&damping=88&form=currents&cell=2.5&dot=65&count=6&speed=55&balance=20&intensity=85&calm=24&lens=130&lensReach=120&ripple=120&rippleReach=120'
+  for (const [vw, vh] of [[1440, 900], [390, 844]]) {
+    for (const mode of ['light', 'dark']) {
+      const ft = await tab(`links-v2-folio-${vw}-${mode}`, { w: vw, h: vh, dark: mode === 'dark' })
+      await ft.open(`#kit?v=2&theme=${mode}&${preNeutralFolioParams}`)
+      const r = await ft.ev(`(() => {
+        const h1 = document.querySelector('#stage h1')
+        const visit = document.querySelector('.ms-bar .mb-pill, #stage .mb-pill')
+        const seg = document.querySelector('.ms-seg')
+        const stage = document.getElementById('stage')
+        return {
+          theme: document.documentElement.dataset.mbTheme,
+          canvas: getComputedStyle(document.querySelector('.mb-field')).backgroundColor,
+          h1Font: getComputedStyle(h1).fontFamily,
+          h1Weight: getComputedStyle(h1).fontWeight,
+          visitRadius: getComputedStyle(visit).borderRadius,
+          segRadius: getComputedStyle(seg).borderRadius,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          link: document.querySelector('.kp-link-out').value,
+        }
+      })()`)
+      const expectedCanvas = mode === 'dark' ? 'rgb(13, 20, 17)' : 'rgb(244, 239, 227)'
+      check(
+        `pre-neutral v2 Folio link (${vw}px ${mode}) preserves Instrument Serif 400 headings and 9999px pill buttons`,
+        r.theme === mode &&
+          r.canvas === expectedCanvas &&
+          /Instrument Serif/i.test(r.h1Font) &&
+          r.h1Weight === '400' &&
+          r.visitRadius === '9999px' &&
+          r.segRadius === '9999px' &&
+          r.overflow <= 0 &&
+          /#kit\?v=3&/.test(r.link) &&
+          /displayFace=serif/.test(r.link) &&
+          /button=25/.test(r.link),
+        JSON.stringify(r),
+      )
+      await ft.close()
+    }
+  }
+
   // Explicit Dark travels laptop -> phone (saved Light, OS Light), survives view change and return, leaves saved theme untouched (fresh load & same-tab hashchange).
   const laptop = await tab('links-rt-laptop', { w: 1280, h: 900, dark: false })
   await laptop.open()
@@ -2606,7 +2647,7 @@ if (want('links')) {
     await seed.open('#kit')
     await seed.ev(`document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
-    await st.open('#kit?v=2&view=advisory&theme=dark&accentD=66FFCC&radius=6')
+    await st.open('#kit?v=3&view=advisory&theme=dark&accentD=66FFCC&radius=6')
     // The page's own footer waits below the fold; scroll to it like a reader.
     await st.ev(`document.querySelector('.ms-foot a[href="#kit/brand"]').scrollIntoView({ block: 'center', behavior: 'instant' })`)
     await st.click('.ms-foot a[href="#kit/brand"]')
@@ -2816,7 +2857,7 @@ if (want('fit')) {
     }
     return { docOx: document.documentElement.scrollWidth - innerWidth, stageOx: stage.scrollWidth - stage.clientWidth, badText, badEl }
   })()`
-  const monoHash = '#kit?v=2&view=inbox&theme=light&accentL=4A6A26&accentD=9CBF6A&bodyFace=mono&bodySize=160&bodyTracking=40&metaSize=160'
+  const monoHash = '#kit?v=3&view=inbox&theme=light&accentL=4A6A26&accentD=9CBF6A&bodyFace=mono&bodySize=160&bodyTracking=40&metaSize=160'
   for (const mode of ['fresh', 'sametab']) {
     const m = await tab(`fit-390-inner-${mode}`, { w: 390, h: 844, dark: false })
     if (mode === 'fresh') await m.open(monoHash)
@@ -2840,7 +2881,7 @@ if (want('fit')) {
   for (const dark of [false, true]) {
     const label = dark ? 'Dark' : 'Light'
     const accTab = await tab(`fit-accessibility-${label}`, { w: 390, h: 844, dark })
-    await accTab.open(`#kit?v=2&view=spellbook&theme=${dark ? 'dark' : 'light'}&displayFace=mono&displaySize=160&bodyFace=mono&bodySize=160&metaFace=mono&metaSize=160`)
+    await accTab.open(`#kit?v=3&view=spellbook&theme=${dark ? 'dark' : 'light'}&displayFace=mono&displaySize=160&bodyFace=mono&bodySize=160&metaFace=mono&metaSize=160`)
     await accTab.click('#toggle')
     await sleep(250)
     await accTab.ev(`document.getElementById('q').value = 'watermelonradish'; document.getElementById('search').requestSubmit()`)

@@ -12,6 +12,8 @@ test('shared themes win over storage before the first stylesheet without persist
   const at = html.indexOf('<script src="/tune/share-theme.js"></script>')
   assert.ok(html.indexOf('src/theme-init.js') < at && at < html.indexOf('rel="stylesheet"'))
   for (const [hash, expected] of [
+    ['#kit?v=3&theme=system', undefined], ['#kit?v=3&view=inbox&theme=dark', 'dark'],
+    ['#kit/guide?v=3&theme=dark', 'dark'],
     ['#kit?v=2&theme=system', undefined], ['#kit?v=2&view=inbox&theme=dark', 'dark'],
     ['#kit/guide?v=2&theme=dark', 'dark'], ['#kit/spellbook', 'light'], ['#other?theme=dark', 'light'],
   ]) {

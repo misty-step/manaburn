@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  ACCENTS, DEFAULTS, FACES, IDENTITIES, KEYS, SCHEMA, STORE_KEY, THEMES, VIEWS, accentText, baseFor, contrast, css, cssLines, decode, dressFor, encode, exportJSON,
+  ACCENTS, DEFAULTS, FACES, IDENTITIES, KEYS, SCHEMA, STORE_KEY, THEMES, V2_DEFAULTS, VIEWS, accentText, baseFor, contrast, css, cssLines, decode, dressFor, encode, exportJSON,
   fieldFor, hashFor, isKitHash, keysIn, load, navigateHash, normalize, open, rebase, reduce, routeView, save, session, shown,
   exportConsumerCode, exportDesign, springFor, viewHash,
 } from '../kit/tune/design.mjs'
@@ -26,7 +26,7 @@ const OLD_LINK = '#kit?accent=moss&type=120&density=compact&shape=square&press=d
 
 test('a share link reproduces the view and every setting, and nothing else', () => {
   const hash = encode(variation, 'ledger')
-  assert.match(hash, /^#kit\?v=2&view=ledger&/)
+  assert.match(hash, /^#kit\?v=3&view=ledger&/)
   assert.deepEqual(decode(hash), { design: normalize(variation), view: 'ledger', theme: null })
   for (const key of KEYS) {
     const rule = SCHEMA[key]
@@ -37,7 +37,8 @@ test('a share link reproduces the view and every setting, and nothing else', () 
     }
   }
   assert.equal(encode(DEFAULTS), '#kit', 'the defaults on the front page need no parameters')
-  assert.equal(encode(DEFAULTS, 'inbox'), '#kit?v=2&view=inbox')
+  assert.equal(encode(DEFAULTS, 'inbox'), '#kit?v=3&view=inbox')
+  assert.deepEqual(decode('#kit?v=3&view=inbox'), { design: null, view: 'inbox', theme: null })
   assert.deepEqual(decode('#kit?v=2&view=inbox'), { design: null, view: 'inbox', theme: null })
   assert.deepEqual(decode('#kit'), { design: null, view: null, theme: null })
   assert.deepEqual(decode(''), { design: null, view: null, theme: null })
@@ -45,10 +46,10 @@ test('a share link reproduces the view and every setting, and nothing else', () 
     const withTheme = encode(variation, 'ledger', mode)
     assert.deepEqual(decode(withTheme), { design: normalize(variation), view: 'ledger', theme: mode })
     const defaultStudio = encode(DEFAULTS, 'studio', mode)
-    assert.equal(defaultStudio, `#kit?v=2&theme=${mode}`, `newly shared default Studio + ${mode} stays distinct from bare #kit`)
+    assert.equal(defaultStudio, `#kit?v=3&theme=${mode}`, `newly shared default Studio + ${mode} stays distinct from bare #kit`)
     assert.deepEqual(decode(defaultStudio), { design: null, view: null, theme: mode })
     const defaultAdvisory = encode(DEFAULTS, 'advisory', mode)
-    assert.equal(defaultAdvisory, `#kit?v=2&view=advisory&theme=${mode}`)
+    assert.equal(defaultAdvisory, `#kit?v=3&view=advisory&theme=${mode}`)
     assert.deepEqual(decode(defaultAdvisory), { design: null, view: 'advisory', theme: mode })
   }
   assert.equal(encode(DEFAULTS, '__proto__', 'sepia'), '#kit')
@@ -88,9 +89,12 @@ test('a first-preview link still opens its design, translated setting by setting
 test('decoding a hostile or stale link keeps only valid settings', () => {
   assert.deepEqual(decode('#kit?accent=%3Cscript%3E&type=999&intensity=-4&shape=pill&q=hello&density=airy').design, normalize({ gap: 130, pad: 26, button: 25, radius: 16, displaySize: 160, bodySize: 160, metaSize: 160, intensity: 0 }))
   assert.equal(decode('#kit?q=only-form-input').design, null)
-  assert.deepEqual(decode('#kit?v=2&canvasL=zzzzzz&cell=3.7&count=99&view=__proto__&displayFace=constructor').design, normalize({ cell: 3.5, count: 10 }))
+  assert.deepEqual(decode('#kit?v=3&canvasL=zzzzzz&cell=3.7&count=99&view=__proto__&displayFace=constructor').design, normalize({ cell: 3.5, count: 10 }))
+  assert.deepEqual(decode('#kit?v=2&canvasL=zzzzzz&cell=3.7&count=99&view=__proto__&displayFace=constructor').design, normalize({ ...V2_DEFAULTS, cell: 3.5, count: 10 }))
+  assert.equal(decode('#kit?v=3&view=__proto__').view, null)
   assert.equal(decode('#kit?v=2&view=__proto__').view, null)
   assert.deepEqual(normalize({ texture: '__proto__', form: 'toString' }), DEFAULTS)
+  assert.equal(decode('#kit?v=3&form=retired').design, null)
   assert.equal(decode('#kit?v=2&form=retired').design, null)
   assert.equal(normalize({ form: 'retired' }).form, 'auto')
   // A weight the face does not ship snaps to one it does.
@@ -232,9 +236,12 @@ test('edits, the starting point and the view persist; a shared link wins over sa
   assert.equal(reloaded.view, 'settings')
   assert.equal(reloaded.comparing, false)
   assert.deepEqual(open('#kit', storage).edits, normalize({ radius: 6 }))
-  assert.equal(open('#kit?v=2&view=guide', storage).view, 'guide', 'a view-only link keeps saved edits')
+  assert.equal(open('#kit?v=3&view=guide', storage).view, 'guide', 'a view-only link keeps saved edits')
+  assert.deepEqual(open('#kit?v=3&view=guide', storage).edits, normalize({ radius: 6 }))
+  assert.equal(open('#kit?v=2&view=guide', storage).view, 'guide', 'a v2 view-only link also keeps saved edits')
   assert.deepEqual(open('#kit?v=2&view=guide', storage).edits, normalize({ radius: 6 }))
-  assert.deepEqual(open('#kit?v=2&radius=20', storage).edits, normalize({ radius: 20 }))
+  assert.deepEqual(open('#kit?v=3&radius=20', storage).edits, normalize({ radius: 20 }))
+  assert.deepEqual(open('#kit?v=2&radius=20', storage).edits, normalize({ ...V2_DEFAULTS, radius: 20 }))
 })
 
 test('a session saved by the first preview migrates instead of being dropped', () => {
@@ -283,7 +290,7 @@ test('shared themes travel (including default Studio/view + System), follow live
   const savedKit = JSON.stringify({ v: 2, view: 'settings', start: DEFAULTS, edits: normalize({ radius: 6 }) })
   // Newly shared default Studio + System and view + System never pick up unrelated saved edits or saved explicit theme.
   const studioSystem = encode(DEFAULTS, 'studio', 'system')
-  assert.equal(studioSystem, '#kit?v=2&theme=system')
+  assert.equal(studioSystem, '#kit?v=3&theme=system')
   const { env, store, root, meta, setOS } = mockBrowser({ dark: false, savedTheme: 'dark', savedKit })
 
   const openedDefault = open(studioSystem, store)
@@ -326,7 +333,7 @@ test('shared themes travel (including default Studio/view + System), follow live
   // Round trip back after changing view on phone.
   const changedView = reduce(openedDark, { type: 'view', view: 'ledger' })
   const returnLink = encode(changedView.edits, changedView.view, darkLinkTheme.preference)
-  assert.match(returnLink, /^#kit\?v=2&view=ledger&theme=dark&accentD=66FFCC$/)
+  assert.match(returnLink, /^#kit\?v=3&view=ledger&theme=dark&accentD=66FFCC$/)
   // Changing theme inside a shared link mutates only the link-scoped preference, never manaburn.theme.
   darkLinkTheme.set('light')
   assert.equal(darkLinkTheme.preference, 'light')
@@ -424,14 +431,14 @@ test('native #kit/<view> routes preserve design, theme scope and return cleanly 
   assert.equal(sharedToBrand.state.theme, 'dark')
   assert.equal(sharedToBrand.state.edits.accentD, '#66FFCC')
   assert.equal(sharedToBrand.state.edits.radius, 6)
-  assert.equal(hashFor(sharedToBrand.state, 'dark'), '#kit?v=2&view=brand&theme=dark&accentD=66FFCC&radius=6')
+  assert.equal(hashFor(sharedToBrand.state, 'dark'), '#kit?v=3&view=brand&theme=dark&accentD=66FFCC&radius=6')
 
   const sharedToStudio = navigateHash(sharedToBrand.state, '#kit/studio', store)
   assert.equal(sharedToStudio.changed, true)
   assert.equal(sharedToStudio.swapTheme, false)
   assert.equal(sharedToStudio.state.view, 'studio')
   assert.equal(sharedToStudio.state.edits.accentD, '#66FFCC')
-  assert.equal(hashFor(sharedToStudio.state, 'dark'), '#kit?v=2&theme=dark&accentD=66FFCC&radius=6')
+  assert.equal(hashFor(sharedToStudio.state, 'dark'), '#kit?v=3&theme=dark&accentD=66FFCC&radius=6')
 
   // Explicitly navigating to bare #kit from a shared link exits link scope and resumes personal session.
   const backPersonal = navigateHash(sharedToStudio.state, '#kit', store)
@@ -455,10 +462,14 @@ test('a visit without a hash opens the first page, and links to the retired cove
   assert.equal(open('#kit', storage).view, 'inbox')
   assert.equal(routeView('#kit/cover'), null)
   assert.deepEqual(open('#kit/cover', storage).edits, edits)
-  const shared = open('#kit?v=2&view=cover&theme=dark&radius=6', storage)
+  const shared = open('#kit?v=3&view=cover&theme=dark&radius=6', storage)
   assert.equal(shared.view, 'studio')
   assert.equal(shared.theme, 'dark')
   assert.deepEqual(shared.edits, normalize({ radius: 6 }))
+  const sharedV2 = open('#kit?v=2&view=cover&theme=dark&radius=6', storage)
+  assert.equal(sharedV2.view, 'studio')
+  assert.equal(sharedV2.theme, 'dark')
+  assert.deepEqual(sharedV2.edits, normalize({ ...V2_DEFAULTS, radius: 6 }))
 })
 
 test('links to retired fields open the closest one left and keep the other controls', () => {
@@ -501,7 +512,7 @@ test('a new site palette moves only the colors nobody changed, also after a relo
 })
 
 test('a shared link keeps its own colors on a site with another palette', () => {
-  for (const hash of [encode(normalize({ radius: 6 }), 'studio', 'light'), encode(variation, 'ledger', 'dark'), OLD_LINK, '#kit?v=2&theme=dark']) {
+  for (const hash of [encode(normalize({ radius: 6 }), 'studio', 'light'), encode(variation, 'ledger', 'dark'), OLD_LINK, '#kit?v=2&theme=dark', '#kit?v=3&theme=dark']) {
     const opened = open(hash, memory(), NIGHT)
     assert.deepEqual(opened.edits, open(hash, memory()).edits, hash)
     assert.equal(dressFor(opened, NIGHT), 'own', hash)
@@ -557,4 +568,49 @@ test('design controls default to neutral :root without cream paper and both Foli
   assert.ok(instCss.includes('--mb-pill-radius: 2px;'))
   assert.ok(instCode.includes('"displayWeight": 600'))
   assert.ok(instCode.includes('"button": 2'))
+})
+
+test('previously shared v2 Folio, Instrument, and default links keep their original serif headings, pill buttons, and colors', () => {
+  // Exact Folio share links copied before the neutral :root change (omitting displayFace, displayWeight, and button).
+  const oldFolioParams = 'canvasL=F4EFE3&canvasD=0D1411&surfaceL=FAF7F0&surfaceD=131D19&textL=1E1B16&textD=EAE7DD&accentL=167048&accentD=54CF95&lineL=1E1B16&lineD=EAE7DD&lineAlphaL=13&lineAlphaD=14&displaySize=110&displayLeading=94&displayTracking=-18&bodySize=105&bodyLeading=164&metaSize=95&metaTracking=10&measure=62&margin=110&gap=115&pad=24&row=48&radius=22&elevation=1&size=46&press=2.5&timing=220&stiffness=250&damping=88&form=currents&cell=2.5&dot=65&count=6&speed=55&balance=20&intensity=85&calm=24&lens=130&lensReach=120&ripple=120&rippleReach=120'
+  const expectedFolio = normalize(IDENTITIES.folio.values)
+  for (const mode of THEMES) {
+    const oldLink = `#kit?v=2&theme=${mode}&${oldFolioParams}`
+    const decoded = decode(oldLink)
+    assert.equal(decoded.theme, mode)
+    assert.deepEqual(decoded.design, expectedFolio, `v2 Folio link (${mode}) reproduces Folio verbatim`)
+    assert.equal(decoded.design.displayFace, 'serif')
+    assert.equal(decoded.design.displayWeight, 400)
+    assert.equal(decoded.design.button, 25)
+    const opened = open(oldLink, memory())
+    assert.deepEqual(opened.edits, expectedFolio)
+    assert.equal(opened.theme, mode)
+    const outCss = css(opened.edits)
+    assert.ok(outCss.includes("--mb-display: 'Instrument Serif', serif;"))
+    assert.ok(outCss.includes('--mb-display-weight: 400;'))
+    assert.ok(outCss.includes('--mb-pill-radius: 9999px;'))
+    // Re-sharing produces a v3 link with explicit serif/pill deltas that reopens identically.
+    const reencoded = encode(opened.edits, opened.view, mode)
+    assert.match(reencoded, /^#kit\?v=3&/)
+    assert.match(reencoded, /displayFace=serif/)
+    assert.match(reencoded, /displayWeight=400/)
+    assert.match(reencoded, /button=25/)
+    assert.deepEqual(decode(reencoded), { design: expectedFolio, view: null, theme: mode })
+  }
+
+  // Exact Instrument share link copied before the neutral :root change also reproduces verbatim.
+  const oldInstrument = '#kit?v=2&theme=dark&canvasL=E8ECF0&canvasD=0A0D12&surfaceL=F4F6F9&surfaceD=111620&textL=11161D&textD=E6ECF5&accentL=0B63B8&accentD=5EB5FF&lineL=11161D&lineD=E6ECF5&lineAlphaL=22&lineAlphaD=18&displayFace=sans&displaySize=95&displayWeight=600&displayLeading=100&displayTracking=-24&bodySize=95&bodyLeading=145&metaWeight=500&metaLeading=140&metaTracking=20&measure=76&margin=85&gap=80&pad=14&row=40&radius=2&stroke=1.5&button=2&press=6&timing=120&stiffness=720&damping=54&form=caustics&cell=4.5&dot=55&speed=85&balance=-10&intensity=90&lens=140&lensReach=110&ripple=150&rippleReach=110'
+  assert.deepEqual(decode(oldInstrument), { design: normalize(IDENTITIES.instrument.values), view: null, theme: 'dark' })
+
+  // A shared v2 default + theme link preserves the v2 base it was copied from, while v3 default + theme stays neutral.
+  assert.deepEqual(open('#kit?v=2&theme=dark', memory()).edits, V2_DEFAULTS)
+  assert.deepEqual(open('#kit?v=3&theme=dark', memory()).edits, DEFAULTS)
+
+  // A pre-neutral v2 localStorage session with untouched house colors rebases onto neutral DEFAULTS while keeping Folio colors intact.
+  const untouchedV2 = memory({ [STORE_KEY]: JSON.stringify({ v: 2, view: 'studio', start: V2_DEFAULTS, edits: { ...V2_DEFAULTS, radius: 6 }, base: {} }) })
+  const rebased = open('#kit', untouchedV2)
+  assert.equal(rebased.edits.canvasL, DEFAULTS.canvasL)
+  assert.equal(rebased.edits.radius, 6)
+  const savedFolioV2 = memory({ [STORE_KEY]: JSON.stringify({ v: 2, view: 'studio', start: V2_DEFAULTS, edits: expectedFolio, base: {} }) })
+  assert.deepEqual(open('#kit', savedFolioV2).edits, expectedFolio)
 })
