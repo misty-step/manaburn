@@ -1,3 +1,5 @@
+.mb-table-scroll:has(tbody:empty) { min-height: 625px; }
+
 .tb-workbench {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

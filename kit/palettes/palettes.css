@@ -14,6 +14,8 @@
 .sheet { grid-area: 1 / 2 / 3 / 3; }
 .night { grid-column: 1; }
 .shelf { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(8px,1.2vw,18px); }
+#day:empty { min-height: calc(clamp(290px, 43vh, 440px) + 68px); }
+#night:empty { min-height: calc(clamp(130px, 18vh, 180px) + 68px); }
 .pot { position: relative; padding-top: 14px; }
 /* The open top of the pot. It rocks when the pot is pulled about. */
 .mouth { position: absolute; inset: 0 0 auto; z-index: 1; height: 30px; border-radius: 50%; background: color-mix(in oklab,var(--paint) 86%,var(--on)); box-shadow: 0 0 0 1px var(--mb-line-strong), inset 0 5px 0 -1px color-mix(in oklab,var(--paint) 70%,var(--on)); pointer-events: none; }
@@ -42,6 +44,7 @@
 .night-head button { margin-inline-start: auto; }
 
 .sheet { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: var(--frame); box-shadow: 0 0 0 1px var(--mb-line); }
+.sheet:empty { min-height: 980px; }
 [data-mode=light] { color-scheme: light; }
 [data-mode=dark] { color-scheme: dark; }
 .half { position: relative; display: flex; flex-direction: column; min-width: 0; padding: clamp(16px,1.8vw,28px); background: var(--mb-canvas); color: var(--mb-ink); }

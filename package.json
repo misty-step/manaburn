@@ -66,6 +66,7 @@
     "build": "node scripts/build.mjs",
     "deploy": "test -z \"$(git status --porcelain)\" && npm run build && git diff --exit-code -- dist && npx wrangler deploy --var RELEASE:$(git rev-parse HEAD)",
     "preview": "node scripts/serve.mjs",
-    "check:browser": "node scripts/browser-check.mjs"
+    "check:browser": "node scripts/browser-check.mjs",
+    "check:unslop": "node scripts/check-unslop.mjs"
   }
 }
