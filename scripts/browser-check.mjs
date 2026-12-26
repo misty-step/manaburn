@@ -3249,6 +3249,7 @@ if (want('activity')) {
       await sleep(100)
       const ok = await t.ev(`(async () => {
         const images = pictures('turn').map(() => new Set())
+        const shapes = images.map(() => ({}))
         for (const button of document.querySelectorAll('#turn-state button')) {
           button.click()
           await new Promise(resolve => requestAnimationFrame(resolve))
@@ -3257,7 +3258,18 @@ if (want('activity')) {
             if (c.getAttribute('aria-label') !== button.value || !document.querySelector('#turn-code pre').textContent.includes(button.value)) return false
             const ctx = c.getContext('2d')
             const visible = (v, k) => k % 4 === 3 && v > 100
-            if (!ctx.getImageData(0, 0, c.width, c.height).data.some(visible)) return false
+            const pixels = ctx.getImageData(0, 0, c.width, c.height).data
+            let area = 0, red = 0, opaque = 0, spread = 0
+            for (let p = 0; p < pixels.length; p += 4) {
+              if (pixels[p + 3] <= 100) continue
+              area++
+              if (pixels[p] > 1.6 * Math.max(pixels[p+1], pixels[p+2])) red++
+              if (pixels[p+3] >= 235) opaque++
+              const y = Math.floor(p / 4 / c.width) + .5
+              spread += (y / c.height - .5) ** 2
+            }
+            if (!area) return false
+            shapes[i][button.value] = { area, red: red / area, dense: opaque / area, spread: Math.sqrt(spread / area) }
             // No state glyph in the open centers of Ember and Orbit.
             if (i !== 1 && c.height > 90) {
               const r = Math.floor(Math.min(c.width, c.height) * .06)
@@ -3266,9 +3278,13 @@ if (want('activity')) {
             images[i].add(c.toDataURL())
           }
         }
-        return images.every(set => set.size === 6)
+        // Measure the painted silhouettes, independent of the number of grains.
+        return images.every(set => set.size === 6) && shapes.every(({ active, waiting, complete, error }, i) =>
+          waiting.spread < active.spread * .7 && (i !== 1 || waiting.spread < .035) &&
+          complete.area > active.area * 1.15 && complete.area > error.area * 1.3 &&
+          error.red > .95 && error.dense > .25)
       })()`)
-      check(name + ' ' + size + ' shows six distinct still states and updates the example', ok)
+      check(name + ' ' + size + ' has six distinct stills, flat pauses, fuller bands, dense reds and matching code', ok)
     }
     await select('turn-state', 'active')
     await t.media(dark, false)

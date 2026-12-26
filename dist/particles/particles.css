@@ -98,6 +98,9 @@
   .activity-example .plain { font-size: .875rem; }
 }
 @media (max-width: 460px) {
+  .activity-example h3 { font-size: 22px; }
+}
+@media (max-width: 374px) {
   .activity-example h3 canvas { display: none !important; }
 }
 
