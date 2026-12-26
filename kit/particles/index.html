@@ -18,13 +18,60 @@
 <body>
   <!-- shell:nav -->
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#choose">Choose</a><a href="#dress">Dress</a><a href="#proposals">Where</a><a href="#measure">Measure</a><a href="#use">Use it</a></nav>
+  <div class="pagebar particle-bar"><nav class="choice" aria-label="On this page"><a href="#activity">Activity</a><a href="#choose">Data</a><a href="#dress">Dress</a><a href="#proposals">Where</a><a href="#measure">Measure</a><a href="#use">Use it</a></nav>
     <div class="tools"><button type="button" id="motion" aria-pressed="false">Stop motion</button></div></div>
   <main id="content" class="page particles">
-    <section id="choose" aria-labelledby="page-name">
+    <section id="activity" aria-labelledby="page-name">
       <header class="opening">
         <h1 id="page-name">Particles</h1>
-        <p>Grains that stand for something real. Each form answers one question, so start with yours.</p>
+        <div class="choice" id="activity-size" role="group" aria-label="Preview size">
+          <button type="button" value="20">20 px</button><button type="button" value="24">24 px</button><button type="button" value="32">32 px</button><button type="button" value="stage" aria-pressed="true">Stage</button>
+        </div>
+      </header>
+      <section id="turn" class="activity-demo mount" aria-labelledby="turn-name">
+        <div class="activity-bar">
+          <div>
+            <h2 id="turn-name">Overmind <em>turn</em> <small>Simulation</small></h2>
+            <output id="turn-status"></output>
+          </div>
+          <div class="choice" id="turn-state" role="group" aria-label="Turn state"></div>
+        </div>
+        <div class="activity-row"></div>
+      </section>
+      <section id="cleanup" class="activity-demo mount" aria-labelledby="cleanup-name">
+        <div class="activity-bar">
+          <div>
+            <h2 id="cleanup-name">Cantrip <em>cleanup</em></h2>
+            <p>Compare the three mode colors on the same shape.</p>
+          </div>
+          <div class="choice" id="cleanup-variant" role="group" aria-label="Recording indicator"></div>
+        </div>
+        <div class="activity-row"></div>
+      </section>
+      <template id="activity-example">
+        <div class="activity-example">
+          <h3><canvas></canvas><span></span></h3>
+          <div class="activity-art"><canvas></canvas></div>
+          <button type="button" class="plain" aria-expanded="false">Show code</button>
+        </div>
+      </template>
+      <template id="activity-imports">import { mountActivity } from '@misty-step/manaburn/activity.mjs'
+import '@misty-step/manaburn/manaburn.css'</template>
+    <template id="activity-source">
+        <div class="activity-source" hidden>
+          <div class="activity-bar">
+            <h3></h3>
+            <div class="acts"><output></output><button type="button" class="mb-pill">Copy code</button></div>
+          </div>
+          <pre tabindex="0"><code></code></pre>
+          <p>Use <code>activity.set({ state: 'complete' })</code> when the work finishes. Call <code>activity.destroy()</code> on removal. Reduced motion keeps a still frame for every state.</p>
+        </div>
+      </template>
+    </section>
+    <section id="choose" class="part" aria-labelledby="choose-name">
+      <header class="part-head">
+        <h2 id="choose-name">Six ways to show data</h2>
+        <p>Each form answers one question. Start with yours.</p>
       </header>
       <ul class="asks" aria-label="What do you have to say?">
         <li><a href="#confluence"><span>How much is passing, and from where?</span><b>Confluence</b></a></li>

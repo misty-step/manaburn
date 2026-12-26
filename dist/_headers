@@ -70,6 +70,8 @@
   Content-Type: text/javascript; charset=utf-8
 /palettes/palettes.mjs
   Content-Type: text/javascript; charset=utf-8
+/particles/activity.mjs
+  Content-Type: text/javascript; charset=utf-8
 /particles/page.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/plates.mjs
@@ -89,6 +91,8 @@
 /specimens/ridge.mjs
   Content-Type: text/javascript; charset=utf-8
 /specimens/whole.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/activity.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/ambient.mjs
   Content-Type: text/javascript; charset=utf-8

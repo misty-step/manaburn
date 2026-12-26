@@ -2,6 +2,7 @@
 import { mountParticles, PARTICLES } from '/src/particles.mjs'
 import { sequence } from '/src/stage.mjs'
 import '/shell/shell.mjs'
+import './activity.mjs'
 
 const $ = (query, from = document) => from.querySelector(query)
 for (const [id, about] of Object.entries(PARTICLES)) for (const node of document.querySelectorAll(`#${id} [data-of]`)) node.textContent = about[node.dataset.of]

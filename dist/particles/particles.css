@@ -69,3 +69,40 @@
 .places h3 b { font: 400 1rem/1 var(--mb-sans); color: var(--mb-accent-text); }
 .places p { margin: 0; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 #measure output { font: 500 1.0625rem/1.4 var(--mb-sans); }
+
+/* The turn compares shapes. The recording holds the shape and compares inks. */
+.activity-demo + .activity-demo { margin-top: 24px; }
+.activity-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px clamp(14px,2vw,28px); }
+.activity-bar h2 { margin: 0 0 4px; font: 400 clamp(30px,2.7vw,46px)/1.08 var(--mb-display); letter-spacing: -.025em; }
+.activity-bar small { margin-inline-start: 8px; font: 400 .8125rem/1.3 var(--mb-mono); letter-spacing: normal; color: var(--mb-muted); vertical-align: middle; }
+.activity-bar :is(p,output), .activity-source p { font: 400 1rem/1.35 var(--mb-sans); color: var(--mb-muted); }
+.activity-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid var(--mb-line); }
+.activity-example { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 16px 0 6px; min-width: 0; }
+.activity-example + .activity-example { border-inline-start: 1px solid var(--mb-line); }
+.activity-demo h3 { margin: 0; font: 400 clamp(24px,2.1vw,36px)/1.15 var(--mb-display); letter-spacing: -.02em; }
+.activity-example h3 { display: flex; align-items: center; gap: 10px; }
+.activity-art { display: grid; place-items: center; width: 96%; height: clamp(110px,16vw,274px); margin-block: 8px; }
+#cleanup .activity-row:not(.inline-size) .activity-art { height: clamp(92px,11vw,180px); }
+.activity-row.inline-size .activity-art { height: 66px; }
+.inline-size h3 canvas { display: none !important; }
+.activity-source { border-top: 1px solid var(--mb-line); padding-bottom: 20px; }
+.activity-source pre { background: var(--mb-surface-inset); padding: 16px clamp(14px,2vw,28px); white-space: pre-wrap; overflow-wrap: anywhere; }
+.activity-source p { padding: 16px clamp(14px,2vw,28px) 0; }
+.activity-demo .plain[aria-expanded='true'] { color: var(--mb-accent-text); }
+@media (max-width: 710px) {
+  #activity .opening { grid-template-columns: 1fr; }
+  #activity-size { justify-self: start; }
+  #turn-state { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); border-radius: 24px; }
+  .mb #activity .choice button { padding-inline: 10px; justify-content: center; }
+  .activity-example h3 { gap: 4px; }
+  .activity-example .plain { font-size: .875rem; }
+}
+@media (max-width: 460px) {
+  .activity-example h3 canvas { display: none !important; }
+}
+
+/* The section links scroll one whole target at a time on narrow screens. */
+@media (min-width: 375px) and (max-width: 620px) {
+  .particle-bar .choice { width: 252px; scroll-snap-type: x mandatory; scroll-padding-inline: 3px; }
+  .mb .particle-bar .choice a { box-sizing: border-box; flex: 0 0 calc(100% / 3); padding-inline: 3px; scroll-snap-align: start; }
+}

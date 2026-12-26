@@ -21,6 +21,7 @@
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
+//   activity  Ember, Current and Orbit at all preview sizes, state changes, live theme and motion preferences
 //   particles every form shows its data, says it in words, sleeps when settled, unseen or told to, and wears another palette
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
 //   edges    four unreadable colors: every word and every field edge on every page still clears its floor, as the checker says
@@ -3218,6 +3219,82 @@ if (want('glyphs')) {
     await t.ev("document.querySelector('#water').scrollIntoView()"); await sleep(400)
     const fields = []; for (const field of ['organic', 'currents', 'caustics']) { await t.ev(`document.querySelector('#fields [value=${field}]').click()`); await sleep(reduced ? 300 : 2200); fields.push(await t.hash()) }
     check(name + ': three page-sized fields, each its own', await t.ev("document.querySelector('#field canvas').classList.contains('ready')") && new Set(fields).size === 3, fields.join())
+    await t.close()
+  }
+}
+
+if (want('activity')) {
+  for (const w of [1440, 390]) for (const dark of [false, true]) {
+    const name = `activity ${w}px ${dark ? 'Dark' : 'Light'}`
+    const t = await tab(name, { w, h: w === 390 ? 844 : 900, dark })
+    await t.send('Page.navigate', { url: url + 'particles/' })
+    await waitFor(() => t.ev("document.querySelectorAll('.activity-art canvas').length === 6"), name)
+    const select = (group, value) => t.ev(`document.querySelector('#${group} [value="${value}"]').click()`)
+    await t.ev(`window.pictures = id => [...document.querySelectorAll('#' + id + ' .activity-art canvas')]
+      window.framesOf = id => pictures(id).map(c => c.toDataURL())
+      window.inView = id => document.getElementById(id).scrollIntoView({block:'center', behavior:'instant'})
+      inView('turn')`)
+    const changing = async () => {
+      await sleep(180)
+      await t.ev("window.before = framesOf('turn'); true")
+      await sleep(300)
+      return t.ev("framesOf('turn').filter((value, i) => value !== before[i]).length")
+    }
+    check(name + ' all three animate', await changing() === 3)
+    await t.media(dark, true)
+    check(name + ' live reduced motion stops all three', await changing() === 0)
+    await t.ev("document.querySelector('#turn .activity-example button').click()")
+    for (const size of ['stage', 20, 24, 32]) {
+      await select('activity-size', size)
+      await sleep(100)
+      const ok = await t.ev(`(async () => {
+        const images = pictures('turn').map(() => new Set())
+        for (const button of document.querySelectorAll('#turn-state button')) {
+          button.click()
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          for (const [i, c] of pictures('turn').entries()) {
+            if (!( ${size === 'stage' ? 'c.width > 90 && c.height > 90' : 'c.width === ' + size + ' && c.height === ' + size} )) return false
+            if (c.getAttribute('aria-label') !== button.value || !document.querySelector('#turn-code pre').textContent.includes(button.value)) return false
+            if (!c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, k) => k % 4 === 3 && v > 100)) return false
+            images[i].add(c.toDataURL())
+          }
+        }
+        return images.every(set => set.size === 6)
+      })()`)
+      check(name + ' ' + size + ' shows six distinct still states and updates the example', ok)
+    }
+    await select('turn-state', 'active')
+    await t.media(dark, false)
+    check(name + ' active resumes', await changing() === 3)
+    await select('turn-state', 'complete')
+    check(name + ' completed work rests', await changing() === 0)
+    await t.media(dark, true)
+    await t.ev("inView('cleanup'); document.querySelector('#cleanup .activity-example:nth-child(2) button').click()")
+    await select('cleanup-variant', 'orbit')
+    await sleep(180)
+    check(name + ' one shape in three inks and matching code', await t.ev(`new Set(framesOf('cleanup')).size === 3 &&
+      document.querySelector('#cleanup-code pre').textContent.includes("variant: 'orbit'") &&
+      document.querySelector('#cleanup-code pre').textContent.includes('var(--mb-accent-secondary)')`))
+    await t.ev("window.before = framesOf('cleanup'); true")
+    await t.media(!dark, true)
+    await sleep(220)
+    check(name + ' still pictures follow the system palette', await t.ev("framesOf('cleanup').every((frame, i) => frame !== before[i])"))
+    check(name + ' no overflow with both examples open', await t.ev(`document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('#activity .choice, #activity pre, .activity-row')].every(node => node.scrollWidth <= node.clientWidth + 1)`))
+    check(name + ' changing inks and unmounting restore the canvas and release the stage', await t.ev(`(async () => {
+      const { mountActivity } = await import('/src/activity.mjs')
+      const canvas = document.createElement('canvas'), sheets = document.adoptedStyleSheets.length
+      canvas.setAttribute('aria-label', 'original')
+      document.querySelector('#cleanup').append(canvas)
+      const mark = mountActivity(canvas, { variant: 'ember', state: 'thinking', size: 22 })
+      const before = canvas.toDataURL()
+      mark.set({ label: '', palette: { accent: 'var(--mb-accent-secondary)' } })
+      const changed = before !== canvas.toDataURL() && canvas.getAttribute('aria-hidden') === 'true'
+      mark.destroy()
+      const restored = canvas.width === 300 && canvas.getAttribute('aria-label') === 'original' && !canvas.hasAttribute('aria-hidden')
+      canvas.remove()
+      return changed && restored && !mark.moving && document.adoptedStyleSheets.length === sheets
+    })()`))
     await t.close()
   }
 }
