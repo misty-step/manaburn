@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="mb" id="top" data-theme-toggle>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Agent turn studies · Manaburn</title>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/palettes.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/particles/turn/study.css">
+  <script type="module" src="/particles/turn/page.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <main id="content" class="study">
+    <header class="intro">
+      <h1>Agent turn <i>studies</i></h1>
+      <div id="choices" role="group" aria-label="Particle direction"></div>
+      <button id="compare" aria-pressed="false">Compare 6</button>
+    </header>
+    <div id="desk">
+      <section id="single" aria-label="Current activity">
+        <div class="readout"><span><canvas aria-hidden="true"></canvas>Overmind</span><time id="clock"></time></div>
+        <div id="field">
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="caption" aria-live="polite" aria-atomic="true">
+          <h2 id="state"></h2><p id="note"></p>
+        </div>
+      </section>
+      <section id="grid" aria-label="Compare all six directions" hidden></section>
+      <section id="transport" aria-label="Replay controls">
+        <div class="playback">
+          <button id="play"></button><button id="reset" aria-label="Back to start" title="Back to start"></button>
+          <span id="elapsed"></span><span class="total"> / 42.8s</span>
+        </div>
+        <div class="track">
+          <canvas aria-hidden="true"></canvas>
+          <input id="seek" type="range" min="0" max="428" step="1" value="0" aria-label="Replay position">
+          <div id="chapters" role="group" aria-label="Jump to a phase"></div>
+        </div>
+      </section>
+      <section id="activity" aria-label="Turn activity">
+        <div class="summary"><span id="log-name">Turn log</span><button id="timing"></button></div>
+        <h2>Check the Manaburn release</h2>
+        <div id="rows"></div>
+      </section>
+    </div>
+    <div class="footnote"><span>Simulated turn · 26 Dec 2026 · UTC</span><span id="key"></span></div>
+  </main>
+  <!-- shell:footer -->
+</body>
+</html>

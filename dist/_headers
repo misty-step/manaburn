@@ -72,6 +72,12 @@
   Content-Type: text/javascript; charset=utf-8
 /particles/page.mjs
   Content-Type: text/javascript; charset=utf-8
+/particles/turn/draw.mjs
+  Content-Type: text/javascript; charset=utf-8
+/particles/turn/page.mjs
+  Content-Type: text/javascript; charset=utf-8
+/particles/turn/turn.mjs
+  Content-Type: text/javascript; charset=utf-8
 /press/plates.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/print.mjs

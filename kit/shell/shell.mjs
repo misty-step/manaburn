@@ -9,14 +9,16 @@ export const store = createPaletteStore()
 
 const button = document.querySelector('.shell-theme'), NEXT = { system: 'light', light: 'dark', dark: 'system' }
 const NAME = { system: 'matches your device', light: 'light', dark: 'dark' }
+const toggle = document.documentElement.hasAttribute('data-theme-toggle')
+const nextTheme = () => toggle ? (theme.resolved === 'light' ? 'dark' : 'light') : NEXT[theme.preference]
 function draw() {
-  const now = theme.preference
-  button.setAttribute('aria-label', `Theme: ${NAME[now]}. Switch to ${now === 'dark' ? 'your device’s setting' : NEXT[now]}`)
+  const now = toggle ? theme.resolved : theme.preference
+  button.setAttribute('aria-label', `Theme: ${NAME[now]}. Switch to ${nextTheme() === 'system' ? 'your device’s setting' : nextTheme()}`)
   button.title = `Theme: ${NAME[now]}`
   button.replaceChildren(createIcon(now, { size: 18 }))
 }
 if (button) {
-  button.addEventListener('click', () => theme.set(NEXT[theme.preference]))
+  button.addEventListener('click', () => theme.set(nextTheme()))
   theme.subscribe(draw); draw()
 }
 const index = document.querySelector('#shell-index')
