@@ -10,11 +10,12 @@ const { sin, cos, min, max, round, PI } = Math
 const variants = { ember, current, orbit }
 export const ACTIVITY_STATES = Object.freeze(['idle', 'thinking', 'active', 'waiting', 'complete', 'error'])
 const speeds = { idle: .18, thinking: 1, active: 1.45 }
-const transitions = { waiting: .42, complete: .95, error: .72 }
+const resting = { complete, error }
+const transitions = { waiting: .86, complete: .95, error: .72 }
 const colors = {
   waiting: ['light-dark(#516778, #91acbf)', 'light-dark(#98621d, #d6a969)', 'light-dark(#bc822c, #f1d599)'],
-  complete: ['light-dark(#066550, #3fb799)', 'light-dark(#008568, #77edc4)', 'light-dark(#c77b05, #ffdb82)'],
-  error: ['light-dark(#aa153b, #ff385b)', 'light-dark(#db3228, #ff7851)', 'light-dark(#e56511, #ffbe72)'],
+  complete: ['light-dark(#007584, #12cfd4)', 'light-dark(#00ad73, #79ffbf)', 'light-dark(#f69a00, #fff391)'],
+  error: ['light-dark(#900028, #cc103a)', 'light-dark(#d40726, #ff213d)', 'light-dark(#ff3528, #ff776c)'],
 }
 const limit = 12200
 let grains = []
@@ -99,52 +100,105 @@ function orbit({ W, H, state, time, scale, dot, small, count }) {
   }
 }
 
-// The same seed describes a position along a stream or around a rim. Even at
-// rest, spacing and silhouette distinguish suspension, resolution and fracture.
-function settle({ W, H, variant, state, scale, dot, small, count }) {
-  const stream = variant === 'current', path = variant === 'orbit'
-  const waiting = state === 'waiting', broken = state === 'error'
+// Keep the stream's phase as it brakes. The two circular forms tip toward
+// horizontal too, but leave daylight inside their rims.
+function pause({ W, H, variant, count, scale, small, dot, time }, from, blend, coast) {
+  const stream = variant === 'current', orbit = variant === 'orbit'
   const size = min(W, H)
-  const n = min(count, small ? 64 : path ? 2000 : 4800)
+  const n = min(count, small ? 52 : orbit ? 1150 : 2400)
   for (let i = 0; i < n; i++) {
     const [a, b, c, d, e, k] = grains[i]
-    let u = a, offset, ink
-    const dust = (b + c - 1) * (.018 + .095 * e ** 5)
-    if (waiting) {
-      // Gather at evenly spaced nodes. Leave some grains suspended in between.
-      const nodes = small ? (path ? 7 : 5) : path ? 12 : 9
-      const cell = a * nodes
-      u = (Math.floor(cell) + .5 + (fract(cell) - .5) * (.18 + .82 * e ** 3)) / nodes
-      offset = dust + (path ? .005 : .025) * sin(TAU * u * 3)
-      ink = e > .66 ? 0 : d < .24 ? 2 : 1
-    } else if (broken) {
-      // Shear the banks of each break apart. A loose spray follows each shard.
-      const pieces = small ? 3 : stream ? 4 : 5
-      const part = Math.floor(a * pieces)
-      const local = fract(a * pieces) - .5
-      const slip = sin(2.6 * part + .6)
-      u = (part + .5 + local * (small ? .53 : .72) + (b - .5) * e ** 6 * .46) / pieces
-      if (path) {
-        const track = i % 2
-        u += track * .045
-        offset = .038 * slip + .04 - track * .105 + local * slip * .07 + dust * .67
-      } else {
-        offset = (stream ? .14 : .069) * slip + local * slip * .12 + dust * 1.65
-      }
-      ink = e > .8 ? 2 : local * slip > .12 ? 1 : 0
+    const dust = (b + d - 1) * (.018 + .065 * e ** 5)
+    const ink = e > .72 ? 0 : d < .27 ? 2 : 1
+    const alpha = (.42 + .56 * c) * (e > .72 ? .63 : 1)
+    const radius = scale * (.52 + .78 * k)
+    let x, y
+    if (stream) {
+      const u = fract(a + time * (.095 + .045 * c))
+      x = (.07 + .85 * u) * W
+      y = H * (.5 + dust * .62)
     } else {
-      // A fine gold leading edge and jade filaments in phase behind it.
-      const lane = i % (small ? 2 : 3)
-      const wave = sin(TAU * a * (stream ? 1 : 3))
-      offset = dust * .54 + (stream ? (.10 - lane * .084) * wave * sin(PI * a)
-        : path ? .056 - lane * .064 : .024 * wave + (.033 - lane * .033) * (1 + .68 * wave))
-      ink = lane === 0 ? 2 : lane === 1 ? 1 : 0
+      let angle = TAU * (orbit ? a : a + .064 * time + .022 * sin(time + e * 5))
+      let rx = size * ((orbit ? .438 : .36) + dust)
+      let ry = size * ((orbit ? .105 : .16) + dust * (orbit ? .55 : 1.3))
+      if (orbit && from) {
+        // Sample all the old trails. Follow the short arc around the rim
+        // as it tilts, so the heads never cut through the open center.
+        const j = 2 * Math.floor(i * from.length / (2 * n))
+        const x = from[j] - W / 2, y = from[j + 1] - H / 2
+        const start = Math.atan2(y, x), r = Math.hypot(x, y)
+        const turn = angle - start
+        angle = start + (turn - TAU * round(turn / TAU)) * blend
+        rx = mix(r, rx, blend)
+        ry = mix(r, ry, blend)
+      }
+      x = W / 2 + rx * cos(angle)
+      y = H / 2 + ry * sin(angle)
     }
-    const angle = TAU * u - .32
-    const r = size * ((path ? .35 : .29) + offset)
-    const x = stream ? (.07 + .86 * u) * W : W / 2 + cos(angle) * r
-    const y = H / 2 + (stream ? H * (offset + .08 * sin(TAU * u)) : sin(angle) * r)
-    dot(x, y, scale * (.52 + .85 * k), ink, (.43 + .56 * d) * (waiting && e > .66 ? .64 : 1))
+    if (from && !orbit) {
+      const j = (2 * i) % from.length
+      // A flowing Current already has the right x. Grains wrapping
+      // from the far end rejoin at the inlet, free of the old split.
+      if (!stream || !coast) x = mix(from[j], x, blend)
+      if (!stream || !coast || from[j] - x < W / 2) y = mix(from[j + 1], y, blend)
+    }
+    dot(x, y, radius, ink, alpha)
+  }
+}
+
+// Fill the whole ribbon. Tilt the brightest seam through it, with a softer
+// fringe of sparks outside. At inline sizes give the band a few full pixels.
+function complete({ W, H, variant, count, scale, small, dot }) {
+  const stream = variant === 'current', orbit = variant === 'orbit'
+  const size = min(W, H)
+  for (let i = 0; i < count; i++) {
+    const [a, b, c, d, e, k] = grains[i]
+    // Stratify the short runs so even a 20px ring closes.
+    const u = small ? (i + a) / count : a
+    const angle = TAU * u
+    const wave = sin(angle * (stream ? 1 : 3))
+    const across = b - .5
+    const dust = (d - .5) * (.026 + .13 * e ** 4)
+    const seam = across + .135 * sin(angle * 2 + .5)
+    const ink = seam > .28 ? 2 : seam > -.18 ? 1 : 0
+    const radius = scale * (.65 + .93 * k)
+    const alpha = (.62 + .38 * c) * (1 - .46 * e ** 6)
+    if (stream) {
+      const width = (small ? .27 : .225) * (.64 + .36 * sin(PI * u))
+      const y = .5 + .065 * wave + width * across + dust
+      dot(W * (.05 + .9 * u), H * y, radius, ink, alpha)
+    } else {
+      const width = (small ? .18 : .143) * (orbit ? 1 : 1 + .24 * wave)
+      const r = size * ((orbit ? .35 : .307 + .035 * wave) + width * across + dust * .73)
+      dot(W / 2 + r * cos(angle), H / 2 + r * sin(angle), radius, ink, alpha)
+    }
+  }
+}
+
+// Squeeze each broken section toward its own core. Opposite slopes on
+// adjacent sections leave the tension visible after the tremor stops.
+function error({ W, H, variant, count, scale, small, dot }) {
+  const stream = variant === 'current', orbit = variant === 'orbit'
+  const size = min(W, H)
+  const pieces = small ? (orbit ? 4 : 3) : stream ? 4 : orbit ? 6 : 5
+  for (let i = 0; i < count; i++) {
+    const [a, b, c, d, e, k] = grains[i]
+    const part = Math.floor(a * pieces)
+    const slip = (part % 2 ? -1 : 1) * (.8 + .2 * sin(3.7 * part))
+    const local = (fract(a * pieces) - .5) * (.38 + .62 * e ** 3)
+    const u = (part + .5 + local) / pieces
+    const dust = (b + c - 1) * (.10 + .085 * e ** 5)
+    const ink = e > .68 ? 0 : d < .26 ? 2 : 1
+    const radius = scale * (.62 + .87 * k)
+    const alpha = (.57 + .43 * d) * (1 - .6 * e ** 6)
+    if (stream) {
+      const y = .5 + (.087 + local * .26) * slip + dust
+      dot(W * (.06 + .88 * u), H * y, radius, ink, alpha)
+    } else {
+      const angle = TAU * u - .32
+      const r = size * ((orbit ? .345 : .27) + ((orbit ? .018 : .045) + local * .13) * slip + dust * .78)
+      dot(W / 2 + r * cos(angle), H / 2 + r * sin(angle), radius, ink, alpha)
+    }
   }
 }
 
@@ -190,12 +244,12 @@ export function mountActivity(canvas, options = {}) {
   }
   // Keep the last positions so an interrupted transition starts where the
   // grains actually are. Only copy on a state change, never on a clock tick.
-  let elapsed = 0, destroyed = false, age = 0, duration = transitions[config.state] ?? 0
+  let elapsed = 0, coast = 0, destroyed = false, age = 0, duration = transitions[config.state] ?? 0
   let positions = new Float32Array(512), used = 0, from = null
   let blend = 1, pulse = 0, scatter = 0, tremor = 0, inks
   function dot(x, y, radius, index, alpha = 1) {
     const { W, H } = stage
-    if (from) {
+    if (from && config.state !== 'waiting') {
       const i = used % from.length
       x = mix(from[i], x, blend)
       y = mix(from[i + 1], y, blend)
@@ -224,33 +278,38 @@ export function mountActivity(canvas, options = {}) {
   function paint({ dt, still }) {
     const { W, H, paper, tempo, density } = stage, { state, variant } = config
     const speed = speeds[state] ?? 0
-    elapsed += dt * speed * tempo
     age = still || !tempo ? duration : min(duration, age + dt * tempo)
     const t = duration ? age / duration : 1
+    // Carry the previous velocity into a pause, then coast to a dead stop.
+    elapsed += dt * tempo * (speed || coast * (1 - t) ** 2)
     if (t === 1) from = null
     blend = ease(0, state === 'error' ? .56 : 1, t)
     inks = stage.inks
     pulse = scatter = tremor = 0
-    if (state === 'complete' && t < 1) {
+    if (state === 'waiting' && t < 1) {
+      blend = 1 - (1 - t) ** 3
+    } else if (state === 'complete' && t < 1) {
       // Draw in to a bright focus, unfold past the final radius, coast back.
       blend = ease(.12, .48, t)
       pulse = -.86 * ease(0, .28, t) + .94 * ease(.28, .76, t) - .08 * ease(.76, 1, t)
       const glow = .84 * ease(.05, .86, -pulse)
       inks = inks.map(ink => ink.map((v, j) => mix(v, stage.inks[2][j], glow)))
     } else if (state === 'error' && t < 1) {
-      scatter = .46 * ease(0, .14, t) * (1 - ease(.14, .72, t))
+      scatter = .23 * ease(0, .12, t) * (1 - ease(.12, .56, t))
       tremor = .085 * sin(10 * PI * t) * (1 - t) ** 2
     }
     const small = min(W, H) <= 48
     const area = variant === 'current' ? W * H : min(W, H) ** 2 * 1.8
-    const count = clamp(round(max(100, area * .062) * density * (speed && !still ? stage.share : 1)), 1, limit)
+    const minimum = small && state === 'complete' ? 180 : 100
+    const count = clamp(round(max(minimum, area * .062) * density * (speed && !still ? stage.share : 1)), 1, limit)
     seeds(count)
     const scale = small ? .86 : clamp(min(W, H) / 225, .8, 2)
-    const frame = { W, H, state, variant, dot, small, scale, count, time: still ? 0 : elapsed }
+    const frame = { W, H, state, variant, dot, small, scale, count, time: still && speed ? 0 : elapsed }
     used = 0
     paper.start()
     if (speed) variants[variant](frame)
-    else settle(frame)
+    else if (state === 'waiting') pause(frame, from, blend, coast)
+    else resting[state](frame)
     paper.show()
     return tempo && (speed || t < 1) ? 60 : 0
   }
@@ -267,6 +326,8 @@ export function mountActivity(canvas, options = {}) {
       validate(updated)
       const changed = updated.state !== config.state
       if (changed || updated.variant !== config.variant) {
+        coast = updated.state === 'waiting' && updated.variant === config.variant && age === duration
+          ? speeds[config.state] ?? 0 : 0
         duration = changed ? transitions[updated.state] ?? .32 : 0
         age = stage.still ? duration : 0
         from = age < duration && used ? positions.slice(0, used) : null
