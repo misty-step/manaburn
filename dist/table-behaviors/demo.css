@@ -1,4 +1,9 @@
-.mb-table-scroll:has(tbody:empty) { min-height: 625px; }
+/* Reserve the twelve rows inside the table so the totals start below them. */
+#repairs-body:empty::before {
+  content: "";
+  display: table-row;
+  height: calc(12 * (var(--mb-tap) + var(--mb-stroke)));
+}
 
 .tb-workbench {
   display: grid;
