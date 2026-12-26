@@ -765,6 +765,21 @@ if (want('shell')) {
     check(name + ' a library-wide instrument register dresses every example and survives a reload', kept === instrumentSurface && reloaded, String(kept))
     await t.send('Page.navigate', { url: url + 'library/#registers?register=Editorial%20ink&scope=Whole%20library' })
     await waitFor(() => t.ev("document.documentElement.dataset.register === 'editorial-ink'"), 'explicit editorial ink opt-in')
+    check(name + ' a single Neutral example keeps its own paper, type and corners inside Editorial ink', await t.ev(`(() => {
+      for (const [key, value] of [['scope', 'This example'], ['view', 'Single'], ['register', 'Neutral']]) {
+        const control = document.getElementById('control-' + key)
+        control.value = value
+        control.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      const sheet = document.querySelector('.rg-sheet')
+      const title = getComputedStyle(sheet.querySelector('.mb-title'))
+      return document.querySelectorAll('.rg-sheet').length === 1
+        && getComputedStyle(sheet).backgroundColor === ${JSON.stringify(neutralSurface)}
+        && title.fontFamily.includes('IBM Plex Sans') && title.fontWeight === '500'
+        && getComputedStyle(sheet.querySelector('.mb-pill')).borderTopLeftRadius === '8px'
+        && document.documentElement.dataset.register === 'editorial-ink'
+        && localStorage.getItem('manaburn.library.register') === 'editorial-ink'
+    })()`))
     await t.ev("location.hash = '#buttons'")
     await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons in editorial')
     check(name + ' explicit Editorial ink opt-in activates archival paper and Instrument Serif', await t.ev(`document.documentElement.dataset.register === 'editorial-ink'
