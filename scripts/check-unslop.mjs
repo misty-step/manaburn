@@ -278,6 +278,10 @@ const DEFAULT_NEUTRAL_ROUTES = [
   { route: '/glyphs/', maxBroadsheetScore: 0 },
   { route: '/specimens/', maxBroadsheetScore: 0 },
   { route: '/tune/', maxBroadsheetScore: 0 },
+  { route: '/atlas/', maxBroadsheetScore: 0 },
+  { route: '/press/', maxBroadsheetScore: 0 },
+  { route: '/atlas/guide.html', maxBroadsheetScore: 0 },
+  { route: '/changelog/', maxBroadsheetScore: 0 },
 ]
 
 const neutralRoutes = routesArg

@@ -19,6 +19,7 @@ import {
   evaluateRoundLinecapGap,
   isSerifFontFamily,
   isWarmCreamColor,
+  measureClipOverhang,
   parseRgba,
   resolveGradientStop,
   scoreBroadsheet,
@@ -109,6 +110,20 @@ test('geometry, concentric radius, Bezier curve overshoot, and round-linecap gap
   // Round-linecap segmented arc gap compensation
   assert.equal(evaluateRoundLinecapGap('24 6', 12).collapsed, true)
   assert.equal(evaluateRoundLinecapGap('24 18', 12).collapsed, false)
+
+  // Ancestor-clipped horizontal overhang detection (catches overflow-x: clip/hidden panels)
+  assert.deepEqual(
+    measureClipOverhang({ left: 454, right: 496 }, { left: 0, right: 390 }),
+    { clipped: true, overhangPx: 106, side: 'right' },
+  )
+  assert.deepEqual(
+    measureClipOverhang({ left: -24, right: 120 }, { left: 0, right: 390 }),
+    { clipped: true, overhangPx: 24, side: 'left' },
+  )
+  assert.deepEqual(
+    measureClipOverhang({ left: 16, right: 392 }, { left: 0, right: 390 }),
+    { clipped: false, overhangPx: 2, side: 'right' },
+  )
 })
 
 test('evaluateAuditGate enforces neutral :root zero-regression and explicit editorial-ink opt-in policies', () => {
@@ -125,6 +140,7 @@ test('evaluateAuditGate enforces neutral :root zero-regression and explicit edit
     ['overflow', { ...cleanNeutral, metrics: { ...cleanNeutral.metrics, overflowPx: 12 } }],
     ['cls', { ...cleanNeutral, metrics: { ...cleanNeutral.metrics, cls: 0.12 } }],
     ['cta drift', { ...cleanNeutral, findings: [{ rule: 'layout/card-row-baseline-drift', severity: 'warn', message: '34px drift' }] }],
+    ['clipped text', { ...cleanNeutral, metrics: { ...cleanNeutral.metrics, overflowPx: 0, clippedTextCount: 6 }, findings: [{ rule: 'layout/horizontal-overflow', severity: 'error', message: 'Clipped text "2 px" overflows clipping container main#content.page by 106px.' }] }],
     ['contrast', { ...cleanNeutral, findings: [{ rule: 'surface/contrast-and-edge-collapse', severity: 'error', message: '2.1:1' }] }],
   ]) {
     const res = evaluateAuditGate(mutated, { mode: 'neutral', maxBroadsheetScore: 0 })
@@ -153,6 +169,10 @@ test('evaluateAuditGate enforces neutral :root zero-regression and explicit edit
 test('package.json wires check:unslop and scripts/check-unslop.mjs enforces the Boat-box Chrome guard', async () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   assert.equal(pkg.scripts['check:unslop'], 'node scripts/check-unslop.mjs')
+  const runnerSrc = readFileSync(checkScript, 'utf8')
+  for (const route of ['/', '/library/', '/laws/', '/atlas/', '/press/', '/atlas/guide.html', '/changelog/']) {
+    assert.ok(runnerSrc.includes(`route: '${route}'`), `check-unslop default routes must include ${route}`)
+  }
 
   async function runGuard({ box, args = [] }) {
     const dir = mkdtempSync(join(tmpdir(), 'manaburn-unslop-guard-'))

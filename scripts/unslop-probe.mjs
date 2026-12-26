@@ -144,6 +144,17 @@ export function scoreBroadsheet({ isWarmCream = false, isSerifH1 = false, hasHea
   }
 }
 
+export function measureClipOverhang(contentRect, clipRect, thresholdPx = UNSLOP_THRESHOLDS.clippedTextPx) {
+  const overRight = (contentRect?.right ?? 0) - (clipRect?.right ?? 0)
+  const overLeft = (clipRect?.left ?? 0) - (contentRect?.left ?? 0)
+  const overhangPx = Math.max(0, overRight, overLeft)
+  return {
+    clipped: overhangPx > thresholdPx,
+    overhangPx: Math.round(overhangPx),
+    side: overRight >= overLeft ? 'right' : 'left',
+  }
+}
+
 export function evaluateBaselineDrift(tops, threshold = UNSLOP_THRESHOLDS.ctaBaselineDriftPx) {
   if (!Array.isArray(tops) || tops.length < 2) return { spreadPx: 0, drifted: false }
   const spreadPx = Math.round(Math.max(...tops) - Math.min(...tops))
@@ -487,8 +498,9 @@ export function buildBrowserAuditExpression() {
         { selector: 'html', overflowPx })
     }
     let clippedCount = 0
+    const reportedClipTargets = new Set()
     for (const el of document.querySelectorAll('h1, h2, h3, button, a, [role="tab"]')) {
-      if (clippedCount >= 5) break
+      if (clippedCount >= 8) break
       if (!isVisible(el)) continue
       const cs = getComputedStyle(el)
       if (!/hidden|clip/.test(cs.overflowX)) continue
@@ -499,9 +511,97 @@ export function buildBrowserAuditExpression() {
         const txt = (el.innerText || '').trim().replace(/\s+/g, ' ')
         if (txt.length >= 2) {
           clippedCount++
+          reportedClipTargets.add(el)
           add('layout/horizontal-overflow', 'error',
             `Clipped text "${txt.slice(0, 32)}" overflows ${sel(el)} by ${Math.round(clipDelta)}px.`,
             { selector: sel(el), clippedPx: Math.round(clipDelta), text: txt.slice(0, 40) })
+        }
+      }
+    }
+
+    // Check visible text clipped by any overflow-x: hidden|clip ancestor (e.g., .page { overflow-x: clip }
+    // or body { overflow-x: hidden } masking mobile overflow from documentElement.scrollWidth).
+    if (document.body) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      let tNode
+      while ((tNode = walker.nextNode())) {
+        if (clippedCount >= 8) break
+        const txt = (tNode.nodeValue || '').trim().replace(/\s+/g, ' ')
+        if (txt.length < 2) continue
+        const el = tNode.parentElement
+        if (!el || reportedClipTargets.has(el)) continue
+        if (el.closest('[aria-hidden="true"], [inert], template, script, style, noscript, svg, [hidden]')) continue
+        if (!isVisible(el)) continue
+
+        const range = document.createRange()
+        range.selectNodeContents(tNode)
+        const tr = range.getBoundingClientRect()
+        if (tr.width < 2 || tr.height < 4) continue
+
+        let clipLeft = -Infinity
+        let clipRight = Infinity
+        let clipLeftEl = null
+        let clipRightEl = null
+        let skipNode = false
+        let cur = el
+        while (cur) {
+          const cs = getComputedStyle(cur)
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) {
+            skipNode = true
+            break
+          }
+          if (cs.clipPath && /inset\(\s*50%/i.test(cs.clipPath)) {
+            skipNode = true
+            break
+          }
+          const ox = cs.overflowX
+          const oy = cs.overflowY
+          if (cur !== document.documentElement && (ox === 'auto' || ox === 'scroll')) {
+            // Horizontally scrollable ancestor: children can be scrolled into view.
+            skipNode = true
+            break
+          }
+          if (ox === 'hidden' || ox === 'clip') {
+            const isDoc = cur === document.documentElement || cur === document.body
+            const ar = isDoc
+              ? { left: 0, right: window.innerWidth, top: -Infinity, bottom: Infinity, width: window.innerWidth, height: window.innerHeight }
+              : cur.getBoundingClientRect()
+            if (!isDoc && (ar.width < 24 || ar.height < 12)) {
+              skipNode = true
+              break
+            }
+            if (!isDoc && (oy === 'hidden' || oy === 'clip')) {
+              const clipTop = ar.top + (parseFloat(cs.borderTopWidth) || 0)
+              const clipBottom = ar.bottom - (parseFloat(cs.borderBottomWidth) || 0)
+              if (tr.bottom <= clipTop + 1 || tr.top >= clipBottom - 1) {
+                skipNode = true
+                break
+              }
+            }
+            if (cs.textOverflow !== 'ellipsis') {
+              const curLeft = ar.left + (isDoc ? 0 : (parseFloat(cs.borderLeftWidth) || 0))
+              const curRight = ar.right - (isDoc ? 0 : (parseFloat(cs.borderRightWidth) || 0))
+              if (curRight - curLeft >= 20) {
+                if (curLeft > clipLeft) { clipLeft = curLeft; clipLeftEl = cur }
+                if (curRight < clipRight) { clipRight = curRight; clipRightEl = cur }
+              }
+            }
+          }
+          if (cur === document.documentElement) break
+          cur = cur.parentElement
+        }
+        if (skipNode || (!clipLeftEl && !clipRightEl)) continue
+
+        const overRight = tr.right - clipRight
+        const overLeft = clipLeft - tr.left
+        const overhang = Math.max(overRight, overLeft)
+        if (overhang > 2) {
+          const clipAncestor = overRight >= overLeft ? clipRightEl : clipLeftEl
+          clippedCount++
+          reportedClipTargets.add(el)
+          add('layout/horizontal-overflow', 'error',
+            `Clipped text "${txt.slice(0, 32)}" overflows clipping container ${sel(clipAncestor)} by ${Math.round(overhang)}px.`,
+            { selector: sel(el), container: sel(clipAncestor), clippedPx: Math.round(overhang), text: txt.slice(0, 40) })
         }
       }
     }
@@ -1322,6 +1422,7 @@ export function buildBrowserAuditExpression() {
         viewport: { width: window.innerWidth, height: window.innerHeight },
         colorScheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
         overflowPx,
+        clippedTextCount: clippedCount,
         cls: Number((clsData.total || 0).toFixed(4)),
         broadsheetScore,
         isWarmCream,
