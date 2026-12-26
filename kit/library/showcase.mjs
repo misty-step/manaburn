@@ -245,7 +245,7 @@ function flipbook(stage, values, signal) {
 
 export const railExamples = [
   item('Navigation', 'rail', 'Collapsible rail', 'mountRail · .mb-rail',
-    'Collapse the clinic’s rail to its icons and back. The collapse button stays in the same spot either way. Hover or tab to an icon for its name. Your choice is remembered.', [], primaryRail),
+    'Collapse the clinic’s rail to icons. Hover, tap or tab to an icon to see its name. The rail remembers your choice.', [], primaryRail),
   item('Navigation', 'directory-rail', 'Directory rail', 'mountRail · .mb-rail',
     'Find a place in town, see what is open, then collapse the list to its marks. Search from the collapsed rail to open it again.', [], directoryRail),
   item('Navigation', 'section-tabs', 'Section tabs', 'mountPillBar · .mb-segment',

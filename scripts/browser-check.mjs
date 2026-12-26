@@ -1334,6 +1334,11 @@ if (want('navigation')) {
       await t.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await sleep(300)
       check(name+' tapping an icon reveals its label', await t.ev(focusedChip))
+      await sleep(1800)
+      check(name+' the tap label clears the page without stealing focus', await t.ev(`(() => {
+        const item = document.querySelector('${row}')
+        return item.matches(':focus') && getComputedStyle(item.querySelector('.mb-rail-label')).opacity === '0'
+      })()`))
       await t.send('Emulation.setTouchEmulationEnabled', { enabled: false })
     } else {
       await tap(row)
