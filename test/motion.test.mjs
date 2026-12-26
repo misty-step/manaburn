@@ -45,8 +45,13 @@ test('package ships 12 expressive accents and two distinct consumer identities',
   assert.notEqual(fieldFor(folio).form, fieldFor(instrument).form)
   assert.notDeepEqual(springFor(folio), springFor(instrument))
   assert.match(css(folio), /--mb-accent:/)
+  assert.match(css(folio), /--mb-display: 'Instrument Serif', serif;/)
+  assert.match(css(folio), /--mb-display-weight: 400;/)
+  assert.match(css(folio), /--mb-pill-radius: 9999px;/)
   assert.match(css(instrument), /--mb-pill-radius: 2px;/)
   assert.match(exportConsumerCode(folio), /mountSurface/)
+  assert.match(exportConsumerCode(folio), /"displayFace": "serif"/)
+  assert.match(exportConsumerCode(folio), /"button": 25/)
   assert.match(exportConsumerCode(instrument), /mountSegment/)
 })
 

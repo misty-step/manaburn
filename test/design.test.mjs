@@ -12,7 +12,7 @@ import { THEME_KEY, createTheme } from '../src/theme.mjs'
 
 const variation = {
   ...DEFAULTS, canvasL: '#F4F0FF', accentL: '#2F4FC4', accentD: '#7EA2FF', textD: '#FFFFFF', lineAlphaL: 30,
-  displayFace: 'sans', displayWeight: 600, displaySize: 120, bodyLeading: 170, metaTracking: 40,
+  displayFace: 'serif', displayWeight: 400, displaySize: 120, bodyLeading: 170, metaTracking: 40,
   measure: 56, gap: 150, radius: 4, stroke: 2, elevation: 2, button: 0, size: 52, press: 8, timing: 300,
   stiffness: 200, damping: 30, texture: 'dots', form: 'caustics', cell: 5.5, dot: 60, count: 9, speed: 250,
   balance: -40, intensity: 70, calm: 48, lens: 180, lensReach: 200, ripple: 0, rippleReach: 60,
@@ -104,15 +104,16 @@ test('the applied and exported CSS carries exactly the changed settings', () => 
   const out = css(variation, '.app')
   assert.ok(out.startsWith('.app {\n'))
   for (const line of [
-    '--mb-canvas: light-dark(#F4F0FF, #0E1115);', '--mb-ink: light-dark(#1B1A16, #FFFFFF);',
-    '--mb-accent: light-dark(#2F4FC4, #7EA2FF);', '--mb-line: light-dark(#1B1A164D, #ECE8DE1F);',
-    "--mb-display: 'IBM Plex Sans', sans-serif;", '--mb-display-weight: 600;', '--mb-display-scale: 1.2;',
+    '--mb-canvas: light-dark(#F4F0FF, #101010);', '--mb-ink: light-dark(#171717, #FFFFFF);',
+    '--mb-accent: light-dark(#2F4FC4, #7EA2FF);', '--mb-line: light-dark(#1717174D, #F2F2F233);',
+    "--mb-display: 'Instrument Serif', serif;", '--mb-display-weight: 400;', '--mb-display-scale: 1.2;',
     '--mb-body-leading: 1.7;', '--mb-meta-tracking: 0.04em;', '--mb-measure: 56ch;', '--mb-space-4: 24px;',
     '--mb-card-radius: 4px;', '--mb-stroke: 2px;', '--mb-hairline: var(--mb-stroke) solid var(--mb-line);',
     '--mb-pill-radius: 0px;', '--mb-tap: 52px;', '--mb-press-scale: 0.92;', '--mb-press-time: 300ms;',
     '--mb-field-intensity: 0.7;', '--mb-field-cell: 22px;', '--mb-field-dot: 0.6;',
   ]) assert.ok(out.includes(line), line)
-  assert.ok(css({ ...DEFAULTS, button: 25 }).includes('nothing to override'))
+  assert.ok(css({ ...DEFAULTS, button: 8 }).includes('nothing to override'))
+  assert.ok(css({ ...DEFAULTS, button: 25 }).includes('--mb-pill-radius: 9999px;'))
   const json = JSON.parse(exportJSON(variation))
   assert.deepEqual(Object.keys(json.manaburn).sort(), Object.keys(variation).filter((k) => variation[k] !== DEFAULTS[k]).sort())
   assert.deepEqual(json.springs.segment, { leadingK: 200, trailingK: 100, dampingRatio: 0.3 })
@@ -134,8 +135,8 @@ test('standalone exports pin the visible field while links keep following the pa
 })
 
 test('accent text keeps 4.5:1 across all four surfaces and 8%/14% washes for presets, identities and custom colors', () => {
-  const lightSurfaces = ['#E5E0D5', '#ECE7DB', '#F3EFE5', '#FAF7F1']
-  const darkSurfaces = ['#080B0F', '#0E1115', '#13171C', '#23262A']
+  const lightSurfaces = ['#EAEAEA', '#F5F5F5', '#FFFFFF', '#FFFFFF']
+  const darkSurfaces = ['#090909', '#101010', '#161616', '#222222']
   const lightAll = [...lightSurfaces, ...lightSurfaces.slice(1).flatMap((b) => [mix(b, DEFAULTS.textL, 0.08), mix(b, DEFAULTS.textL, 0.14)])]
   const darkAll = [...darkSurfaces, ...darkSurfaces.slice(1).flatMap((b) => [mix(b, DEFAULTS.textD, 0.08), mix(b, DEFAULTS.textD, 0.14)])]
   for (const [id, { light, dark, text }] of Object.entries(ACCENTS)) {
@@ -147,8 +148,8 @@ test('accent text keeps 4.5:1 across all four surfaces and 8%/14% washes for pre
   }
   const backsFor = (canvas, surface, ink, isDefault, side) => {
     const lad = isDefault ? null : surfaceLadder(canvas)
-    const inset = isDefault ? (side === 'light' ? '#E5E0D5' : '#080B0F') : lad['surface-inset']
-    const flt = isDefault ? (side === 'light' ? '#FAF7F1' : '#23262A') : lad.float
+    const inset = isDefault ? (side === 'light' ? '#EAEAEA' : '#090909') : lad['surface-inset']
+    const flt = isDefault ? (side === 'light' ? '#FFFFFF' : '#222222') : lad.float
     return [inset, canvas, surface, flt, ...[canvas, surface, flt].flatMap((b) => [mix(b, ink, 0.08), mix(b, ink, 0.14)])]
   }
   for (const [accentL, canvasL] of [['#FFD000', '#FFFFFF'], ['#FF8A00', '#F4E1C1'], ['#00FFAA', '#ECE7DB']]) {
@@ -241,7 +242,7 @@ test('a session saved by the first preview migrates instead of being dropped', (
   const s = load(storage)
   assert.equal(s.edits.accentL, ACCENTS.plum.light)
   assert.deepEqual([s.edits.bodySize, s.edits.texture, s.edits.lens, s.edits.ripple], [110, 'dots', 0, 0])
-  assert.deepEqual(s.start, DEFAULTS)
+  assert.deepEqual(s.start, normalize({ accentL: ACCENTS.vermilion.light, accentD: ACCENTS.vermilion.dark }))
 })
 
 test('corrupt, hostile or blocked storage falls back to defaults', () => {
@@ -514,4 +515,46 @@ test('links to a renamed field still open and keep the other controls', () => {
   const { design } = decode('#kit?v=2&form=orbits&cell=8')
   assert.equal(design.form, FIELD_FORMS.includes(fieldName('orbits')) ? fieldName('orbits') : 'auto')
   assert.equal(design.cell, 8)
+})
+
+test('design controls default to neutral :root without cream paper and both Folio exports preserve serif headings and pill buttons', () => {
+  assert.equal(DEFAULTS.canvasL, '#F5F5F5')
+  assert.equal(DEFAULTS.canvasD, '#101010')
+  assert.equal(DEFAULTS.surfaceL, '#FFFFFF')
+  assert.equal(DEFAULTS.surfaceD, '#161616')
+  assert.equal(DEFAULTS.displayFace, 'sans')
+  assert.equal(DEFAULTS.displayWeight, 500)
+  assert.equal(DEFAULTS.radius, 10)
+  assert.equal(DEFAULTS.button, 8)
+  assert.deepEqual(fieldFor(DEFAULTS, 'studio').colors.canvas, ['#F5F5F5', '#101010'])
+  assert.doesNotMatch(css({ accentL: '#0B63B8' }), /#ECE7DB|#F3EFE5|Instrument Serif/i)
+  assert.doesNotMatch(css({ canvasD: '#000000' }), /#ECE7DB/i)
+  assert.ok(css({ canvasD: '#000000' }).includes('--mb-canvas: light-dark(#F5F5F5, #000000);'))
+
+  // Both Folio exports must stand alone on a fresh neutral :root page without data-register="editorial-ink".
+  const folioPortable = exportDesign(IDENTITIES.folio.values, 'studio')
+  const folioCss = css(folioPortable)
+  const folioCode = exportConsumerCode(folioPortable)
+  const folioJson = JSON.parse(exportJSON(folioPortable))
+  assert.ok(folioCss.includes("--mb-display: 'Instrument Serif', serif;"), 'Folio CSS export carries Instrument Serif')
+  assert.ok(folioCss.includes('--mb-display-weight: 400;'), 'Folio CSS export carries display weight 400')
+  assert.ok(folioCss.includes('--mb-pill-radius: 9999px;'), 'Folio CSS export carries pill buttons')
+  assert.ok(folioCss.includes('--mb-canvas: light-dark(#F4EFE3, #0D1411);'), 'Folio CSS export carries Light/Dark canvas')
+  assert.ok(folioCode.includes('"displayFace": "serif"'), 'Folio module export carries displayFace serif')
+  assert.ok(folioCode.includes('"displayWeight": 400'), 'Folio module export carries displayWeight 400')
+  assert.ok(folioCode.includes('"button": 25'), 'Folio module export carries pill button radius')
+  assert.equal(folioJson.manaburn.displayFace, 'serif')
+  assert.equal(folioJson.manaburn.button, 25)
+  assert.ok(folioJson.css.includes("--mb-display: 'Instrument Serif', serif;"))
+  assert.ok(folioJson.css.includes('--mb-pill-radius: 9999px;'))
+
+  // Instrument exports likewise preserve display weight 600 and 2px corners on a neutral :root page.
+  const instPortable = exportDesign(IDENTITIES.instrument.values, 'studio')
+  const instCss = css(instPortable)
+  const instCode = exportConsumerCode(instPortable)
+  assert.ok(instCss.includes('--mb-display-weight: 600;'))
+  assert.ok(instCss.includes('--mb-card-radius: 2px;'))
+  assert.ok(instCss.includes('--mb-pill-radius: 2px;'))
+  assert.ok(instCode.includes('"displayWeight": 600'))
+  assert.ok(instCode.includes('"button": 2'))
 })

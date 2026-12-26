@@ -3,8 +3,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import test from 'node:test'
 import { mix } from '../src/color.mjs'
-import { REGISTERS } from '../src/design.mjs'
-import { createPalette, paletteCSS } from '../src/palette.mjs'
+import { DEFAULTS, REGISTERS } from '../src/design.mjs'
+import { HOUSE, createPalette, paletteCSS } from '../src/palette.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const read = (file) => readFileSync(join(root, file), 'utf8')
@@ -67,11 +67,29 @@ test('unqualified :root uses neutral fallback roles while editorial-ink and inst
   assert.doesNotMatch(neutral, /#E6EAEF|#0047D6/i, ':root does not hard-lock instrument cool-slate or cobalt')
   assert.ok(neutral.includes("--mb-display: 'IBM Plex Sans', sans-serif;"))
 
-  // Metadata and tokens.json agree 100%.
+  // Metadata, tokens.json, design.mjs DEFAULTS, and palette.mjs HOUSE agree 100%.
   assert.deepEqual(Object.keys(REGISTERS), ['editorial-ink', 'instrument'])
   assert.doesNotMatch(REGISTERS['editorial-ink'].description, /the default/i)
   assert.equal(tokens.registers.default, null)
   assert.equal(tokens.registers.attribute, 'data-register')
+  assert.equal(DEFAULTS.canvasL, tokens.colors.light.canvas)
+  assert.equal(DEFAULTS.canvasD, tokens.colors.dark.canvas)
+  assert.equal(DEFAULTS.surfaceL, tokens.colors.light.surface)
+  assert.equal(DEFAULTS.surfaceD, tokens.colors.dark.surface)
+  assert.equal(DEFAULTS.textL, tokens.colors.light.ink)
+  assert.equal(DEFAULTS.textD, tokens.colors.dark.ink)
+  assert.equal(DEFAULTS.accentL, tokens.colors.light.accent)
+  assert.equal(DEFAULTS.accentD, tokens.colors.dark.accent)
+  assert.equal(DEFAULTS.displayFace, 'sans')
+  assert.equal(DEFAULTS.displayWeight, tokens.typography.display.fontWeight)
+  assert.equal(`${DEFAULTS.radius}px`, tokens.radii.card)
+  assert.equal(`${DEFAULTS.button}px`, tokens.radii.pill)
+  assert.deepEqual(HOUSE, {
+    paper: tokens.colors.light.canvas,
+    ink: tokens.colors.light.ink,
+    accent: tokens.colors.light.accent,
+    second: tokens.colors.light['accent-secondary'],
+  })
 
   for (const [role, light] of Object.entries(tokens.colors.light)) {
     const dark = tokens.colors.dark[role]

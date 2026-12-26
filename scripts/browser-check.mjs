@@ -1882,15 +1882,129 @@ if (want('controls')) {
   })))`)
   check('live reduced motion settles the tab underline and active period transition', moving && Math.abs(settled.left) < 1 && Math.abs(settled.width) < 1 && settled.running === 0, JSON.stringify(settled))
   await t.close()
+
+  // Fresh page + design controls stays neutral (no cream paper without opt-in), and both Folio exports
+  // (CSS variables + JS package module) keep Instrument Serif headings and pill buttons in Light and Dark.
+  for (const dark of [false, true]) {
+    const mode = dark ? 'Dark' : 'Light'
+    const ft = await tab(`controls-folio-exports-${mode}`, { w: 1440, h: 900, dark })
+    await ft.open('#kit')
+    const freshTune = await ft.ev(`(() => {
+      const page = document.getElementById('tuned')
+      const h1 = page.querySelector('h1')
+      const btn = page.querySelector('.mb-pill, .ms-cta')
+      return {
+        pageRegister: page.getAttribute('data-register'),
+        fieldRegister: document.querySelector('.mb-field')?.getAttribute('data-register') ?? null,
+        bg: getComputedStyle(page).backgroundColor,
+        rootBg: getComputedStyle(document.documentElement).backgroundColor,
+        font: getComputedStyle(h1).fontFamily,
+        weight: getComputedStyle(h1).fontWeight,
+        pillRadius: btn ? getComputedStyle(btn).borderRadius : null,
+      }
+    })()`)
+    const expectNeutralBg = dark ? 'rgb(16, 16, 16)' : 'rgb(245, 245, 245)'
+    check(`controls ${mode}: fresh /tune/ starts neutral without editorial-ink cream paper or serif`,
+      freshTune.pageRegister === null && freshTune.fieldRegister === null
+      && freshTune.rootBg === expectNeutralBg
+      && /IBM Plex Sans/i.test(freshTune.font) && !/Instrument Serif/i.test(freshTune.font)
+      && freshTune.weight === '500' && freshTune.pillRadius === '8px',
+      JSON.stringify(freshTune))
+
+    // Apply Folio in /tune/ and read BOTH exports (CSS variables & JS module code).
+    await ft.ev(`document.querySelector('[data-identity=folio]').click()`)
+    await sleep(150)
+    await ft.click('#tab-share')
+    const folioExports = await ft.ev(`(() => {
+      const [cssBox, , codeBox] = document.querySelectorAll('.kp-export textarea')
+      const page = document.getElementById('tuned')
+      const h1 = page.querySelector('h1')
+      const btn = page.querySelector('.mb-pill, .ms-cta')
+      return {
+        css: cssBox.value,
+        code: codeBox.value,
+        previewFont: getComputedStyle(h1).fontFamily,
+        previewWeight: getComputedStyle(h1).fontWeight,
+        previewPill: btn ? getComputedStyle(btn).borderRadius : null,
+      }
+    })()`)
+    await ft.close()
+
+    // Test on a clean unqualified :root page (/404.html has manaburn.css + primitives.css and no data-register):
+    // 1) mountSurface() with default DEFAULTS keeps neutral :root + neutral field (no cream paper!)
+    // 2) Folio CSS export reproduces Instrument Serif 400 + 9999px pills + Folio canvas
+    // 3) Folio JS module export (parsed design passed to mountSurface) reproduces Instrument Serif 400 + 9999px pills + Folio canvas
+    const clean = await tab(`controls-clean-export-${mode}`, { w: 1440, h: 900, dark })
+    await clean.send('Page.navigate', { url: url + '404.html' })
+    await waitFor(() => clean.ev(`document.readyState === 'complete'`), 'clean page')
+    await sleep(200)
+    const roundTrip = await clean.ev(`(async () => {
+      const { mountSurface, fieldFor, DEFAULTS } = await import('/src/design.mjs')
+      const wrap = document.createElement('div')
+      wrap.className = 'mb'
+      const box = document.createElement('div')
+      box.className = 'mb-field'
+      const canvas = document.createElement('canvas')
+      canvas.width = 240; canvas.height = 160
+      box.append(canvas)
+      const h1 = document.createElement('h1')
+      h1.className = 'mb-display'
+      h1.textContent = 'Heading'
+      const btn = document.createElement('button')
+      btn.className = 'mb-pill'
+      btn.textContent = 'Action'
+      wrap.append(box, h1, btn)
+      document.body.append(wrap)
+      const measure = () => ({
+        bg: getComputedStyle(document.documentElement).backgroundColor,
+        font: getComputedStyle(h1).fontFamily,
+        weight: getComputedStyle(h1).fontWeight,
+        pillRadius: getComputedStyle(btn).borderRadius,
+      })
+
+      // 1) Adding design controls (default mountSurface) to a fresh page stays neutral, no cream paper.
+      const defaultSurface = mountSurface({ fieldBox: box, canvas, theme: ${JSON.stringify(dark ? 'dark' : 'light')} })
+      const withControls = { ...measure(), fieldCanvas: fieldFor(DEFAULTS).colors.canvas }
+      defaultSurface.destroy()
+
+      // 2) Applying Folio CSS export to the fresh page reproduces serif headings and pill buttons.
+      const cssSheet = new CSSStyleSheet()
+      cssSheet.replaceSync(${JSON.stringify(folioExports.css)})
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssSheet]
+      const withCssExport = measure()
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== cssSheet)
+
+      // 3) Applying Folio module export (design object -> mountSurface) reproduces serif headings and pill buttons.
+      const parsedDesign = ${JSON.stringify((() => { const m = /const design = (\{[\s\S]*?\n\})/.exec(folioExports.code); return m ? JSON.parse(m[1]) : null })())}
+      const folioSurface = mountSurface({ design: parsedDesign, fieldBox: box, canvas, theme: ${JSON.stringify(dark ? 'dark' : 'light')} })
+      const withModuleExport = measure()
+      folioSurface.destroy()
+      wrap.remove()
+      return { withControls, withCssExport, withModuleExport, parsedHasSerif: parsedDesign?.displayFace === 'serif', parsedHasPill: parsedDesign?.button === 25 }
+    })()`)
+    const expectFolioBg = dark ? 'rgb(13, 20, 17)' : 'rgb(244, 239, 227)'
+    check(`controls ${mode}: adding design controls to a fresh page keeps neutral :root with zero cream paper`,
+      roundTrip.withControls.bg === expectNeutralBg
+      && roundTrip.withControls.fieldCanvas[0] === '#F5F5F5' && roundTrip.withControls.fieldCanvas[1] === '#101010'
+      && /IBM Plex Sans/i.test(roundTrip.withControls.font) && !/Instrument Serif/i.test(roundTrip.withControls.font)
+      && roundTrip.withControls.weight === '500' && roundTrip.withControls.pillRadius === '8px',
+      JSON.stringify(roundTrip.withControls))
+    check(`controls ${mode}: both Folio exports (CSS and module) preserve Instrument Serif headings and pill buttons on a fresh page`,
+      roundTrip.parsedHasSerif && roundTrip.parsedHasPill
+      && /Instrument Serif/i.test(roundTrip.withCssExport.font) && roundTrip.withCssExport.weight === '400' && roundTrip.withCssExport.pillRadius === '9999px' && roundTrip.withCssExport.bg === expectFolioBg
+      && /Instrument Serif/i.test(roundTrip.withModuleExport.font) && roundTrip.withModuleExport.weight === '400' && roundTrip.withModuleExport.pillRadius === '9999px' && roundTrip.withModuleExport.bg === expectFolioBg,
+      JSON.stringify({ css: roundTrip.withCssExport, mod: roundTrip.withModuleExport }))
+    await clean.close()
+  }
 }
 
 // ---- render: every setting changes what is drawn --------------------------------
 // Reduced motion freezes the field on one frame, so any pixel change is the setting.
 // Motion-only settings are checked under `motion` and must explain why they are off here.
 const EXTREME = {
-  canvasL: '#FFE4F2', canvasD: '#2A0F24', surfaceL: '#FFFFFF', surfaceD: '#3A1A33', textL: '#000000', textD: '#FFFFFF', accentL: '#0055FF', accentD: '#66FFCC',
+  canvasL: '#FFE4F2', canvasD: '#2A0F24', surfaceL: '#FFF0F6', surfaceD: '#3A1A33', textL: '#000000', textD: '#FFFFFF', accentL: '#0055FF', accentD: '#66FFCC',
   lineL: '#FF0000', lineD: '#FF0000', lineAlphaL: 60, lineAlphaD: 60, displayFace: 'mono', bodyFace: 'serif', metaFace: 'sans',
-  displaySize: 160, bodySize: 160, metaSize: 160, displayWeight: 500, bodyWeight: 600, metaWeight: 500, displayLeading: 130, bodyLeading: 200, metaLeading: 200,
+  displaySize: 160, bodySize: 160, metaSize: 160, displayWeight: 600, bodyWeight: 600, metaWeight: 500, displayLeading: 130, bodyLeading: 200, metaLeading: 200,
   displayTracking: 40, bodyTracking: 40, metaTracking: 80, measure: 40, margin: 200, gap: 200, pad: 48, row: 72, radius: 0, stroke: 3, elevation: 3,
   button: 0, size: 60, texture: 'dots', form: 'caustics', cell: 8, dot: 40, count: 2, balance: 100, intensity: 30, calm: 96,
 }
@@ -2206,7 +2320,7 @@ if (want('state')) {
   const edited = await t.link()
   await t.ev(`document.getElementById('compare').click()`)
   const comparing = await t.ev(`({ accent: getComputedStyle(document.getElementById('tuned')).getPropertyValue('--mb-accent').trim(), q: document.getElementById('q').value, rows: document.querySelectorAll('#results li').length, disabled: document.getElementById('k-radius').disabled })`)
-  check('compare shows the starting point and keeps the search', /D23F1E/i.test(comparing.accent) && comparing.q === 'tomato' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
+  check('compare shows the starting point and keeps the search', /0E6E6B/i.test(comparing.accent) && comparing.q === 'tomato' && comparing.rows > 0 && comparing.disabled, JSON.stringify(comparing))
   await t.ev(`document.getElementById('compare').click()`)
   await t.go('inbox')
   await t.go('spellbook')
@@ -2267,12 +2381,12 @@ if (want('links')) {
   const freshRes = await phoneFresh.ev(`({ view: document.getElementById('stage').dataset.view, theme: document.documentElement.dataset.mbTheme, bg: getComputedStyle(document.documentElement).backgroundColor, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value, link: document.querySelector('.kp-link-out').value })`)
   await phoneFresh.go('studio')
   const backShare = await phoneFresh.link()
-  check('fresh load carries explicit Dark and edits without touching saved Light', freshRes.view === 'advisory' && freshRes.theme === 'dark' && freshRes.storedTheme === 'light' && freshRes.radius === '16' && /theme=dark/.test(backShare) && !/view=advisory/.test(backShare), JSON.stringify({ freshRes, backShare }))
+  check('fresh load carries explicit Dark and edits without touching saved Light', freshRes.view === 'advisory' && freshRes.theme === 'dark' && freshRes.storedTheme === 'light' && freshRes.radius === '10' && /theme=dark/.test(backShare) && !/view=advisory/.test(backShare), JSON.stringify({ freshRes, backShare }))
   // 2) Same-tab hash navigation in already-open phoneSeed session (no reload)
   await phoneSeed.ev(`location.hash = ${JSON.stringify(darkHash)}`)
   await sleep(250)
   const sameTabRes = await phoneSeed.ev(`({ view: document.getElementById('stage').dataset.view, theme: document.documentElement.dataset.mbTheme, storedTheme: localStorage.getItem('manaburn.theme'), radius: document.getElementById('k-radius').value, link: document.querySelector('.kp-link-out').value })`)
-  check('same-tab hash navigation applies view, edits and traveling Dark without touching saved Light', sameTabRes.view === 'advisory' && sameTabRes.theme === 'dark' && sameTabRes.storedTheme === 'light' && sameTabRes.radius === '16' && sameTabRes.link === darkShare, JSON.stringify(sameTabRes))
+  check('same-tab hash navigation applies view, edits and traveling Dark without touching saved Light', sameTabRes.view === 'advisory' && sameTabRes.theme === 'dark' && sameTabRes.storedTheme === 'light' && sameTabRes.radius === '10' && sameTabRes.link === darkShare, JSON.stringify(sameTabRes))
   // 3) System link (including default Studio + System) follows receiving device OS live despite saved explicit theme
   const sysSender = await tab('links-rt-sys', { w: 1280, h: 900, dark: true })
   await sysSender.open()
@@ -2290,7 +2404,7 @@ if (want('links')) {
   const outsideTab = await tab('links-rt-outside', { w: 390, h: 844, dark: true, context: phoneSeed.context })
   await outsideTab.open('#kit')
   const outsideRes = await outsideTab.ev(`({ theme: document.documentElement.dataset.mbTheme, radius: document.getElementById('k-radius').value, storedTheme: localStorage.getItem('manaburn.theme') })`)
-  check('shared default Studio + System follows receiver OS live and leaves usual theme/edits alone outside link', /theme=system/.test(defaultSysHash) && sysLightBg.attr === null && sysLightBg.storedTheme === 'light' && sysLightBg.radius === '16' && sysLightBg.bg !== sysDarkBg && outsideRes.theme === 'light' && outsideRes.radius === '6', JSON.stringify({ defaultSysHash, sysLightBg, sysDarkBg, outsideRes }))
+  check('shared default Studio + System follows receiver OS live and leaves usual theme/edits alone outside link', /theme=system/.test(defaultSysHash) && sysLightBg.attr === null && sysLightBg.storedTheme === 'light' && sysLightBg.radius === '10' && sysLightBg.bg !== sysDarkBg && outsideRes.theme === 'light' && outsideRes.radius === '6', JSON.stringify({ defaultSysHash, sysLightBg, sysDarkBg, outsideRes }))
   await laptop.close(); await sysSender.close(); await outsideTab.close(); await phoneFresh.close(); await phoneSeed.close()
 
   // Native browser navigation: real trusted desktop mouse, keyboard Enter, and phone touch

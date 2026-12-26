@@ -133,9 +133,13 @@ test('all 866 Light/Dark themes (18 built-ins incl. neutral :root, 800 random, 4
   assert.ok(p50 < 3, `median surface solve latency ${p50.toFixed(3)}ms should stay fast`)
 })
 
-test('HOUSE vermilion #D23F1E and flat editorial cards stay untouched while floats elevate cleanly', () => {
+test('neutral HOUSE and explicit editorial-ink seeds stay untouched with flat cards while floats elevate cleanly', () => {
   const house = createPalette(HOUSE)
-  assert.equal(house.light.accent, '#D23F1E')
+  assert.equal(house.light.canvas, '#F5F5F5')
+  assert.equal(house.light.accent, '#0E6E6B')
+  assert.deepEqual(house.moved, [])
+  const editorial = createPalette({ paper: '#ECE7DB', ink: '#1B1A16', accent: '#D23F1E', second: '#2F4FC4' })
+  assert.equal(editorial.light.accent, '#D23F1E')
   assert.equal(tokens.registers['editorial-ink'].accent.light, '#D23F1E')
   assert.equal(house.light.shadow, 'none')
   assert.equal(house.dark.shadow, 'none')
