@@ -108,8 +108,8 @@ test('reduced motion draws a static field, snaps appearance and cleans up its fr
   }
 
   // Restrained defaults reach the shader; colors default to the source.
-  assert.deepEqual(uniforms.get('BG0').map((v) => Math.round(v * 255)), [0xEC, 0xE7, 0xDB])
-  assert.deepEqual(uniforms.get('AA1').map((v) => Math.round(v * 255)), [0x7E, 0xA2, 0xFF])
+  assert.deepEqual(uniforms.get('BG0').map((v) => Math.round(v * 255)), [0xF5, 0xF5, 0xF5])
+  assert.deepEqual(uniforms.get('AA1').map((v) => Math.round(v * 255)), [0x94, 0xB0, 0xFF])
   assert.equal(FIELD_DEFAULTS.dot, 0.7)
   assert.equal(FIELD_DEFAULTS.speed, 0.6)
   assert.equal(FIELD_DEFAULTS.count, 5)

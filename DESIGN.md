@@ -2,35 +2,42 @@
 version: "0.12"
 arms: 1
 name: "Manaburn"
-description: "Warm archival paper and deep slate planes, editorial Instrument Serif + IBM Plex typography, vermilion editorial accent, ink-pill actions, and tactile interactive halftone field — with full System/Light/Dark theme support everywhere."
+description: "Accessible neutral Light/Dark fallback tokens on :root, shared spacing/motion/particle mechanics, self-hosted IBM Plex + Instrument Serif fonts, and explicit opt-in stylistic registers (instrument, editorial-ink) or product-native overrides — with full System/Light/Dark theme support everywhere."
 colors:
   light:
-    canvas: "#ECE7DB"
-    surface: "#F3EFE5"
-    ink: "#1B1A16"
-    muted: "#5E5A4F"
-    line: "#1B1A1626"
-    accent: "#D23F1E"
-    accent-text: "#BB381B"
-    cta-bg: "#1B1A16"
-    cta-fg: "#F3EFE5"
+    canvas: "#F5F5F5"
+    surface: "#FFFFFF"
+    surface-inset: "#EAEAEA"
+    float: "#FFFFFF"
+    ink: "#171717"
+    muted: "#525252"
+    line: "#C4C4C4"
+    line-strong: "#6B6B6B"
+    accent: "#0E6E6B"
+    accent-text: "#005F5D"
+    accent-secondary: "#3B52A4"
+    cta-bg: "#171717"
+    cta-fg: "#FFFFFF"
   dark:
-    canvas: "#0E1115"
-    surface: "#13171C"
-    ink: "#ECE8DE"
-    muted: "#9AA2AB"
-    line: "#ECE8DE1F"
-    accent: "#E85B3A"
-    accent-text: "#E85B3A"
-    accent-secondary: "#7EA2FF"
-    cta-bg: "#ECE8DE"
-    cta-fg: "#0E1115"
+    canvas: "#101010"
+    surface: "#161616"
+    surface-inset: "#090909"
+    float: "#222222"
+    ink: "#F2F2F2"
+    muted: "#ADADAD"
+    line: "#3C3C3C"
+    line-strong: "#8F8F8F"
+    accent: "#4AC7BE"
+    accent-text: "#5CD6CC"
+    accent-secondary: "#94B0FF"
+    cta-bg: "#F2F2F2"
+    cta-fg: "#101010"
 typography:
   display:
-    fontFamily: "Instrument Serif"
-    fontWeight: 400
-    lineHeight: 0.96
-    letterSpacing: "-0.015em"
+    fontFamily: "IBM Plex Sans"
+    fontWeight: 500
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "IBM Plex Sans"
     fontWeight: 400
@@ -58,9 +65,9 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 ## Core Principles
 
 1. **System-first Light & Dark everywhere:** Default to OS `prefers-color-scheme`, react live when the OS setting changes (unless the visitor explicitly toggled a theme), and provide a clean Light/Dark toggle on every route with zero flash of wrong theme.
-2. **Material warmth & ink contrast:** Light mode lives on warm archival paper (`#ECE7DB` canvas, `#F3EFE5` surface) with deep charcoal ink (`#1B1A16`) and vermilion-terracotta (`#D23F1E`) editorial emphasis. Dark mode lives on deep slate (`#0E1115` canvas, `#13171C` surface) with warm off-white ink (`#ECE8DE`) and glowing warm vermilion (`#E85B3A`) / slate-blue (`#7EA2FF`) accents.
-3. **Editorial typography:** Self-hosted `Instrument Serif` for display and titles (at most one italic vermilion accent phrase per display headline), `IBM Plex Sans` for prose and UI controls, `IBM Plex Mono` for dates, versions, prices, hosts, and tabular figures. Zero cross-origin font requests.
-4. **Tactile craft & ergonomics:** High-contrast ink-pill primary CTAs (`#1B1A16` / `#F3EFE5` light; `#ECE8DE` / `#0E1115` dark), softly rounded surfaces (`12px–16px` cards, `9999px` pills), `1px` hairline dividers, plain action labels with zero decorative arrow icons or glyphs (`→`, `↗`) on buttons and interactive links, `>= 44px` tap targets on mobile, `0px` horizontal overflow at `390px`, and `prefers-reduced-motion` honored cleanly on the interactive halftone dot field.
+2. **Neutral fallback & product-owned registers:** Unqualified `:root` ships an achromatic, WCAG-verified neutral fallback (`#F5F5F5`/`#FFFFFF` light, `#101010`/`#161616` dark, `#171717`/`#F2F2F2` ink, `#0E6E6B`/`#4AC7BE` accent) so no product is forced into warm cream paper or cool-slate monoculture. Products author their own `--mb-*` palette and register, or opt explicitly into `data-register="instrument"` or the literary `data-register="editorial-ink"`.
+3. **Self-hosted typography:** Unqualified `:root` sets `IBM Plex Sans` for display (`500`) and prose (`400`) alongside `IBM Plex Mono` for measurements and tabular figures. Self-hosted `Instrument Serif` stays bundled for explicit literary opt-in (`data-register="editorial-ink"`) and the Manaburn wordmark. Zero cross-origin font requests.
+4. **Tactile craft & ergonomics:** High-contrast primary CTAs, balanced neutral corners (`10px` cards, `8px` buttons on `:root`, overridden per register), `1px` hairline dividers, plain action labels with zero decorative arrow icons or glyphs (`→`, `↗`) on buttons and interactive links, `>= 44px` tap targets on mobile, `0px` horizontal overflow at `390px`, and `prefers-reduced-motion` honored cleanly on the interactive halftone dot field.
 5. **Less-is-more living field restraint:** Build on `organic`, `currents` and `caustics` with distinct silhouettes, time evolution and touch responses. Default to smaller round dots (`70%`), calmer drift speed (`60%`), and subtle resting energy (`80%` intensity, quieter resting density) that wakes up smoothly on pointer interaction, pokes, or dial adjustment.
 
 Choose a field by its silhouette and response. Organic gathers pools of ink. Currents traces streams. Caustics catches points of light. The three stills must remain distinct when motion is off.
@@ -150,7 +157,7 @@ Use `.mb-footer` on a native footer inside the product’s reading measure. A si
 
 ## Registers
 
-Structure and behaviour are shared by every Misty Step product: the spacing scale, 44 pixel targets, rails, segments, springs, focus, System/Light/Dark parity and the field. A register changes only the skin: palette, display lettering, corners, stroke and press depth. `editorial-ink` is the default: archival paper and slate, Instrument Serif display, vermilion, round pills. `instrument` is the vivid, high-contrast alternative for instruments and dashboards: near-black ink on cool stone (or near-white on carbon), a cobalt accent and solid cobalt call to action, IBM Plex Sans 600 display with tight tracking, 2 to 4 pixel corners and a deeper press. Both meet 4.5:1 for body, muted and small accent text in both themes. A product sets `data-register` once on the root; the library shows the two side by side and can wear either. The Manaburn wordmark keeps its own lettering under any register. Products author further registers in their own stylesheet rather than adding presets here.
+Structure and behaviour are shared by every Misty Step product: the spacing scale, 44 pixel targets, rails, segments, springs, focus, System/Light/Dark parity, particles and the field. Unqualified `:root` provides accessible neutral fallback roles (achromatic light and dark surfaces, IBM Plex Sans display, balanced corners) without locking products into either broadsheet cream or cool-slate monoculture. A register changes only the skin: palette, display lettering, corners, stroke and press depth. Neither built-in register is forced by default (`registers.default: null`): `instrument` is an explicit high-contrast opt-in for instruments and dashboards (near-black ink on cool stone or near-white on carbon, cobalt accent and solid cobalt call to action, IBM Plex Sans 600 display with tight tracking, 2 to 4 pixel corners and a deeper press), and `editorial-ink` is an explicit literary opt-in for archival reading surfaces (warm archival paper and slate, Instrument Serif display, vermilion, round pills). Neutral `:root` and both registers meet 4.5:1 for body, muted and small accent text across all four surfaces and hover/press washes in both themes. A product overrides `--mb-*` roles in its own stylesheet for a product-native look, or opts into `data-register` on `<html>` or an `.mb` wrapper; the library compares the opt-in registers side by side and can wear Neutral, Instrument, or Editorial ink. The Manaburn wordmark keeps its own lettering under any register. Products author further registers in their own stylesheet rather than adding presets here.
 
 ## Misty Step footer
 
@@ -222,7 +229,7 @@ The gallery is a working field notebook for product designers and developers. Le
 
 The craft page is the front door to how Manaburn feels, anchored on the owner’s pick, slate-prism. Its name is the demonstration: eight letters, five palettes, each printed by its own process and turned on its own spring. The page around them stays neutral so all the color belongs to the palettes. One live frame carries the playground and the checks, so what a reader tunes is exactly what gets measured.
 
-- **Palettes** replace color, never structure. Paper and slate stay the default. Choose one per product, by temperament. Never mix two inside one task.
+- **Palettes** replace color, never structure. Neutral fallback tokens stay on `:root` until a product sets its own palette or register. Choose one per product, by temperament. Never mix two inside one task.
 - **Motion** comes from nine numbers taken from Salt Murmur: dot spacing, stiffness, damping, ripple speed, width and fade, push, kick and waiting swell. Buttons share the ink’s spring. Reduced motion keeps every state and drops the travel.
 - **Sound** comes from Amber Relay: a clean key on a five-note scale, so any run of touches stays in tune. It answers a touch and never plays unasked. Never let sound be the only signal.
 - **Checks** measure the running page and must be able to fail. “Flatten it” proves that they do.

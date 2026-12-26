@@ -55,14 +55,19 @@ and call `theme.destroy()` on teardown.
   Try them, the nine motion values and the sounds on the
   [craft page](https://manaburn.mistystep.io/craft/). See the README for
   `ink.mjs` and `sound.mjs`: games start with sound on, apps start silent.
-- Use the complete Light (paper) and Dark (slate) palettes in `manaburn.css`
-  and inspect `tokens.json` for values. Pair `--mb-canvas` and `--mb-surface`
-  with `--mb-ink`, `--mb-muted` and `--mb-line`. Use `--mb-accent` for focus
-  and display details, `--mb-accent-text` for small colored text. Give product
-  overrides both values with `light-dark()` in a later stylesheet.
-- In the default editorial style, lead with Instrument Serif (`.mb-display`),
-  read in IBM Plex Sans (`.mb`) and label details in IBM Plex Mono (`.mb-meta`).
-  Set prose width with `max-inline-size: var(--mb-measure)`.
+- Unqualified `:root` in `manaburn.css` gives neutral, WCAG-verified Light and
+  Dark fallback roles (`tokens.json`, `registers.default: null`). Author your
+  product-native skin by overriding `--mb-*` roles with `light-dark()` in a
+  later stylesheet, or opt explicitly into `data-register="instrument"` (vivid
+  studio dashboards) or `data-register="editorial-ink"` (explicit literary
+  opt-in only). Pair `--mb-canvas` and `--mb-surface` with `--mb-ink`,
+  `--mb-muted` and `--mb-line`; use `--mb-accent` for focus and marks and
+  `--mb-accent-text` for small colored text.
+- Unqualified `:root` uses IBM Plex Sans for display (`.mb-display`, weight 500)
+  and body (`.mb`), and IBM Plex Mono for metadata (`.mb-meta`). `Instrument
+  Serif` activates only when you explicitly opt into `data-register="editorial-ink"`
+  or set `--mb-display` yourself. Set prose width with
+  `max-inline-size: var(--mb-measure)`.
 - Use `.mb-stack` vertically or `.mb-cluster` across. Choose `data-gap` by
   relationship: `fact` 2, `label` 4, `siblings` 8, `groups` 16, `sections` 24,
   `regions` 40 px. Keep text on quiet paper above a halftone field.

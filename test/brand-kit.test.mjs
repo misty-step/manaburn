@@ -14,8 +14,10 @@ test('the distributed brand resolves to canonical marks, licensed fonts and usab
     const canonical = name === 'dark' ? 'mark-dark.svg' : 'mark.svg'
     assert.deepEqual(readFileSync(new URL(path,url)), readFileSync(new URL('../src/'+canonical,url)))
   }
+  const editorialDisplay = tokens.registers['editorial-ink'].display.match(/'([^']+)'/)[1]
   for (const [role, paths] of Object.entries(kit.fonts)) {
-    assert.equal(manifest.type[role].$value[0], tokens.typography[role].fontFamily)
+    const expectedFace = role === 'display' ? editorialDisplay : tokens.typography[role].fontFamily
+    assert.equal(manifest.type[role].$value[0], expectedFace)
     for (const path of paths) assert.equal(readFileSync(new URL(path,url)).toString('ascii',0,4), 'wOF2')
   }
   assert.ok(processes.includes(kit.canvas.process))
@@ -24,8 +26,11 @@ test('the distributed brand resolves to canonical marks, licensed fonts and usab
   assert.ok(statSync(new URL('BRAND.md',url)).size < 2048)
 })
 
-test('OKLCH colors round-trip to the existing two sRGB palettes including alpha', () => {
-  for (const [theme, palette] of Object.entries(tokens.colors)) for (const [key, expected] of Object.entries(palette)) {
+test('OKLCH colors round-trip to the existing editorial-ink sRGB palettes including alpha', () => {
+  const ed = tokens.registers['editorial-ink']
+  const roles = Object.keys(tokens.colors.light)
+  for (const theme of ['light', 'dark']) for (const key of roles) {
+    const expected = ed[key][theme]
     const { components: [L,C,H], alpha = 1, hex } = manifest.color[theme][key].$value
     const a = C*Math.cos(H*Math.PI/180), b = C*Math.sin(H*Math.PI/180)
     const l = (L+.3963377774*a+.2158037573*b)**3

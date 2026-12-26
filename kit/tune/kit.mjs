@@ -737,15 +737,39 @@ function render(before) {
   requestAnimationFrame(() => surface.measureCalm(false))
 }
 
+// Neutral :root color roles used to shield a shared link from a visitor's custom root palette.
+const HOUSE_SHIELD = `.kit-page, .mb-field {
+  --mb-canvas: light-dark(#F5F5F5, #101010);
+  --mb-surface: light-dark(#FFFFFF, #161616);
+  --mb-surface-inset: light-dark(#EAEAEA, #090909);
+  --mb-float: light-dark(#FFFFFF, #222222);
+  --mb-ink: light-dark(#171717, #F2F2F2);
+  --mb-muted: light-dark(#525252, #ADADAD);
+  --mb-line: light-dark(#C4C4C4, #3C3C3C);
+  --mb-line-strong: light-dark(#6B6B6B, #8F8F8F);
+  --mb-accent: light-dark(#0E6E6B, #4AC7BE);
+  --mb-accent-text: light-dark(#005F5D, #5CD6CC);
+  --mb-accent-secondary: light-dark(#3B52A4, #94B0FF);
+  --mb-cta-bg: light-dark(#171717, #F2F2F2);
+  --mb-cta-fg: light-dark(#FFFFFF, #101010);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+}`
+
 // ---- Whose colors: the house set, the site palette or the ones in a link ---------
 function dress(design) {
   const wears = dressFor(state, store.palette)
   for (const line of dressNotes) line.textContent = DRESS[wears]
-  // A register on the page itself shields a link's colors from the palette on the root.
   for (const node of [page, fieldBox]) node.toggleAttribute('data-register', false)
-  if (wears === 'own') for (const node of [page, fieldBox]) node.dataset.register = 'editorial-ink'
   const own = keysIn('color').filter((key) => design[key] !== state.base[key])
-  dyeSheet.replaceSync(wears === 'palette' && !own.length ? paletteCSS(store.palette, '.kit-page.kit-page') : '')
+  // dyeSheet is adopted before surface's sheet, so HOUSE_SHIELD shields a link's default colors
+  // from a root palette while explicit color overrides in surface's sheet still win.
+  dyeSheet.replaceSync(
+    wears === 'own' ? HOUSE_SHIELD
+      : wears === 'palette' && !own.length ? paletteCSS(store.palette, '.kit-page.kit-page')
+        : '',
+  )
 }
 store.subscribe((palette) => {
   const before = state

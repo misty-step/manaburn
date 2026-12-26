@@ -234,13 +234,12 @@ const UNIFORMS = [
 ]
 
 const WAVE_MS = 1050
-// The source colors: paper and slate, their ink, vermilion dots on the primary
-// fields and slate-blue on dark caustics (vermilion on paper).
+// Neutral :root fallback field colors; products and palettes supply their own via setColors().
 const SOURCE = {
-  canvas: ['#ECE7DB', '#0E1115'],
-  ink: ['#1B1A16', '#8F99A6'],
-  primary: ['#D23F1E', '#E85B3A'],
-  secondary: ['#D23F1E', '#7EA2FF'],
+  canvas: ['#F5F5F5', '#101010'],
+  ink: ['#171717', '#A6A6A6'],
+  primary: ['#0E6E6B', '#4AC7BE'],
+  secondary: ['#3B52A4', '#94B0FF'],
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 const defaultFormForPalette = (pal) => (pal === 1 ? 2 : 0)

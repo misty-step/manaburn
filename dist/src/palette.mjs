@@ -15,7 +15,7 @@ import { contrast, hex, luminance, mix } from './color.mjs'
 export const PALETTE_KEY = 'manaburn.palette'
 export const SEEDS = Object.freeze(['paper', 'ink', 'accent', 'second'])
 /** The house colors, as four seeds. */
-export const HOUSE = Object.freeze({ paper: '#ECE7DB', ink: '#1B1A16', accent: '#D23F1E', second: '#2F4FC4' })
+export const HOUSE = Object.freeze({ paper: '#F5F5F5', ink: '#171717', accent: '#0E6E6B', second: '#3B52A4' })
 /** What each role must clear across all surfaces (and interactive washes for muted, accent-text and line-strong). */
 export const TARGETS = Object.freeze({ ink: 7, muted: 4.5, 'line-strong': 3, accent: 3, 'accent-text': 4.5, 'accent-secondary': 4.5 })
 /** Minimum contrast for structural hairlines against all four surfaces. */

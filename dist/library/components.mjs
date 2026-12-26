@@ -163,36 +163,41 @@ function studioPage(stage, v, signal) {
 
 // Registers swap the stylistic skin (palette, display lettering, corners,
 // press) while structure, spacing and motion stay the same.
-const REGISTERS = { 'Editorial ink': 'editorial-ink', Instrument: 'instrument' }
+const REGISTERS = { Neutral: null, Instrument: 'instrument', 'Editorial ink': 'editorial-ink' }
+const OPT_IN_REGISTERS = ['Instrument', 'Editorial ink']
 function registerSheet(name) {
   const id = REGISTERS[name]
-  const field = make('input', { class: 'mb-input', id: 'rg-depth-' + id, value: '1,240 °C', autocomplete: 'off' })
+  const key = id ?? 'neutral'
+  const field = make('input', { class: 'mb-input', id: 'rg-depth-' + key, value: '1,240 °C', autocomplete: 'off' })
   const done = status()
   const open = button('Start cooling')
   open.onclick = () => { done.textContent = 'Cooling.' }
-  return make('section', { class: 'mb rg-sheet', 'data-register': id, 'aria-label': name + ' register' },
-    make('code', { class: 'rg-code' }, 'data-register="' + id + '"'),
+  const attrs = { class: 'mb rg-sheet', 'aria-label': id ? name + ' register' : 'Neutral root fallback' }
+  if (id) attrs['data-register'] = id
+  return make('section', attrs,
+    make('code', { class: 'rg-code' }, id ? 'data-register="' + id + '"' : ':root (no data-register)'),
     make('h3', { class: 'mb-title' }, 'Kiln three'),
     make('p', {}, 'Stoneware, climbing since six this morning. Forty bowls and one teapot.'),
     line(make('span', { class: 'mb-badge mb-badge-ok' }, createIcon('st-passed'), 'On curve'), meta('Firing 48')),
     make('label', { class: 'rg-field', for: field.id }, make('span', { class: 'mb-meta' }, 'Target heat'), field),
     line(open, button('Compare', 'mb-pill mb-pill-secondary'), done))
 }
-// "Whole library" dresses every example and survives reloads until Editorial
-// ink is chosen again. register-init.js applies it before the first paint.
+// "Whole library" dresses every example and survives reloads until Neutral
+// is chosen again. register-init.js applies it before the first paint.
 const WORN = 'manaburn.library.register'
 function registers(stage, v) {
   const root = document.documentElement
   if (v.scope === 'Whole library') {
     const id = REGISTERS[v.register]
-    try { id === 'editorial-ink' ? localStorage.removeItem(WORN) : localStorage.setItem(WORN, id) } catch {}
-    id === 'editorial-ink' ? root.removeAttribute('data-register') : root.setAttribute('data-register', id)
+    try { id ? localStorage.setItem(WORN, id) : localStorage.removeItem(WORN) } catch {}
+    id ? root.setAttribute('data-register', id) : root.removeAttribute('data-register')
   }
-  const names = v.view === 'Side by side' ? Object.keys(REGISTERS) : [v.register]
-  const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === (root.dataset.register ?? 'editorial-ink'))
-  const note = make('p', { class: 'mb-meta rg-note', role: 'status' }, worn === 'Editorial ink'
-    ? 'The library wears Editorial ink.'
-    : 'The whole library wears ' + worn + ' until you choose Editorial ink here.')
+  const names = v.view === 'Side by side' ? OPT_IN_REGISTERS : [v.register]
+  const current = root.dataset.register ?? null
+  const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === current) ?? 'Neutral'
+  const note = make('p', { class: 'mb-meta rg-note', role: 'status' }, worn === 'Neutral'
+    ? 'The library wears the neutral :root fallback.'
+    : 'The whole library wears ' + worn + ' until you choose Neutral here.')
   stage.append(box('rg-wrap', box('rg-pair', ...names.map(registerSheet)), note))
 }
 
@@ -690,6 +695,6 @@ export const components = [
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))
     }),
-  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, two skins. Compare Editorial ink with the vivid Instrument register, or apply either to the whole library.',
+  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, neutral fallback on :root, and explicit opt-in skins. Compare Instrument and Editorial ink, or apply Neutral, Instrument, or Editorial ink to the whole library.',
     [choice('register', 'Register', ...Object.keys(REGISTERS)), choice('view', 'View', 'Side by side', 'Single'), choice('scope', 'Apply to', 'This example', 'Whole library')], registers),
 ]

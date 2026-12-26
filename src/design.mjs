@@ -33,13 +33,13 @@ export function fieldEdge(ink, backgrounds) {
   return ink
 }
 
-// ---- Expressive accents (12 WCAG-verified editorial pairs) -----------------
+// ---- Expressive accents (12 WCAG-verified pairs) ---------------------------
 // `light`/`dark` drive marks, rules, focus and display type (>= 3:1);
 // `text` carries the same hue at >= 4.5:1 across all four surfaces
 // (including --mb-surface-inset) and 8%/14% hover/press washes in Light and Dark.
-/** Built-in stylistic registers. Set one with data-register on the root or an .mb wrapper. */
+/** Built-in stylistic registers. Opt in with data-register on the root or an .mb wrapper; unqualified :root uses neutral fallback roles. */
 export const REGISTERS = Object.freeze({
-  'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Archival paper, slate, Instrument Serif display, vermilion and round pills. The default.' }),
+  'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Explicit literary opt-in: archival paper, slate, Instrument Serif display, vermilion and round pills.' }),
   instrument: Object.freeze({ label: 'Instrument', description: 'Vivid, high-contrast carbon and stone, cobalt accent, IBM Plex Sans 600 display and sharp corners.' }),
 })
 
@@ -131,14 +131,14 @@ export const SCHEMA = Object.freeze(schema)
 export const KEYS = Object.freeze(Object.keys(SCHEMA))
 
 export const DEFAULTS = Object.freeze({
-  canvasL: '#ECE7DB', canvasD: '#0E1115', surfaceL: '#F3EFE5', surfaceD: '#13171C',
-  textL: '#1B1A16', textD: '#ECE8DE', accentL: '#D23F1E', accentD: '#E85B3A',
-  lineL: '#1B1A16', lineD: '#ECE8DE', lineAlphaL: 15, lineAlphaD: 12,
-  displayFace: 'serif', displaySize: 100, displayWeight: 400, displayLeading: 96, displayTracking: -15,
+  canvasL: '#F5F5F5', canvasD: '#101010', surfaceL: '#FFFFFF', surfaceD: '#161616',
+  textL: '#171717', textD: '#F2F2F2', accentL: '#0E6E6B', accentD: '#4AC7BE',
+  lineL: '#171717', lineD: '#F2F2F2', lineAlphaL: 22, lineAlphaD: 20,
+  displayFace: 'sans', displaySize: 100, displayWeight: 500, displayLeading: 108, displayTracking: -20,
   bodyFace: 'sans', bodySize: 100, bodyWeight: 400, bodyLeading: 155, bodyTracking: 0,
   metaFace: 'mono', metaSize: 100, metaWeight: 400, metaLeading: 145, metaTracking: 0,
-  measure: 68, margin: 100, gap: 100, pad: 20, row: 44, radius: 16, stroke: 1, elevation: 0,
-  button: 25, size: 44, press: 3, timing: 160, stiffness: 520, damping: 78,
+  measure: 68, margin: 100, gap: 100, pad: 20, row: 44, radius: 10, stroke: 1, elevation: 0,
+  button: 8, size: 44, press: 3, timing: 160, stiffness: 520, damping: 78,
   texture: 'halftone', form: 'auto', cell: 3, dot: 70, count: 5, speed: 60, balance: 0,
   intensity: 80, calm: 16, lens: 100, lensReach: 100, ripple: 100, rippleReach: 100,
 })
@@ -233,15 +233,15 @@ const SHADOWS = ['none', '0 1px 2px #0000000f, 0 2px 8px #0000000a', '0 2px 4px 
 const SPACE = [1, 2, 3, 4, 5, 6, 8, 12]
 const ms = (n) => `${Math.round(n)}ms`
 
-const EDITORIAL_SURFACES = Object.freeze({
-  light: Object.freeze({ inset: '#E5E0D5', float: '#FAF7F1' }),
-  dark: Object.freeze({ inset: '#080B0F', float: '#23262A' }),
+const DEFAULT_SURFACES = Object.freeze({
+  light: Object.freeze({ inset: '#EAEAEA', float: '#FFFFFF' }),
+  dark: Object.freeze({ inset: '#090909', float: '#222222' }),
 })
 
 function accentBackgrounds(canvas, surface, ink, isDefaultCanvas, side) {
   const ladder = isDefaultCanvas ? null : surfaceLadder(canvas)
-  const inset = isDefaultCanvas ? EDITORIAL_SURFACES[side].inset : ladder['surface-inset']
-  const flt = isDefaultCanvas ? EDITORIAL_SURFACES[side].float : ladder.float
+  const inset = isDefaultCanvas ? DEFAULT_SURFACES[side].inset : ladder['surface-inset']
+  const flt = isDefaultCanvas ? DEFAULT_SURFACES[side].float : ladder.float
   const bases = [canvas, surface, flt]
   return [inset, ...bases, ...bases.flatMap((b) => [mix(b, ink, 0.08), mix(b, ink, 0.14)])]
 }
@@ -359,7 +359,9 @@ export function fieldFor(design, fallbackForm = 'organic') {
     rippleReach: d.rippleReach / 100,
     colors: {
       canvas: [d.canvasL, d.canvasD],
-      ink: [d.textL, d.textD === DEFAULTS.textD && d.canvasD === DEFAULTS.canvasD ? '#8F99A6' : mix(d.textD, d.canvasD, 0.35)],
+      ink: [d.textL, d.textD === DEFAULTS.textD && d.canvasD === DEFAULTS.canvasD ? '#A6A6A6' : mix(d.textD, d.canvasD, 0.35)],
+      primary: [d.accentL, d.accentD],
+      secondary: [d.accentL === DEFAULTS.accentL ? '#3B52A4' : d.accentL, d.accentD === DEFAULTS.accentD ? '#94B0FF' : '#7EA2FF'],
       accent: accent ? [d.accentL, d.accentD] : null,
     },
   }

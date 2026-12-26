@@ -49,7 +49,7 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
 :is(.opening,.part-head) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px 32px; }
 :is(.opening,.part-head) > :is(h1,h2) { grid-area: 1 / 1; }
 :is(.opening,.part-head) > p { grid-column: 1 / -1; grid-row: 2; max-width: 65ch; margin: 0; text-wrap: pretty; }
-.opening h1 { margin: 0; font: 400 clamp(56px,5.8vw,96px)/1 var(--mb-display); letter-spacing: -.038em; text-wrap: balance; }
+.opening h1 { margin: 0; font: var(--mb-display-weight, 500) clamp(56px,5.8vw,96px)/1 var(--mb-display); letter-spacing: -.038em; text-wrap: balance; }
 .opening h1:focus { outline: none; }
 .opening > p { font-size: clamp(17px,1.35vw,21px); line-height: 1.4; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -57,9 +57,9 @@ body { margin: 0; -webkit-tap-highlight-color: transparent; }
 /* Sections. */
 .part { padding-block-start: clamp(56px,6vw,92px); }
 .part-head { margin-block-end: 24px; gap: 8px 32px; }
-:is(.part-head,.page) > h2, .part-head h2 { margin: 0; font: 400 clamp(36px,3.6vw,56px)/1.04 var(--mb-display); letter-spacing: -.03em; text-wrap: balance; }
+:is(.part-head,.page) > h2, .part-head h2 { margin: 0; font: var(--mb-display-weight, 500) clamp(36px,3.6vw,56px)/1.04 var(--mb-display); letter-spacing: -.03em; text-wrap: balance; }
 .part-head > p { font-size: 1.0625rem; line-height: 1.45; }
-.panel-title { margin: 0; font: 400 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
+.panel-title { margin: 0; font: var(--mb-display-weight, 500) 30px/1.08 var(--mb-display); letter-spacing: -.02em; }
 .page :is(.opening,.part-head) a:not([class]) { font-weight: 500; text-underline-offset: 4px; }
 
 /* A stage, and the settings beside it. */
