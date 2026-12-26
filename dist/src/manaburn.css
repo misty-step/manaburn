@@ -116,10 +116,12 @@
   --mb-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 /* Accessible neutral fallback roles on unqualified :root.
+   Use .mb-neutral to restore the same roles inside a styled ancestor.
    Products own their visual register: override these --mb-* roles in your
    product stylesheet, or opt into a built-in register via data-register
    ("instrument" for high-contrast studios, or explicit literary opt-in
    "editorial-ink" for archival reading surfaces). */
+.mb-neutral,
 :root {
   --mb-canvas: light-dark(#F5F5F5, #101010);
   --mb-surface: light-dark(#FFFFFF, #161616);

@@ -174,6 +174,7 @@ function registerSheet(name) {
   open.onclick = () => { done.textContent = 'Cooling.' }
   const attrs = { class: 'mb rg-sheet', 'aria-label': id ? name + ' register' : 'Neutral root fallback' }
   if (id) attrs['data-register'] = id
+  else attrs.class += ' mb-neutral'
   return make('section', attrs,
     make('code', { class: 'rg-code' }, id ? 'data-register="' + id + '"' : ':root (no data-register)'),
     make('h3', { class: 'mb-title' }, 'Kiln three'),
@@ -197,7 +198,7 @@ function registers(stage, v) {
   const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === current) ?? 'Neutral'
   const note = make('p', { class: 'mb-meta rg-note', role: 'status' }, worn === 'Neutral'
     ? 'The library wears the neutral :root fallback.'
-    : 'The whole library wears ' + worn + ' until you choose Neutral here.')
+    : 'The whole library wears ' + worn + '.')
   stage.append(box('rg-wrap', box('rg-pair', ...names.map(registerSheet)), note))
 }
 
