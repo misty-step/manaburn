@@ -113,6 +113,21 @@ test('interactive CSS and thick stripes are reported before colors at their orig
   ])
 })
 
+test('interactive top, right and bottom borders flag both shorthand and explicit widths', () => {
+  for (const side of ['top', 'right', 'bottom']) {
+    const css = `
+      .tab { border-${side}: 3px solid }
+      .tab:hover { border-${side}: solid 3px }
+      .tab:active { border-${side}-width: 2px }
+      .tab:hover { border-${side}: 2px none; border-${side}-width: 1px }
+    `
+    assert.deepEqual(check('app.css', css).map(f => [f.rule, f.line]), [
+      ['layout/cls-layout-shift', 3],
+      ['layout/cls-layout-shift', 4],
+    ], side)
+  }
+})
+
 test('steady states, hairlines, reserved transparent space and decorative text stay clean', () => {
   assert.deepEqual(check('app.css', `
     /* .tab:hover { font-weight: bold } */
