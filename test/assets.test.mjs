@@ -217,7 +217,7 @@ test('package exports resolve without installs, build steps or dependencies', ()
     assert.ok(statSync(join(root, file.replace(/\*$/, '')), { throwIfNoEntry: false }), key)
   }
   assert.equal(pkg.name, '@misty-step/manaburn')
-  assert.deepEqual(pkg.files, ['src', 'brand', 'guide', 'DESIGN.md', 'IDENTITY.md'], 'the kit stays out of the consumer package')
+  assert.deepEqual(pkg.files, ['src', 'scripts/chrome-audit.mjs', 'scripts/unslop-probe.mjs', 'brand', 'guide', 'DESIGN.md', 'IDENTITY.md'], 'the kit stays out of the consumer package')
   for (const entry of ['theme.mjs', 'springs.mjs', 'field.mjs', 'manaburn.css', 'primitives.css', 'tokens.json', 'mark.svg', 'theme-init.js']) {
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }

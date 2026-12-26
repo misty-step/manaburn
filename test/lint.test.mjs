@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { check } from '@misty-step/manaburn/lint'
+import { check, checkPage } from '@misty-step/manaburn/lint'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const run = (cwd, ...args) => spawnSync(process.execPath, [join(root, 'bin/manaburn-check'), ...args], { cwd, encoding: 'utf8' })
@@ -90,4 +90,101 @@ test('Manaburn itself passes the installed rules with no exceptions by directory
   const result = run(root)
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stderr, '')
+})
+
+test('interactive CSS and thick stripes are reported before colors at their original offsets', () => {
+  const css = [
+    '.tab[aria-selected="true"] {',
+    '  font-weight: 600;',
+    '  border-left: 3px solid #fff;',
+    '}',
+    '@media (hover: hover) { .tab:hover { border-width: 2px } }',
+    '.note { border-inline-start: solid 2.5px var(--brand) }',
+    '.tab { &:active { font-weight: bold } }',
+  ].join('\r\n')
+  assert.deepEqual(check('a.css', css).map(f => [f.rule, f.line, f.column]), [
+    ['layout/cls-layout-shift', 2, 3],
+    ['slop/colored-left-border', 3, 3],
+    ['layout/cls-layout-shift', 3, 3],
+    ['raw-color', 3, 26],
+    ['layout/cls-layout-shift', 5, 38],
+    ['slop/colored-left-border', 6, 9],
+    ['layout/cls-layout-shift', 7, 19],
+  ])
+})
+
+test('steady states, hairlines, reserved transparent space and decorative text stay clean', () => {
+  assert.deepEqual(check('app.css', `
+    /* .tab:hover { font-weight: bold } */
+    .active-indicator { font-weight: 500 }
+    .tab[aria-selected='false'] { font-weight: 400 }
+    .tab:hover { font-weight: inherit; border-color: var(--ink) }
+    @media (hover:hover) { .tab { font-weight: 500 } }
+    .tab { border: 3px solid var(--ink); border-left: 4px solid transparent }
+    .tab::after { content: "border-left: 4px solid red"; border-inline-start: 1px solid }
+    .tab:active { color: red } .tab { font-weight: 600 }
+  `), [])
+})
+
+test('control copy checks exact labels, whitespace, arrows, submit values and JSX event handlers', () => {
+  for (const file of ['app.html', 'app.jsx', 'app.tsx']) {
+    const source = [
+      '  <button> OK </button>',
+      '<input value="Submit" type="submit" />',
+      '<a href="/blog">Read   more →</a>',
+      file.endsWith('html') ? '<button>Continue</button>' : '<button onClick={() => save()}>Continue</button>',
+      '<summary>View details</summary>',
+    ].join('\n')
+    const findings = check(file, source)
+    assert.deepEqual(findings.map(f => f.line), [1, 2, 3, 4, 5], file)
+    assert.equal(findings[0].column, 3)
+    assert.ok(findings.every(f => f.rule === 'ux/vague-or-fluff-copy'))
+  }
+  assert.deepEqual(check('app.html', `
+    <!-- <button>Yes</button> -->
+    <pre><button>OK</button></pre><script>const text = '<button>Submit</button>'</script>
+    <p>Click here</p><input type="text" value="OK"><button>Submit order</button>
+    <a href="/">Continue to billing</a>
+  `), [])
+  assert.deepEqual(check('app.tsx', `
+    // <button>Yes</button>
+    const example = '<button>OK</button>'
+    const value = '<button>Yes</button>'
+    const action = <button>{label}</button>
+  `), [])
+  assert.deepEqual(check('app.test.tsx', '<button>OK</button>'), [])
+})
+
+test('chart checks catch a false peak, leaving monotone lines and closed artwork alone', () => {
+  const bad = 'M 20 100 C 50 95, 70 40, 100 40 C 130 40, 150 12, 180 40'
+  const good = 'M 0 100 C 30 100, 70 40, 100 40 C 130 40, 170 60, 200 60'
+  for (const file of ['plot.svg', 'app.html', 'app.tsx']) {
+    const findings = check(file, `<svg width="300" height="100">
+      <path d="${good}" /><path d="${bad}Z" />
+      <path d="${bad}" />
+      <path data-chart-curve d="${bad} Z" />
+    </svg><svg width="24"><path d="${bad}" /></svg>`)
+    assert.deepEqual(findings.map(f => [f.rule, f.line]), [
+      ['viz/chart-curve-overshoot', 3], ['viz/chart-curve-overshoot', 4],
+    ])
+  }
+  assert.deepEqual(check('plot.svg', '<path d="M1 2 Z 4 2 C 0 0"/>'), [])
+})
+
+test('page lint preserves selectors and severity without enforcing showcase register policy', () => {
+  const relevant = [
+    'layout/sidebar-column-alignment', 'layout/card-row-baseline-drift', 'layout/cls-layout-shift',
+    'viz/chart-curve-overshoot', 'slop/colored-left-border', 'ux/vague-or-fluff-copy',
+  ].map(rule => ({ rule, selector: 'button', severity: 'warn', message: 'detail' }))
+  assert.deepEqual(checkPage({ findings: [...relevant, { rule: 'slop/newspaper-broadsheet' }] }), relevant)
+})
+
+test('CLI catches markup in a directory and rejects invalid page arguments before launching Chrome', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'mb-controls-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  writeFileSync(join(cwd, 'app.tsx'), '<button>Submit</button>')
+  const result = run(cwd)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /app\.tsx:1:1 ux\/vague-or-fluff-copy/)
+  assert.equal(run(cwd, '--url', 'file:///example').status, 2)
 })

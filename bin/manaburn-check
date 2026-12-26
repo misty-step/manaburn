@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { check, supports } from '../src/lint.mjs'
+import { check, checkPage, supports } from '../src/lint.mjs'
 
 const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
 
@@ -19,9 +19,33 @@ function scan(file) {
   }
 }
 
+async function scanPage(args) {
+  const local = args.includes('--on-this-computer')
+  const urls = args.filter(arg => arg !== '--on-this-computer')
+  if (urls.length !== 1 || !/^https?:\/\//i.test(urls[0])) throw new Error('Expected --url <http(s)://page>')
+  const url = new URL(urls[0])
+  const { startChrome, VIEWPORTS } = await import('../scripts/chrome-audit.mjs')
+  const browser = await startChrome({ local, command: 'npx manaburn-check --url <page>' })
+  try {
+    for (const viewport of VIEWPORTS) {
+      const report = await browser.auditUrl(url.href, viewport)
+      const { failedRequests, pageErrors, consoleErrors } = report.runtime
+      const errors = [...failedRequests, ...pageErrors, ...consoleErrors]
+      if (errors.length) throw new Error(`${viewport.key} page error: ${errors[0]}`)
+      for (const { rule, message, selector, severity } of checkPage(report)) {
+        console.error(`${viewport.key} ${selector ?? 'document'} ${severity} ${rule}: ${message}`)
+        if (severity === 'error') process.exitCode = 1
+      }
+    }
+  } finally {
+    browser.cleanup()
+  }
+}
+
 const paths = process.argv.slice(2)
 try {
-  for (const file of paths.length ? paths : ['.']) scan(file)
+  if (paths[0] === '--url') await scanPage(paths.slice(1))
+  else for (const file of paths.length ? paths : ['.']) scan(file)
 } catch (error) {
   console.error(`manaburn-check: ${error.message}`)
   process.exitCode = 2

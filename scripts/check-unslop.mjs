@@ -9,32 +9,13 @@
 //   ONLY=neutral,editorial npm run check:unslop
 // Starts only on a Boat box unless --on-this-computer is passed explicitly.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import {
-  CLS_OBSERVER_BOOTSTRAP,
-  RULE_META,
-  UNSLOP_THRESHOLDS,
-  buildBrowserAuditExpression,
-  evaluateAuditGate,
-} from './unslop-probe.mjs'
+import { join } from 'node:path'
+import { startChrome, VIEWPORTS, waitFor } from './chrome-audit.mjs'
+import { RULE_META, UNSLOP_THRESHOLDS, evaluateAuditGate } from './unslop-probe.mjs'
 
 const args = process.argv.slice(2)
-if (!existsSync('/etc/ascii/identity/vm') && !args.includes('--on-this-computer')) {
-  console.error(`The UI Unslop check did not start: this computer is not a Boat box, and the check opens Chrome.
-
-Run it on a new box, from the root of this checkout:
-  boat run --push . -- npm run check:unslop
-
-Put settings before the --, for example: boat run --push . -e ONLY=neutral -- npm run check:unslop
-
-Agents: stop here. Only the person who owns this computer may allow it, one run at a time:
-  npm run check:unslop -- --on-this-computer`)
-  process.exit(1)
-}
-
 const jsonMode = args.includes('--json')
 const shotsIdx = args.indexOf('--shots')
 const shotsDir = shotsIdx >= 0 ? args[shotsIdx + 1] : null
@@ -46,225 +27,22 @@ const want = (section) => !onlySet || onlySet.has(section)
 const urlArg = args.find((a, i) => !a.startsWith('--') && (shotsIdx < 0 || i !== shotsIdx + 1))
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const children = []
-const profile = mkdtempSync(join(tmpdir(), 'manaburn-unslop-'))
-let cleaned = false
-const cleanup = () => {
-  if (cleaned) return
-  cleaned = true
-  for (const child of children) {
-    try { child.kill('SIGTERM') } catch {}
-  }
-  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5 }) } catch {}
-}
-process.on('exit', cleanup)
-for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => { cleanup(); process.exit(1) })
-}
-
-async function waitFor(fn, what, ms = 20000) {
-  const end = Date.now() + ms
-  for (;;) {
-    try {
-      const v = await fn()
-      if (v) return v
-    } catch {}
-    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`)
-    await sleep(100)
-  }
-}
-
-class CdpPage {
-  constructor(port, targetId, wsUrl) {
-    this.port = port
-    this.targetId = targetId
-    this.wsUrl = wsUrl
-    this.ws = null
-    this.seq = 0
-    this.pending = new Map()
-    this.events = new Map()
-    this.consoleErrors = []
-    this.pageErrors = []
-    this.failedRequests = []
-  }
-
-  async connect() {
-    this.ws = new WebSocket(this.wsUrl)
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('CDP WebSocket timeout')), 10000)
-      this.ws.addEventListener('open', () => { clearTimeout(timer); resolve() }, { once: true })
-      this.ws.addEventListener('error', (err) => { clearTimeout(timer); reject(err) }, { once: true })
-    })
-    this.ws.addEventListener('message', ({ data }) => {
-      const msg = JSON.parse(data)
-      if (msg.id) {
-        const entry = this.pending.get(msg.id)
-        if (!entry) return
-        this.pending.delete(msg.id)
-        if (msg.error) entry.reject(new Error(msg.error.message || JSON.stringify(msg.error)))
-        else entry.resolve(msg.result)
-        return
-      }
-      if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
-        const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ')
-        this.consoleErrors.push(text)
-      } else if (msg.method === 'Runtime.exceptionThrown') {
-        const d = msg.params?.exceptionDetails
-        this.pageErrors.push(d?.exception?.description || d?.text || 'page exception')
-      } else if (msg.method === 'Network.responseReceived') {
-        const { status, url } = msg.params?.response || {}
-        if (status >= 400 && !String(url).includes('favicon')) {
-          this.failedRequests.push(`${status} ${url}`)
-        }
-      }
-      const list = this.events.get(msg.method)
-      if (list) for (const fn of list) fn(msg.params)
-    })
-  }
-
-  send(method, params = {}) {
-    const id = ++this.seq
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id)
-        reject(new Error(`CDP timeout: ${method}`))
-      }, 20000)
-      this.pending.set(id, {
-        resolve: (v) => { clearTimeout(timer); resolve(v) },
-        reject: (e) => { clearTimeout(timer); reject(e) },
-      })
-      this.ws.send(JSON.stringify({ id, method, params }))
-    })
-  }
-
-  once(event, timeoutMs = 15000) {
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(false), timeoutMs)
-      const list = this.events.get(event) || []
-      const fn = (params) => {
-        clearTimeout(timer)
-        this.events.set(event, (this.events.get(event) || []).filter((f) => f !== fn))
-        resolve(params)
-      }
-      list.push(fn)
-      this.events.set(event, list)
-    })
-  }
-
-  async goto(targetUrl, { waitMs = 550 } = {}) {
-    const loaded = this.once('Page.loadEventFired', 15000)
-    await this.send('Page.navigate', { url: targetUrl })
-    await loaded
-    await this.evaluate('document.fonts ? document.fonts.ready.then(() => true) : true')
-    await sleep(waitMs)
-  }
-
-  async evaluate(expression) {
-    const res = await this.send('Runtime.evaluate', {
-      expression: `(async () => { return (${expression}); })()`,
-      returnByValue: true,
-      awaitPromise: true,
-    })
-    if (res.exceptionDetails) {
-      throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text || 'evaluate error')
-    }
-    return res.result?.value
-  }
-
-  async screenshot(path) {
-    const { data } = await this.send('Page.captureScreenshot', { format: 'png' })
-    writeFileSync(path, Buffer.from(data, 'base64'))
-  }
-
-  async close() {
-    try { this.ws?.close() } catch {}
-    try { await fetch(`http://127.0.0.1:${this.port}/json/close/${this.targetId}`) } catch {}
-  }
-}
-
-async function openPage(cdpPort, { width, height, colorScheme }) {
-  const res = await fetch(`http://127.0.0.1:${cdpPort}/json/new?about:blank`, { method: 'PUT' })
-  if (!res.ok) throw new Error(`CDP /json/new failed: ${res.status}`)
-  const target = await res.json()
-  const page = new CdpPage(cdpPort, target.id, target.webSocketDebuggerUrl)
-  await page.connect()
-  await page.send('Page.enable')
-  await page.send('Runtime.enable')
-  await page.send('DOM.enable')
-  await page.send('Network.enable')
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    width,
-    height,
-    deviceScaleFactor: 1,
-    mobile: width <= 480,
-  })
-  await page.send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-color-scheme', value: colorScheme }],
-  })
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: CLS_OBSERVER_BOOTSTRAP })
-  return page
-}
-
-async function auditUrl(cdpPort, targetUrl, { width, height, colorScheme, waitMs = 550, shotPath = null }) {
-  const page = await openPage(cdpPort, { width, height, colorScheme })
-  try {
-    await page.goto(targetUrl, { waitMs })
-    const report = await page.evaluate(buildBrowserAuditExpression())
-    if (shotPath) await page.screenshot(shotPath)
-    report.runtime = {
-      consoleErrors: page.consoleErrors,
-      pageErrors: page.pageErrors,
-      failedRequests: page.failedRequests.slice(0, 10),
-    }
-    return report
-  } finally {
-    await page.close()
-  }
-}
+let server
+const { openPage, auditUrl, cleanup } = await startChrome({ local: args.includes('--on-this-computer') })
 
 // Launch local preview server if no external URL was supplied
 let baseUrl = urlArg
 if (!baseUrl) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], {
+  server = spawn(process.execPath, [join(root, 'scripts/serve.mjs')], {
     env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
-  }))
+  })
+  process.on('exit', () => server.kill())
   baseUrl = `http://127.0.0.1:${port}/`
   await waitFor(() => fetch(baseUrl).then((r) => r.ok), 'the preview server')
 }
 baseUrl = baseUrl.replace(/#.*$/, '').replace(/\/$/, '')
-
-// Launch headless Chrome
-const cdpPort = 9500 + Math.floor(Math.random() * 400)
-const chromeBin = process.env.CHROME ?? 'google-chrome'
-children.push(spawn(chromeBin, [
-  '--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 MistyStep-Unslop/1.0',
-  ...(process.env.HEADED ? [] : ['--headless=new']),
-  '--no-sandbox',
-  '--disable-gpu',
-  '--disable-dev-shm-usage',
-  '--disable-background-networking',
-  '--disable-default-apps',
-  '--disable-extensions',
-  '--disable-sync',
-  '--no-first-run',
-  '--no-default-browser-check',
-  '--mute-audio',
-  `--remote-debugging-port=${cdpPort}`,
-  `--user-data-dir=${profile}`,
-  'about:blank',
-], { stdio: 'ignore' }))
-
-await waitFor(async () => (await fetch(`http://127.0.0.1:${cdpPort}/json/version`)).json(), 'Chrome')
-
-const VIEWPORTS = [
-  { key: 'desktop-light', width: 1440, height: 900, colorScheme: 'light' },
-  { key: 'desktop-dark', width: 1440, height: 900, colorScheme: 'dark' },
-  { key: 'mobile-light', width: 390, height: 844, colorScheme: 'light' },
-  { key: 'mobile-dark', width: 390, height: 844, colorScheme: 'dark' },
-]
 
 const DEFAULT_NEUTRAL_ROUTES = [
   // Cover wordmark intentionally sets 208px Instrument Serif on neutral #F5F5F5 canvas (score 35 < 40, 0 triggers)
@@ -310,7 +88,7 @@ try {
         const shotPath = shotsDir && (route === '/' || route === '/library/' || route === '/laws/')
           ? join(shotsDir, `${slug}-${vp.key}.png`)
           : null
-        const report = await auditUrl(cdpPort, `${baseUrl}${route}`, { ...vp, shotPath })
+        const report = await auditUrl(`${baseUrl}${route}`, { ...vp, shotPath })
         const gate = evaluateAuditGate(report, {
           mode: 'neutral',
           maxBroadsheetScore,
@@ -331,7 +109,7 @@ try {
     // 2a. /examples/folio.html (explicit editorial-ink opt-in)
     for (const vp of VIEWPORTS) {
       const shotPath = shotsDir ? join(shotsDir, `folio-${vp.key}.png`) : null
-      const report = await auditUrl(cdpPort, `${baseUrl}/examples/folio.html`, { ...vp, shotPath })
+      const report = await auditUrl(`${baseUrl}/examples/folio.html`, { ...vp, shotPath })
       const gate = evaluateAuditGate(report, {
         mode: 'editorial-ink',
         minBroadsheetScore: vp.colorScheme === 'light' ? 60 : 35,
@@ -356,7 +134,7 @@ try {
 
     // 2b. /examples/instrument.html (explicit instrument opt-in)
     for (const vp of VIEWPORTS) {
-      const report = await auditUrl(cdpPort, `${baseUrl}/examples/instrument.html`, vp)
+      const report = await auditUrl(`${baseUrl}/examples/instrument.html`, vp)
       const gate = evaluateAuditGate(report, {
         mode: 'neutral',
         maxBroadsheetScore: 0,
@@ -376,7 +154,7 @@ try {
     // 2c. Live /library/#registers?register=Editorial%20ink&scope=Whole%20library
     // Verifies explicit editorial-ink opt-in activates on <html> AND nested .mb-neutral stays neutral!
     for (const colorScheme of ['light', 'dark']) {
-      const page = await openPage(cdpPort, { width: 1440, height: 900, colorScheme })
+      const page = await openPage({ width: 1440, height: 900, colorScheme })
       try {
         await page.goto(`${baseUrl}/library/#registers?register=Editorial%20ink&scope=Whole%20library`, { waitMs: 650 })
         const checkState = await page.evaluate(`(() => {
@@ -440,6 +218,7 @@ try {
     }
   }
 } finally {
+  server?.kill()
   cleanup()
 }
 

@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { createUiRules } from '../src/lint-ui.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -37,7 +38,7 @@ test('calibrated catalog defines all 18 deterministic UI Unslop rules and valid 
     assert.ok(meta.tier === 'gate' || meta.tier === 'advisory', `${id} tier`)
   }
   const expr = buildBrowserAuditExpression()
-  assert.match(expr, /^\(function runDomUnslopAudit\(\)/)
+  assert.match(expr, /^\(function runDomUnslopAudit\(/)
   // Syntax check without executing DOM calls
   assert.doesNotThrow(() => new Function(`return ${expr}`))
   assert.doesNotThrow(() => new Function(CLS_OBSERVER_BOOTSTRAP))
@@ -174,7 +175,7 @@ test('package.json wires check:unslop and scripts/check-unslop.mjs enforces the 
     assert.ok(runnerSrc.includes(`route: '${route}'`), `check-unslop default routes must include ${route}`)
   }
 
-  async function runGuard({ box, args = [] }) {
+  async function runGuard({ box, cli = false }) {
     const dir = mkdtempSync(join(tmpdir(), 'manaburn-unslop-guard-'))
     const opened = join(dir, 'opened')
     const chrome = join(dir, 'chrome')
@@ -184,7 +185,7 @@ test('package.json wires check:unslop and scripts/check-unslop.mjs enforces the 
       const real = fs.existsSync; fs.existsSync = (path) => path === '/etc/ascii/identity/vm' ? ${box} : real(path); syncBuiltinESMExports()`
     const child = spawn(
       process.execPath,
-      ['--import', 'data:text/javascript,' + encodeURIComponent(hook), checkScript, 'http://127.0.0.1:9/', ...args],
+      ['--import', 'data:text/javascript,' + encodeURIComponent(hook), ...(cli ? [join(root, 'bin/manaburn-check'), '--url'] : [checkScript]), 'http://127.0.0.1:9/'],
       { env: { ...process.env, CHROME: chrome, TMPDIR: dir } },
     )
     let stderr = '', code
@@ -207,6 +208,20 @@ test('package.json wires check:unslop and scripts/check-unslop.mjs enforces the 
   assert.equal(refused.code, 1)
   assert.match(refused.stderr, /boat run --push \. -- npm run check:unslop/)
 
+  const app = await runGuard({ box: false, cli: true })
+  assert.equal(app.opened, false)
+  assert.equal(app.code, 2)
+  assert.match(app.stderr, /boat run --push \. -- npx manaburn-check --url/)
+
   const allowed = await runGuard({ box: true })
   assert.equal(allowed.opened, true)
+})
+
+test('sidebar column checks tolerate subpixel offsets and one level of label indentation', () => {
+  const { sidebarColumns } = createUiRules()
+  assert.equal(sidebarColumns([8, 10.5, 9, 8], [32, 32, 48, 48]).misaligned, false)
+  assert.equal(sidebarColumns([8, 8, 8, 10.51], [32, 32, 32, 32]).misaligned, true)
+  assert.deepEqual(sidebarColumns([], [32, 32, 40, 48]), {
+    misaligned: true, totalColumns: 3, iconColumns: [], labelColumns: [32, 40, 48],
+  })
 })

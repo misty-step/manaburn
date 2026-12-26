@@ -6,6 +6,8 @@
   "license": "MIT",
   "files": [
     "src",
+    "scripts/chrome-audit.mjs",
+    "scripts/unslop-probe.mjs",
     "brand",
     "guide",
     "DESIGN.md",

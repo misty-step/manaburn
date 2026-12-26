@@ -6,6 +6,8 @@
  * for both unit regression tests and Chrome DevTools Protocol execution.
  */
 
+import { createUiRules } from '../src/lint-ui.mjs'
+
 export const RULE_META = Object.freeze({
   'layout/sidebar-column-alignment': { family: 'Geometry & Layout Shift', severity: 'warn', tier: 'advisory', source: '@jaimintf #1' },
   'layout/card-row-baseline-drift': { family: 'Geometry & Layout Shift', severity: 'warn', tier: 'advisory', source: '@jaimintf #5' },
@@ -169,114 +171,7 @@ export function evaluateConcentricRadius({ rOuter, inset, rInner, tolerance = UN
   }
 }
 
-export function parsePathCubicSegments(d) {
-  const tokens = (d || '').match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?/g) || []
-  const segments = []
-  let i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0, prevC2x = 0, prevC2y = 0, prevCmd = ''
-  const num = () => parseFloat(tokens[i++])
-  while (i < tokens.length) {
-    if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++]
-    if (cmd === 'M' || cmd === 'm') {
-      const nx = num(), ny = num()
-      cx = cmd === 'm' ? cx + nx : nx
-      cy = cmd === 'm' ? cy + ny : ny
-      sx = cx
-      sy = cy
-      cmd = cmd === 'm' ? 'l' : 'L'
-      prevCmd = 'M'
-    } else if (cmd === 'L' || cmd === 'l') {
-      const nx = num(), ny = num()
-      cx = cmd === 'l' ? cx + nx : nx
-      cy = cmd === 'l' ? cy + ny : ny
-      prevCmd = 'L'
-    } else if (cmd === 'H' || cmd === 'h') {
-      const nx = num()
-      cx = cmd === 'h' ? cx + nx : nx
-      prevCmd = 'H'
-    } else if (cmd === 'V' || cmd === 'v') {
-      const ny = num()
-      cy = cmd === 'v' ? cy + ny : ny
-      prevCmd = 'V'
-    } else if (cmd === 'C' || cmd === 'c') {
-      const rel = cmd === 'c'
-      const x1 = (rel ? cx : 0) + num(), y1 = (rel ? cy : 0) + num()
-      const x2 = (rel ? cx : 0) + num(), y2 = (rel ? cy : 0) + num()
-      const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-      segments.push({ x0: cx, y0: cy, x1, y1, x2, y2, x3: x, y3: y })
-      prevC2x = x2
-      prevC2y = y2
-      cx = x
-      cy = y
-      prevCmd = 'C'
-    } else if (cmd === 'S' || cmd === 's') {
-      const rel = cmd === 's'
-      const x1 = (prevCmd === 'C' || prevCmd === 'S') ? 2 * cx - prevC2x : cx
-      const y1 = (prevCmd === 'C' || prevCmd === 'S') ? 2 * cy - prevC2y : cy
-      const x2 = (rel ? cx : 0) + num(), y2 = (rel ? cy : 0) + num()
-      const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-      segments.push({ x0: cx, y0: cy, x1, y1, x2, y2, x3: x, y3: y })
-      prevC2x = x2
-      prevC2y = y2
-      cx = x
-      cy = y
-      prevCmd = 'S'
-    } else if (cmd === 'Q' || cmd === 'q') {
-      const rel = cmd === 'q'
-      const qx = (rel ? cx : 0) + num(), qy = (rel ? cy : 0) + num()
-      const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-      segments.push({
-        x0: cx, y0: cy,
-        x1: cx + (2 / 3) * (qx - cx), y1: cy + (2 / 3) * (qy - cy),
-        x2: x + (2 / 3) * (qx - x), y2: y + (2 / 3) * (qy - y),
-        x3: x, y3: y,
-      })
-      cx = x
-      cy = y
-      prevCmd = 'Q'
-    } else if (cmd === 'Z' || cmd === 'z') {
-      cx = sx
-      cy = sy
-      prevCmd = 'Z'
-    } else if (cmd === 'A' || cmd === 'a') {
-      i += 5
-      const nx = num(), ny = num()
-      cx = cmd === 'a' ? cx + nx : nx
-      cy = cmd === 'a' ? cy + ny : ny
-    } else {
-      break
-    }
-  }
-  return segments
-}
-
-export function evaluateCubicOvershoot(d, threshold = UNSLOP_THRESHOLDS.bezierOvershootPx) {
-  const segs = parsePathCubicSegments(d)
-  if (segs.length < 2) return { overshootPx: 0, segmentIndex: -1, overshoots: false }
-  const monoX = segs.every((s) => s.x3 >= s.x0 - 0.5)
-  if (!monoX) return { overshootPx: 0, segmentIndex: -1, overshoots: false }
-  let maxOvershoot = 0
-  let badSegIdx = -1
-  for (let k = 0; k < segs.length; k++) {
-    const s = segs[k]
-    const yMin = Math.min(s.y0, s.y3)
-    const yMax = Math.max(s.y0, s.y3)
-    for (let step = 1; step < 20; step++) {
-      const t = step / 20
-      const mt = 1 - t
-      const y = mt * mt * mt * s.y0 + 3 * mt * mt * t * s.y1 + 3 * mt * t * t * s.y2 + t * t * t * s.y3
-      const over = Math.max(yMin - y, y - yMax, 0)
-      if (over > maxOvershoot) {
-        maxOvershoot = over
-        badSegIdx = k
-      }
-    }
-  }
-  return {
-    overshootPx: Number(maxOvershoot.toFixed(2)),
-    segmentIndex: badSegIdx,
-    overshoots: maxOvershoot > threshold,
-  }
-}
+export const { parsePathCubicSegments, evaluateCubicOvershoot } = createUiRules()
 
 export function evaluateRoundLinecapGap(dashArray, strokeWidth) {
   const sw = Number(strokeWidth) || 0
@@ -347,7 +242,7 @@ export function evaluateAuditGate(report, {
  * Returns { metrics, byRule, findings }.
  */
 export function buildBrowserAuditExpression() {
-  function runDomUnslopAudit() {
+  function runDomUnslopAudit({ sidebarColumns, evaluateCubicOvershoot, vagueControl, interactiveState }) {
     const findings = []
     const seenKeys = new Set()
 
@@ -471,21 +366,6 @@ export function buildBrowserAuditExpression() {
         acc = blendOver(chain[i], acc)
       }
       return acc
-    }
-
-    function cluster1D(vals, tol = 2.5) {
-      const sorted = [...vals].sort((a, b) => a - b)
-      const clusters = []
-      for (const v of sorted) {
-        const last = clusters[clusters.length - 1]
-        if (!last || Math.abs(v - last.mean) > tol) {
-          clusters.push({ mean: v, vals: [v] })
-        } else {
-          last.vals.push(v)
-          last.mean = last.vals.reduce((a, b) => a + b, 0) / last.vals.length
-        }
-      }
-      return clusters
     }
 
     // -------------------------------------------------------------------------
@@ -636,12 +516,11 @@ export function buildBrowserAuditExpression() {
         { selector: unreservedMedia[0], count: unreservedMedia.length })
     }
     const jitterSelectors = []
-    const STATE_RE = /(?::hover|:active|\.active\b|\.is-active\b|\[aria-selected\s*=\s*["']?true["']?\]|\[aria-current)/i
     function scanCssRules(ruleList) {
       for (const r of ruleList || []) {
         if (r.cssRules) scanCssRules(r.cssRules)
         if (!r.selectorText || !r.style) continue
-        if (!STATE_RE.test(r.selectorText)) continue
+        if (!interactiveState(r.selectorText)) continue
         const fw = r.style.getPropertyValue('font-weight')
         const bw = r.style.getPropertyValue('border-width') || r.style.getPropertyValue('border-left-width')
         if (fw && fw !== 'inherit' && !/tabular/i.test(fw)) {
@@ -656,8 +535,8 @@ export function buildBrowserAuditExpression() {
     }
     if (jitterSelectors.length > 0) {
       add('layout/cls-layout-shift', 'error',
-        `Interactive state mutates font-weight/border-width causing horizontal jitter: ${jitterSelectors.slice(0, 2).join('; ')}.`,
-        { selector: jitterSelectors[0], count: jitterSelectors.length })
+        `Keep text weight and border width steady across interactive states. Check ${jitterSelectors.slice(0, 2).join(', ')}.`,
+        { selector: jitterSelectors[0].split(' {')[0], count: jitterSelectors.length })
     }
 
     // -------------------------------------------------------------------------
@@ -689,7 +568,6 @@ export function buildBrowserAuditExpression() {
         return !rows.some((other) => other !== el && Math.abs(other.getBoundingClientRect().top - er.top) <= 6)
       })
       if (stackedRows.length < 4) continue
-      const xPositions = []
       const iconLefts = []
       const labelLefts = []
       for (const row of stackedRows) {
@@ -697,7 +575,6 @@ export function buildBrowserAuditExpression() {
         if (icon && isVisible(icon)) {
           const ir = icon.getBoundingClientRect()
           iconLefts.push(ir.left - nr.left)
-          xPositions.push(ir.left - nr.left)
         }
         const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
         let tn
@@ -709,23 +586,15 @@ export function buildBrowserAuditExpression() {
           const tr = range.getBoundingClientRect()
           if (tr.width > 2 && tr.height > 2) {
             labelLefts.push(tr.left - nr.left)
-            xPositions.push(tr.left - nr.left)
             break
           }
         }
       }
-      const xClusters = cluster1D(xPositions, 2.5)
-      const iconClusters = cluster1D(iconLefts, 2.5)
-      const labelClusters = cluster1D(labelLefts, 2.5)
-      if (xClusters.length > 3 || iconClusters.length > 1 || labelClusters.length > 2) {
+      const columns = sidebarColumns(iconLefts, labelLefts)
+      if (columns.misaligned) {
         add('layout/sidebar-column-alignment', 'warn',
-          `Sidebar uses ${xClusters.length} vertical alignment lines (icons: ${iconClusters.length} cols, labels: ${labelClusters.length} cols) instead of <= 3 clean columns.`,
-          {
-            selector: sel(nav),
-            totalColumns: xClusters.length,
-            iconColumns: iconClusters.map((c) => Math.round(c.mean)),
-            labelColumns: labelClusters.map((c) => Math.round(c.mean)),
-          })
+          `Sidebar has ${columns.iconColumns.length} icon columns and ${columns.labelColumns.length} label columns. Align icons and labels across rows.`,
+          { selector: sel(nav), ...columns })
       }
     }
 
@@ -970,7 +839,7 @@ export function buildBrowserAuditExpression() {
         const bc = parseRgba(cs.borderLeftColor)
         if (bc && bc.a >= 0.25) {
           add('slop/colored-left-border', 'error',
-            `Thick ${blw}px left-border accent stripe detected on ${sel(el)} (AI-slop tell; remove left stripe).`,
+            `Remove the ${blw}px accent stripe on the left edge of ${sel(el)}.`,
             { selector: sel(el), borderLeftWidth: blw, borderLeftColor: cs.borderLeftColor })
         }
       }
@@ -1087,79 +956,6 @@ export function buildBrowserAuditExpression() {
     // -------------------------------------------------------------------------
     // 14. viz/chart-curve-overshoot (@jaimintf #2 — analytical Bezier clamping)
     // -------------------------------------------------------------------------
-    function parsePathCubicSegments(d) {
-      const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?/g) || []
-      const segments = []
-      let i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0, prevC2x = 0, prevC2y = 0, prevCmd = ''
-      const num = () => parseFloat(tokens[i++])
-      while (i < tokens.length) {
-        if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++]
-        if (cmd === 'M' || cmd === 'm') {
-          const nx = num(), ny = num()
-          cx = cmd === 'm' ? cx + nx : nx
-          cy = cmd === 'm' ? cy + ny : ny
-          sx = cx; sy = cy
-          cmd = cmd === 'm' ? 'l' : 'L'
-          prevCmd = 'M'
-        } else if (cmd === 'L' || cmd === 'l') {
-          const nx = num(), ny = num()
-          cx = cmd === 'l' ? cx + nx : nx
-          cy = cmd === 'l' ? cy + ny : ny
-          prevCmd = 'L'
-        } else if (cmd === 'H' || cmd === 'h') {
-          const nx = num()
-          cx = cmd === 'h' ? cx + nx : nx
-          prevCmd = 'H'
-        } else if (cmd === 'V' || cmd === 'v') {
-          const ny = num()
-          cy = cmd === 'v' ? cy + ny : ny
-          prevCmd = 'V'
-        } else if (cmd === 'C' || cmd === 'c') {
-          const rel = cmd === 'c'
-          const x1 = (rel ? cx : 0) + num(), y1 = (rel ? cy : 0) + num()
-          const x2 = (rel ? cx : 0) + num(), y2 = (rel ? cy : 0) + num()
-          const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-          segments.push({ x0: cx, y0: cy, x1, y1, x2, y2, x3: x, y3: y })
-          prevC2x = x2; prevC2y = y2
-          cx = x; cy = y
-          prevCmd = 'C'
-        } else if (cmd === 'S' || cmd === 's') {
-          const rel = cmd === 's'
-          const x1 = (prevCmd === 'C' || prevCmd === 'S') ? 2 * cx - prevC2x : cx
-          const y1 = (prevCmd === 'C' || prevCmd === 'S') ? 2 * cy - prevC2y : cy
-          const x2 = (rel ? cx : 0) + num(), y2 = (rel ? cy : 0) + num()
-          const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-          segments.push({ x0: cx, y0: cy, x1, y1, x2, y2, x3: x, y3: y })
-          prevC2x = x2; prevC2y = y2
-          cx = x; cy = y
-          prevCmd = 'S'
-        } else if (cmd === 'Q' || cmd === 'q') {
-          const rel = cmd === 'q'
-          const qx = (rel ? cx : 0) + num(), qy = (rel ? cy : 0) + num()
-          const x = (rel ? cx : 0) + num(), y = (rel ? cy : 0) + num()
-          segments.push({
-            x0: cx, y0: cy,
-            x1: cx + (2 / 3) * (qx - cx), y1: cy + (2 / 3) * (qy - cy),
-            x2: x + (2 / 3) * (qx - x), y2: y + (2 / 3) * (qy - y),
-            x3: x, y3: y,
-          })
-          cx = x; cy = y
-          prevCmd = 'Q'
-        } else if (cmd === 'Z' || cmd === 'z') {
-          cx = sx; cy = sy
-          prevCmd = 'Z'
-        } else if (cmd === 'A' || cmd === 'a') {
-          i += 5
-          const nx = num(), ny = num()
-          cx = cmd === 'a' ? cx + nx : nx
-          cy = cmd === 'a' ? cy + ny : ny
-        } else {
-          break
-        }
-      }
-      return segments
-    }
-
     for (const svg of document.querySelectorAll('svg')) {
       if (!isVisible(svg)) continue
       const sr = svg.getBoundingClientRect()
@@ -1170,31 +966,11 @@ export function buildBrowserAuditExpression() {
         const isClosed = /[Zz]\s*$/.test(d.trim())
         const isLineChart = !isClosed || path.hasAttribute('data-chart-curve')
         if (!isLineChart) continue
-        const segs = parsePathCubicSegments(d)
-        if (segs.length < 2) continue
-        const monoX = segs.every((s) => s.x3 >= s.x0 - 0.5)
-        if (!monoX) continue
-        let maxOvershoot = 0
-        let badSegIdx = -1
-        for (let k = 0; k < segs.length; k++) {
-          const s = segs[k]
-          const yMin = Math.min(s.y0, s.y3)
-          const yMax = Math.max(s.y0, s.y3)
-          for (let step = 1; step < 20; step++) {
-            const t = step / 20
-            const mt = 1 - t
-            const y = mt * mt * mt * s.y0 + 3 * mt * mt * t * s.y1 + 3 * mt * t * t * s.y2 + t * t * t * s.y3
-            const over = Math.max(yMin - y, y - yMax, 0)
-            if (over > maxOvershoot) {
-              maxOvershoot = over
-              badSegIdx = k
-            }
-          }
-        }
-        if (maxOvershoot > 1.5) {
+        const result = evaluateCubicOvershoot(d)
+        if (result.overshoots) {
           add('viz/chart-curve-overshoot', 'error',
-            `SVG chart curve ${sel(path)} overshoots measured endpoints by ${maxOvershoot.toFixed(1)}px on segment ${badSegIdx} (creates false peak; use Fritsch-Carlson monotone interpolation).`,
-            { selector: sel(path), overshootPx: Number(maxOvershoot.toFixed(2)), segmentIndex: badSegIdx })
+            `SVG chart curve ${sel(path)} overshoots its endpoints by ${result.overshootPx} on segment ${result.segmentIndex}. Use monotone interpolation.`,
+            { selector: sel(path), ...result })
         }
       }
     }
@@ -1273,22 +1049,6 @@ export function buildBrowserAuditExpression() {
     // -------------------------------------------------------------------------
     // 17. ux/vague-or-fluff-copy (@batukrskl + @gkurttech #2/#4)
     // -------------------------------------------------------------------------
-    const VAGUE_CTRL = new Map([
-      ['submit', 'Use verb + object (e.g., "Send request")'],
-      ['ok', 'Name the confirmed action (e.g., "Confirm changes")'],
-      ['okay', 'Name the confirmed action'],
-      ['yes', 'Repeat the action verb instead of bare "Yes"'],
-      ['click here', 'Name the destination instead of "Click here"'],
-      ['tap here', 'Name the destination instead of "Tap here"'],
-      ['learn more', 'Name what the reader will read (e.g., "Read pricing guide")'],
-      ['read more', 'Name the article/destination instead of "Read more"'],
-      ['view', 'Name the item being opened (or make full row clickable)'],
-      ['more', 'Name what "More" opens or shows'],
-      ['see more', 'Name what expands or opens instead of "See more"'],
-      ['view details', 'Name the specific item instead of repeating "View details"'],
-      ['continue', 'Name the next step (e.g., "Continue to billing")'],
-      ['proceed', 'Name what happens next'],
-    ])
     const FLUFF_RE = /\b(?:let['’]s go!|room to breathe|goodbye,\s*clutter|finally free|supercharge your|effortlessly|seamlessly|unlock your|ready to dive in|you['’]re all set!|sleep well tonight|better together, not apart)\b/i
     const GENERIC_ERR_RE = /\b(?:something went wrong|an (?:unexpected )?error occurred|unexpected error|unknown error|operation failed|error\s+[45]\d{2}\s*:\s*[a-z0-9_.-]+|^invalid input\.?$)\b/i
     const UNNAMED_CONFIRM_RE = /\b(?:are you sure\s*\?|are you sure you want to (?:continue|proceed|do this|delete(?: this| it)?|remove(?: this| it)?)\s*\??|confirm delete\??|delete this\??)\s*$/i
@@ -1298,10 +1058,10 @@ export function buildBrowserAuditExpression() {
       if (!isVisible(el)) continue
       const txt = (el.tagName === 'INPUT' ? el.value : el.innerText || '').trim().replace(/\s+/g, ' ')
       if (!txt) continue
-      const lower = txt.replace(/[\s\u2190-\u21ff\u2039\u203a\u00bb\u25be\u25b8]+$/g, '').trim().toLowerCase()
-      if (VAGUE_CTRL.has(lower)) {
+      const suggestion = vagueControl(txt)
+      if (suggestion) {
         add('ux/vague-or-fluff-copy', 'warn',
-          `Vague control label "${txt}" on ${sel(el)} — ${VAGUE_CTRL.get(lower)}.`,
+          `Vague control label "${txt}" on ${sel(el)}. ${suggestion}.`,
           { selector: sel(el), subrule: 'vague-control', text: txt })
       }
       if (/^please\b/i.test(txt)) {
@@ -1438,7 +1198,7 @@ export function buildBrowserAuditExpression() {
       findings,
     }
   }
-  return `(${runDomUnslopAudit.toString()})()`
+  return `(${runDomUnslopAudit})((${createUiRules})())`
 }
 
 export const CLS_OBSERVER_BOOTSTRAP = `
