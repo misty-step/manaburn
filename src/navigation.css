@@ -140,7 +140,6 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
    --mb-tap); once settled the row is exactly that square, even when a rail
    border trims the content box, so the active tile sits square on the icon. */
 .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item { inline-size: var(--mb-tap); }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > .mb-rail-label { position: absolute; }
 .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > :not(:first-child, .mb-rail-label) { display: none; }
 .mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Mid-flight the row edge cuts the label cleanly; no ellipsis creeping in. */
@@ -159,45 +158,32 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 .mb-rail:not([data-collapsed='true']) .mb-rail-narrow,
 .mb-rail[data-collapsed='true'][data-rail-moving] .mb-rail-narrow,
 .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-wide { display: none; }
-/* Keyboard focus and touch press reveal the collapsed rail label chip on every device. */
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) { overflow: visible; }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) .mb-rail-label {
+/* Only a settled rail positions labels beside the icons. Rows clip them until revealed. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item .mb-rail-label {
   position: absolute;
   inset-inline-start: calc(100% + 8px);
   inset-block-start: 50%;
-  translate: 0 -50%;
   z-index: 3;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--mb-cta-bg);
   color: var(--mb-cta-fg);
   font: 500 .8125rem/1.2 var(--mb-sans);
-  opacity: 1;
   pointer-events: none;
   overflow: visible;
 }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) .mb-rail-label { opacity: 1; translate: 0 -50%; }
 @media (hover: hover) and (pointer: fine) {
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label {
-    position: absolute;
-    inset-inline-start: calc(100% + 8px);
-    inset-block-start: 50%;
-    translate: 0 -50%;
-    z-index: 3;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: var(--mb-cta-bg);
-    color: var(--mb-cta-fg);
-    font: 500 .8125rem/1.2 var(--mb-sans);
-    opacity: 1;
-    pointer-events: none;
-    overflow: visible;
-  }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
 }
-@media (hover: none), (pointer: coarse) {
-  /* Touch devices have no hover; pressing or focusing a collapsed item reveals its label immediately. */
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-visible, :focus-within) .mb-rail-label {
+/* A tap can leave the label open. Mouse focus alone must not pin it after hover ends. */
+@media (pointer: coarse) {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-within { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-within) .mb-rail-label {
     opacity: 1;
+    translate: 0 -50%;
     box-shadow: var(--mb-shadow-float);
   }
 }
@@ -216,7 +202,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
     .mb-rail[data-rail-live] .mb-rail-wide:not(.mb-rail-label *) { opacity: 0; translate: -4px 0; }
     .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { opacity: 0; }
   }
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :focus-within, :active) .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
   @media (hover: hover) and (pointer: fine) {
     .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
   }

@@ -1302,6 +1302,36 @@ if (want('navigation')) {
       return rail.dataset.collapsed === 'true' && rail.offsetWidth < ${wide} && rail.offsetWidth <= 72 && toggle.getAttribute('aria-expanded') === 'false'
         && [...rail.querySelectorAll('.mb-rail-item')].every(n => n.querySelector('.mb-rail-label')?.textContent.trim())
     })()`) && await t.ev("localStorage.getItem('manaburn.library.rail.product') === 'true'") && await fits())
+    const row = '#sc-rail .sc-group button:nth-child(2)'
+    const focusedChip = `(() => {
+      const item = document.querySelector('#sc-rail .sc-group button:focus')
+      return item && getComputedStyle(item).overflow === 'visible' && getComputedStyle(item.querySelector('.mb-rail-label')).opacity === '1'
+    })()`
+    if (w === 390) {
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+      const point = await t.ev(`(() => {
+        const item = document.querySelector('${row}')
+        item.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const r = item.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      })()`)
+      await t.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await t.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sleep(300)
+      check(name+' tapping an icon reveals its label', await t.ev(focusedChip))
+      await t.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    } else {
+      await tap(row)
+      await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 })
+      await sleep(300)
+      check(name+' leaving a clicked icon hides its label while the button keeps focus', await t.ev(`(() => {
+        const item = document.querySelector('${row}')
+        return item.matches(':focus:not(:hover)') && getComputedStyle(item.querySelector('.mb-rail-label')).opacity === '0'
+      })()`))
+      for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Tab', windowsVirtualKeyCode: 9 })
+      await sleep(200)
+      check(name+' tabbing to the next icon reveals its label', await t.ev(focusedChip))
+    }
     await t.ev('location.reload()')
     await sleep(300)
     await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('#sc-rail')`), 'rail reload')
