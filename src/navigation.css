@@ -178,7 +178,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
 }
-/* A tap can leave the label open. Mouse focus alone must not pin it after hover ends. */
+/* Touch focus can outlast the tap and cover the newly opened content. */
 @media (pointer: coarse) {
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-within { overflow: visible; }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-within) .mb-rail-label {
@@ -186,6 +186,12 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
     translate: 0 -50%;
     box-shadow: var(--mb-shadow-float);
   }
+  /* Keep the accessible name and focus. Only the painted chip expires,
+     with no motion, after release. Keyboard focus and a held press persist. */
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus:not(:focus-visible):not(:active) .mb-rail-label {
+    animation: mb-rail-end-tap 0s 1.8s forwards;
+  }
+  @keyframes mb-rail-end-tap { to { opacity: 0; } }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }

@@ -8,7 +8,7 @@ Misty Step’s shared design system (`@misty-step/manaburn`) for **Scry**, **Spe
 
 ## Use it
 
-Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#catch-focused-tests-and-stray-colors-in-ci), install the package rather than copying the assets.
+Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#check-source-files-and-rendered-pages-in-ci), install the package rather than copying the assets.
 
 Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer` or `type="module"`. Apply `.mb` to the root or to a wrapper for the primitive surface and typography:
 
@@ -103,7 +103,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month; choices size to their own labels and icons, wrap before they clip, and the inverse pill copies each icon), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
 - **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides [64 original icons](https://manaburn.mistystep.io/library/#icons) with SVG export. `manaburn.svg` identifies this library. [`PRODUCT_MARKS`](https://manaburn.mistystep.io/library/#marks) holds marks for invented products from different trades: a night train, a ferry, a bakery, a seed library, a clinic and a radio station, plus the Folio and Instrument demonstrations.
 
-## Catch focused tests and stray colors in CI
+## Check source files and rendered pages in CI
 
 After installing Manaburn, add a script to your app’s `package.json` and run `npm run lint` in CI. The command works with or without Oxlint; it needs only Node, not a plugin or a test runner.
 
@@ -125,7 +125,26 @@ app.css:5:10 raw-color: Replace #abc with a color token.
 .partner-mark { fill: #0765cb; } /* manaburn-allow-hex */
 ```
 
-For editor or script integrations, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. Neither rule executes the source.
+The same file scan checks these UI patterns without starting a browser.
+
+| Rule | What the scanner checks |
+| --- | --- |
+| `layout/cls-layout-shift` | Hover, active, selected and current CSS rules that set a font weight or a border width of at least 2px. Reserve the space in the resting state. |
+| `slop/colored-left-border` | Visible `border-left` and `border-inline-start` shorthands at least 2.5px wide. Use a hairline around the surface. |
+| `viz/chart-curve-overshoot` | Open SVG lines with at least two forward-moving cubic or quadratic segments. A curve that goes more than 1.5 units beyond its endpoints can suggest a false peak. Closed paths need `data-chart-curve` to opt in. |
+| `ux/vague-or-fluff-copy` | Literal labels on buttons, links, summaries and submit or button inputs in HTML, JSX and TSX. Replace “Submit” with “Send request” or “Continue” with “Continue to billing”. |
+
+For editor integrations, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. The scanner skips dynamic labels and never executes source files.
+
+### Check a running app
+
+To measure actual layout, point the installed command at a page on a Boat box with Chrome and Node 22.4+.
+
+```sh
+npx manaburn-check --url http://127.0.0.1:3000/settings
+```
+
+This separate run checks just that URL at 1440×900 and 390×844 in Light and Dark. It reads rendered labels and styles, checks for false peaks, detects unreserved media, and measures layout shifts during load. It also checks sidebar icon and label columns (2.5px tolerance) and compares prices and actions across a row of cards (5px tolerance). The command prints the viewport, selector, severity and rule to stderr. Warnings are advisory. Errors exit 1 and page or launch failures exit 2. Only the computer owner may add `--on-this-computer` for one run outside Boat.
 
 ## Design laws and composable controls
 

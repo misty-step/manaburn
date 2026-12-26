@@ -1,5 +1,9 @@
 // CI companion to Oxlint. Inspect text only; never load the app or its tests.
 
+import { createUiRules } from './lint-ui.mjs'
+
+const { evaluateCubicOvershoot, interactiveState, vagueControl } = createUiRules()
+
 const testFile = /(?:^|[/.])(?:test|spec)\.[cm]?[jt]sx?$|(?:^|\/)(?:__tests__|tests?)\/.*\.[cm]?[jt]sx?$/i
 
 // Keep offsets and newlines intact for diagnostics, even across block comments.
@@ -26,13 +30,33 @@ function styles(source, report) {
   const allowed = new Set() // offset of the newline preceding each opt-in
   const css = source.replace(cssLiteral, (text, index) => {
     if (/^\/\*[ \t]*manaburn-allow-hex[ \t]*\*\/$/.test(text)) allowed.add(source.lastIndexOf('\n', index))
-    return blank(text)
+    // Keep literal aria-selected values for state matching.
+    return /^["']true["']$/i.test(text) ? text : blank(text)
   })
-  // Only declaration values: a selector or at-rule ends in "{", not ";" or "}".
-  for (const part of css.matchAll(/[^{};]+(?:[;{}]|$)/g)) {
-    if (part[0].endsWith('{')) continue
-    const declaration = /^\s*([\w-]+)\s*:/.exec(part[0])
+  // Keep nested selectors in scope across declarations and @media blocks.
+  const states = []
+  for (const part of css.matchAll(/[^{};]*[;{}]|[^{};]+$/g)) {
+    const end = part[0].at(-1)
+    if (end === '{') {
+      states.push(states.at(-1) || (!/^\s*@/.test(part[0]) && interactiveState(part[0])))
+      continue
+    }
+    const active = states.at(-1)
+    if (end === '}') states.pop()
+    const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
     if (!declaration || declaration[1].startsWith('--mb-')) continue
+    const name = declaration[1].toLowerCase()
+    const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
+    const offset = part.index + part[0].indexOf(declaration[1])
+    const pixels = /(?:^|\s)(\d+(?:\.\d+)?)px\b/i.exec(value)?.[1]
+    if (/^border-(?:left|inline-start)$/.test(name) && pixels >= 2.5 &&
+        /\b(?:solid|dashed|dotted|double)\b/i.test(value) && !/\btransparent\b/i.test(value)) {
+      report(offset, 'slop/colored-left-border', 'Remove the accent stripe. Use a hairline around the whole surface.')
+    }
+    if (active && ((name === 'font-weight' && !/^inherit$/i.test(value)) ||
+        (/^border(?:-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
+      report(offset, 'layout/cls-layout-shift', 'Keep text weight and border width steady across interactive states.')
+    }
     for (const color of part[0].matchAll(hex)) {
       const index = part.index + color.index
       if (!allowed.has(source.lastIndexOf('\n', index))) {
@@ -42,9 +66,62 @@ function styles(source, report) {
   }
 }
 
+// Literal controls only. Dynamic labels, visibility, CSS sizing and actual
+// column positions belong to the rendered check. Never interpret app code.
+const ignoredMarkup = /<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
+const tag = /<(button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
+
+function markup(source, report, jsx) {
+  let text = source.replace(ignoredMarkup, blank)
+  if (jsx) text = text.replace(jsLiteral, (literal, i) => {
+    // Preserve quoted attributes while masking examples inside JS strings.
+    if (/^["'][^<>]*$/.test(literal) && /\s(?:d|value|type|width|height)\s*=\s*$/i.test(text.slice(Math.max(0, i - 40), i))) return literal
+    return blank(literal)
+  }).replace(/=>/g, '  ')
+  const icons = []
+  for (const match of text.matchAll(tag)) {
+    const name = match[1].toLowerCase()
+    const attrs = match[2]
+    if (name === 'svg') {
+      // Ignore explicit icon sizes. Chrome can also resolve CSS dimensions.
+      const width = /\swidth\s*=\s*["'{](\d+)(?:px)?["'}]/i.exec(attrs)?.[1]
+      const height = /\sheight\s*=\s*["'{](\d+)(?:px)?["'}]/i.exec(attrs)?.[1]
+      if (!attrs.endsWith('/')) icons.push(width < 120 || height < 60)
+      continue
+    }
+    if (name === '/svg') {
+      icons.pop()
+      continue
+    }
+    if (name === 'path') {
+      if (icons.at(-1)) continue
+      const d = /\sd\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]
+      if (!d || !/[csq]/i.test(d) || (/z\s*$/i.test(d) && !/\sdata-chart-curve\b/i.test(attrs))) continue
+      const result = evaluateCubicOvershoot(d)
+      if (result.overshoots) {
+        report(match.index, 'viz/chart-curve-overshoot', `Curve exceeds its endpoints by ${result.overshootPx} on segment ${result.segmentIndex}. Use monotone interpolation.`)
+      }
+      continue
+    }
+    let label
+    if (name === 'input') {
+      if (!/\stype\s*=\s*["'](?:submit|button)["']/i.test(attrs)) continue
+      label = /\svalue\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]
+    } else {
+      const start = match.index + match[0].length
+      const body = /^([^<{}]+)<\/(button|a|summary)\s*>/i.exec(text.slice(start))
+      if (body?.[2].toLowerCase() === name) label = body[1]
+    }
+    const suggestion = label && vagueControl(label)
+    if (suggestion) report(match.index, 'ux/vague-or-fluff-copy', `Vague label "${label.trim().replace(/\s+/g, ' ')}". ${suggestion}.`)
+  }
+}
+
 function checker(file) {
   const path = file.replaceAll('\\', '/')
   if (testFile.test(path)) return tests
+  if (/\.(?:html?|svg)$/i.test(file)) return markup
+  if (/\.[jt]sx$/i.test(file)) return (source, report) => markup(source, report, true)
   if (/\.css$/i.test(file) && !/^(?:manaburn|tokens)\.css$/i.test(path.split('/').pop())) return styles
 }
 
@@ -67,4 +144,16 @@ export function check(file, source) {
     findings.push({ file, line, column: index - start + 1, rule, message })
   })
   return findings
+}
+
+// A rendered audit has selectors and viewport information instead of source
+// locations. Keep the showcase's register policy out of consumer checks.
+const pageRules = new Set([
+  'layout/sidebar-column-alignment', 'layout/card-row-baseline-drift',
+  'layout/cls-layout-shift', 'viz/chart-curve-overshoot',
+  'slop/colored-left-border', 'ux/vague-or-fluff-copy',
+])
+
+export function checkPage({ findings }) {
+  return findings.filter(f => pageRules.has(f.rule))
 }

@@ -118,6 +118,8 @@
   Content-Type: text/javascript; charset=utf-8
 /src/instruments.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/lint-ui.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/lint.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/motion.mjs

@@ -581,7 +581,7 @@ if (want('specimens')) {
         img.alt = 'Emblem'
         const frame = mountImageFrame(img, {region:{x:0, y:0, width:.25, height:.25}, padding:0})
         try {
-          img.src = '/marks/family/overmind-emblem.svg'
+          img.src = '/src/manaburn.svg'
           await img.decode()
           const draw = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
           await draw()
@@ -1334,6 +1334,11 @@ if (want('navigation')) {
       await t.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await sleep(300)
       check(name+' tapping an icon reveals its label', await t.ev(focusedChip))
+      await sleep(1800)
+      check(name+' the tap label clears the page without stealing focus', await t.ev(`(() => {
+        const item = document.querySelector('${row}')
+        return item.matches(':focus') && getComputedStyle(item.querySelector('.mb-rail-label')).opacity === '0'
+      })()`))
       await t.send('Emulation.setTouchEmulationEnabled', { enabled: false })
     } else {
       await tap(row)
@@ -1446,6 +1451,17 @@ if (want('navigation')) {
     await escape()
     await waitFor(() => t.ev("!document.querySelector('.mb-flipbook-source').open"), 'source dismissal')
     check(name+' flipbook source opens as plain text and returns focus', await t.ev("document.activeElement === document.querySelector('.mb-flipbook-source-toggle')"))
+    await t.ev("document.querySelector('.mb-flipbook-chapters > button:nth-child(3)').click()")
+    await waitFor(() => t.ev("!!document.querySelector('.mb-plate-face')"), 'type spread')
+    check(name+' flipbook samples grow when readers double the root font size', await t.ev(`(() => {
+      const samples = [...document.querySelectorAll('.mb-plate-face > :first-child')]
+      const size = el => parseFloat(getComputedStyle(el).fontSize)
+      const before = samples.map(size)
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(':root { font-size: ' + 2 * size(document.documentElement) + 'px !important }')
+      document.adoptedStyleSheets.push(sheet)
+      return samples.every((el, i) => size(el) > before[i] && el.scrollWidth <= el.clientWidth + 1)
+    })()`))
     await t.close()
   }
   // Classic scrollbars take a gutter from the viewport; no frame of a route
