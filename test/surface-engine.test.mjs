@@ -69,10 +69,14 @@ function assertSurfaceInvariants(id, set) {
   }
 }
 
-test('all 864 Light/Dark themes (16 built-ins, 800 random, 48 adversarial) pass 100% contrast & elevation invariants', () => {
+test('all 866 Light/Dark themes (18 built-ins incl. neutral :root, 800 random, 48 adversarial) pass 100% contrast & elevation invariants', () => {
   let count = 0
 
-  // Stratum 1: 16 built-in shipped static themes (2 registers + 6 palettes, Light + Dark)
+  // Stratum 1: 18 built-in shipped static themes (neutral :root + 2 explicit registers + 6 palettes, Light + Dark)
+  for (const mode of ['light', 'dark']) {
+    assertSurfaceInvariants(`root:${mode}`, tokens.colors[mode])
+    count++
+  }
   for (const name of ['editorial-ink', 'instrument']) {
     const reg = tokens.registers[name]
     assert.equal(reg.shadow, 'none', `${name} keeps flat editorial cards`)
@@ -92,7 +96,7 @@ test('all 864 Light/Dark themes (16 built-ins, 800 random, 48 adversarial) pass 
       count++
     }
   }
-  assert.equal(count, 16)
+  assert.equal(count, 18)
 
   // Stratum 2: 800 deterministic random400 themes (exact palette.test.mjs generator)
   const next = any(41)
@@ -123,7 +127,7 @@ test('all 864 Light/Dark themes (16 built-ins, 800 random, 48 adversarial) pass 
     }
   }
 
-  assert.equal(count, 864)
+  assert.equal(count, 866)
   latencies.sort((a, b) => a - b)
   const p50 = latencies[Math.floor(latencies.length * .5)]
   assert.ok(p50 < 3, `median surface solve latency ${p50.toFixed(3)}ms should stay fast`)
@@ -132,7 +136,7 @@ test('all 864 Light/Dark themes (16 built-ins, 800 random, 48 adversarial) pass 
 test('HOUSE vermilion #D23F1E and flat editorial cards stay untouched while floats elevate cleanly', () => {
   const house = createPalette(HOUSE)
   assert.equal(house.light.accent, '#D23F1E')
-  assert.equal(tokens.colors.light.accent, '#D23F1E')
+  assert.equal(tokens.registers['editorial-ink'].accent.light, '#D23F1E')
   assert.equal(house.light.shadow, 'none')
   assert.equal(house.dark.shadow, 'none')
   assert.notEqual(house.dark.float, house.dark.surface)
@@ -153,16 +157,20 @@ test('HOUSE vermilion #D23F1E and flat editorial cards stay untouched while floa
   assert.match(primitives, /background-color: var\(--mb-wash-press\);/)
 })
 
-test('all 12 design.mjs accent presets clear 4.5:1 across all 4 editorial-ink surfaces and 8%/14% washes', () => {
-  const ed = tokens.registers['editorial-ink']
-  for (const mode of ['light', 'dark']) {
-    const backs = [ed['surface-inset'][mode], ed.canvas[mode], ed.surface[mode], ed.float[mode]]
-    const washes = [ed.canvas[mode], ed.surface[mode], ed.float[mode]].flatMap(b => [mix(b, ed.ink[mode], .08), mix(b, ed.ink[mode], .14)])
+test('all 12 design.mjs accent presets clear 4.5:1 across neutral :root and editorial-ink surfaces and 8%/14% washes', () => {
+  const sets = [
+    ['root', mode => tokens.colors[mode]],
+    ['editorial-ink', mode => Object.fromEntries(Object.entries(tokens.registers['editorial-ink']).filter(([, v]) => typeof v === 'object').map(([k, v]) => [k, v[mode]]))],
+  ]
+  for (const [label, get] of sets) for (const mode of ['light', 'dark']) {
+    const s = get(mode)
+    const backs = [s['surface-inset'], s.canvas, s.surface, s.float]
+    const washes = [s.canvas, s.surface, s.float].flatMap(b => [mix(b, s.ink, .08), mix(b, s.ink, .14)])
     const all10 = [...backs, ...washes]
     const idx = mode === 'light' ? 0 : 1
     for (const [id, preset] of Object.entries(ACCENTS)) {
-      assert.ok(backs.every(b => contrast(preset[mode], b) >= 3), `${id} ${mode} accent < 3:1 on 4 surfaces`)
-      assert.ok(all10.every(b => contrast(preset.text[idx], b) >= 4.5), `${id} ${mode} accent-text ${preset.text[idx]} < 4.5:1 on 4 surfaces + washes`)
+      assert.ok(backs.every(b => contrast(preset[mode], b) >= 3), `${label} ${id} ${mode} accent < 3:1 on 4 surfaces`)
+      assert.ok(all10.every(b => contrast(preset.text[idx], b) >= 4.5), `${label} ${id} ${mode} accent-text ${preset.text[idx]} < 4.5:1 on 4 surfaces + washes`)
     }
   }
 })

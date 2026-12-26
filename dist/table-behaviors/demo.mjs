@@ -294,8 +294,8 @@ mountSegment($('tb-density'), {
 mountSegment($('tb-register'), {
   manageSelection: true,
   onSelect(_idx, { button }) {
-    const val = button?.dataset.value ?? 'editorial-ink'
-    if (val === 'instrument') workbench.dataset.register = 'instrument'
+    const val = button?.dataset.value ?? 'neutral'
+    if (val === 'instrument' || val === 'editorial-ink') workbench.dataset.register = val
     else delete workbench.dataset.register
   },
 })

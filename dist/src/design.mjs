@@ -37,9 +37,9 @@ export function fieldEdge(ink, backgrounds) {
 // `light`/`dark` drive marks, rules, focus and display type (>= 3:1);
 // `text` carries the same hue at >= 4.5:1 across all four surfaces
 // (including --mb-surface-inset) and 8%/14% hover/press washes in Light and Dark.
-/** Built-in stylistic registers. Set one with data-register on the root or an .mb wrapper. */
+/** Built-in stylistic registers. Opt in with data-register on the root or an .mb wrapper; unqualified :root uses neutral fallback roles. */
 export const REGISTERS = Object.freeze({
-  'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Archival paper, slate, Instrument Serif display, vermilion and round pills. The default.' }),
+  'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Explicit literary opt-in: archival paper, slate, Instrument Serif display, vermilion and round pills.' }),
   instrument: Object.freeze({ label: 'Instrument', description: 'Vivid, high-contrast carbon and stone, cobalt accent, IBM Plex Sans 600 display and sharp corners.' }),
 })
 
@@ -360,6 +360,8 @@ export function fieldFor(design, fallbackForm = 'organic') {
     colors: {
       canvas: [d.canvasL, d.canvasD],
       ink: [d.textL, d.textD === DEFAULTS.textD && d.canvasD === DEFAULTS.canvasD ? '#8F99A6' : mix(d.textD, d.canvasD, 0.35)],
+      primary: [d.accentL, d.accentD],
+      secondary: [d.accentL, '#7EA2FF'],
       accent: accent ? [d.accentL, d.accentD] : null,
     },
   }

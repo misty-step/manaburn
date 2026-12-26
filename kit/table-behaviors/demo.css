@@ -4,7 +4,7 @@
   gap: var(--mb-gap-groups);
 }
 
-.tb-workbench[data-register='instrument'] {
+.tb-workbench[data-register] {
   padding: var(--mb-card-padding);
   border: var(--mb-hairline);
   border-radius: var(--frame);

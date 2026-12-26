@@ -12,12 +12,12 @@ const css = read('src/manaburn.css')
 
 const colors = {
   light: {
-    canvas: '#ECE7DB', surface: '#F3EFE5', 'surface-inset': '#E5E0D5', float: '#FAF7F1', ink: '#1B1A16', muted: '#58544A',
-    line: '#C5C0B6', 'line-strong': '#757060', accent: '#D23F1E', 'accent-text': '#A62200', 'accent-secondary': '#2F4FC4', 'cta-bg': '#1B1A16', 'cta-fg': '#F3EFE5',
+    canvas: '#F5F5F5', surface: '#FFFFFF', 'surface-inset': '#EAEAEA', float: '#FFFFFF', ink: '#171717', muted: '#525252',
+    line: '#C4C4C4', 'line-strong': '#6B6B6B', accent: '#0E6E6B', 'accent-text': '#005F5D', 'accent-secondary': '#3B52A4', 'cta-bg': '#171717', 'cta-fg': '#FFFFFF',
   },
   dark: {
-    canvas: '#0E1115', surface: '#13171C', 'surface-inset': '#080B0F', float: '#23262A', ink: '#ECE8DE', muted: '#A5ADB6',
-    line: '#393B3D', 'line-strong': '#858C95', accent: '#E85B3A', 'accent-text': '#FF8D72', 'accent-secondary': '#7EA2FF', 'cta-bg': '#ECE8DE', 'cta-fg': '#0E1115',
+    canvas: '#101010', surface: '#161616', 'surface-inset': '#090909', float: '#222222', ink: '#F2F2F2', muted: '#ADADAD',
+    line: '#3C3C3C', 'line-strong': '#8F8F8F', accent: '#4AC7BE', 'accent-text': '#5CD6CC', 'accent-secondary': '#94B0FF', 'cta-bg': '#F2F2F2', 'cta-fg': '#101010',
   },
 }
 
@@ -33,7 +33,7 @@ test('the exact intent palette is represented in both JSON and CSS', () => {
 
 test('type, spacing, radius, motion and theme roles are complete and agree with CSS', () => {
   assert.deepEqual(tokens.typography, {
-    display: { fontFamily: 'Instrument Serif', fontWeight: 400, lineHeight: 0.96, letterSpacing: '-0.015em' },
+    display: { fontFamily: 'IBM Plex Sans', fontWeight: 500, lineHeight: 1.08, letterSpacing: '-0.02em' },
     body: { fontFamily: 'IBM Plex Sans', fontWeight: 400, lineHeight: 1.55 },
     mono: { fontFamily: 'IBM Plex Mono', fontWeight: 400, lineHeight: 1.45, fontVariantNumeric: 'tabular-nums' },
     scale: 1,
@@ -51,7 +51,7 @@ test('type, spacing, radius, motion and theme roles are complete and agree with 
   for (const role of ['measure', 'pad', 'row']) assert.ok(css.includes(`--mb-${role}: ${tokens.spacing[role]};`), role)
   for (const [role, value] of Object.entries(tokens.typography.roleScale)) assert.ok(css.includes(`--mb-${role}-scale: ${value};`), role)
   for (const [role, value] of Object.entries(tokens.typography.tracking)) assert.ok(css.includes(`--mb-${role}-tracking: ${value};`), role)
-  assert.deepEqual(tokens.radii, { card: '16px', drawer: '20px', pill: '9999px' })
+  assert.deepEqual(tokens.radii, { card: '10px', drawer: '14px', pill: '8px' })
   assert.deepEqual(tokens.motion, {
     duration: { tint: '120ms', press: '160ms', lift: '220ms', drawer: '280ms' },
     easing: { out: [0.23, 1, 0.32, 1], drawer: [0.32, 0.72, 0, 1] },

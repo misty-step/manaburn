@@ -271,9 +271,9 @@ if (want('pages')) {
       await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')?.textContent"), path)
       await sleep(250)
       const page = await t.ev(`(async () => {
-        const at = s => document.querySelector(s), box = s => at(s)?.getBoundingClientRect(), h1 = at('.opening h1'), css = getComputedStyle(h1), bar = box('.pagebar'), section = at('.part-head h2')
-        const look = { size: css.fontSize, face: css.fontFamily.split(',')[0], ink: css.color, paper: getComputedStyle(document.documentElement).backgroundColor, sentence: getComputedStyle(at('.opening > p')).fontSize, nav: Math.round(box('.shell').height) }
-        const own = { left: Math.round(h1.getBoundingClientRect().left), top: Math.round(h1.getBoundingClientRect().top), bar: bar ? [Math.round(bar.top), Math.round(bar.height)].join() : 'none', section: section ? getComputedStyle(section).fontSize : '' }
+        const at = s => document.querySelector(s), box = s => at(s)?.getBoundingClientRect(), h1 = at('.opening h1'), css = getComputedStyle(h1), bar = box('.pagebar'), section = at('.part-head h2'), intro = at('.opening > p')
+        const look = { size: css.fontSize, face: css.fontFamily.split(',')[0], ink: css.color, paper: getComputedStyle(document.documentElement).backgroundColor, nav: Math.round(box('.shell').height) }
+        const own = { left: Math.round(h1.getBoundingClientRect().left), top: Math.round(h1.getBoundingClientRect().top), bar: bar ? [Math.round(bar.top), Math.round(bar.height)].join() : 'none', section: section ? getComputedStyle(section).fontSize : '', sentence: intro ? getComputedStyle(intro).fontSize : '' }
         const wide = document.documentElement.scrollWidth - innerWidth
         const pill = at('.pagebar .choice [aria-current]')?.getBoundingClientRect(), strip = box('.pagebar .choice')
         const seen = !pill || pill.left >= strip.left - 1 && pill.right <= strip.right + 1
@@ -300,10 +300,10 @@ if (want('pages')) {
       }
       looks.set(path, page)
     }
-    const all = [...looks], main = JSON.stringify(all[0][1].look), side = w > 820 ? 48 : 16, section = all.find(([, page]) => page.own.section)[1].own.section
+    const all = [...looks], main = JSON.stringify(all[0][1].look), side = w > 820 ? 48 : 16, section = all.find(([, page]) => page.own.section)[1].own.section, sentence = all.find(([, page]) => page.own.sentence)[1].own.sentence
     const odd = test => all.filter(([, page]) => !test(page)).map(([path, page]) => path + ' ' + JSON.stringify([page.look, page.own]))
     const list = (name, bad) => check(`${label}: ${name}`, !bad.length, bad.slice(0, 3).join(' | '))
-    list('every page has the same heading, sentence, ink and paper', odd(page => JSON.stringify(page.look) === main))
+    list('every page has the same heading, sentence, ink and paper', odd(page => JSON.stringify(page.look) === main && (!page.own.sentence || page.own.sentence === sentence)))
     list('every page keeps the same side', odd(page => page.own.left === side || page.own.left > 200 && w > 820))
     list('every bar sits under the navigation at one height', odd(page => ['none', '64,60'].includes(page.own.bar)))
     list('every page opens at the same height', odd(page => page.own.bar === 'none' || Math.abs(page.own.top - all[0][1].own.top) <= 2))
@@ -745,22 +745,80 @@ if (want('shell')) {
       })
       return a.bg !== b.bg && a.font !== b.font && a.weight !== b.weight && a.radius !== b.radius && a.row === b.row
     })()`))
+    const neutralSurface = 'rgb(255, 255, 255)|rgb(22, 22, 22)'.split('|')[dark ? 1 : 0]
+    const editorialSurface = 'rgb(243, 239, 229)|rgb(19, 23, 28)'.split('|')[dark ? 1 : 0]
+    const instrumentSurface = 'rgb(247, 249, 251)|rgb(14, 19, 27)'.split('|')[dark ? 1 : 0]
+    check(name + ' unqualified :root defaults to neutral fallback without editorial-ink serif or cream', await t.ev(`(() => {
+      const r = getComputedStyle(document.documentElement)
+      return !document.documentElement.hasAttribute('data-register')
+        && getComputedStyle(document.querySelector('.pagebar')).backgroundColor === ${JSON.stringify(neutralSurface)}
+        && !/Instrument Serif/i.test(r.getPropertyValue('--mb-display'))
+    })()`))
     await t.send('Page.navigate', { url: url + 'library/#registers?register=Instrument&scope=Whole%20library' })
-    await waitFor(() => t.ev("document.documentElement.dataset.register === 'instrument'"), 'library-wide register')
-    const editorial = 'rgb(243, 239, 229)|rgb(19, 23, 28)'.split('|')[dark ? 1 : 0]
+    await waitFor(() => t.ev("document.documentElement.dataset.register === 'instrument'"), 'library-wide instrument')
     await t.ev("location.hash = '#buttons'")
     await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'leaving registers')
     const kept = await t.ev("document.documentElement.dataset.register === 'instrument' && getComputedStyle(document.querySelector('.pagebar')).backgroundColor")
     await t.send('Page.reload')
     await waitFor(() => t.ev("document.readyState === 'complete' && document.querySelector('#title').textContent === 'Buttons'"), 'reload')
     const reloaded = await t.ev("document.documentElement.dataset.register === 'instrument'")
-    check(name + ' a library-wide register dresses every example and survives a reload', !!kept && kept !== editorial && reloaded, String(kept))
+    check(name + ' a library-wide instrument register dresses every example and survives a reload', kept === instrumentSurface && reloaded, String(kept))
     await t.send('Page.navigate', { url: url + 'library/#registers?register=Editorial%20ink&scope=Whole%20library' })
-    await waitFor(() => t.ev("!document.documentElement.hasAttribute('data-register')"), 'editorial ink again')
+    await waitFor(() => t.ev("document.documentElement.dataset.register === 'editorial-ink'"), 'explicit editorial ink opt-in')
     await t.ev("location.hash = '#buttons'")
-    await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons')
-    check(name + ' choosing Editorial ink returns the whole library to the default', await t.ev(`!document.documentElement.hasAttribute('data-register')
-      && getComputedStyle(document.querySelector('.pagebar')).backgroundColor === ${JSON.stringify(editorial)} && !localStorage.getItem('manaburn.library.register')`))
+    await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons in editorial')
+    check(name + ' explicit Editorial ink opt-in activates archival paper and Instrument Serif', await t.ev(`document.documentElement.dataset.register === 'editorial-ink'
+      && getComputedStyle(document.querySelector('.pagebar')).backgroundColor === ${JSON.stringify(editorialSurface)}
+      && /Instrument Serif/i.test(getComputedStyle(document.documentElement).getPropertyValue('--mb-display'))
+      && localStorage.getItem('manaburn.library.register') === 'editorial-ink'`))
+    await t.send('Page.navigate', { url: url + 'library/#registers?register=Neutral&scope=Whole%20library' })
+    await waitFor(() => t.ev("!document.documentElement.hasAttribute('data-register')"), 'neutral again')
+    await t.ev("location.hash = '#buttons'")
+    await waitFor(() => t.ev("document.querySelector('#title').textContent === 'Buttons'"), 'buttons in neutral')
+    check(name + ' choosing Neutral returns the whole library to the unqualified :root fallback', await t.ev(`!document.documentElement.hasAttribute('data-register')
+      && getComputedStyle(document.querySelector('.pagebar')).backgroundColor === ${JSON.stringify(neutralSurface)} && !localStorage.getItem('manaburn.library.register')`))
+    // Verify all four roots (unqualified :root, product-native override, instrument, explicit editorial-ink) in real computed CSS.
+    const fourRoots = await t.ev(`(() => {
+      const read = () => {
+        const s = getComputedStyle(document.documentElement)
+        const probe = document.createElement('div')
+        probe.className = 'mb'
+        probe.innerHTML = ''
+        const h = document.createElement('h1'); h.className = 'mb-display'; h.textContent = 'A'
+        const b = document.createElement('button'); b.className = 'mb-pill'; b.textContent = 'Go'
+        const c = document.createElement('div'); c.className = 'mb-card'
+        probe.append(h, b, c)
+        document.body.append(probe)
+        const ps = getComputedStyle(probe), hs = getComputedStyle(h), bs = getComputedStyle(b), cs = getComputedStyle(c)
+        const out = { bg: ps.backgroundColor, fg: ps.color, display: hs.fontFamily, weight: hs.fontWeight, cardBg: cs.backgroundColor, cardRadius: cs.borderTopLeftRadius, pillRadius: bs.borderTopLeftRadius, ctaBg: bs.backgroundColor, ctaFg: bs.color, space4: s.getPropertyValue('--mb-space-4').trim(), tap: s.getPropertyValue('--mb-tap').trim() }
+        probe.remove()
+        return out
+      }
+      const rootEl = document.documentElement
+      rootEl.removeAttribute('data-register')
+      const unqualified = read()
+      const nativeSheet = new CSSStyleSheet()
+      nativeSheet.replaceSync(":root { --mb-canvas: light-dark(#F4F1FA, #110E1B); --mb-surface: light-dark(#FFFFFF, #1B162A); --mb-ink: light-dark(#1A1529, #F2EEFF); --mb-accent: light-dark(#6D3CE8, #B197FC); --mb-accent-text: light-dark(#5829CC, #C4B0FF); --mb-cta-bg: light-dark(#6D3CE8, #B197FC); --mb-cta-fg: light-dark(#FFFFFF, #110E1B); --mb-display: 'IBM Plex Mono', monospace; --mb-card-radius: 12px; --mb-pill-radius: 6px; }")
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, nativeSheet]
+      const productNative = read()
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== nativeSheet)
+      rootEl.setAttribute('data-register', 'instrument')
+      const instrument = read()
+      rootEl.setAttribute('data-register', 'editorial-ink')
+      const editorial = read()
+      rootEl.removeAttribute('data-register')
+      return { unqualified, productNative, instrument, editorial, overflow: document.documentElement.scrollWidth - innerWidth }
+    })()`)
+    const bgs = new Set([fourRoots.unqualified.bg, fourRoots.productNative.bg, fourRoots.instrument.bg, fourRoots.editorial.bg])
+    check(name + ' all four roots (unqualified :root, product-native, instrument, editorial-ink) compute distinct surfaces, display faces and radii with shared mechanics',
+      bgs.size === 4
+      && /IBM Plex Sans/i.test(fourRoots.unqualified.display) && !/Instrument Serif/i.test(fourRoots.unqualified.display)
+      && /IBM Plex Mono/i.test(fourRoots.productNative.display) && fourRoots.productNative.cardRadius === '12px'
+      && /IBM Plex Sans/i.test(fourRoots.instrument.display) && fourRoots.instrument.weight === '600' && fourRoots.instrument.cardRadius === '3px'
+      && /Instrument Serif/i.test(fourRoots.editorial.display) && fourRoots.editorial.weight === '400' && fourRoots.editorial.cardRadius === '16px'
+      && [fourRoots.unqualified, fourRoots.productNative, fourRoots.instrument, fourRoots.editorial].every(r => r.space4 === '16px' && r.tap === '44px')
+      && fourRoots.overflow <= 0,
+      JSON.stringify(fourRoots))
     await t.ev("location.hash = '#studio-footer'")
     await waitFor(() => t.ev("!!document.querySelector('.cp-viewport .mb-studio-footer')"), 'the footer specimen')
     const said = () => t.ev("document.querySelector('.cp-viewport + [role=status]').textContent")

@@ -47,7 +47,7 @@ A container pairs padding and inner gap at compact 16, regular 24 or roomy 32px.
 
 Use --mb-canvas for the page, --mb-surface for the raised plane, --mb-ink for reading, --mb-muted for metadata and --mb-line for quiet dividers. Use --mb-accent-text on paper for small emphasis. Reserve --mb-accent for marks of attention. Check text at 4.5 to 1 and large type at 3 to 1 in both exposures.
 
-Instrument Serif carries display type, IBM Plex Sans carries work, IBM Plex Mono carries measurements. The stacks are --mb-display, --mb-sans and --mb-mono. Let a long title wrap before shrinking it. Test the actual language and supply licensed script coverage when needed.
+By default on :root, IBM Plex Sans carries display (500) and work (400), and IBM Plex Mono carries measurements. Opt into data-register="editorial-ink" for Instrument Serif literary display, or set --mb-display to your product face. The stacks are --mb-display, --mb-sans and --mb-mono. Let a long title wrap before shrinking it. Test the actual language and supply licensed script coverage when needed.
 
 ## State
 

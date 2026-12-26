@@ -1,6 +1,6 @@
 # Manaburn
 
-Misty Step’s shared house design system (`@misty-step/manaburn`) for **Scry**, **Spellbook**, **MistyStep**, **Overmind**, and **Cantrip**: archival paper, editorial slate, self-hosted type, tactile springs and an interactive halftone field. Manaburn succeeds Umber Gable. No framework, runtime dependencies, bundling step or external requests.
+Misty Step’s shared design system (`@misty-step/manaburn`) for **Scry**, **Spellbook**, **MistyStep**, **Overmind**, and **Cantrip**: neutral accessible token defaults, explicit product-native or named registers, self-hosted type, tactile springs, living particles and an interactive halftone field. Manaburn succeeds Umber Gable. No framework, runtime dependencies, bundling step or external requests.
 
 ## Upstream-first package contract
 
@@ -42,10 +42,17 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   }
   ```
 
-- **Registers (`data-register`):** structure, spacing, motion and the field are universal; a register is the stylistic skin on top (palette, display lettering, corners, stroke and press). Two are built in: `editorial-ink` (the default archival paper, slate, Instrument Serif and vermilion) and `instrument` (vivid, high-contrast carbon and stone, cobalt, IBM Plex Sans 600 and sharp corners). Set the attribute on `<html>` or on any `.mb` wrapper. To author your own, override the same roles under `[data-register='your-name']`; `tokens.json` lists every role per register and `design.mjs` exports `REGISTERS`. [Compare them live](https://manaburn.mistystep.io/library/#registers) or apply one to the whole library.
+- **Registers (`data-register`):** structure, spacing, motion, particles and the field are universal; unqualified `:root` provides clean, accessible neutral fallback roles (achromatic light/dark surfaces, IBM Plex Sans display, balanced corners) with **no** stylistic register forced by default. Products choose their own visual register by overriding `--mb-*` roles in their own stylesheet (or under `[data-register='your-name']`), or by explicitly opting into one of two built-in registers on `<html>` or any `.mb` wrapper: `data-register="instrument"` (vivid high-contrast carbon and stone, cobalt, IBM Plex Sans 600 and sharp corners) or the explicit literary opt-in `data-register="editorial-ink"` (archival paper, slate, Instrument Serif and vermilion — reserved for genuinely literary surfaces). `tokens.json` (`registers.default: null`) lists every role per register and `design.mjs` exports `REGISTERS`. [Compare them live](https://manaburn.mistystep.io/library/#registers) or apply one to the whole library.
 
   ```html
+  <!-- Neutral fallback (or override --mb-* in your own product stylesheet) -->
+  <html lang="en" class="mb">
+
+  <!-- Built-in high-contrast studio opt-in -->
   <html lang="en" class="mb" data-register="instrument">
+
+  <!-- Explicit literary opt-in -->
+  <html lang="en" class="mb" data-register="editorial-ink">
   ```
 
 - **Your own palette (`palette.mjs`):** give four colors, get every role for Light and Dark. Contrast is solved, not hoped for: a color that already reads is left alone, one that doesn't moves in lightness and keeps its hue. [Mix one live](https://manaburn.mistystep.io/palettes/).

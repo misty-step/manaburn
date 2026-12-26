@@ -115,12 +115,49 @@
   --mb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --mb-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* Accessible neutral fallback roles on unqualified :root.
+   Products own their visual register: override these --mb-* roles in your
+   product stylesheet, or opt into a built-in register via data-register
+   ("instrument" for high-contrast studios, or explicit literary opt-in
+   "editorial-ink" for archival reading surfaces). */
+:root {
+  --mb-canvas: light-dark(#F5F5F5, #101010);
+  --mb-surface: light-dark(#FFFFFF, #161616);
+  --mb-surface-inset: light-dark(#EAEAEA, #090909);
+  --mb-float: light-dark(#FFFFFF, #222222);
+  --mb-ink: light-dark(#171717, #F2F2F2);
+  --mb-muted: light-dark(#525252, #ADADAD);
+  --mb-line: light-dark(#C4C4C4, #3C3C3C);
+  --mb-line-strong: light-dark(#6B6B6B, #8F8F8F);
+  --mb-accent: light-dark(#0E6E6B, #4AC7BE);
+  --mb-accent-text: light-dark(#005F5D, #5CD6CC);
+  --mb-accent-secondary: light-dark(#3B52A4, #94B0FF);
+  --mb-cta-bg: light-dark(#171717, #F2F2F2);
+  --mb-cta-fg: light-dark(#FFFFFF, #101010);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 500;
+  --mb-display-leading: 1.08;
+  --mb-display-tracking: -0.02em;
+  --mb-card-radius: 10px;
+  --mb-drawer-radius: 14px;
+  --mb-pill-radius: 8px;
+  --mb-stroke: 1px;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-press-scale: 0.97;
+}
+
 /* Registers. Structure, spacing, motion and the field stay universal in :root.
-   A register is the stylistic skin: palette, display lettering, corners, stroke
-   and press. editorial-ink is the default. Set data-register on the root or on
-   an .mb wrapper to switch; author your own by overriding these same roles
-   under [data-register='your-name']. */
-:root, [data-register='editorial-ink'] {
+   A register is an explicit stylistic skin: palette, display lettering, corners,
+   stroke and press. None is forced on unqualified :root. Set data-register on
+   the root or an .mb wrapper to opt in, or author your own product-native roles
+   by overriding --mb-* in your stylesheet or under [data-register='your-name']. */
+
+/* Explicit literary opt-in for archival reading and editorial surfaces. */
+[data-register='editorial-ink'] {
   --mb-canvas: light-dark(#ECE7DB, #0E1115);
   --mb-surface: light-dark(#F3EFE5, #13171C);
   --mb-surface-inset: light-dark(#E5E0D5, #080B0F);

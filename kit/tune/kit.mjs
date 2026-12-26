@@ -741,9 +741,11 @@ function render(before) {
 function dress(design) {
   const wears = dressFor(state, store.palette)
   for (const line of dressNotes) line.textContent = DRESS[wears]
-  // A register on the page itself shields a link's colors from the palette on the root.
+  // The tuner starts from DEFAULTS (editorial-ink); apply it explicitly on the specimen stage
+  // so neutral :root stays untouched while links still shield their own colors from a root palette.
   for (const node of [page, fieldBox]) node.toggleAttribute('data-register', false)
-  if (wears === 'own') for (const node of [page, fieldBox]) node.dataset.register = 'editorial-ink'
+  if (wears === 'palette') page.dataset.register = 'editorial-ink'
+  else for (const node of [page, fieldBox]) node.dataset.register = 'editorial-ink'
   const own = keysIn('color').filter((key) => design[key] !== state.base[key])
   dyeSheet.replaceSync(wears === 'palette' && !own.length ? paletteCSS(store.palette, '.kit-page.kit-page') : '')
 }
