@@ -50,6 +50,7 @@ const DEFAULT_NEUTRAL_ROUTES = [
   { route: '/library/', maxBroadsheetScore: 0 },
   { route: '/craft/', maxBroadsheetScore: 0 },
   { route: '/particles/', maxBroadsheetScore: 0 },
+  { route: '/canvas-viz/', maxBroadsheetScore: 0 },
   { route: '/laws/', maxBroadsheetScore: 0 },
   { route: '/table-behaviors/', maxBroadsheetScore: 0 },
   { route: '/palettes/', maxBroadsheetScore: 0 },

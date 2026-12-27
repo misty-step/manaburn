@@ -26,6 +26,10 @@
   Content-Type: text/javascript; charset=utf-8
 /atlas/studies.mjs
   Content-Type: text/javascript; charset=utf-8
+/canvas-viz/nerve.mjs
+  Content-Type: text/javascript; charset=utf-8
+/canvas-viz/page.mjs
+  Content-Type: text/javascript; charset=utf-8
 /craft/craft.mjs
   Content-Type: text/javascript; charset=utf-8
 /craft/letters.mjs
@@ -97,6 +101,8 @@
 /src/ambient.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/brand.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/canvas-viz.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/color.mjs
   Content-Type: text/javascript; charset=utf-8

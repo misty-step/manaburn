@@ -136,7 +136,7 @@ const WATCHED = ['class', 'data-mb-theme', 'data-theme', 'data-mb-palette', 'dat
 const number = (style, name) => { const v = parseFloat(style.getPropertyValue(name)); return Number.isFinite(v) && v >= 0 ? v : 1 }
 
 /** `paper: false` leaves the context to the caller. `tempo`, `density` and `grain` in what it returns come from CSS. */
-export function mountStage(canvas, { paint, resize, recolor, paper: wanted = true }) {
+export function mountStage(canvas, { paint, resize, recolor, paper: wanted = true, defer = false }) {
   const doc = canvas.ownerDocument, win = doc.defaultView, life = new win.AbortController(), { signal } = life
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)'), paper = wanted ? createPaper(canvas) : null
   let seen = false, stale = true, last = 0, rate = 60, held = false, frames = 0
@@ -150,7 +150,7 @@ export function mountStage(canvas, { paint, resize, recolor, paper: wanted = tru
     get share() { return quality },
     wake() { if (signal.aborted) return; if (seen && !doc.hidden) { awake.add(step); start() } else stale = true },
     /** Draw now, without waiting for the clock. */
-    refresh() { if (!signal.aborted && stage.W) draw(0, true) },
+    refresh() { if (defer) stage.wake(); else if (!signal.aborted && stage.W) draw(0, true) },
     recolor: colors,
     destroy() { life.abort(); awake.delete(step); sizes.disconnect(); looks.disconnect(); sights.disconnect() },
   }
@@ -173,10 +173,19 @@ export function mountStage(canvas, { paint, resize, recolor, paper: wanted = tru
     if (stage.W) { recolor?.(stage); stage.wake() }
   }
   function measure() {
-    stage.W = canvas.clientWidth; stage.H = canvas.clientHeight; if (!stage.W || !stage.H) { stage.W = 0; return }
-    stage.D = Math.min(2, win.devicePixelRatio || 1)
+    const W = canvas.clientWidth, H = canvas.clientHeight, D = Math.min(2, win.devicePixelRatio || 1)
+    if (!W || !H) { stage.W = 0; return }
+    if (defer && W === stage.W && H === stage.H && D === stage.D) return
+    Object.assign(stage, { W, H, D })
     if (paper) paper.size(stage.W, stage.H, stage.D); else { canvas.width = Math.round(stage.W * stage.D); canvas.height = Math.round(stage.H * stage.D) }
     resize?.(stage); stage.refresh(); stage.wake()
+  }
+  // Zoom or a change of monitor can change the pixel ratio without resizing the CSS box.
+  function watchRatio() {
+    win.matchMedia(`(resolution: ${win.devicePixelRatio || 1}dppx)`).addEventListener('change', () => {
+      watchRatio()
+      measure()
+    }, { once: true, signal })
   }
   const sizes = new win.ResizeObserver(measure), looks = new win.MutationObserver(colors)
   // Coming back into sight, a stage shows where things stand. It does not replay what was missed.
@@ -187,6 +196,6 @@ export function mountStage(canvas, { paint, resize, recolor, paper: wanted = tru
   reduced.addEventListener('change', () => { stage.refresh(); stage.wake() }, { signal })
   doc.addEventListener('visibilitychange', back, { signal })
   /** Call once the caller is ready to paint. */
-  stage.open = () => { colors(); measure(); sizes.observe(canvas); sights.observe(canvas); return stage }
+  stage.open = () => { watchRatio(); colors(); measure(); sizes.observe(canvas); sights.observe(canvas); return stage }
   return stage
 }

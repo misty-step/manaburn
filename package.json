@@ -10,7 +10,7 @@
     "scripts/unslop-probe.mjs",
     "brand",
     "guide",
-    "DESIGN.md",
+    "intent/design/DESIGN.md",
     "IDENTITY.md"
   ],
   "bin": { "manaburn-check": "./bin/manaburn-check" },
@@ -25,6 +25,7 @@
     "./particles.mjs": "./src/particles.mjs",
     "./activity.mjs": "./src/activity.mjs",
     "./stage.mjs": "./src/stage.mjs",
+    "./canvas-viz.mjs": "./src/canvas-viz.mjs",
     "./ink.mjs": "./src/ink.mjs",
     "./sound.mjs": "./src/sound.mjs",
     "./craft.mjs": "./src/craft.mjs",

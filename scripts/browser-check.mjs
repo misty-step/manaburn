@@ -21,6 +21,7 @@
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
+//   viz       interactive WebGL2 stage and inline chat card, phone DPR, reduced motion and context loss
 //   activity  Ember, Current and Orbit at all preview sizes, state changes, live theme and motion preferences
 //   particles every form shows its data, says it in words, sleeps when settled, unseen or told to, and wears another palette
 //   fit      1280 and 390 wide, Light and Dark, every view: 0px overflow, 44px targets, extremes
@@ -262,7 +263,7 @@ const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledg
 
 // One site: every page opens at the same place, in the same type, on the same paper, and its bar leaves before the ending.
 if (want('pages')) {
-  const ROUTES = ['specimens/', 'library/', 'library/#motion-press', 'palettes/', 'glyphs/', 'particles/', 'craft/', 'tune/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'changelog/', 'privacy', 'terms', '404.html']
+  const ROUTES = ['specimens/', 'canvas-viz/', 'library/', 'library/#motion-press', 'palettes/', 'glyphs/', 'particles/', 'craft/', 'tune/', 'laws/', 'table-behaviors/', 'press/', 'atlas/', 'atlas/guide.html', 'changelog/', 'privacy', 'terms', '404.html']
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
     const t = await tab(`pages-${w}-${dark}`, { w, h, dark, reduced: true }), label = `pages ${w}px ${dark ? 'Dark' : 'Light'}`
     const looks = new Map()
@@ -3495,6 +3496,64 @@ if (want('glyphs')) {
     check(name + ': three page-sized fields, each its own', await t.ev("document.querySelector('#field canvas').classList.contains('ready')") && new Set(fields).size === 3, fields.join())
     await t.close()
   }
+}
+
+if (want('viz')) {
+  const t = await tab('canvas-viz', { w: 1440, h: 900, dark: true })
+  await t.send('Page.navigate', { url: url + 'canvas-viz/' })
+  await waitFor(() => t.ev("document.querySelector('#mode')?.textContent === 'WebGL2'"), 'WebGL2 study')
+  const measure = () => t.ev("(() => { const c = document.querySelector('#field canvas'); return [c.width,c.height,c.clientWidth,c.clientHeight] })()")
+  const [wide] = await measure()
+  await t.click('[value=chat]')
+  await waitFor(async () => (await measure())[0] < wide / 2, 'chat width')
+  check('Canvas Viz: stage becomes an inline card', await t.ev("!document.querySelector('.message').hidden"))
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, mobile: true, deviceScaleFactor: 3 })
+  await t.click('[value=stage]')
+  await waitFor(async () => { const [w, h, x, y] = await measure(); return w === 2*x && h === 2*y && y > 300 }, 'phone DPR')
+  check('Canvas Viz: phone buffer caps at 2x and fits', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
+  await t.media(false, true)
+  await waitFor(() => t.ev("document.querySelector('#pause').hidden"), 'reduced motion')
+  await sleep(350)
+  const still = await t.hash()
+  check('Canvas Viz: reduced motion rests', still === await t.hash())
+  await t.ev("document.querySelector('#pulse').click()")
+  check('Canvas Viz: step redraws the still', still !== await t.hash())
+  await t.ev("document.querySelector('#field canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+  await waitFor(() => t.ev("document.querySelector('#mode').textContent === 'Canvas 2D'"), '2D after context loss')
+  check('Canvas Viz: one replacement canvas with visible ink', await t.ev(`(() => {
+    const cards = document.querySelectorAll('#field canvas'), c = cards[0]
+    return cards.length === 1 && c.getContext('2d').getImageData(10,10,1,1).data[3] === 255
+  })()`))
+  // A second card tests the public API without any hooks in the study.
+  await t.media(false, false)
+  await t.ev(`(async () => {
+    const { mountCanvasViz } = await import('/src/canvas-viz.mjs')
+    const host = document.createElement('div')
+    host.className = 'scene'
+    document.body.append(host)
+    window.card = mountCanvasViz(host, {
+      label: 'Reading', data: 1,
+      fallback: ctx => ({
+        draw({ data }) { ctx.fillRect(0, 0, data, 1) },
+        destroy() { window.released = (window.released || 0) + 1 },
+      }),
+    })
+  })()`)
+  await sleep(200)
+  check('Canvas Viz: a card below the fold has no frames', await t.ev('card.frames === 0'))
+  await t.ev("card.canvas.scrollIntoView({ behavior: 'instant' })")
+  await waitFor(() => t.ev('card.frames > 2'), 'visible frames')
+  await t.ev("scrollTo({ top: 0, behavior: 'instant' })")
+  await sleep(350)
+  const asleep = await t.ev('card.frames')
+  await t.ev('card.set(8)')
+  await sleep(300)
+  check('Canvas Viz: offscreen updates defer drawing', asleep === await t.ev('card.frames'))
+  await t.ev("card.canvas.scrollIntoView({ behavior: 'instant' })")
+  await waitFor(async () => await t.ev('card.frames') > asleep, 'visible again')
+  check('Canvas Viz: the first frame back has current data', await t.ev("card.canvas.getContext('2d').getImageData(7,0,1,1).data[3] === 255"))
+  check('Canvas Viz: release removes the canvas and calls the renderer once', await t.ev('card.destroy(); card.destroy(); window.released === 1 && !card.canvas.isConnected'))
+  await t.close()
 }
 
 if (want('activity')) {

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="mb" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Canvas Viz · Manaburn</title>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/src/manaburn.svg">
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/palettes.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/canvas-viz/study.css">
+  <script type="module" src="/canvas-viz/page.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <main class="page" id="content">
+    <header class="opening">
+      <h1>Canvas Viz</h1>
+      <div class="choice" role="group" aria-label="Placement">
+        <button aria-pressed="true" value="stage">Stage</button>
+        <button aria-pressed="false" value="chat">Chat card</button>
+      </div>
+      <p>Touch a nerve to send a pulse through Overmind’s eye.</p>
+    </header>
+    <div id="preview">
+      <div class="message" hidden>
+        <strong>Kaylee</strong>
+        <p>Here’s the same nerve field in the thread. Try tapping the outer branches.</p>
+      </div>
+      <figure class="mount">
+        <div class="scene">
+          <div id="field"></div>
+          <img src="/canvas-viz/eye.svg" width="40" height="40" alt="">
+        </div>
+        <figcaption>
+          <div class="credit"><strong>Nerve field</strong> <span id="mode"></span></div>
+          <div class="acts">
+            <button type="button" class="plain" id="pause">Pause</button>
+            <button type="button" class="mb-pill" id="pulse">Send pulse</button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+    <section class="part prose">
+      <div class="part-head"><h2>Draw your own scene</h2></div>
+      <p>Give the canvas a container with a height. The same renderer can fill a stage or sit inside a message. Manaburn follows changes in size and pauses the clock when the scene leaves the screen.</p>
+      <p>Pass a WebGL2 renderer or use your own local copy of Three.js. Supply a 2D drawing for devices without WebGL2. <a href="./nerve.mjs">Read the shader and its fallback</a>.</p>
+    </section>
+  </main>
+  <!-- shell:footer -->
+</body>
+</html>

@@ -1,0 +1,4 @@
+trigger = "release"
+action = "In an isolated Manaburn checkout, run npm run build, git diff --exit-code -- dist, npm test, node bin/manaburn-check and npm pack --dry-run. Import the public modules from a packed consumer and compare the live /api/health revision to the release."
+fence = "Use local fixtures and public reads only. Do not publish, deploy, change downstream products or overwrite a working checkout."
+proof = "Record revision, health response, command results, test counts and first failing path. Check that the design contract ships and the kit, walks and study art stay out."

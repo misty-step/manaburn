@@ -1227,3 +1227,6 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-particle-stops > * { flex: 1 1 0; min-inline-size: 0; text-align: center; }
 .mb-particle-stops > :first-child { flex-grow: .5; text-align: start; }
 .mb-particle-stops > :last-child { flex-grow: .5; text-align: end; }
+
+/* Canvas Viz fills a host whose size is independent of the drawing buffer. */
+.mb-canvas-viz { display: block; width: 100%; height: 100%; }

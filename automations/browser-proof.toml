@@ -1,0 +1,4 @@
+trigger = "release"
+action = "Use a fresh Boat checkout to run npm run check:browser and npm run check:unslop. Open the matching preview in Chrome with a cold cache. Compare the shared frame, readable type and responsive controls against intent/design/DESIGN.md."
+fence = "Use a disposable profile and local examples. Do not update production or downstream apps. Keep failed runs and flag any missing independent review."
+proof = "Attach commands, revisions, console and CSP findings, overflow and layout shifts, Light and Dark screenshots at 1440x900 and 390x844, and a recording of motion, interruption and reduced motion."
