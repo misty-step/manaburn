@@ -50,6 +50,8 @@
   Content-Type: text/javascript; charset=utf-8
 /home/home.mjs
   Content-Type: text/javascript; charset=utf-8
+/home/identity.mjs
+  Content-Type: text/javascript; charset=utf-8
 /home/tools.mjs
   Content-Type: text/javascript; charset=utf-8
 /interaction.mjs

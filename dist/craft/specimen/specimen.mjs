@@ -119,7 +119,7 @@ function app() {
   const title = h('h1', { 'data-quiet': true }), note = h('p', { 'data-quiet': true, tabindex: '-1' }), rows = h('div', { class: 'rows' }), done = { shipping: 'Shipping', live: 'Live', held: 'On hold' }
   const again = button('Start again', { step: 2, name: 'mb-pill quiet', act: () => { const held = document.activeElement === again; play('settle'); deal(); if (held) list[0].ship.focus() } }); $('main').append(h('div', { class: 'lead' }, title, note), rows)
   let list = [], message = ''
-  
+
   function deal() {
     message = ''
     list = [['Faster answer review', 'Reader', true], ['Larger year picker', 'Quiz', true], ['Friendlier room names', 'Parlor', false], ['Quieter record button', 'Recorder', true]].map(([change, name, ok], i) => {

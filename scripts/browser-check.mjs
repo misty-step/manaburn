@@ -275,7 +275,7 @@ if (want('site')) {
   await phone.ev('document.fonts.ready.then(() => true)')
   for (const [w, h] of [[320, 568], [568, 320], [844, 390], [800, 600], [360, 640]]) {
     await phone.size(w, h)
-    const clipped = await phone.ev(`['h1', '.install', '#field canvas', '#shapes', '#pause'].filter(selector => {
+    const clipped = await phone.ev(`['h1', '.entrances a', '.install', '#field canvas', '#shapes', '#pause'].filter(selector => {
       const box = document.querySelector(selector).getBoundingClientRect()
       return box.top < document.querySelector('.shell').getBoundingClientRect().bottom ||
         box.bottom > innerHeight || box.left < 0 || box.right > innerWidth || box.height < 44
@@ -304,9 +304,19 @@ if (want('site')) {
     await visit('components', '#stage .mb-action-labels')
     check(name + ' enters the interactive catalog', await t.ev("!!document.querySelector('#entries a[href=\"#accordions\"]') && !!document.querySelector('#controls select')"))
     await visit('palettes', '#starts button')
+    check(name + ' all palette starting points update both themes', await t.ev(`(() => {
+      const starts = [...document.querySelectorAll('#starts button')]
+      return starts.length === 14 && starts.every(button => {
+        button.click()
+        return document.documentElement.dataset.mbDye === button.value &&
+          document.querySelector('#verdict').dataset.ok === 'true' &&
+          document.querySelectorAll('#sheet .half').length === 2
+      })
+    })()`))
     await t.click('#surprise')
     check(name + ' palette can be applied and undone', await t.ev("!!document.documentElement.dataset.mbDye && !document.querySelector('#undo').disabled"))
     await t.click('#undo')
+    await t.ev("document.querySelector('#house').click()")
     await visit('docs', '#command')
     await t.ev("document.querySelector('a[href=\"/components/copy\"]').click()")
     await waitFor(() => t.ev("!!document.querySelector('#variant .mb-segment-ink')"), 'copy button')
@@ -317,7 +327,16 @@ if (want('site')) {
     check(name + ' opens a named dialog with focus inside', await t.ev("!!document.querySelector('dialog[open] [autofocus]:focus')"))
     await t.click('[data-mb-close]')
     check(name + ' dismissal restores focus', await t.ev("document.activeElement.id === 'open'"))
+    await t.send('Page.navigate', { url: url + 'components/?look=quiet&icon=1' })
+    await waitFor(() => t.ev("location.pathname === '/components/copy' && !!document.querySelector('#sample svg')"), 'saved button link')
+    check(name + ' saved button links preserve treatment and icon', await fits() && await t.ev("document.querySelector('#sample').classList.contains('mb-pill-ghost') && document.querySelector('#symbol').checked"))
     await visit('motion', '#large[data-mb-activity]')
+    check(name + ' activity choices update both demo and code', await t.ev(`[...document.querySelectorAll('#variant button')].every(button => {
+      button.click()
+      const variant = button.textContent.toLowerCase()
+      return document.querySelector('#large').ariaLabel.startsWith(variant) &&
+        document.querySelector('#code').textContent.includes("variant: '" + variant + "'")
+    })`))
     for (const [id, label] of [['run','Paused'],['run','Working'],['fail','Failed'],['run','Working'],['finish','Complete']]) {
       await t.click('#' + id)
       check(name + ' task ' + label, await t.ev(`document.querySelector('#state').textContent === '${label}'`))
@@ -326,6 +345,8 @@ if (want('site')) {
     await waitFor(() => t.ev("!!document.querySelector('#backend').textContent"), 'renderer')
     const width = () => t.ev("document.querySelector('#field canvas').width")
     const wide = await width()
+    await t.ev("const density = document.querySelector('#density'); density.value = 35; density.dispatchEvent(new Event('input'))")
+    check(name + ' density updates the readout', await t.ev("document.querySelector('#amount').value === '35%'"))
     await t.ev("document.querySelector('#compact').click()")
     await waitFor(async () => await width() < wide, 'surface resize')
     await t.media(dark, true)
@@ -335,6 +356,18 @@ if (want('site')) {
       "document.querySelector('#pause').hidden && document.querySelector('#field canvas').ariaLabel === 'Ring of embers'"))
     await visit('docs', '#command')
     check(name + ' installation and version', await t.ev("document.querySelector('#command').textContent.includes('github:misty-step/manaburn') && document.querySelector('.meta a').textContent.includes('v0.')"))
+    await t.send('Page.navigate', { url: url + 'canvas-viz/' })
+    await waitFor(() => t.ev("!!document.querySelector('#mode')?.textContent"), 'Canvas Viz')
+    await t.click('[value=chat]')
+    await t.ev("document.querySelector('#pulse').click()")
+    check(name + ' Canvas Viz fits in a chat card', await fits() && await t.ev("!!document.querySelector('#preview.chat #field canvas') && !document.querySelector('.message').hidden"))
+    await t.send('Page.navigate', { url: url + 'library/#identity?mark=Pass' })
+    await waitFor(() => t.ev("!!document.querySelector('.br-offer a')"), 'identity')
+    await t.ev("document.querySelector('.br-offer a').click()")
+    await waitFor(() => t.ev("!!document.querySelector('h1.imprint img')?.naturalWidth"), 'cover preview')
+    check(name + ' identity preview shows the chosen mark and pairing', await fits() && await t.ev("document.querySelector('h1').dataset.face === 'Cut' && document.querySelector('h1 img').src.endsWith('/marks/pass.svg')"))
+    await t.click('.marks button:last-child')
+    check(name + ' identity preview cycles marks and updates the link', await t.ev("location.search.includes('mark=Ember') && document.querySelector('h1 img').src.endsWith('/marks/ember.svg') && !!document.querySelector('.mb-field canvas')"))
     await t.close()
   }
 }
@@ -792,7 +825,7 @@ if (want('shell')) {
       const foot = ${foot}, links = [...foot.querySelectorAll('nav a, .shell-legal a')]
       const terms = links.find(a => a.textContent.trim() === 'Terms of Service')
       return document.querySelectorAll('[data-shell=footer]').length === 1 && foot.getBoundingClientRect().top >= innerHeight - 1
-        && terms?.pathname === '/terms' && links.length === 4 && links.some(a => a.pathname === '/privacy')
+        && terms?.pathname === '/terms' && links.length === 5 && links.some(a => a.pathname === '/atlas/') && links.some(a => a.pathname === '/privacy')
         && links.every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 }) && document.documentElement.scrollWidth <= innerWidth
     })()`)
     for (const path of ['404.html', 'library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
@@ -3641,7 +3674,7 @@ if (want('palettes')) {
 if (want('glyphs')) {
   // The stage as numbers: how many of its pixels differ from an earlier look.
   const look = "look(document.querySelector('#stage'))"
-  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [1440, 900, true, false], [390, 844, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
     const name = `glyphs ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
     // Hold on to every meter the page makes, so silence is measured rather than assumed.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { window.look = from => { const copy = document.createElement('canvas'); copy.width = from.width; copy.height = from.height; const g = copy.getContext('2d', { willReadFrequently: true }); g.drawImage(from, 0, 0); return g.getImageData(0, 0, copy.width, copy.height).data }; window.meters = []; const make = BaseAudioContext.prototype.createAnalyser; BaseAudioContext.prototype.createAnalyser = function () { const meter = make.call(this); window.meters.push(meter); return meter } })()" })
@@ -3946,7 +3979,7 @@ if (want('activity')) {
 }
 
 if (want('particles')) {
-  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [1440, 900, true, false], [390, 844, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
     const name = `particles ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
     // Count what reaches each canvas, so "asleep" is measured rather than assumed.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { const put = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function (...args) { this.canvas.draws = (this.canvas.draws || 0) + 1; return put.apply(this, args) }; window.ink = id => { const c = document.querySelector('#' + id + ' canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < px.length; i += 4) n += px[i]; return Math.round(n / 255) }; window.drawn = async (id, ms = 500) => { const c = document.querySelector('#' + id + ' canvas'), was = c.draws || 0; await new Promise(done => setTimeout(done, ms)); return (c.draws || 0) - was } })()" })

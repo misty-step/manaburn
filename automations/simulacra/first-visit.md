@@ -12,4 +12,4 @@ You are deciding whether to use Manaburn. Begin at https://manaburn.mistystep.io
 
 Save the first paint and the route history. Check both cover entrances, live System changes, an override after reload, touch targets and real back navigation. Inspect the shared frame and full legal links at the end. Verify standalone responses, operator, contact, deletion period, license and data claims against shipped behavior. Check an obsolete link and a missing page separately.
 
-Also try the controls and resize the canvas. Check the single primary menu, shape selector, pause and installation action on the first screen.
+Also try the controls and resize the canvas. Verify one five-item menu leads to Components, Motion, Surfaces, Tokens & Palettes and Docs. Check the shape selector, pause and installation action on the first screen.

@@ -32,6 +32,7 @@
 .site button.install { max-width: 100%; margin-top: 32px; padding: 14px 18px; box-shadow: 0 2px 6px rgb(0 0 0 / .035); }
 .entrances, .studies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
 .site .cover .install { margin-top: 16px; }
+.entrances a[data-opening] { outline: 3px solid var(--mb-accent); outline-offset: 3px; }
 .studies { gap: 0 20px; }
 .studies a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; font-weight: 500; }
 .install code { overflow-wrap: anywhere; text-align: left; }
@@ -87,6 +88,7 @@
 .site .mb-switch-track { pointer-events: none; }
 .site .mb-modal { block-size: fit-content; --mb-modal-width: 390px; padding: 24px; }
 .site .mb-modal .acts { justify-content: end; margin-top: 12px; }
+.site main.lesson { min-height: calc(100svh - var(--shell)); align-content: start; }
 .site .lesson section:first-child { margin-top: 24px; }
 .site .lesson section button.install { margin-top: 20px; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fit,minmax(144px,1fr)); gap: 16px; }
@@ -127,13 +129,17 @@
 @media (min-width: 560px) and (max-height: 480px) {
   .site .cover { padding-block: 8px 16px; }
   .site .cover h1 { font-size: min(8vw,20svh); }
-  .cover button.install { margin-top: 16px; }
+  .cover .intro > p { margin-top: 6px; font-size: 1rem; line-height: 1.25; }
+  .cover .entrances { margin-top: 10px; }
+  .site .cover button.install { margin-top: 10px; padding-block: 8px; }
   .site .cover #field { min-height: 0; height: calc(100svh - var(--shell) - 96px); }
 }
 @media (max-width: 359px), (min-width: 560px) and (max-width: 740px) and (max-height: 780px) {
   .cover .intro > p { font-size: 1rem; margin-top: 10px; }
   .cover button.install { padding: 10px; gap: 8px; margin-top: 16px; }
   .cover code { font-size: .75rem; }
+  .cover .entrances { gap: 4px; }
+  .cover .entrances a { font-size: .875rem; padding-inline: 8px; }
   .cover .dock { gap: 6px; }
   .cover .mb-segment { --mb-seg-width: 56px; }
   .cover .mb-segment > button, .cover .mb-segment-ink > span { padding-inline: 6px; }
@@ -149,3 +155,30 @@
 @media (prefers-reduced-motion: no-preference) {
   .lesson #field { transition: width .32s var(--mb-ease-out), height .32s var(--mb-ease-out); }
 }
+
+/* Compare the seven identity studies against the same day and night prints. */
+.site .cover:has(.imprint) {
+  position: relative; grid-template-columns: minmax(0, 1fr);
+  background: linear-gradient(var(--mb-canvas) 38%, transparent 68%),
+    var(--print) 42% bottom / max(100%, 140svh) auto no-repeat;
+  align-content: start; text-align: center;
+  padding-top: clamp(24px, 6svh, 84px);
+  width: 100%; padding-inline: var(--side);
+}
+.site:has(.cover .imprint) { --print: url(/rider-day.webp); }
+.site[data-mb-theme=dark]:has(.cover .imprint) { --print: url(/rider-night.webp); }
+@media (prefers-color-scheme: dark) {
+  .site:not([data-mb-theme=light]):has(.cover .imprint) { --print: url(/rider-night.webp); }
+}
+.cover .mb-field { position: absolute; block-size: 70%; mask-image: linear-gradient(var(--mb-ink) 50%,transparent); }
+.cover:has(.imprint) .intro { position: relative; justify-self: center; }
+.cover .marks { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
+.cover .marks output { min-width: 7ch; }
+.cover .marks button { padding: 0; width: 44px; height: 44px; }
+.site .cover h1.imprint {
+  font: 400 min(16vw, 15svh, 160px)/1 'Instrument Serif', serif;
+  letter-spacing: -.038em;
+}
+.cover:has(.imprint) :is(.install,.instrument) { display: none; }
+.cover:has(.imprint) p { margin-inline: auto; }
+.cover:has(.imprint) .entrances { justify-content: center; }
