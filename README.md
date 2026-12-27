@@ -103,6 +103,61 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Interruptible motion (`motion.mjs` & `springs.mjs`):** `spring(k, c, initial)`, `stepSpring`, `snapSpring`, `runSprings` plus `mountSegment` (240 Hz asymmetric spring selection follower for 2, 3 or N segments such as Day / Week / Month; choices size to their own labels and icons, wrap before they clip, and the inverse pill copies each icon), `mountTabs`, `createSwapper` (interruptible WAAPI transitions with calm reduced-motion fades) and `createFlowMachine` (generation-guarded waiting, cancel, error recovery, empty and returning lifecycles).
 - **Icons & brand kit (`icons.mjs` & `brand.mjs`):** canonical `mark.svg` and `mark-dark.svg` are preserved byte-for-byte; `createProductMark`, `createFieldGlyph` (5×5 halftone field-echo stamp) and `createCadenceMark` (3-bar waiting pulse) extend the same visual grammar while `createIcon` provides [64 original icons](https://manaburn.mistystep.io/library/#icons) with SVG export. `manaburn.svg` identifies this library. [`PRODUCT_MARKS`](https://manaburn.mistystep.io/library/#marks) holds marks for invented products from different trades: a night train, a ferry, a bakery, a seed library, a clinic and a radio station, plus the Folio and Instrument demonstrations.
 
+## Canvas Viz
+
+[Try the stage and chat card](https://manaburn.mistystep.io/canvas-viz/). The [nerve study](kit/canvas-viz/nerve.mjs) supplies the art. The package supplies a canvas, input and a shared clock. Load `primitives.css` and give the host a definite block size with CSS, for example `.signal { height: clamp(12rem, 42vh, 32rem) }`. Use a separate host for each message.
+
+Pass trusted local drawing functions. Treat message content as data. The example uses an existing local Three.js installation and an application-owned scene and perspective camera. Omit `webgl2` for a 2D-only card.
+
+```js
+import { mountCanvasViz } from '@misty-step/manaburn/canvas-viz.mjs'
+import { WebGLRenderer } from 'three'
+
+function showSignal(host, scene, camera) {
+  return mountCanvasViz(host, {
+    label: 'Signal position across the recording',
+    data: { position: 0.4 },
+    webgl2(context, canvas) {
+      const renderer = new WebGLRenderer({ canvas, context })
+      return {
+        resize({ pixelWidth, pixelHeight }) {
+          renderer.setSize(pixelWidth, pixelHeight, false)
+          camera.aspect = pixelWidth / pixelHeight
+          camera.updateProjectionMatrix()
+        },
+        draw({ data, pointer }) {
+          scene.position.x = 2 * (pointer?.x ?? data.position) - 1
+          renderer.render(scene, camera)
+        },
+        destroy() { renderer.dispose() },
+      }
+    },
+    fallback(ctx) {
+      return {
+        draw({ pixelWidth, pixelHeight, css, pointer, data }) {
+          ctx.clearRect(0, 0, pixelWidth, pixelHeight)
+          ctx.fillStyle = css.color
+          ctx.fillRect((pointer?.x ?? data.position) * (pixelWidth - 4), 0, 4, pixelHeight)
+        },
+      }
+    },
+    fps: 0,
+  })
+}
+```
+
+- Call `viz.set({ position: 0.7 })` from your keyboard controls or data feed. This replaces data. Update the adjacent textual reading too. Use `viz.refresh()` for external scene changes.
+- Each factory runs on first visibility. On WebGL2 failure or loss, Manaburn replaces the canvas and keeps the same data and clock. Attach persistent event listeners to the host. Read `viz.canvas`, `viz.backend` and `viz.frames` for diagnostics. Renderer exceptions go to `onError(error)` or the console.
+- The resize and draw callbacks receive CSS `width` and `height`, `dpr` capped at 2, physical `pixelWidth` and `pixelHeight`, `css`, `data`, and `pointer` (null or normalized x and y from top left, plus down). Set a raw WebGL viewport on resize. Three.js uses the physical dimensions once, with its default pixel ratio.
+- The clock supplies elapsed `time` and bounded `dt` in seconds. Default cadence is 30 fps. Use 0 for drawing only on change. Under reduced motion or `viz.pause()`, draw a complete still when `still` is true. Resume with `viz.pause(false)`. Hidden and offscreen cards sleep automatically.
+- Call `viz.destroy()` when removing a message. Release app-owned geometry, materials and textures when no longer shared. Keep animation on the supplied clock.
+
+## Repository contract
+
+Each numbered promise in `intent/*.md` has the ID `filename/number` without the extension. Keep IDs stable when editing. The [design contract](intent/design/DESIGN.md) can change independently. [Shared packs](automations/packs.toml) select the studio foundations catalog and craft. The scheduler needs a catalog containing `packs/foundations/automations/*.toml`. Each other top-level TOML file describes one project action and its limits and evidence.
+
+[Scheduled walks](automations/simulacra/) give the visitor a title and a task. Keep expected outcomes under `## Observer` and map IDs in `verifies`. Run `node --test test/intent.test.mjs` to catch dangling and uncovered IDs. A mapped promise still needs a recorded result on the current release.
+
 ## Check source files and rendered pages in CI
 
 After installing Manaburn, add a script to your app’s `package.json` and run `npm run lint` in CI. The command works with or without Oxlint; it needs only Node, not a plugin or a test runner.
@@ -280,7 +335,7 @@ The [studies](kit/atlas/studies.mjs) are reference specimens, not product artwor
 - `ONLY=loading npm run check:browser` opens Motion from the cover with the cache disabled, 105 ms latency and 390 KB/s downloads. It measures layout shifts at 390 and 1440 px after the click and waits for the fonts.
 - `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It starts only on a Boat box. From any other computer, `boat run --push . -- npm run check:browser` runs it on a new box and deletes the box afterwards. To allow it on your own computer for one run, use `npm run check:browser -- --on-this-computer`. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
 - `npm run check:unslop [-- <url>]` runs Misty Step’s calibrated 18-rule Chrome UI Unslop Linter ([scripts/check-unslop.mjs](scripts/check-unslop.mjs) & [scripts/unslop-probe.mjs](scripts/unslop-probe.mjs)) across 1440×900 and 390×844 in Light and Dark. It verifies that default neutral `:root` pages keep 0 newspaper-broadsheet triggers, 0 CTA baseline drift, 0 horizontal overflow/clipped text, and 0 WCAG AA contrast violations, while explicit `editorial-ink` opt-in still renders intentionally and nested `.mb-neutral` specimens stay neutral. Like `check:browser`, it runs on a Boat box (or `--on-this-computer` for one local run).
-- [DESIGN.md](DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
+- [The design contract](intent/design/DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
 
 ### Product footers
 
@@ -351,6 +406,6 @@ Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` a
 
 ## Build from the brand kit
 
-Start with the [agent router](guide/start.md), [working floor](guide/lite.md) and [portable brand](brand/brand.json). The [voice guide](brand/BRAND.md) and [asset workshop](brand/ASSETS.md) separate approved artwork from proposed commissions. The [architecture plan](intent/frontier.md) describes the package boundary.
+Start with the [agent router](guide/start.md), [working floor](guide/lite.md) and [portable brand](brand/brand.json). The [voice guide](brand/BRAND.md) and [asset workshop](brand/ASSETS.md) separate approved artwork from proposed commissions. Read the [package boundary](intent/promote-and-trim-manaburn.md) before adding product assets.
 
 Use `npm run preview` and open [Imagery and print](http://localhost:4173/library/#print). Switch the print process, poke the image, then select Particles and change the subject. `/portal/` redirects there. Run `npm test` and, on a Boat box, `npm run check:browser`. Set `ONLY=print` for the focused browser journey.

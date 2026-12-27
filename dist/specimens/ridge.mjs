@@ -5,7 +5,9 @@ export function ridge(canvas, spot) {
   const scale = Math.min(2, devicePixelRatio)
   canvas.width = w*scale
   canvas.height = h*scale
-  const ctx = canvas.getContext('2d')
+  // Prefer a CPU-backed canvas for this static print. Hundreds of thousands
+  // of single-pixel strokes can otherwise stall the next interactive frame.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.scale(scale,scale)
   const {color: ink, backgroundColor: paper} = getComputedStyle(box)
   let seed = 49

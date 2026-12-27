@@ -90,7 +90,7 @@ Use the halftone to connect different media. In the print studies, preserve the 
 
 Explore the relationship between the living field and the material that carries an image. Try the scale of a tiny witness in a vast world, the structure of a single wing and the marks left by the printing surface. Test motion as a change in the subject itself. The gallery should give different media equal room to argue their case. Keep the original cover and separate the studies from the consumer package.
 
-A starting point to try in the [visual atlas](kit/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
+A starting point to try in the [visual atlas](https://manaburn.mistystep.io/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
 
 ## One shell
 
@@ -233,3 +233,13 @@ The craft page is the front door to how Manaburn feels, anchored on the owner’
 - **Motion** comes from nine numbers taken from Salt Murmur: dot spacing, stiffness, damping, ripple speed, width and fade, push, kick and waiting swell. Buttons share the ink’s spring. Reduced motion keeps every state and drops the travel.
 - **Sound** comes from Amber Relay: a clean key on a five-note scale, so any run of touches stays in tune. It answers a touch and never plays unasked. Never let sound be the only signal.
 - **Checks** measure the running page and must be able to fail. “Flatten it” proves that they do.
+
+## Canvas Viz
+
+The frame inherits the host’s type, controls, focus and palette. Leave the picture to the product. In the Overmind study the original crimson diamond eye holds still while light travels along fine, branching bundles. Keep ember and violet synapses legible against near-black tissue in both themes. Tap to start a wave at that point. On a still frame, let the same action step the wave forward. Keep labels and controls off the picture, with a readable caption under it even in a narrow thread.
+
+The eye comes from Overmind’s Stage B specimen (`thing-06ha1vd9fg0kjrg0/static/eye.svg`). Like the rider it belongs only on the showcase. The shader, the eye and the drawing on the 2D plate can all change together without altering the package API.
+
+## Reference decisions
+
+Phaedrus kept the valley cover over Harbour, Score and Dye on 22 December 2026. Preserve the Book lettering, clear space around the rider, and the two entrances. Use Slate Prism for the craft lab, Salt Murmur for the nine motion settings and Amber Relay for sound. The lab choices behind the specimens were the paired surfaces in wave 2, the drawn fork and drag filter in LAB-3, stipple in LAB-4 and the scrubbed topology with distinct actors in LAB-5. The retained field family is Organic, Currents and Caustics. Use these references to judge a change in context.

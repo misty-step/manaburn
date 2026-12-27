@@ -8,7 +8,7 @@ description: Build or review a Misty Step UI with @misty-step/manaburn. Refresh 
 Name the reader, what they need to recognize first and the next action. Bring a
 real example with the longest likely labels. Compare it with a working specimen
 in the [library](https://manaburn.mistystep.io/library/) and read the matching
-card in `guide/start.md`. Use `DESIGN.md` for the design laws. The product owns
+card in `guide/start.md`. Use `intent/design/DESIGN.md` for the design laws. The product owns
 its words, artwork and routes; land shared improvements in Manaburn first.
 
 ## Refresh from master
@@ -49,6 +49,8 @@ canvas rendering with `theme.resolved`, follow changes with `theme.subscribe`,
 and call `theme.destroy()` on teardown.
 
 ## Compose with roles
+
+- For a freeform stage or inline card, use `mountCanvasViz` from `canvas-viz.mjs` with `primitives.css`. See the README for the WebGL2 and 2D callbacks.
 
 - For a product with its own temperament, load `palettes.css` and set
   `data-mb-palette` to `slate`, `volt`, `claret`, `moss`, `signal` or `cobalt`.

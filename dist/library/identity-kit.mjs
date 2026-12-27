@@ -74,7 +74,7 @@ function identityProof(stage, { type, print, ink }, signal) {
     header.replaceChildren(paint(16),element('span','',text))
     const brief = [
       '# ' + text + ' · identity brief',
-      'Develop the identity in the product repository. Read the product intent and DESIGN.md first.',
+      'Develop the identity in the product repository. Read the product’s intent and its design contract first.',
       'Describe a task people return for, a physical object or gesture in it, and the feeling after it is done.',
       'Draw three original silhouettes from that observation. Try a literal object, a negative-space cut and a letterform. Test each in one ink at 16, 32 and 96 px.',
       'Pair the mark with ' + ({Book:'upright Instrument Serif',Sans:'IBM Plex Sans',Mono:'IBM Plex Mono'})[type] + '. Adjust the space after the mark optically. Check the full name in a real phone header.',

@@ -1,0 +1,4 @@
+trigger = "promise"
+action = "Run node --test test/intent.test.mjs. Compare changed promises with the assigned visitor tasks and observer evidence. Identify any missing exercise or stale proof."
+fence = "Read the proposed revision only. Keep the observer notes out of visitor prompts. Never turn a mapping or an older passing result into evidence on a new version."
+proof = "List changed IDs, their scheduled walks, missing or obsolete assignments, and the test result."
