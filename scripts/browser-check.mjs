@@ -1740,6 +1740,10 @@ if (want('catalog')) {
     let t
     const shot = async label => {
       if (!shots) return
+      // Marks can take more than two frames on a cold load. Offscreen
+      // search thumbnails stay lazy until the results are scrolled.
+      await waitFor(() => t.ev(`[...document.images].every(img =>
+        img.loading === 'lazy' || !img.src || (img.complete && img.naturalWidth > 0))`), label + ' images')
       await t.ev('document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))')
       const height = await t.ev('document.documentElement.scrollHeight')
       const { data } = await t.send('Page.captureScreenshot', {
