@@ -2246,18 +2246,21 @@ if (want('motion')) {
   check('Day/Week/Month spring selection glides and interrupts mid-flight cleanly', cxSegResult.distinct > 5 && cxSegResult.selected === 'true' && /7 days/.test(cxSegResult.title), JSON.stringify(cxSegResult))
 
   // Waiting -> mid-wait Cancel -> simulated Failure -> Retry recovery -> Empty -> Return lifecycle.
+  // The simulated response runs on the page clock. Under software rendering
+  // a fixed delay on the driver can expire while the response is still queued.
+  const orderResult = () => waitFor(() => t.ev("document.querySelector('#flow-stage .mb-notice')?.textContent"), 'the mill response', 4000)
   await t.ev(`document.getElementById('flow-run').click()`)
   await sleep(160)
   const midWait = await t.ev(`({ cancelVisible: !document.getElementById('flow-cancel').hidden, hasCadence: !!document.querySelector('#flow-stage .mb-pulse') })`)
   await t.ev(`document.getElementById('flow-cancel').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const afterFail = await t.ev(`({ err: document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? '' })`)
   await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
   await sleep(100)
   const retryWaiting = await t.ev(`document.getElementById('flow-stage').textContent`)
-  await sleep(1200)
+  await orderResult()
   const afterRetry = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
   await t.ev(`document.getElementById('flow-empty').click()`)
   await sleep(120)
@@ -2269,18 +2272,18 @@ if (want('motion')) {
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const cleanFail = await t.ev(`document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? ''`)
   await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
   await sleep(100)
   const attempt2Waiting = await t.ev(`document.getElementById('flow-stage').textContent`)
-  await sleep(1200)
+  await orderResult()
   const attempt2Done = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
   // A clean run after starting over reports the first try.
   await t.ev(`document.getElementById('flow-reset').click(); document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const cleanFirstPass = await t.ev(`document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? ''`)
-  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, cleanFail, attempt2Waiting, attempt2Done, cleanFirstPass }))
   await t.close()
 
   // Regression: hovered keyboard-selected segment button keeps contrasting foreground/background in Light & Dark, reduced & normal motion, across Components, Folio and Instrument.
