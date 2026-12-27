@@ -1,29 +1,42 @@
-// One theme controller, one palette and one flock of birds for every page.
+// One theme controller, one palette for every page.
+import '../interaction.mjs'
 import { createTheme } from '/src/theme.mjs'
 import { createPaletteStore } from '/src/palette.mjs'
 import { createIcon } from '/src/icons.mjs'
-import { mountGlyph } from '/src/glyphs.mjs'
 
 export const theme = createTheme()
 export const store = createPaletteStore()
 
-const button = document.querySelector('.shell-theme'), NEXT = { system: 'light', light: 'dark', dark: 'system' }
-const NAME = { system: 'matches your device', light: 'light', dark: 'dark' }
+const button = document.querySelector('.shell-theme')
+const device = matchMedia('(prefers-color-scheme: dark)')
+const names = { system: 'matches your device', light: 'light', dark: 'dark' }
+function nextTheme() {
+  const preferred = device.matches ? 'dark' : 'light'
+  if (theme.preference === 'system') return preferred === 'dark' ? 'light' : 'dark'
+  return theme.preference === preferred ? 'system' : preferred
+}
 function draw() {
-  const now = theme.preference
-  button.setAttribute('aria-label', `Theme: ${NAME[now]}. Switch to ${now === 'dark' ? 'your device’s setting' : NEXT[now]}`)
-  button.title = `Theme: ${NAME[now]}`
+  const now = theme.preference, next = nextTheme()
+  button.title = `Theme: ${names[now]}. Switch to ${next === 'system' ? 'your device’s setting' : next}`
+  button.setAttribute('aria-label', button.title)
   button.replaceChildren(createIcon(now, { size: 18 }))
 }
 if (button) {
-  button.addEventListener('click', () => theme.set(NEXT[theme.preference]))
-  theme.subscribe(draw); draw()
+  button.addEventListener('click', () => theme.set(nextTheme()))
+  theme.subscribe(draw)
+  device.addEventListener('change', draw)
+  draw()
 }
 const index = document.querySelector('#shell-index')
-index?.addEventListener('click', event => { if (event.target.closest('a')) index.hidePopover() })
-
-const sky = document.querySelector('#shell-flock')
-if (sky) mountGlyph(sky, { form: 'murmur', count: 520, energy: .5, tempo: .7 })
+const narrow = matchMedia('(max-width: 760px)')
+function fitMenu() {
+  index?.toggleAttribute('popover', narrow.matches)
+}
+fitMenu()
+narrow.addEventListener('change', fitMenu)
+index?.addEventListener('click', event => {
+  if (event.target.closest('a') && index.matches(':popover-open')) index.hidePopover()
+})
 
 // A row of choices too long for a phone keeps the chosen one in view.
 for (const row of document.querySelectorAll('.pagebar .choice')) {

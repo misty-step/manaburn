@@ -1,12 +1,13 @@
 // Real-browser behaviour check for the site, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
+//   site     four public destinations, live controls, keyboard focus, motion, resizing, docs
 //   pages    every page shares its heading, side, bar and paper; no bar covers the ending; the front page and old links
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
 //   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
-//   loading  enter Motion over a cold, throttled connection and check visual stability
+//   loading  enter Components and Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   footers the shared nav and ending on every reading page, in both themes, and the way back to top
@@ -135,10 +136,11 @@ async function waitFor(fn, what, ms = 20000) {
   }
 }
 
-let url = args.find((arg) => arg !== '--on-this-computer')
+const preview = args.find((arg) => arg !== '--on-this-computer')
+let url = preview
 if (!url) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
+  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--lab'], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
   url = `http://127.0.0.1:${port}/`
   await waitFor(() => fetch(url).then((r) => r.ok), 'the preview server')
 }
@@ -254,13 +256,62 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
 }
 
 const results = []
-const only = process.env.ONLY?.split(',')
+const only = process.env.ONLY?.split(',') ?? (preview ? ['site','loading'] : null)
 const want = (section) => !only || only.includes(section)
 const check = (name, ok, detail) => {
   results.push({ name, ok })
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
+
+// The same journey works against a production preview without any of the lab fixtures.
+if (want('site')) {
+  for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
+    const name = `site ${w}px ${dark ? 'Dark' : 'Light'}`
+    const t = await tab(name, { w, h, dark })
+    const fits = () => t.ev('document.documentElement.scrollWidth <= innerWidth')
+    const visit = async (path, ready) => {
+      if (path) {
+        if (w === 390) await t.click('.shell-more')
+        await t.click('.shell-main a[href="/' + path + '/"]')
+      } else await t.send('Page.navigate', { url })
+      await waitFor(() => t.ev(`location.pathname === '/${path ? path + '/' : ''}' && document.readyState === 'complete' && !!document.querySelector('${ready}')`), name + ' ' + ready)
+      check(name + ' /' + path + ' fits with four destinations and one current page', await fits() && await t.ev(
+        "document.querySelectorAll('.shell nav a').length === 4 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
+    }
+    await visit('', '#field canvas')
+    await t.click('#shapes button:nth-child(3)')
+    await t.click('#pause')
+    check(name + ' shape and pause respond', await t.ev("document.querySelector('#shapes [aria-pressed=true]').textContent === 'Sphere' && document.querySelector('#pause').ariaLabel === 'Play'"))
+    await visit('components', '#variant .mb-segment-ink')
+    await t.ev("document.querySelector('#symbol').click(); document.querySelector('#disable').click()")
+    check(name + ' button and markup agree', await t.ev("document.querySelector('#sample').disabled && !!document.querySelector('#sample svg') && document.querySelector('#code').textContent.includes('disabled')"))
+    await t.ev("document.querySelector('#disable').click()")
+    await t.click('#open')
+    check(name + ' opens a named dialog with focus inside', await t.ev("!!document.querySelector('dialog[open] [autofocus]:focus')"))
+    await t.click('[data-mb-close]')
+    check(name + ' dismissal restores focus', await t.ev("document.activeElement.id === 'open'"))
+    await visit('motion', '#large[data-mb-activity]')
+    for (const [id, label] of [['run','Paused'],['run','Working'],['fail','Failed'],['run','Working'],['finish','Complete']]) {
+      await t.click('#' + id)
+      check(name + ' task ' + label, await t.ev(`document.querySelector('#state').textContent === '${label}'`))
+    }
+    await visit('surfaces', '#field canvas')
+    await waitFor(() => t.ev("!!document.querySelector('#backend').textContent"), 'renderer')
+    const width = () => t.ev("document.querySelector('#field canvas').width")
+    const wide = await width()
+    await t.ev("document.querySelector('#compact').click()")
+    await waitFor(async () => await width() < wide, 'surface resize')
+    await t.media(dark, true)
+    await waitFor(() => t.ev("document.querySelector('#pause').hidden"), 'live reduced motion preference')
+    await t.ev("document.querySelector('#shapes button').click()")
+    check(name + ' reflows and accepts input with reduced motion', await fits() && await t.ev(
+      "document.querySelector('#pause').hidden && document.querySelector('#field canvas').ariaLabel === 'Ring of embers'"))
+    await visit('docs', '#command')
+    check(name + ' installation and version', await t.ev("document.querySelector('#command').textContent.includes('github:misty-step/manaburn') && document.querySelector('.meta a').textContent.includes('v0.')"))
+    await t.close()
+  }
+}
 
 // One site: every page opens at the same place, in the same type, on the same paper, and its bar leaves before the ending.
 if (want('pages')) {
@@ -315,15 +366,17 @@ if (want('pages')) {
     check(`${label}: a chosen button keeps its colors under the pointer`, all.every(([, page]) => !page.lost.length), all.flatMap(([path, page]) => page.lost.map(l => path + ' ' + l)).slice(0, 3).join(' | '))
     list('the last view shows the whole ending, clear of the navigation', odd(page => page.whole))
     list('no bar ever covers the ending', odd(page => page.covered === 0))
-    // The front page: the name over the valley, two ways in, the same bar and ending.
     await t.send('Page.navigate', { url })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cover h1')"), 'the front page')
-    check(`${label}: the front page keeps its name, two ways in and the rider clear of the index`, await t.ev(`(() => {
-      const links = [...document.querySelectorAll('.entrance')], r = s => document.querySelector(s).getBoundingClientRect()
-      return document.querySelector('.cover h1').textContent.trim() === 'Manaburn' && links.length === 2 &&
-        links.some(a => a.textContent.trim() === 'Components' && a.getAttribute('href') === '/library/') &&
-        links.some(a => a.textContent.trim() === 'Motion' && a.getAttribute('href') === '/library/#motion-press') && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
-        && document.querySelectorAll('.shell, .shell-end').length === 2 && document.documentElement.scrollWidth <= innerWidth && (innerWidth > 820 || r('.shell-end-top').top >= r('.shell-valley').bottom - 1)
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#field canvas')"), 'the front page')
+    check(`${label}: one live surface and one four-item navigation`, await t.ev(`(() => {
+      const links = [...document.querySelectorAll('.shell-main a')]
+      const menu = document.querySelector('.shell-more')
+      if (innerWidth < 760) menu.click()
+      return document.querySelector('.cover h1').textContent.trim() === 'Manaburn'
+        && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/docs/'
+        && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
+        && menu.checkVisibility() === (innerWidth < 760)
+        && document.links.length <= 10 && document.documentElement.scrollWidth <= innerWidth
     })()`))
     await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
     check(`${label}: old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').then(() => true, () => false))
@@ -426,10 +479,10 @@ if (want('craft')) {
 }
 
 if (want('room')) {
-  const PAGES = ['', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'particles/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
+  const PAGES = ['', 'components/', 'motion/', 'surfaces/', 'docs/', 'library/', 'laws/', 'craft/', 'specimens/', 'palettes/', 'glyphs/', 'particles/', 'press/', 'atlas/', 'tune/', 'table-behaviors/', 'changelog/', 'privacy', '404.html']
   // Closed until someone opens them: [page, name, how to open, what must then be on screen].
   const OPENED = [
-    ['', 'site index', '.shell-more', '.shell-index:popover-open'],
+    ['', 'mobile navigation', '.shell-more', '#shell-index:popover-open'],
     ['laws/', 'drawer', '#open', '#drawer[open]'],
     ['laws/', 'dialog', '#review', '#proof[open]'],
     ['library/?capsule#capsule', 'capsule', '.cp-capsule-trigger', '#cp-capsule:popover-open'],
@@ -450,6 +503,7 @@ if (want('room')) {
     }
     check(`${name}: so does every one of ${parts.length} components`, parts.length > 30 && !tight.length, tight.join(' | ')); tight.length = 0
     for (const [path, label, trigger, open] of OPENED) {
+      if (trigger === '.shell-more' && w > 760) continue
       await visit(path); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(trigger)})`), `${name} ${label}`)
       await t.ev(`document.querySelector(${JSON.stringify(trigger)}).click()`); await waitFor(() => t.ev(`!!document.querySelector(${JSON.stringify(open)})`), `${name} ${label} open`); await sleep(150)
       const { pass, detail } = await t.ev(probe(`document.querySelector(${JSON.stringify(open)})`)); if (pass !== true) tight.push(`${label}: ${detail}`)
@@ -712,7 +766,7 @@ if (want('shell')) {
       const foot = ${foot}, links = [...foot.querySelectorAll('nav a, .shell-legal a')]
       const terms = links.find(a => a.textContent.trim() === 'Terms of Service')
       return document.querySelectorAll('[data-shell=footer]').length === 1 && foot.getBoundingClientRect().top >= innerHeight - 1
-        && terms?.pathname === '/terms' && ['/specimens/', '/library/', '/palettes/', '/glyphs/', '/craft/', '/privacy'].every(path => links.some(a => a.pathname === path))
+        && terms?.pathname === '/terms' && links.length === 4 && links.some(a => a.pathname === '/privacy')
         && links.every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 }) && document.documentElement.scrollWidth <= innerWidth
     })()`)
     for (const path of ['library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
@@ -1556,11 +1610,13 @@ if (want('play')) {
 }
 
 if (want('loading')) {
-  for (const w of [390,1440]) {
-    const t = await tab('loading-' + w, { w, h: 844 })
-    const door = '.cover a[href="/library/#motion-press"]'
+  for (const w of [390, 1440]) for (const [path, ready] of [
+    ['/components/', '#variant .mb-segment-ink'], ['/motion/', '#large[data-mb-activity]'],
+  ]) {
+    const t = await tab('loading-' + w + path, { w, h: 844 })
+    const door = '.shell-main a[href="' + path + '"]'
     await t.send('Page.navigate', { url })
-    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('${door}')`), 'the Motion entrance')
+    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('${door}')`), 'the shared menu')
     await t.send('Network.enable')
     await t.send('Network.setCacheDisabled', { cacheDisabled: true })
     await t.send('Network.emulateNetworkConditions', {
@@ -1574,18 +1630,25 @@ if (want('loading')) {
         for (const e of list.getEntries()) shifts.push(e.value)
       }).observe({type:'layout-shift',buffered:true})
     ` })
+    if (w === 390) await t.click('.shell-more')
+    const feedback = w === 390 ? '.shell-more' : door
+    await t.ev(`document.addEventListener('click', () => {
+      const target = document.querySelector('${feedback}')
+      sessionStorage.setItem('press', getComputedStyle(target).outlineWidth)
+    }, { once: true })`)
     await t.click(door)
-    await waitFor(() => t.ev("!!document.querySelector('#stage .mo-study')"), 'cold motion example')
+    await waitFor(() => t.ev(`!!document.querySelector('${ready}')`), 'cold ' + path + ' example')
+    check('loading ' + w + 'px: ' + path + ' acknowledges activation', await t.ev("sessionStorage.getItem('press') === '3px'"))
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)
     const stats = await t.ev(`({
       shift: shifts.reduce((sum, v) => sum + v, 0),
-      current: document.querySelector('#motion').getAttribute('aria-selected'),
-      state: getComputedStyle(document.querySelector('#stage')).visibility,
+      current: document.querySelector('.shell-main [aria-current]')?.pathname,
+      state: getComputedStyle(document.querySelector('${ready}')).visibility,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     })`)
-    check('loading ' + w + 'px: Motion settles without a visible jump',
-      stats.shift < .05 && stats.current === 'true' && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+    check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
+      stats.shift < .05 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
     await t.close()
   }
 }
@@ -1856,9 +1919,12 @@ if (want('footers')) {
       await t.ev("document.querySelector('.shell-legal a[href=\"#top\"]').click()")
       await waitFor(() => t.ev('scrollY === 0'), path + ' back to top')
     }
-    const art = () => t.ev("getComputedStyle(document.querySelector('.shell-valley'), '::before').backgroundImage"), day = await art()
-    await t.media(true, true); const night = await art(); await t.ev("document.querySelector('#theme').click()")
-    check(`footers ${w}px: the valley follows the device, and a chosen Light wins`, day.includes('rider-day') && night.includes('rider-night') && await art() === day)
+    const paper = () => t.ev("getComputedStyle(document.querySelector('.shell-end')).backgroundColor")
+    const day = await paper()
+    await t.media(true, true)
+    const night = await paper()
+    await t.ev("document.querySelector('#theme').click()")
+    check(`footers ${w}px: the footer follows the device, and a chosen Light wins`, day !== night && await paper() === day)
     await t.close()
   }
 }
@@ -2385,6 +2451,7 @@ if (want('motion')) {
 
 // ---- state: compare, reload, theme -----------------------------------------------
 if (want('state')) {
+  // On a Light device the theme button cycles System → Dark → Light → System.
   const t = await tab('state')
   await t.open()
   await t.go('spellbook')
@@ -2400,14 +2467,14 @@ if (want('state')) {
   await t.go('spellbook')
   const back = await t.ev(`({ link: document.querySelector('.kp-link-out').value, q: document.getElementById('q').value })`)
   check('edits and task state survive compare and a page change', back.q === 'tomato' && back.link === edited.replace('view=spellbook', 'view=spellbook'))
-  await t.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
+  await t.ev(`document.getElementById('theme').click()`)
   const darkLink = await t.link()
   await t.send('Page.reload')
   await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('.kp-view')`), 'reload')
   await sleep(3400)
   const reloaded = await t.ev(`(async () => { await document.fonts.ready; return { link: document.querySelector('.kp-link-out').value, theme: document.documentElement.dataset.mbTheme, view: document.getElementById('stage').dataset.view, fonts: [...document.fonts].filter((f) => f.status === 'loaded').length } })()`)
   check('reload keeps the design, the page, the explicit Dark theme and all seven local faces', /theme=dark/.test(darkLink) && reloaded.link === darkLink && reloaded.theme === 'dark' && reloaded.view === 'spellbook' && reloaded.fonts === 7, JSON.stringify(reloaded))
-  await t.ev(`document.getElementById('theme').click()`)
+  await t.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
   const bg = () => t.ev(`getComputedStyle(document.documentElement).backgroundColor`)
   await t.media(false, false)
   const light = await bg()
@@ -2481,14 +2548,14 @@ if (want('links')) {
   // Explicit Dark travels laptop -> phone (saved Light, OS Light), survives view change and return, leaves saved theme untouched (fresh load & same-tab hashchange).
   const laptop = await tab('links-rt-laptop', { w: 1280, h: 900, dark: false })
   await laptop.open()
-  await laptop.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
+  await laptop.ev(`document.getElementById('theme').click()`)
   await laptop.go('advisory')
   await laptop.set('accentD', '#66FFCC')
   const darkShare = await laptop.link()
   const darkHash = darkShare.slice(darkShare.indexOf('#'))
   const phoneSeed = await tab('links-rt-phone-seed', { w: 390, h: 844, dark: false })
   await phoneSeed.open()
-  await phoneSeed.ev(`document.getElementById('theme').click()`)
+  await phoneSeed.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`)
   await phoneSeed.set('radius', 6)
   // 1) Fresh document load in same browser context (existing saved Light + radius=6)
   const phoneFresh = await tab('links-rt-phone-fresh', { w: 390, h: 844, dark: false, context: phoneSeed.context })
@@ -2719,7 +2786,7 @@ if (want('links')) {
   {
     const seed = await tab('links-shared-nav-seed', { w: 1280, h: 900, dark: false })
     await seed.open('#kit')
-    await seed.ev(`document.getElementById('theme').click()`) // save usual Light
+    await seed.ev(`document.getElementById('theme').click(); document.getElementById('theme').click()`) // save usual Light
     const st = await tab('links-shared-nav', { w: 1280, h: 900, dark: false, context: seed.context })
     await st.open('#kit?v=3&view=advisory&theme=dark&accentD=66FFCC&radius=6')
     // The page's own footer waits below the fold; scroll to it like a reader.

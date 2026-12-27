@@ -4,9 +4,11 @@ Manaburn is v0 until the owner graduates it: a minor release may change things a
 
 ## 0.18.0 — 2026-12-27
 
-[Canvas Viz](https://manaburn.mistystep.io/canvas-viz/) lets a drawing fill a stage or sit inside a message. Supply a WebGL2 or local Three.js renderer and a 2D fallback. The drawing keeps its input after context loss and releases its renderer when the message leaves the page.
+The cover pairs a copyable install command with a live particle surface. Open Components, Motion, Surfaces and Docs from the same menu on every screen. Run `npm run preview -- --lab` for the full local collection, including the atlas, workflow and Canvas Viz studies.
 
-- [Motion](https://manaburn.mistystep.io/library/#motion-press) opens directly from the cover. On a workflow, pulses follow only the selected branch.
+Canvas Viz lets a drawing fill a stage or sit inside a message. Supply a WebGL2 or local Three.js renderer and a 2D fallback. The drawing keeps its input after context loss and releases its renderer when the message leaves the page.
+
+- Components and Motion acknowledge a selection while the example loads. Workflow pulses follow only the selected branch.
 - Quiet areas follow panels as they appear, move or become inactive. Exported designs keep all marked reading areas clear.
 - Two optional helpers let apps update a POST form in place and serve private media from R2 through a Worker. See the runtime guide for setup.
 - The package checker catches layout shifts and checks a running page on Boat. The health endpoint now pairs the deployed revision with the package version.

@@ -6,7 +6,7 @@ verifies = ["canvas-viz/1"]
 
 # Showing a signal in a conversation
 
-Open Canvas Viz from the Manaburn index. You want to show a branching signal to someone reading a conversation. Try a pulse away from the center, pause it and see how it reads in the thread. Try the phone and keyboard too.
+Try Surfaces on the site. Switch to a compact card and vary the particle density. Then run `npm run preview -- --lab` and open `/canvas-viz/` locally. You want to show a branching signal to someone reading a conversation. Try a pulse away from the center, pause it and see how it reads in the thread. Try the phone and keyboard too.
 
 ## Observer
 

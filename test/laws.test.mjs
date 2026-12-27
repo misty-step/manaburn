@@ -43,9 +43,9 @@ test('the release probe reports the deployed revision without caching; other pat
   assert.equal(await (await worker.fetch(new Request('https://example.test/'), env)).text(), 'asset')
 })
 
-test('laws and policies are one link away on every page, and each policy says how to reach us', () => {
+test('docs and policies are one link away on every page, and each policy says how to reach us', () => {
   const footer = read('kit/shell/footer.html')
-  assert.match(footer, /href="\/laws\/"/)
+  assert.match(read('kit/shell/nav.html'), /href="\/docs\/"/)
   for (const slug of ['privacy', 'terms']) {
     assert.ok(footer.includes(`href="/${slug}"`))
     const html = read(`kit/${slug}.html`)
@@ -53,6 +53,6 @@ test('laws and policies are one link away on every page, and each policy says ho
     assert.match(html, /<!-- shell:footer -->/)
     assert.ok(html.indexOf('theme-init.js') < html.indexOf('rel="stylesheet"'))
   }
-  assert.match(read('kit/privacy.html'), /palette you made/)
+  assert.match(read('kit/privacy.html'), /theme preference/)
   assert.match(read('LICENSE'), /^MIT License/)
 })

@@ -6,7 +6,7 @@ verifies = ["table-behaviors-primitive/1", "codify-lab-winners-v2-primitives/1",
 
 # Following a decision through a workflow
 
-At Manaburn’s specimens, work out which branch needs a human. Replay the decision, narrow the readings to a time window and inspect a branch. In the table compare two adjacent entries, expand one, change the sort and make room for a long name.
+Use the local lab at `/specimens/` with `npm run preview -- --lab`. At Manaburn’s specimens, work out which branch needs a human. Replay the decision, narrow the readings to a time window and inspect a branch. In the table compare two adjacent entries, expand one, change the sort and make room for a long name.
 
 ## Observer
 
