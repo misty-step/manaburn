@@ -150,7 +150,7 @@ function showSignal(host, scene, camera) {
 - Each factory runs on first visibility. On WebGL2 failure or loss, Manaburn replaces the canvas and keeps the same data and clock. Attach persistent event listeners to the host. Read `viz.canvas`, `viz.backend` and `viz.frames` for diagnostics. Renderer exceptions go to `onError(error)` or the console.
 - The resize and draw callbacks receive CSS `width` and `height`, `dpr` capped at 2, physical `pixelWidth` and `pixelHeight`, `css`, `data`, and `pointer` (null or normalized x and y from top left, plus down). Set a raw WebGL viewport on resize. Three.js uses the physical dimensions once, with its default pixel ratio.
 - The clock supplies elapsed `time` and bounded `dt` in seconds. Default cadence is 30 fps. Use 0 for drawing only on change. Under reduced motion or `viz.pause()`, draw a complete still when `still` is true. Resume with `viz.pause(false)`. Hidden and offscreen cards sleep automatically.
-- Call `viz.destroy()` when removing a message. Release app-owned geometry, materials and textures when no longer shared. Keep animation on the supplied clock.
+- Removing a mounted message releases its renderer automatically. For immediate cleanup, call `viz.destroy()`. Release app-owned geometry, materials and textures when no longer shared. Keep animation on the supplied clock.
 
 ## Repository contract
 
@@ -221,7 +221,7 @@ This separate run checks just that URL at 1440×900 and 390×844 in Light and Da
 - Pass a labeled native select to `mountSelect`, or a multiple select to `mountMultiSelect`. Type to locate, use Space or Enter to toggle multiple choices, then Escape to leave. Values remain on the native field and submit as repeated entries. The optional onChange callback receives the selected values and toggled index.
 - `mountSegmentedTabs(container)` wires a labeled `.mb-segment` of buttons with aria-controls pointing at separate panel IDs. Use arrow keys, Home and End. Place a rail and its reading column in `.mb-rail-layout`; set --mb-rail-width there. Use the existing mountRail and mountDrawer mounts.
 - `mountDialog(trigger, dialog)` uses a named native dialog.mb-modal with header, scrolling .mb-modal-body and footer. Place data-mb-close on dismiss buttons. Override --mb-modal-height and --mb-modal-width to fit the task. `mountToast(emptyContainer).show(message)` announces without taking focus; the timeout pauses on focus and hover. Pair with a visible .mb-badge for lasting feedback. Call destroy() on unmount.
-- Deploy from a clean checkout via `npm run deploy` to bind the reviewed revision to /api/health. Plain static assets still serve all documentation routes.
+- Deploy from a clean checkout via `npm run deploy` to bind the reviewed revision to `/api/health`. The response keeps the Git revision in `commit_sha` and `version`. Match `package_version` to the heading in [release notes](CHANGELOG.md). Plain static assets still serve all documentation routes.
 
 ## Craft: palettes, tactile ink, sound and checks
 

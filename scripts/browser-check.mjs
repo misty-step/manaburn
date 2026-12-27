@@ -21,6 +21,7 @@
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
+//   calm      follow changes in quiet areas even without resizing or scrolling
 //   viz       interactive WebGL2 stage and inline chat card, phone DPR, reduced motion and context loss
 //   activity  Ember, Current and Orbit at all preview sizes, state changes, live theme and motion preferences
 //   particles every form shows its data, says it in words, sleeps when settled, unseen or told to, and wears another palette
@@ -319,7 +320,9 @@ if (want('pages')) {
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cover h1')"), 'the front page')
     check(`${label}: the front page keeps its name, two ways in and the rider clear of the index`, await t.ev(`(() => {
       const links = [...document.querySelectorAll('.entrance')], r = s => document.querySelector(s).getBoundingClientRect()
-      return document.querySelector('.cover h1').textContent.trim() === 'Manaburn' && links.map(a => a.pathname).join() === '/craft/,/library/' && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
+      return document.querySelector('.cover h1').textContent.trim() === 'Manaburn' && links.length === 2 &&
+        links.some(a => a.textContent.trim() === 'Components' && a.getAttribute('href') === '/library/') &&
+        links.some(a => a.textContent.trim() === 'Motion' && a.getAttribute('href') === '/library/#motion-press') && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
         && document.querySelectorAll('.shell, .shell-end').length === 2 && document.documentElement.scrollWidth <= innerWidth && (innerWidth > 820 || r('.shell-end-top').top >= r('.shell-valley').bottom - 1)
     })()`))
     await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
@@ -519,7 +522,7 @@ if (want('specimens')) {
         document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
         [...document.querySelectorAll('.mb-node,#footer a,.screen button')].every(b => b.scrollWidth <= b.clientWidth + 1)
       `))
-      check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
+      check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse.active').getAnimations().length") === (dark ? 0 : 1))
       await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
       await key('ArrowRight', 39)
       await key('ArrowDown', 40, 8)
@@ -536,7 +539,15 @@ if (want('specimens')) {
       check(mode + ' opens details without losing the cell', await t.ev("document.activeElement.parentElement.dataset.expanded === 'true'"))
       await key('Enter',13)
       await t.ev("document.querySelector('#fork [data-kind=model]').click()")
-      check(mode + ' inspect a branch', await t.ev("document.querySelector('#fork .mb-inspection').textContent.includes('hikers')"))
+      check(mode + ' only the inspected branch carries the pulse and its outcome', await t.ev(`(() => {
+        const fork = document.querySelector('#fork')
+        const lit = [...fork.querySelectorAll('.pulse')].filter(p => getComputedStyle(p).display !== 'none')
+        const weight = selector => parseFloat(getComputedStyle(fork.querySelector(selector)).strokeWidth)
+        return weight('.wire.active') > weight('.wire:not(.active)') &&
+          lit.length === 2 && lit.every(p => p.classList.contains('active')) &&
+          fork.querySelector('[data-kind=model]').getAttribute('aria-pressed') === 'true' &&
+          fork.querySelector('.mb-inspection').textContent.includes('hikers')
+      })()`))
       await t.ev("document.querySelector('.mb-plot input').focus()")
       const before = await t.ev("document.querySelector('.mb-scrub output').textContent")
       await key('ArrowRight',39)
@@ -1547,8 +1558,9 @@ if (want('play')) {
 if (want('loading')) {
   for (const w of [390,1440]) {
     const t = await tab('loading-' + w, { w, h: 844 })
-    await t.send('Page.navigate', { url: url + 'glyphs/' })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.shell-end a[href=\"/library/#motion-press\"]')"), 'the shared footer')
+    const door = '.cover a[href="/library/#motion-press"]'
+    await t.send('Page.navigate', { url })
+    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('${door}')`), 'the Motion entrance')
     await t.send('Network.enable')
     await t.send('Network.setCacheDisabled', { cacheDisabled: true })
     await t.send('Network.emulateNetworkConditions', {
@@ -1562,9 +1574,6 @@ if (want('loading')) {
         for (const e of list.getEntries()) shifts.push(e.value)
       }).observe({type:'layout-shift',buffered:true})
     ` })
-    const door = '.shell-end a[href="/library/#motion-press"]'
-    await t.ev(`document.querySelector('${door}').scrollIntoView({ block: 'center' })`)
-    await sleep(300)
     await t.click(door)
     await waitFor(() => t.ev("!!document.querySelector('#stage .mo-study')"), 'cold motion example')
     await t.ev('document.fonts.ready.then(() => true)')
@@ -3498,6 +3507,49 @@ if (want('glyphs')) {
   }
 }
 
+if (want('calm')) {
+  const t = await tab('calm', { w: 390, h: 844, reduced: true })
+  await t.send('Page.navigate', { url: url + 'privacy' })
+  await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')"), 'quiet field host')
+  const result = await t.ev(`(async () => {
+    const { mountField } = await import('/src/field.mjs')
+    const box = document.createElement('div'), canvas = document.createElement('canvas')
+    box.className = 'mb-field'
+    box.append(canvas)
+    document.body.append(box)
+    const field = mountField(box, canvas, 'light')
+    const read = async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return field.inspect().calm.join()
+    }
+    await document.fonts.ready
+    const empty = await read()
+    const first = document.querySelector('h1'), last = document.querySelector('main section:last-child')
+    first.dataset.calm = ''
+    const top = await read()
+    last.dataset.calm = ''
+    const both = await read()
+    last.parentElement.inert = true
+    const inert = await read()
+    last.parentElement.inert = false
+    const restored = await read()
+    last.hidden = true
+    const one = await read()
+    const replacement = first.cloneNode(true)
+    first.remove()
+    last.after(replacement)
+    const moved = await read()
+    delete replacement.dataset.calm
+    const gone = await read()
+    field.destroy()
+    return { empty, top, both, inert, restored, one, moved, gone }
+  })()`)
+  const { empty, top, both, inert, restored, one, moved, gone } = result
+  check('Field: new and replaced calm targets follow layout without a scroll', empty !== top && moved !== empty && moved !== top && gone === empty, JSON.stringify(result))
+  check('Field: only the visible union survives hidden and inert ancestors', both !== top && inert === empty && restored === both && one === top)
+  await t.close()
+}
+
 if (want('viz')) {
   const t = await tab('canvas-viz', { w: 1440, h: 900, dark: true })
   await t.send('Page.navigate', { url: url + 'canvas-viz/' })
@@ -3514,9 +3566,14 @@ if (want('viz')) {
   await t.media(false, true)
   await waitFor(() => t.ev("document.querySelector('#pause').hidden"), 'reduced motion')
   await sleep(350)
+  await t.ev("document.querySelector('#pulse').focus({preventScroll:true})")
   const still = await t.hash()
-  check('Canvas Viz: reduced motion rests', still === await t.hash())
-  await t.ev("document.querySelector('#pulse').click()")
+  const resting = () => t.ev("import('/src/stage.mjs').then(m => m.stageLoad().moving === 0)")
+  check('Canvas Viz: reduced motion rests', await resting() && still === await t.hash() && await resting())
+  const aim = async key => {
+    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key, code: key })
+  }
+  await aim('ArrowRight')
   check('Canvas Viz: step redraws the still', still !== await t.hash())
   await t.ev("document.querySelector('#field canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
   await waitFor(() => t.ev("document.querySelector('#mode').textContent === 'Canvas 2D'"), '2D after context loss')
@@ -3524,6 +3581,9 @@ if (want('viz')) {
     const cards = document.querySelectorAll('#field canvas'), c = cards[0]
     return cards.length === 1 && c.getContext('2d').getImageData(10,10,1,1).data[3] === 255
   })()`))
+  const fallback = await t.hash()
+  await aim('ArrowLeft')
+  check('Canvas Viz: keyboard still directs the pulse after loss', fallback !== await t.hash())
   // A second card tests the public API without any hooks in the study.
   await t.media(false, false)
   await t.ev(`(async () => {
@@ -3553,6 +3613,22 @@ if (want('viz')) {
   await waitFor(async () => await t.ev('card.frames') > asleep, 'visible again')
   check('Canvas Viz: the first frame back has current data', await t.ev("card.canvas.getContext('2d').getImageData(7,0,1,1).data[3] === 255"))
   check('Canvas Viz: release removes the canvas and calls the renderer once', await t.ev('card.destroy(); card.destroy(); window.released === 1 && !card.canvas.isConnected'))
+  await t.ev(`(async () => {
+    const { mountCanvasViz } = await import('/src/canvas-viz.mjs')
+    const wrap = document.createElement('div'), host = document.createElement('div')
+    wrap.append(host)
+    document.body.prepend(wrap)
+    window.cleaned = 0
+    const make = () => ({ draw() {}, destroy() { cleaned++ } })
+    window.detached = mountCanvasViz(host, { label:'Signal', webgl2:make, fallback:make, fps:0 })
+    host.scrollIntoView({behavior:'instant'})
+  })()`)
+  await waitFor(() => t.ev('detached.frames > 0'), 'a visible static card')
+  await t.ev('document.body.append(detached.canvas.parentNode.parentNode)')
+  check('Canvas Viz: moving a message retains its drawing', await t.ev('cleaned === 0 && detached.canvas.isConnected'))
+  await t.ev('detached.canvas.parentNode.parentNode.remove()')
+  check('Canvas Viz: discarding a message releases its static renderer', await t.ev('cleaned === 1 && !detached.canvas.parentNode'))
+  await t.ev('detached.destroy()')
   await t.close()
 }
 

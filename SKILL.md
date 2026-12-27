@@ -29,21 +29,50 @@ from that asset directory. Serve browser assets from your own origin.
 
 ## Get the first paint right
 
-Put `class="mb"` on `<html>`. In the head, set
-`<meta name="color-scheme" content="light dark">`, then load `theme-init.js`
-as a blocking classic external script **before** `manaburn.css` and
-`primitives.css`, in that order. This restores a saved choice before paint.
+For a plain HTML screen, serve the contents of `src/` under `/manaburn/`.
+Save this as `index.html` and the module below as `appearance.mjs` beside it.
 
-System follows OS `prefers-color-scheme` live. In an external module, create
-one controller per document:
-
-```js
-import { createTheme } from '@misty-step/manaburn/theme.mjs'
-const theme = createTheme()
+```html
+<!doctype html>
+<html class="mb" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Reading preferences</title>
+  <script src="/manaburn/theme-init.js"></script>
+  <link rel="stylesheet" href="/manaburn/manaburn.css">
+  <link rel="stylesheet" href="/manaburn/primitives.css">
+  <script type="module" src="./appearance.mjs"></script>
+</head>
+<body>
+  <main class="mb-card mb-stack" data-gap="groups">
+    <h1>Reading preferences</h1>
+    <label class="mb-stack" data-gap="label">Appearance
+      <select class="mb-select" id="appearance">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </main>
+</body>
+</html>
 ```
 
-Show the picker’s current choice from `theme.preference`. Call
-`theme.set('light')` or `theme.set('dark')` to persist an override.
+```js
+import { createTheme } from '/manaburn/theme.mjs'
+const theme = createTheme()
+const picker = document.querySelector('#appearance')
+picker.value = theme.preference
+picker.addEventListener('change', () => theme.set(picker.value))
+theme.subscribe(({ preference }) => { picker.value = preference })
+```
+
+System follows the device live. For a bundled app, import `createTheme` from
+`@misty-step/manaburn/theme.mjs` instead. Keep one controller per document.
+
+Call `theme.set('light')` or `theme.set('dark')` to persist an override.
 `theme.set('system')` clears it and resumes live updates. Start
 canvas rendering with `theme.resolved`, follow changes with `theme.subscribe`,
 and call `theme.destroy()` on teardown.

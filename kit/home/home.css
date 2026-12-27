@@ -13,6 +13,7 @@
   background: var(--mb-cta-bg); color: var(--mb-cta-fg); font: 500 clamp(16px,1.22vw,22px)/1.3 var(--mb-sans); text-decoration: none;
 }
 .mb .entrance + .entrance { background: var(--mb-surface); color: var(--mb-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--mb-ink) 26%,transparent); }
+.mb .entrance[data-opening] { outline: 3px solid var(--mb-accent); outline-offset: 3px; }
 .entrance svg { width: 1.1em; height: 1.1em; overflow: visible; }
 .entrance svg > * { transform-origin: center; transform-box: fill-box; }
 .mb .entrance:is(:hover,:focus-visible) { box-shadow: 0 5px 0 -1px var(--mb-accent); }

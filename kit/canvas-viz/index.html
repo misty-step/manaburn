@@ -41,13 +41,14 @@
           <div class="credit"><strong>Nerve field</strong> <span id="mode"></span></div>
           <div class="acts">
             <button type="button" class="plain" id="pause">Pause</button>
-            <button type="button" class="mb-pill" id="pulse">Send pulse</button>
+            <button type="button" class="mb-pill" id="pulse" aria-describedby="aim" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">Send pulse</button>
           </div>
         </figcaption>
       </figure>
     </div>
     <section class="part prose">
       <div class="part-head"><h2>Draw your own scene</h2></div>
+      <p id="aim">Touch any point to start a pulse there. With the pulse button focused, use an arrow key to start at that edge or Enter to return to the center.</p>
       <p>Give the canvas a container with a height. The same renderer can fill a stage or sit inside a message. Manaburn follows changes in size and pauses the clock when the scene leaves the screen.</p>
       <p>Pass a WebGL2 renderer or use your own local copy of Three.js. Supply a 2D drawing for devices without WebGL2. <a href="./nerve.mjs">Read the shader and its fallback</a>.</p>
     </section>

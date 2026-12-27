@@ -95,7 +95,7 @@ void main(){
 
 function signal({ pointer, time, data, still }) {
   const age = time - data.start
-  const origin = pointer || data.origin
+  const origin = data.keyboard ? data.origin : pointer || data.origin
   return [origin.x, origin.y, still ? .12 + (data.step || 0) * .16 : age]
 }
 

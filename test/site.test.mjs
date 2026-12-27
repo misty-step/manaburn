@@ -26,6 +26,8 @@ test('a page without the shared bar and footer does not build', async (t) => {
   cpSync(join(root, 'kit'), kit, { recursive: true })
   writeFileSync(join(kit, 'laws/new.html'), '<!doctype html>\n<title>New</title>\n  <!-- shell:nav -->\n')
   await assert.rejects(build(out, kit), /laws\/new\.html is missing <!-- shell:head -->, <!-- shell:footer -->/)
+  writeFileSync(join(kit, 'shell/unframed.html'), '<!doctype html><title>New</title>')
+  await assert.rejects(build(out, kit), /shell\/unframed\.html is missing/)
   assert.ok(!existsSync(out), 'a refused build writes nothing')
   // The pages that stand alone are exactly the ones named, no more and no fewer.
   const dist = join(root, 'dist'), bare = list(dist).filter(file => file.endsWith('.html') && !/data-shell="nav"[\s\S]*data-shell="footer"/.test(readFileSync(join(dist, file), 'utf8')))

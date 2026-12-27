@@ -13,6 +13,7 @@ const PAPERS = ['IDENTITY.md', 'CHANGELOG.md']
 export const STANDS_ALONE = {
   'craft/specimen/index.html': 'the game and the app inside the phone on the craft page',
 }
+const fragments = ['head', 'nav', 'footer']
 const root = fileURLToPath(new URL('../', import.meta.url))
 
 async function files(dir) {
@@ -54,8 +55,8 @@ async function requireFrame(dirs) {
   const bare = []
   for (const [dir, prefix] of dirs) for (const file of (await files(dir)).filter(path => path.endsWith('.html'))) {
     const name = prefix + relative(dir, file).split('\\').join('/')
-    if (name.startsWith('shell/') || name in STANDS_ALONE) continue
-    const page = await readFile(file, 'utf8'), missing = ['head', 'nav', 'footer'].filter(part => !new RegExp(`^ *<!-- shell:${part} -->$`, 'm').test(page))
+    if (fragments.some(part => name === `shell/${part}.html`) || name in STANDS_ALONE) continue
+    const page = await readFile(file, 'utf8'), missing = fragments.filter(part => !new RegExp(`^ *<!-- shell:${part} -->$`, 'm').test(page))
     if (missing.length) bare.push(`${name} is missing ${missing.map(part => `<!-- shell:${part} -->`).join(', ')}`)
   }
   if (bare.length) throw new Error(`Every page needs the shared bar and footer.\n  ${bare.join('\n  ')}\nAdd the lines, or name the page in STANDS_ALONE in scripts/build.mjs if it stands alone on purpose.`)
@@ -64,7 +65,7 @@ async function requireFrame(dirs) {
 /** Stamp the shared head, navigation and footer into every page, and mark where the reader is. */
 async function dress(out) {
   const parts = {}
-  for (const name of ['head', 'nav', 'footer']) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
+  for (const name of fragments) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
   for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
     const page = await readFile(file, 'utf8')
     const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')

@@ -398,7 +398,7 @@ export function exportConsumerCode(design) {
     '  theme: theme.resolved,',
     "  fieldBox: document.querySelector('.mb-field'),",
     "  canvas: document.querySelector('.mb-field canvas'),",
-    "  calmBox: () => document.querySelector('[data-calm]'),",
+    "  calmBox: () => document.querySelectorAll('[data-calm]'),",
     '})',
     'theme.subscribe(({ resolved }) => surface.setTheme(resolved))',
     "document.querySelectorAll('.mb-segment').forEach((seg) =>",

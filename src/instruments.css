@@ -42,14 +42,14 @@
   stroke-width: 1.8;
   pointer-events: none;
 }
-.mb-map .wire.active { stroke: currentColor; }
+.mb-map .wire.active { stroke: currentColor; stroke-width: 3; }
 .mb-map .pulse {
   stroke: var(--mb-accent);
   stroke-dasharray: 4 46;
   stroke-width: 5;
   animation: mb-flow-pulse 1.35s linear infinite;
 }
-.mb-map .pulse:not(.active) { opacity: .4; stroke-width: 3; }
+.mb-map .pulse:not(.active) { display: none; }
 @keyframes mb-flow-pulse { to { stroke-dashoffset: -50; } }
 .mb-stage {
   display: flex;

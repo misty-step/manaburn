@@ -1,4 +1,5 @@
 // The cover's sky is a live field: it follows the pointer and rings where it is pressed.
+import '../interaction.mjs'
 import { mountField } from '/src/field.mjs'
 import { theme } from '/shell/shell.mjs'
 import { followSite } from '/shell/water.mjs'

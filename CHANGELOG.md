@@ -2,6 +2,14 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.18.0 — 2026-12-27
+
+[Canvas Viz](https://manaburn.mistystep.io/canvas-viz/) lets a drawing fill a stage or sit inside a message. Supply a WebGL2 or local Three.js renderer and a 2D fallback. The drawing keeps its input after context loss and releases its renderer when the message leaves the page.
+
+- [Motion](https://manaburn.mistystep.io/library/#motion-press) opens directly from the cover. On a workflow, pulses follow only the selected branch.
+- Quiet areas follow panels as they appear, move or become inactive. Exported designs keep all marked reading areas clear.
+- The package checker catches layout shifts and checks a running page on Boat. The health endpoint now pairs the deployed revision with the package version.
+
 ## 0.17.0 — 2026-12-26
 
 **Ember**, **Current** and **Orbit** show six states of work in particles. Use `mountActivity` from `activity.mjs` to change the state, size or palette in place. Each state has a still frame for reduced motion.
