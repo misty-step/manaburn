@@ -138,6 +138,10 @@
   Content-Type: text/javascript; charset=utf-8
 /src/popover.mjs
   Content-Type: text/javascript; charset=utf-8
+/src/primitives/cf-edge-media.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/primitives/optimistic-action.mjs
+  Content-Type: text/javascript; charset=utf-8
 /src/print.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/range.mjs
