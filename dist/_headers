@@ -48,6 +48,8 @@
   Content-Type: text/javascript; charset=utf-8
 /glyphs/glyphs.mjs
   Content-Type: text/javascript; charset=utf-8
+/home/cover.mjs
+  Content-Type: text/javascript; charset=utf-8
 /home/home.mjs
   Content-Type: text/javascript; charset=utf-8
 /home/identity.mjs
@@ -93,6 +95,10 @@
 /press/screen.mjs
   Content-Type: text/javascript; charset=utf-8
 /press/switchyard.mjs
+  Content-Type: text/javascript; charset=utf-8
+/shell/colors.mjs
+  Content-Type: text/javascript; charset=utf-8
+/shell/playground.mjs
   Content-Type: text/javascript; charset=utf-8
 /shell/shell.mjs
   Content-Type: text/javascript; charset=utf-8

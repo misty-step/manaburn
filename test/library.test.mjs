@@ -64,3 +64,25 @@ test('living glyphs offer every form and stay silent until asked', () => {
   assert.ok(energy.options.length > 1)
   assert.match(String(mount), /createSound\(\{ kind: 'app'/)
 })
+
+test('all playground pages ship the same complete rail and each link has a working destination', () => {
+  const entries = [...actions, ...components, ...brandExamples, ...motions]
+  const paths = ['components/', 'library/', 'motion/', 'surfaces/', 'canvas-viz/', 'glyphs/', 'palettes/', 'specimens/',
+    'components/copy.html', 'particles/', 'craft/', 'tune/', 'atlas/', 'press/', 'atlas/guide.html',
+    'docs/', 'laws/', 'changelog/', 'table-behaviors/']
+  for (const path of paths) {
+    const file = new URL('../dist/' + path + (path.endsWith('/') ? 'index.html' : ''), import.meta.url)
+    const html = readFileSync(file, 'utf8')
+    const rail = html.match(/<nav id="catalog"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+    assert.ok(rail && html.includes('id="mobile-catalog"') && html.includes('id="browse"'), path)
+    const links = [...rail.matchAll(/href="([^"]+)" data-entry="([^"]+)"/g)]
+    assert.deepEqual(links.map(m => m[2]), entries.map(item => item.id), path)
+    for (const [, href, id] of links) {
+      const url = new URL(href, 'https://example.org/' + path)
+      assert.ok(['/components/', '/library/'].includes(url.pathname) && url.hash === '#' + id, path + href)
+    }
+    for (const tool of ['motion/', 'surfaces/', 'canvas-viz/', 'glyphs/', 'palettes/', 'docs/#tokens', 'specimens/']) {
+      assert.ok(rail.includes('href="/' + tool + '"'), path + tool)
+    }
+  }
+})

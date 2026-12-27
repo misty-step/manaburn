@@ -2,6 +2,9 @@
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { HOUSE } from '../kit/shell/colors.mjs'
+import { createPalette, paletteCSS } from '../src/palette.mjs'
+import { playground } from './playground.mjs'
 import { studies } from '../kit/atlas/studies.mjs'
 
 export const CSP = "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
@@ -62,11 +65,12 @@ async function requireFrame(dirs) {
 
 /** Stamp the shared head, navigation and footer into every page, and mark where the reader is. */
 async function dress(out) {
+  const frame = await playground(out)
   const parts = {}
   for (const name of fragments) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
-    const page = await readFile(file, 'utf8')
+    let page = await readFile(file, 'utf8')
     const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')
     const section = {
       library: 'components', specimens: 'components', 'table-behaviors': 'components',
@@ -74,12 +78,16 @@ async function dress(out) {
       'canvas-viz': 'surfaces', atlas: 'surfaces', press: 'surfaces',
       tune: 'palettes', laws: 'docs', changelog: 'docs', examples: 'docs',
     }[route.split('/')[1]]
+    const area = route.split('/')[1]
+    if (area && area !== 'examples' && (section || ['components','motion','surfaces','palettes','docs'].includes(area)) && !(relative(out,file) in STANDS_ALONE)) {
+      page = frame(page, route)
+    }
     const above = section ? '/' + section + '/' : route.replace(/[^/]+$/, '')
     const here = html => html.includes(`href="${route}"`) ? html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
       : above === '/' ? html : html.replaceAll(`href="${above}"`, `href="${above}" aria-current="true"`)
     // The cover always opens in Manaburn's colors, even before the modules load.
     const head = route === '/' ? parts.head : '  <script src="/src/palette-init.js"></script>\n' + parts.head
-    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => name === 'head' ? head : here(parts[name])))
+    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => name === 'head' ? head : here(parts[name].replaceAll('<!-- version -->', version))))
   }
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
 }
@@ -116,6 +124,10 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   if (hasExamples) await cp(examplesDir, join(out, 'examples'), { recursive: true })
   const news = join(out, 'changelog/index.html'), { body, jumps } = releaseNotes(await readFile(join(root, 'CHANGELOG.md'), 'utf8'))
   await writeFile(news, (await readFile(news, 'utf8')).replace('    <!-- changelog -->', () => body).replace('<!-- releases -->', () => jumps))
+  // The mixer's initial swatches and exported CSS match the first paint.
+  const shell = join(out,'shell/shell.css')
+  const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, div:has(> .pagebar))')
+  await writeFile(shell, (await readFile(shell,'utf8')).replace('/* house palette */', palette))
   await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
     .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()

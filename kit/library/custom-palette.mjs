@@ -1,7 +1,7 @@
 import { createProductMark } from '../src/brand.mjs'
 import { createSwatch } from '../src/flipbook.mjs'
 import { createIcon } from '../src/icons.mjs'
-import { HOUSE } from '../src/palette.mjs'
+import { HOUSE } from '../shell/colors.mjs'
 
 const node = (tag, className = '', ...children) => {
   const el = document.createElement(tag)

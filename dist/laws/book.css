@@ -49,7 +49,7 @@ main :is(p,h3) { margin: 0; }
 #desk h3 { font-size: clamp(2.5rem,4vw,4rem); }
 .queue time { color: var(--mb-accent-text); }
 #diff .plate { color: var(--mb-ink); background: repeating-linear-gradient(#3972de22 0 1px,transparent 1px 24px), var(--mb-canvas); border: var(--mb-hairline); }
-#diff .mb-card { width: min(100%, 24rem); border-top: 4px solid var(--mb-accent); gap: var(--mb-gap-siblings); }
+#diff .mb-card { width: min(100%, 24rem); gap: var(--mb-gap-siblings); }
 #diff :is(del,ins) { padding: var(--mb-gap-siblings); }
 #diff del { background: light-dark(#ffe0e4,#561632); } /* manaburn-allow-hex */
 #diff ins { background: light-dark(#cbf4e3,#00543d); } /* manaburn-allow-hex */
@@ -71,6 +71,9 @@ main h3 { font: 600 1.0625rem/1.35 var(--mb-sans); }
 .type { display: flex; justify-content: center; flex-direction: row; gap: var(--mb-gap-groups); }
 .type strong { font: 400 2rem var(--mb-display); }
 .type span { font: 500 1rem/1.5 var(--mb-mono); }
+/* Demonstrate the package canvas, including any palette applied to the root. */
+:root { --book-paper: var(--mb-canvas); }
+.quiet .mb-quiet { --mb-canvas: var(--book-paper); }
 .quiet { background: radial-gradient(var(--mb-ink) 1px,transparent 1.5px) 0 0 / 5px 5px; }
 .optical span { display: grid; place-items: center; width: 56px; aspect-ratio: 1; background: var(--mb-cta-bg); color: var(--mb-cta-fg); border-radius: 50%; }
 .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }

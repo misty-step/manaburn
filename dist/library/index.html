@@ -54,6 +54,7 @@
   <link rel="stylesheet" href="/shell/shell.css">
   <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
+  <link rel="stylesheet" href="/table-behaviors/demo.css">
   <link rel="stylesheet" href="/library/library.css">
   <link rel="stylesheet" href="/library/actions.css">
   <link rel="stylesheet" href="/library/brand.css">
@@ -65,11 +66,13 @@
   <link rel="stylesheet" href="../tune/identity.css">
   <link rel="stylesheet" href="../interaction.css">
   <script type="module" src="/library/library.mjs"></script>
+<link rel="stylesheet" href="/shell/playground.css">
+  <script type="module" src="/shell/playground.mjs"></script>
 </head>
 <body class="mb-feedback">
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.18.1" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/" aria-current="true">Components</a>
@@ -85,7 +88,7 @@
   <div class="pagebar">
     <div class="filter mb-segment" role="tablist" aria-label="Library">
       <button id="all" type="button" role="tab" aria-selected="true" aria-controls="library-panel">Components</button>
-      <button id="motion" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">Motion</button>
+      <button id="motion" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="library-panel">Transitions</button>
     </div>
     <div class="tools" role="group" aria-label="Library tools">
       <a id="mix" href="#mix">Mix <span id="total">0</span></a>
@@ -94,13 +97,103 @@
   </div>
   <div class="layout" id="library-panel" role="tabpanel" aria-labelledby="all">
     <aside id="shelf">
-      <nav id="catalog" aria-label="Component index">
-        <label class="finder"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
-          <input id="find" class="mb-input" type="search" aria-label="Search all examples" placeholder="Find an example" autocomplete="off">
+      <nav id="catalog" aria-label="Playground">
+        <label class="finder"><span data-rail-icon="search"></span>
+          <input id="find" class="mb-input" type="search" aria-label="Search playground" placeholder="Search library" autocomplete="off">
+          <kbd>/</kbd>
         </label>
-        <div id="entries"></div>
-        <p id="empty" hidden>No matches. Try a shorter search.</p>
-        <div class="resources"><a href="/specimens/">Whole pages</a><a href="/table-behaviors/">Tables</a><a href="/glyphs/">Glyphs</a><a href="/palettes/">Palettes</a></div>
+        <div class="rail-scroll">
+          <section class="rail-group"><h2>Primitives</h2>
+<a href="/motion/" data-search="ember current orbit activity"><span data-rail-icon="play"></span>Motion</a>
+<a href="/surfaces/" data-search="webgl wave ring sphere"><span data-rail-icon="layers"></span>Surfaces</a>
+<a href="/canvas-viz/" data-search=""><span data-rail-icon="grid"></span>Canvas</a>
+<a href="/glyphs/" data-search=""><span data-rail-icon="star"></span>Glyphs</a>
+<a href="/palettes/" data-search=""><span data-rail-icon="brush"></span>Palettes</a>
+<a href="/docs/#tokens" data-search=""><span data-rail-icon="sliders"></span>Tokens</a>
+<a href="/specimens/" data-search="whole pages"><span data-rail-icon="sidebar"></span>Specimens</a></section>
+          <div id="entries"><section class="rail-group"><h2>Components</h2>
+<a href="#buttons" data-entry="buttons" data-search="buttons .mb-pill Hold to feel the press, then release to reserve a loaf. Try undoing it or recovering from an error.">Buttons</a>
+<a href="#accordions" data-entry="accordions" data-search="accordions .mb-accordion · details Open an answer to see ink settle along each line. Compare the whole answer at once or change the settling time.">Accordions</a>
+<a href="#icon-buttons" data-entry="icon-buttons" data-search="icon-buttons .mb-icon A radio player. Watch the play symbol split into two pause bars. The button announces the next action.">Icon buttons</a>
+<a href="#toggle-buttons" data-entry="toggle-buttons" data-search="toggle-buttons button[aria-pressed] Follow a tram stop to hear about delays. The label stays in place as the selection changes.">Toggle buttons</a></section>
+<section class="rail-group"><h2>Navigation</h2>
+<a href="#tabs" data-entry="tabs" data-search="tabs mountTabs Move between sections with the arrow keys. Home and End jump to the edges.">Tabs</a>
+<a href="#segment" data-entry="segment" data-search="segment mountPillBar · .mb-segment See how busy the museum was. The pill bounces to each choice and reverses while it is still moving.">Pill bar</a>
+<a href="#rail" data-entry="rail" data-search="rail mountRail · .mb-rail Collapse the clinic’s rail to icons. Hover, tap or tab to an icon to see its name. The rail remembers your choice.">Collapsible rail</a>
+<a href="#directory-rail" data-entry="directory-rail" data-search="directory-rail mountRail · .mb-rail Find a place in town, see what is open, then collapse the list to its marks. Search from the collapsed rail to open it again.">Directory rail</a>
+<a href="#section-tabs" data-entry="section-tabs" data-search="section-tabs mountPillBar · .mb-segment Move between sections and filters. Both bars use the same spring pill, with labels of any width and an icon in each choice.">Section tabs</a>
+<a href="#capsule" data-entry="capsule" data-search="capsule mountCapsule · nav.mb-capsule Open Resources. The pill expands into a menu of destinations. Click outside or press Escape to fold it away.">Capsule menu</a>
+<a href="#drawer" data-entry="drawer" data-search="drawer mountDrawer · dialog.mb-drawer Open the index. A serif drawer slides in from the edge. Tab stays inside and Escape returns focus to the button.">Drawer index</a>
+<a href="#route" data-entry="route" data-search="route mountRouteShell Step through three prints. The reading surface departs one way and the next arrives from the other. Reduced motion swaps at once.">Route shell</a>
+<a href="#links" data-entry="links" data-search="links .mb-feedback a Hover or focus a printing method to preview it. Follow the link to inspect the print.">Links</a>
+<a href="#chrome" data-entry="chrome" data-search="chrome .mb-chrome Scroll inside the journal. The header stays put and picks up a paper backing as the prints pass under it.">Page header</a>
+<a href="#footer" data-entry="footer" data-search="footer .mb-footer End a public page with the product and a painting. Compare the compact ending for a working tool.">Footer</a>
+<a href="#illustrated-footer" data-entry="illustrated-footer" data-search="illustrated-footer .mb-footer-illustrated Choose a landscape for the atlas. Follow its title to the full print.">Illustrated footer</a>
+<a href="#studio-footer" data-entry="studio-footer" data-search="studio-footer .mb-page · .mb-studio-footer The page fills one window before its footer begins, so even a short notice opens on its content. Scroll the preview to reach the footer.">Quiet footer</a></section>
+<section class="rail-group"><h2>Forms</h2>
+<a href="#text-field" data-entry="text-field" data-search="text-field .mb-input Edit the address to clear an error or compare a locked field.">Text input</a>
+<a href="#search" data-entry="search" data-search="search .mb-input Find a print in the atlas. Try “whale” for a subject or “woodblock” for a medium.">Search</a>
+<a href="#select" data-entry="select" data-search="select mountSelect · .mb-select Choose an island by pointer or keyboard. Type a few letters to jump, use the arrows, Home and End, and press Escape to leave it unchanged.">Select</a>
+<a href="#range" data-entry="range" data-search="range mountRange Book a museum tour. Set the size of your group by dragging the thumb or pressing the arrow keys.">Range slider</a>
+<a href="#checkbox" data-entry="checkbox" data-search="checkbox .mb-option Tell the ferry what you are bringing, with a click or the space bar.">Checkboxes</a>
+<a href="#radio" data-entry="radio" data-search="radio .mb-options Choose how to see the doctor. Arrow keys move the selection within the group.">Radio buttons</a>
+<a href="#switch" data-entry="switch" data-search="switch .mb-switch Toggle the caption below the print. The full label is a touch target.">Switch</a></section>
+<section class="rail-group"><h2>Content</h2>
+<a href="#typography" data-entry="typography" data-search="typography .mb-display · .mb-title · .mb-meta See how display type, running text and metadata divide the work.">Typography</a>
+<a href="#cards" data-entry="cards" data-search="cards .mb-card · .mb-lift A museum card. Choose a layout and open the print. Compare the resting and pressed edges.">Cards</a>
+<a href="#lists" data-entry="lists" data-search="lists .mb-card-divide Follow a print to the atlas. Check how the metadata responds to a long title.">Lists</a>
+<a href="#table" data-entry="table" data-search="table mountTable · table.css A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.">Tables</a>
+<a href="#keycaps" data-entry="keycaps" data-search="keycaps .mb-kbd Compare compact modifier symbols with written names.">Keyboard shortcuts</a></section>
+<section class="rail-group"><h2>Feedback</h2>
+<a href="#badges" data-entry="badges" data-search="badges .mb-badge Compare four states and a New marker, with or without an icon. The label carries the meaning.">Badges</a>
+<a href="#toast" data-entry="toast" data-search="toast mountToast · controls.css Show a confirmation, pause it with hover or focus, or dismiss it early.">Toasts<span class="mb-badge mb-badge-new">New</span></a>
+<a href="#notices" data-entry="notices" data-search="notices .mb-notice Dismiss a message or retry a failed booking and watch the status change in place.">Notices</a>
+<a href="#empty-state" data-entry="empty-state" data-search="empty-state .mb-empty Clear the filter to go from no matches to the works on show.">Empty results</a>
+<a href="#progress" data-entry="progress" data-search="progress .mb-progress Read one water sample at a time. A count stays visible even when motion is reduced.">Progress bar</a></section>
+<section class="rail-group"><h2>Overlays</h2>
+<a href="#dialog" data-entry="dialog" data-search="dialog dialog · .mb-dialog Look closer at a print. Try Escape, then check where keyboard focus returns.">Dialog</a>
+<a href="#menu" data-entry="menu" data-search="menu mountPopover · createPopoverGroup Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.">Menu and submenu</a>
+<a href="#popover" data-entry="popover" data-search="popover mountPopover · .mb-popover · .mb-options Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.">Popover</a></section>
+<section class="rail-group"><h2>Brand</h2>
+<a href="#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Compare Instrument and Editorial ink, or apply Neutral, Instrument, or Editorial ink to the whole library.">Token registers</a>
+<a href="#flipbook" data-entry="flipbook" data-search="flipbook mountFlipbook · flipbook.css Turn through the brand book of a night-train company. Use the chapters, the buttons or the arrow keys, then open the values behind it.">Brand flipbook</a>
+<a href="#identity" data-entry="identity" data-search="identity Mark studies Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.">Manaburn identity</a>
+<a href="#marks" data-entry="marks" data-search="marks createProductMark Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.">Product marks</a>
+<a href="#identity-kit" data-entry="identity-kit" data-search="identity-kit Product brief Try your name and mark at two sizes. Choose lettering, ink and a print, then take the brief into your product.">Identity kit</a>
+<a href="#custom-palette" data-entry="custom-palette" data-search="custom-palette palette.mjs · createPaletteStore Choose four colors and every component follows, in Light and Dark, with text that stays easy to read. This card shows the palette the page is wearing now.">Custom palette<span class="mb-badge mb-badge-new">New</span></a>
+<a href="#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 66 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
+<a href="#print" data-entry="print" data-search="print print.mjs · mountPrint Print an atlas plate as halftone, stipple, dither or particles. Move across it or tap it to push the ink around.">Imagery and print</a>
+<a href="#field-glyphs" data-entry="field-glyphs" data-search="field-glyphs createFieldGlyph · mountField Each five-by-five symbol stands for a different pattern in the moving halftone. Pick one to see the field it represents.">Field glyphs</a></section>
+<section class="rail-group"><h2>Transitions</h2>
+<a href="#motion-press" data-entry="motion-press" data-search="motion-press primitives.css · mb-lift Press and hold the print, then release to feel the return at different speeds.">Press and lift</a>
+<a href="#motion-switch" data-entry="motion-switch" data-search="motion-switch primitives.css · mb-switch-track Toggle the title twice quickly to reverse the thumb while the track changes tint.">Switch travel</a>
+<a href="#motion-capsule" data-entry="motion-capsule" data-search="motion-capsule motion.mjs · mountSegment Jump from Day to Month and back to watch the trailing edge catch up.">Selection spring</a>
+<a href="#motion-underline" data-entry="motion-underline" data-search="motion-underline motion.mjs · mountTabs Choose another period before the underline settles to redirect it.">Sliding underline</a>
+<a href="#motion-swap" data-entry="motion-swap" data-search="motion-swap motion.mjs · createSwapper Step through three prints of a crossing. Only one is ever on screen. Press Next twice quickly to interrupt the settle. Try 200, 320 or 560 ms.">Panel transition</a>
+<a href="#motion-disclosure" data-entry="motion-disclosure" data-search="motion-disclosure feedback.css · details Expand the print notes and close them halfway to reverse the reveal.">Disclosure</a>
+<a href="#motion-overlay" data-entry="motion-overlay" data-search="motion-overlay feedback.css · dialog, popover Open the preview, dismiss it with Escape and compare how each surface arrives.">Overlay entrance</a>
+<a href="#motion-loading" data-entry="motion-loading" data-search="motion-loading primitives.css · mb-pulse, mb-progress, mb-skeleton Compare three ways to signal a wait when the completion time is unknown.">Loading rhythm</a>
+<a href="#motion-recovery" data-entry="motion-recovery" data-search="motion-recovery motion.mjs · createFlowMachine Start a search, interrupt it or follow the first error through a successful retry.">Wait and recovery</a>
+<a href="#motion-field" data-entry="motion-field" data-search="motion-field field.mjs · mountField Pick a pattern, then move across the print or tap it. Each of the three fields responds in its own way.">Field and ripple</a>
+<a href="#motion-glyph" data-entry="motion-glyph" data-search="motion-glyph glyphs.mjs · mountGlyph Move through the grains or press them. Change the form and every grain finds its new place. Sound stays off until you turn it on.">Living glyphs<span class="mb-badge mb-badge-new">New</span></a>
+<a href="#ambient" data-entry="ambient" data-search="ambient mountAmbient · .mb-ambient A quiet field of dots behind a game or app. Dots catch a little light now and then, lean away from the pointer and ripple where you tap. With reduced motion on, they hold still.">Ambient dot field</a>
+<a href="#tactile" data-entry="tactile" data-search="tactile pop · shake · spark · stagger · .mb-squish Answer the question. Buttons squash when pressed, a right answer pops and sparks, a wrong one shakes, and each new question deals its answers in one at a time.">Tactile feedback</a></section></div>
+          <section class="rail-group"><h2>Studies</h2>
+<a href="/components/copy" data-search="">Copy button</a>
+<a href="/particles/" data-search="">Particle systems</a>
+<a href="/craft/" data-search="">Craft lab</a>
+<a href="/tune/" data-search="">Page tuner</a>
+<a href="/atlas/" data-search="">Visual atlas</a>
+<a href="/press/" data-search="">Print studies</a>
+<a href="/atlas/guide.html" data-search="">Art direction</a></section>
+<section class="rail-group"><h2>Reference</h2>
+<a href="/docs/" data-search="">Installation</a>
+<a href="/laws/" data-search="">Design laws</a>
+<a href="/changelog/" data-search="">Release notes</a>
+<a href="/examples/folio.html" data-search="">Folio</a>
+<a href="/examples/instrument.html" data-search="">Instrument</a></section>
+          <p id="no-results" hidden>No matches. Try a shorter search.</p>
+        </div>
       </nav>
     </aside>
     <main id="content" class="page" tabindex="-1">
@@ -108,7 +201,7 @@
         <h1 id="title" tabindex="-1"></h1>
         <p id="lede"></p>
         <div class="acts">
-          <button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Browse library</button>
+          <button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Library<span data-rail-icon="chevron"></span></button>
           <span id="folio" class="folio-count"></span>
           <button id="link" type="button" class="plain">Copy link</button>
           <button id="prev" type="button" aria-label="Previous example" class="round"></button>
@@ -133,6 +226,105 @@
           <div class="settings panel-head"><h2 class="panel-title">Variations</h2><button class="plain" id="reset">Reset</button></div>
           <div id="controls"></div>
         </section>
+        <section id="repairs" class="part" hidden>
+          <div class="part-head"><h2>Repair shop</h2><p>Filter a larger table, expand several repairs at once and compare row density across registers. <a href="/table-behaviors/">Focus on this example</a>.</p></div>
+          <section class="tb-workbench" id="tb-workbench" aria-label="Interactive table workbench">
+      <div class="tb-toolbar">
+        <label class="tb-search" for="tb-filter">
+          <span class="mb-sr">Filter repairs</span>
+          <input id="tb-filter" class="mb-input" type="search" placeholder="Filter by item, trade or status" autocomplete="off">
+        </label>
+        <div class="tb-switches">
+          <div id="tb-density" class="mb-segment tb-seg" role="tablist" aria-label="Row density">
+            <button type="button" role="tab" aria-selected="true" data-value="comfortable">Comfortable</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="compact">Compact</button>
+          </div>
+          <div id="tb-register" class="mb-segment tb-seg" role="tablist" aria-label="Visual register">
+            <button type="button" role="tab" aria-selected="true" data-value="neutral">Neutral</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="instrument">Instrument</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-value="editorial-ink">Editorial</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tb-status-bar" aria-label="Table selection and layout controls">
+        <div class="tb-status-readout">
+          <span id="tb-summary" class="mb-meta" role="status">12 repairs</span>
+          <span id="tb-width-note" class="mb-meta tb-width-note"></span>
+        </div>
+        <div class="tb-actions">
+          <button id="tb-expand-sel" class="plain tb-action" type="button" disabled>Expand selected</button>
+          <button id="tb-collapse-all" class="plain tb-action" type="button" disabled>Collapse all</button>
+          <button id="tb-clear-sel" class="plain tb-action" type="button" disabled>Clear selection</button>
+          <button id="tb-reset-widths" class="plain tb-action" type="button" disabled>Reset widths</button>
+        </div>
+      </div>
+
+      <div class="mb-table-wrap" id="tb-wrap">
+        <div class="mb-table-scroll">
+          <table class="mb-table" id="repairs-table" aria-label="Repairs on the bench">
+            <thead>
+              <tr>
+                <th scope="col" class="mb-table-col-check" data-resizable="false" data-label="Select">
+                  <label class="mb-table-check-wrap">
+                    <input type="checkbox" class="mb-table-check-all" aria-label="Select all visible repairs">
+                  </label>
+                </th>
+                <th scope="col" class="mb-table-col-expand" data-resizable="false" data-label="Details">
+                  <span class="mb-sr">Details</span>
+                </th>
+                <th scope="col" data-sort-key="task" data-width="254" data-min-width="140" data-max-width="520">Repair</th>
+                <th scope="col" data-sort-key="project" data-width="120" data-min-width="96" data-max-width="240">Trade</th>
+                <th scope="col" data-sort-key="status" data-width="148" data-min-width="116" data-max-width="220">Status</th>
+                <th scope="col" data-sort-key="id" data-width="92" data-min-width="80" data-max-width="150">Ticket</th>
+                <th scope="col" data-sort-key="duration" data-sort-type="duration" data-align="end" data-width="114" data-min-width="88" data-max-width="180">Time</th>
+                <th scope="col" data-sort-key="cost" data-sort-type="currency" data-align="end" data-width="94" data-min-width="78" data-max-width="160">Parts</th>
+                <th scope="col" data-sort-key="updated" data-align="end" data-width="144" data-min-width="112" data-max-width="220">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="repairs-body"></tbody>
+            <tfoot>
+              <tr id="repairs-foot">
+                <td colspan="6" id="foot-count">12 repairs</td>
+                <td data-align="end" id="foot-duration">0m</td>
+                <td data-align="end" id="foot-cost">$0.00</td>
+                <td data-align="end" id="foot-selected">0 selected</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="mb-empty tb-empty" id="tb-empty" hidden>
+        <p>No repairs match <q id="tb-empty-query"></q>.</p>
+        <button id="tb-clear-filter" class="mb-pill mb-pill-secondary" type="button">Show all repairs</button>
+      </div>
+
+      <ul class="tb-hints" aria-label="Keyboard and pointer shortcuts">
+        <li><kbd class="mb-kbd">↑</kbd><kbd class="mb-kbd">↓</kbd><span>Move focus ring</span></li>
+        <li><kbd class="mb-kbd">Space</kbd><span>Toggle row</span></li>
+        <li><kbd class="mb-kbd">Shift</kbd><span>+ Click or Arrows for range</span></li>
+        <li><kbd class="mb-kbd">Enter</kbd><span>Expand row details</span></li>
+        <li><kbd class="mb-kbd">←</kbd><kbd class="mb-kbd">→</kbd><span>Resize focused divider</span></li>
+      </ul>
+    </section>
+
+    <section class="part" id="tb-use">
+      <div class="part-head"><h2>Use it</h2><p>Load three stylesheets, then hand any plain table to one function. Nothing else to install.</p></div>
+      <pre tabindex="0" aria-label="Code for this table">import { mountTable } from '@misty-step/manaburn/table.mjs'
+
+const table = mountTable(document.querySelector('#repairs-table'), {
+  triStateSort: true,
+  minColumnWidth: 80,
+  maxColumnWidth: 520,
+  onSelect({ selected }) { /* sync bulk actions */ },
+})</pre>
+      <nav class="acts tb-code-links" aria-label="More about this table">
+        <a class="mb-pill mb-pill-secondary" href="/src/table.mjs">table.mjs</a>
+        <a class="mb-pill mb-pill-secondary" href="/src/table.css">table.css</a>
+      </nav>
+    </section>
+        </section>
         <section id="review" aria-label="Feedback on this example">
           <div class="verdict">
             <h2 class="panel-title">Your take</h2>
@@ -155,6 +347,7 @@
       <a href="/terms">Terms of Service</a>
       <a href="#top">Back to top</a>
     </div>
+    <div class="signature" aria-hidden="true"><img src="/src/manaburn.svg" alt=""><span>Manaburn</span></div>
   </footer>
   <dialog class="mb-modal" id="notebook" aria-labelledby="review-heading">
     <header class="panel-head"><h2 class="panel-title" id="review-heading">Your notes</h2><button class="plain" data-close>Close</button></header>

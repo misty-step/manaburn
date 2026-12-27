@@ -4,14 +4,7 @@ import { createIcon } from '/src/icons.mjs'
 import { webgl2, fallback } from '/surfaces/field.mjs'
 import { choose } from './tools.mjs'
 
-const heading = document.querySelector('.cover h1')
-const query = new URLSearchParams(location.search)
-if (heading && query.has('mark')) {
-  const { preview } = await import('./identity.mjs')
-  if (!preview(heading, query)) mountParticles()
-} else {
-  mountParticles()
-}
+mountParticles()
 
 function mountParticles() {
   const host = document.querySelector('#field')

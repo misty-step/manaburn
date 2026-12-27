@@ -1,4 +1,4 @@
-/* The one navigation bar and compact footer every page shares. build.mjs stamps the markup in. */
+/* Shared navigation and signature. build.mjs stamps the markup in. */
 :root { --shell: 64px; }
 .mb .shell, .mb .shell-end { box-sizing: border-box; font: 400 1rem/1.4 var(--mb-sans); letter-spacing: 0; color: var(--mb-ink); }
 .mb :is(.shell,.shell-end) :is(a,button,h2,nav,small) { box-sizing: border-box; margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: inherit; color: inherit; text-decoration: none; background: none; text-transform: none; min-width: 0; }
@@ -48,3 +48,29 @@
   .mb .shell :is(.shell-main a,button):active { transform: scale(.96); }
 }
 @media (forced-colors: active) { .shell-main a[aria-current] { text-decoration: underline; } }
+
+/* Keep the neutral package root available to embedded products. */
+/* house palette */
+:root:not([data-register]) > body > :is(main.page, div:has(> .pagebar)) {
+  background:var(--mb-canvas);
+  color:var(--mb-ink);
+}
+.mb .shell .shell-brand::after { content:attr(data-version); font:400 12px var(--mb-mono); color:var(--mb-muted); letter-spacing:-.02em; margin-left:4px; }
+.mb .shell .shell-main a[aria-current] { background:color-mix(in srgb,var(--mb-accent) 10%,var(--mb-surface)); color:var(--mb-accent-text); }
+.mb .shell .shell-theme { border:1px solid var(--mb-line); border-radius:50%; }
+.mb .shell-end { padding-block: 20px clamp(20px,3vw,60px); background:var(--mb-surface); border-top:var(--mb-hairline); }
+.mb .signature {
+  display:flex; align-items:center; justify-content:center; gap:2vw; margin-top:2vw;
+  font:600 16.45vw/.96 var(--mb-sans); letter-spacing:-.075em; padding-right:.07em;
+  color:var(--mb-accent); user-select:none;
+}
+.signature img { width:.85em; }
+.signature span {
+  background:linear-gradient(#ec5022a8,#d23c149c),url(/home/pass-night.webp) center 72%/cover;
+  background-clip:text; -webkit-text-fill-color:transparent; padding-inline:.05em .13em;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .signature img { transition:transform .65s var(--mb-ease-out); }
+  .signature:hover img { transform:rotate(-9deg) scale(1.08); }
+}
+@media(max-width:900px) { .mb .shell .shell-brand::after { display:none; } }

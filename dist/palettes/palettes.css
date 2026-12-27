@@ -127,3 +127,20 @@
   .start::before { transition: height .3s var(--mb-ease-out); }
 }
 @media (forced-colors: active) { .jar, .mouth, .start, .ratio, .half { forced-color-adjust: none; } }
+
+/* Keep all four color names and their editable hex values intact beside the rail. */
+.pot { container-type:inline-size; }
+.jar-name { font-size:clamp(15px,23cqi,26px); }
+@container (width < 125px) {
+  .pot-codes { flex-direction:column; align-items:center; }
+  .mb .pot-codes .mb-input { width:100%; padding:0 7px; text-align:center; font-size:clamp(11px,17cqi,16px); }
+}
+@media (min-width:821px) and (max-width:1280px) {
+  .mixer { grid-template-columns:minmax(0,1fr); }
+  .sheet { grid-area:auto; }
+  .jar { height:250px; }
+}
+@media (min-width:1281px) {
+  .starts { height:auto; flex-wrap:wrap; }
+  .mb .start { flex:1 1 14%; min-height:72px; font-size:1rem; }
+}

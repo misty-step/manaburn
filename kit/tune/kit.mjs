@@ -737,7 +737,7 @@ function render(before) {
   requestAnimationFrame(() => surface.measureCalm(false))
 }
 
-// Neutral :root color roles used to shield a shared link from a visitor's custom root palette.
+// The design being tuned starts on package defaults, independently of the site skin.
 const HOUSE_SHIELD = `.kit-page, .mb-field {
   --mb-canvas: light-dark(#F5F5F5, #101010);
   --mb-surface: light-dark(#FFFFFF, #161616);
@@ -766,7 +766,7 @@ function dress(design) {
   // dyeSheet is adopted before surface's sheet, so HOUSE_SHIELD shields a link's default colors
   // from a root palette while explicit color overrides in surface's sheet still win.
   dyeSheet.replaceSync(
-    wears === 'own' ? HOUSE_SHIELD
+    wears !== 'palette' ? HOUSE_SHIELD
       : wears === 'palette' && !own.length ? paletteCSS(store.palette, '.kit-page.kit-page')
         : '',
   )
