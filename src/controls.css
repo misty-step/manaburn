@@ -71,6 +71,14 @@ html:has(.mb-modal:modal) { overflow: hidden; }
 /* Stay in the accessibility tree between announcements. */
 .mb-toast:not([data-visible]) { pointer-events: none; opacity: 0; }
 .mb-toast[data-visible] { padding: var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-groups); }
+/* Action errors use the top layer without the browser's centered popover frame. */
+.mb-toast[popover][data-visible] {
+  inset-block-start: auto;
+  margin-block: 0;
+  border: 0;
+  padding: var(--mb-gap-siblings) var(--mb-gap-groups);
+  font-family: var(--mb-sans);
+}
 .mb-toast > button.mb-icon {
   display: grid;
   place-items: center;
