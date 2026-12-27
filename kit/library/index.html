@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script src="../src/theme-init.js"></script>
-  <script src="register-init.js"></script>
+  <script src="/library/register-init.js"></script>
   <title>Components and motion · Manaburn</title>
   <meta name="description" content="Try every Manaburn component, change how it looks and moves, and share the version you like.">
   <link rel="icon" href="../src/manaburn.svg" type="image/svg+xml">
@@ -13,15 +13,15 @@
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-sans-latin-400-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-sans-latin-500-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../src/fonts/ibm-plex-mono-latin-500-normal.woff2" crossorigin>
-  <link rel="modulepreload" href="actions.mjs">
-  <link rel="modulepreload" href="components.mjs">
-  <link rel="modulepreload" href="brand.mjs">
-  <link rel="modulepreload" href="identity-kit.mjs">
-  <link rel="modulepreload" href="dye.mjs">
-  <link rel="modulepreload" href="custom-palette.mjs">
+  <link rel="modulepreload" href="/library/actions.mjs">
+  <link rel="modulepreload" href="/library/components.mjs">
+  <link rel="modulepreload" href="/library/brand.mjs">
+  <link rel="modulepreload" href="/library/identity-kit.mjs">
+  <link rel="modulepreload" href="/library/dye.mjs">
+  <link rel="modulepreload" href="/library/custom-palette.mjs">
   <link rel="modulepreload" href="../tune/identity.mjs">
-  <link rel="modulepreload" href="motion.mjs">
-  <link rel="modulepreload" href="showcase.mjs">
+  <link rel="modulepreload" href="/library/motion.mjs">
+  <link rel="modulepreload" href="/library/showcase.mjs">
   <link rel="modulepreload" href="../src/flipbook.mjs">
   <link rel="modulepreload" href="../atlas/studies.mjs">
   <link rel="modulepreload" href="../src/springs.mjs">
@@ -51,17 +51,17 @@
   <link rel="stylesheet" href="../src/table.css">
   <link rel="stylesheet" href="../src/flipbook.css">
   <!-- shell:head -->
-  <link rel="stylesheet" href="library.css">
-  <link rel="stylesheet" href="actions.css">
-  <link rel="stylesheet" href="brand.css">
-  <link rel="stylesheet" href="identity-kit.css">
-  <link rel="stylesheet" href="custom-palette.css">
-  <link rel="stylesheet" href="components.css">
-  <link rel="stylesheet" href="motion.css">
-  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="/library/library.css">
+  <link rel="stylesheet" href="/library/actions.css">
+  <link rel="stylesheet" href="/library/brand.css">
+  <link rel="stylesheet" href="/library/identity-kit.css">
+  <link rel="stylesheet" href="/library/custom-palette.css">
+  <link rel="stylesheet" href="/library/components.css">
+  <link rel="stylesheet" href="/library/motion.css">
+  <link rel="stylesheet" href="/library/showcase.css">
   <link rel="stylesheet" href="../tune/identity.css">
   <link rel="stylesheet" href="../interaction.css">
-  <script type="module" src="library.mjs"></script>
+  <script type="module" src="/library/library.mjs"></script>
 </head>
 <body class="mb-feedback">
   <!-- shell:nav -->
@@ -85,7 +85,7 @@
         </label>
         <div id="entries"></div>
         <p id="empty" hidden>No matches. Try a shorter search.</p>
-        <div class="resources"><a href="/specimens/">Whole pages</a><a href="/glyphs/">Glyphs</a><a href="/palettes/">Palettes</a></div>
+        <div class="resources"><a href="/specimens/">Whole pages</a><a href="/table-behaviors/">Tables</a><a href="/glyphs/">Glyphs</a><a href="/palettes/">Palettes</a></div>
       </nav>
     </aside>
     <main id="content" class="page" tabindex="-1">

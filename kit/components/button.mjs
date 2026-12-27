@@ -32,7 +32,7 @@ icon.checked = settings.has('icon')
 variant.querySelectorAll('button')[['outline','quiet'].indexOf(settings.get('look')) + 1].click()
 
 async function share() {
-  const link = new URL('/components/', location.origin)
+  const link = new URL('/components/copy', location.origin)
   if (selected) link.searchParams.set('look', ['solid', 'outline', 'quiet'][selected])
   if (icon.checked) link.searchParams.set('icon', '1')
   modal.close()

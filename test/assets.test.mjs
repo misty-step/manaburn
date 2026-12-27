@@ -120,7 +120,7 @@ function* walk(dir) {
   }
 }
 function checkLocal(file, value) {
-  if (['/privacy', '/terms'].includes(value)) value += '.html'
+  if (['/privacy', '/terms', '/components/copy'].includes(value)) value += '.html'
   if (value === 'mailto:hello@mistystep.io') return
   if (value.startsWith('#')) return
   value = value.split(/[?#]/)[0]
@@ -178,7 +178,7 @@ test('all browser assets are self-contained and use no inline JS, style, handler
 })
 
 test('the external theme bootstrap blocks the parser before all stylesheets', () => {
-  for (const [file, tag] of [['kit/index.html', '<script src="/src/theme-init.js"></script>'], ['kit/tune/index.html', '<script src="/src/theme-init.js"></script>'], ['kit/404.html', '<script src="/src/theme-init.js"></script>']]) {
+  for (const [file, tag] of [['kit/index.html', '<script src="/src/theme-init.js"></script>'], ['dist/tune/index.html', '<script src="/src/theme-init.js"></script>'], ['kit/404.html', '<script src="/src/theme-init.js"></script>']]) {
     const html = read(file)
     assert.ok(html.indexOf(tag) > html.indexOf('<head>'), file)
     assert.ok(html.indexOf(tag) < html.indexOf('rel="stylesheet"'), file)
@@ -203,7 +203,7 @@ test('keyboard focus uses the real segment labels and their contrasting selected
 })
 
 test('the tuner loads its fonts from CSS without preloading ones a page may not use', () => {
-  const html = read('kit/tune/index.html')
+  const html = read('dist/tune/index.html')
   assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /<link\b[^>]*rel="preload"[^>]*as="font"/i)
 })
 
@@ -224,13 +224,13 @@ test('package exports resolve without installs, build steps or dependencies', ()
 })
 
 test('the browser owns page links without stage link interception or per-link allowlists', () => {
-  const html = read('kit/tune/index.html')
-  const kitJs = read('kit/tune/kit.mjs')
+  const html = read('dist/tune/index.html')
+  const kitJs = read('dist/tune/kit.mjs')
   for (const attr of ['data-external', 'data-standalone', 'data-noop']) {
-    assert.ok(!html.includes(attr), `kit/tune/index.html must not carry per-link attribute ${attr}`)
-    assert.ok(!kitJs.includes(attr), `kit/tune/kit.mjs must not recognize per-link attribute ${attr}`)
+    assert.ok(!html.includes(attr), `dist/tune/index.html must not carry per-link attribute ${attr}`)
+    assert.ok(!kitJs.includes(attr), `dist/tune/kit.mjs must not recognize per-link attribute ${attr}`)
   }
-  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'kit/tune/kit.mjs must not whitelist individual links')
+  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'dist/tune/kit.mjs must not whitelist individual links')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-go\s*=/i, 'anchors must use native href destinations, not data-go interception')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-example\s*=/i, 'anchors must not imitate navigation with data-example')
   assert.doesNotMatch(kitJs, /closest\([^)]*a\[href\]/, 'stage click handler must not intercept a[href]')
@@ -238,7 +238,7 @@ test('the browser owns page links without stage link interception or per-link al
 })
 
 test('buttons and interactive links use plain labels with zero decorative arrow icons or glyphs', () => {
-  for (const file of ['dist/index.html', 'dist/components/index.html', 'dist/motion/index.html', 'dist/surfaces/index.html', 'dist/docs/index.html', 'kit/tune/index.html', 'dist/404.html', 'examples/folio.html', 'examples/instrument.html']) {
+  for (const file of ['dist/index.html', 'dist/components/index.html', 'dist/motion/index.html', 'dist/surfaces/index.html', 'dist/docs/index.html', 'dist/tune/index.html', 'dist/404.html', 'dist/examples/folio.html', 'dist/examples/instrument.html']) {
     const html = read(file)
     assert.doesNotMatch(html, /#i-arrow|#i-out|id="i-arrow"|id="i-out"/, `${file} must not ship decorative arrow symbols`)
     for (const [, inner] of html.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)>/gi)) {

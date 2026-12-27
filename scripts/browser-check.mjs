@@ -1,13 +1,14 @@
 // Real-browser behaviour check for the site, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
-//   site     four public destinations, live controls, keyboard focus, motion, resizing, docs
+//   site     five public destinations, live controls, keyboard focus, motion, resizing, docs
 //   pages    every page shares its heading, side, bar and paper; no bar covers the ending; the front page and old links
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
 //   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Components and Motion over a cold, throttled connection and check visual stability
+//   catalog  every public example and control in both themes and widths (optional CATALOG_SHOTS directory)
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   footers the shared nav and ending on every reading page, in both themes, and the way back to top
@@ -140,7 +141,7 @@ const preview = args.find((arg) => arg !== '--on-this-computer')
 let url = preview
 if (!url) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--lab'], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
+  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
   url = `http://127.0.0.1:${port}/`
   await waitFor(() => fetch(url).then((r) => r.ok), 'the preview server')
 }
@@ -256,7 +257,7 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
 }
 
 const results = []
-const only = process.env.ONLY?.split(',') ?? (preview ? ['site','loading'] : null)
+const only = process.env.ONLY?.split(',') ?? null
 const want = (section) => !only || only.includes(section)
 const check = (name, ok, detail) => {
   results.push({ name, ok })
@@ -264,7 +265,7 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
 
-// The same journey works against a production preview without any of the lab fixtures.
+// Exercise the primary navigation against the same build that ships.
 if (want('site')) {
   // Rotate a live cover. The canvas's previous intrinsic size must not
   // push the controls off screen when the new viewport is shorter.
@@ -274,7 +275,7 @@ if (want('site')) {
   await phone.ev('document.fonts.ready.then(() => true)')
   for (const [w, h] of [[320, 568], [568, 320], [844, 390], [800, 600], [360, 640]]) {
     await phone.size(w, h)
-    const clipped = await phone.ev(`['h1', '.install', '#field canvas', '#shapes', '#pause'].filter(selector => {
+    const clipped = await phone.ev(`['h1', '.entrances a', '.install', '#field canvas', '#shapes', '#pause'].filter(selector => {
       const box = document.querySelector(selector).getBoundingClientRect()
       return box.top < document.querySelector('.shell').getBoundingClientRect().bottom ||
         box.bottom > innerHeight || box.left < 0 || box.right > innerWidth || box.height < 44
@@ -293,14 +294,32 @@ if (want('site')) {
         await t.click('.shell-main a[href="/' + path + '/"]')
       } else await t.send('Page.navigate', { url })
       await waitFor(() => t.ev(`location.pathname === '/${path ? path + '/' : ''}' && document.readyState === 'complete' && !!document.querySelector('${ready}')`), name + ' ' + ready)
-      check(name + ' /' + path + ' fits with four destinations and one current page', await fits() && await t.ev(
-        "document.querySelectorAll('.shell nav a').length === 4 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
+      check(name + ' /' + path + ' fits with five destinations and one current page', await fits() && await t.ev(
+        "document.querySelectorAll('.shell nav a').length === 5 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
     }
     await visit('', '#field canvas')
     await t.click('#shapes button:nth-child(3)')
     await t.click('#pause')
     check(name + ' shape and pause respond', await t.ev("document.querySelector('#shapes [aria-pressed=true]').textContent === 'Sphere' && document.querySelector('#pause').ariaLabel === 'Play'"))
-    await visit('components', '#variant .mb-segment-ink')
+    await visit('components', '#stage .mb-action-labels')
+    check(name + ' enters the interactive catalog', await t.ev("!!document.querySelector('#entries a[href=\"#accordions\"]') && !!document.querySelector('#controls select')"))
+    await visit('palettes', '#starts button')
+    check(name + ' all palette starting points update both themes', await t.ev(`(() => {
+      const starts = [...document.querySelectorAll('#starts button')]
+      return starts.length === 14 && starts.every(button => {
+        button.click()
+        return document.documentElement.dataset.mbDye === button.value &&
+          document.querySelector('#verdict').dataset.ok === 'true' &&
+          document.querySelectorAll('#sheet .half').length === 2
+      })
+    })()`))
+    await t.click('#surprise')
+    check(name + ' palette can be applied and undone', await t.ev("!!document.documentElement.dataset.mbDye && !document.querySelector('#undo').disabled"))
+    await t.click('#undo')
+    await t.ev("document.querySelector('#house').click()")
+    await visit('docs', '#command')
+    await t.ev("document.querySelector('a[href=\"/components/copy\"]').click()")
+    await waitFor(() => t.ev("!!document.querySelector('#variant .mb-segment-ink')"), 'copy button')
     await t.ev("document.querySelector('#symbol').click(); document.querySelector('#disable').click()")
     check(name + ' button and markup agree', await t.ev("document.querySelector('#sample').disabled && !!document.querySelector('#sample svg') && document.querySelector('#code').textContent.includes('disabled')"))
     await t.ev("document.querySelector('#disable').click()")
@@ -308,7 +327,16 @@ if (want('site')) {
     check(name + ' opens a named dialog with focus inside', await t.ev("!!document.querySelector('dialog[open] [autofocus]:focus')"))
     await t.click('[data-mb-close]')
     check(name + ' dismissal restores focus', await t.ev("document.activeElement.id === 'open'"))
+    await t.send('Page.navigate', { url: url + 'components/?look=quiet&icon=1' })
+    await waitFor(() => t.ev("location.pathname === '/components/copy' && !!document.querySelector('#sample svg')"), 'saved button link')
+    check(name + ' saved button links preserve treatment and icon', await fits() && await t.ev("document.querySelector('#sample').classList.contains('mb-pill-ghost') && document.querySelector('#symbol').checked"))
     await visit('motion', '#large[data-mb-activity]')
+    check(name + ' activity choices update both demo and code', await t.ev(`[...document.querySelectorAll('#variant button')].every(button => {
+      button.click()
+      const variant = button.textContent.toLowerCase()
+      return document.querySelector('#large').ariaLabel.startsWith(variant) &&
+        document.querySelector('#code').textContent.includes("variant: '" + variant + "'")
+    })`))
     for (const [id, label] of [['run','Paused'],['run','Working'],['fail','Failed'],['run','Working'],['finish','Complete']]) {
       await t.click('#' + id)
       check(name + ' task ' + label, await t.ev(`document.querySelector('#state').textContent === '${label}'`))
@@ -317,6 +345,8 @@ if (want('site')) {
     await waitFor(() => t.ev("!!document.querySelector('#backend').textContent"), 'renderer')
     const width = () => t.ev("document.querySelector('#field canvas').width")
     const wide = await width()
+    await t.ev("const density = document.querySelector('#density'); density.value = 35; density.dispatchEvent(new Event('input'))")
+    check(name + ' density updates the readout', await t.ev("document.querySelector('#amount').value === '35%'"))
     await t.ev("document.querySelector('#compact').click()")
     await waitFor(async () => await width() < wide, 'surface resize')
     await t.media(dark, true)
@@ -326,6 +356,18 @@ if (want('site')) {
       "document.querySelector('#pause').hidden && document.querySelector('#field canvas').ariaLabel === 'Ring of embers'"))
     await visit('docs', '#command')
     check(name + ' installation and version', await t.ev("document.querySelector('#command').textContent.includes('github:misty-step/manaburn') && document.querySelector('.meta a').textContent.includes('v0.')"))
+    await t.send('Page.navigate', { url: url + 'canvas-viz/' })
+    await waitFor(() => t.ev("!!document.querySelector('#mode')?.textContent"), 'Canvas Viz')
+    await t.click('[value=chat]')
+    await t.ev("document.querySelector('#pulse').click()")
+    check(name + ' Canvas Viz fits in a chat card', await fits() && await t.ev("!!document.querySelector('#preview.chat #field canvas') && !document.querySelector('.message').hidden"))
+    await t.send('Page.navigate', { url: url + 'library/#identity?mark=Pass' })
+    await waitFor(() => t.ev("!!document.querySelector('.br-offer a')"), 'identity')
+    await t.ev("document.querySelector('.br-offer a').click()")
+    await waitFor(() => t.ev("!!document.querySelector('h1.imprint img')?.naturalWidth"), 'cover preview')
+    check(name + ' identity preview shows the chosen mark and pairing', await fits() && await t.ev("document.querySelector('h1').dataset.face === 'Cut' && document.querySelector('h1 img').src.endsWith('/marks/pass.svg')"))
+    await t.click('.marks button:last-child')
+    check(name + ' identity preview cycles marks and updates the link', await t.ev("location.search.includes('mark=Ember') && document.querySelector('h1 img').src.endsWith('/marks/ember.svg') && !!document.querySelector('.mb-field canvas')"))
     await t.close()
   }
 }
@@ -385,15 +427,15 @@ if (want('pages')) {
     list('no bar ever covers the ending', odd(page => page.covered === 0))
     await t.send('Page.navigate', { url })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#field canvas')"), 'the front page')
-    check(`${label}: one live surface and one four-item navigation`, await t.ev(`(() => {
+    check(`${label}: one live surface and one five-item navigation`, await t.ev(`(() => {
       const links = [...document.querySelectorAll('.shell-main a')]
       const menu = document.querySelector('.shell-more')
       if (innerWidth < 760) menu.click()
       return document.querySelector('.cover h1').textContent.trim() === 'Manaburn'
-        && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/docs/'
+        && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/palettes/,/docs/'
         && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
         && menu.checkVisibility() === (innerWidth < 760)
-        && document.links.length <= 10 && document.documentElement.scrollWidth <= innerWidth
+        && document.links.length <= 14 && document.documentElement.scrollWidth <= innerWidth
     })()`))
     await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
     check(`${label}: old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').then(() => true, () => false))
@@ -783,7 +825,7 @@ if (want('shell')) {
       const foot = ${foot}, links = [...foot.querySelectorAll('nav a, .shell-legal a')]
       const terms = links.find(a => a.textContent.trim() === 'Terms of Service')
       return document.querySelectorAll('[data-shell=footer]').length === 1 && foot.getBoundingClientRect().top >= innerHeight - 1
-        && terms?.pathname === '/terms' && links.length === 4 && links.some(a => a.pathname === '/privacy')
+        && terms?.pathname === '/terms' && links.length === 5 && links.some(a => a.pathname === '/atlas/') && links.some(a => a.pathname === '/privacy')
         && links.every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 }) && document.documentElement.scrollWidth <= innerWidth
     })()`)
     for (const path of ['404.html', 'library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
@@ -988,18 +1030,27 @@ if (want('print')) {
     check(name+' keeps the URL on the chosen variations', await t.ev("location.hash === '#print?process=Particles&force=None&subject=Crossing'"), await t.ev('location.hash'))
     check(name+' fits the viewport', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
     // A palette of your own reaches every printed canvas without a reload.
-    const dye = colors => t.ev(`import('/shell/shell.mjs').then(({ store }) => ${colors ? "store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })" : 'store.clear()'})`)
+    // Keep a strong reference through the paint. Chrome's debugger only holds
+    // a weak reference to the promise while waiting for a dynamic import.
+    const loadStore = () => t.ev(`window.printStoreReady = import('/shell/shell.mjs').then(({ store }) => {
+      window.printStore = store
+    })`)
+    const dye = colors => t.ev(colors
+      ? "window.printStore.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })"
+      : 'window.printStore.clear()')
+    await loadStore()
     await dye(true)
     await sleep(200)
     check(name+' repaints the print when the page palette changes', await bitmap() !== end)
     await dye(false)
     for (const id of ['field-glyphs', 'motion-field', 'motion-glyph', 'ambient']) {
       await t.send('Page.navigate', { url: url+'library/?' + id + '#' + id })
-      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage canvas')"), id)
+      await waitFor(() => t.ev(`location.hash === '#${id}' && document.readyState === 'complete' && !!document.querySelector('#stage canvas')`), id)
+      await loadStore()
       await sleep(500)
       const shot = async () => {
         const [x, y, width, height] = await t.ev("(() => { const c = document.querySelector('#stage canvas'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.x + scrollX, r.y + scrollY, r.width, r.height] })()")
-        await t.ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        await t.ev('window.printPaint = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
         const { data, height: h, width: w, bpp } = decodePngPixels(Buffer.from((await t.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data, 'base64'))
         const seen = new Map()
         for (let i = 0; i < w * h * bpp; i += bpp) { const key = [data[i], data[i + 1], data[i + 2]].join(); seen.set(key, (seen.get(key) ?? 0) + 1) }
@@ -1009,7 +1060,7 @@ if (want('print')) {
       await dye(true)
       await sleep(400)
       const dyed = await shot()
-      const [paper, card, ink, accent] = await t.ev(`import('/shell/shell.mjs').then(({ store }) => { const set = store.palette['${dark ? 'dark' : 'light'}']; return ['canvas', 'surface', 'ink', 'accent'].map(k => [1, 3, 5].map(i => parseInt(set[k].slice(i, i + 2), 16)).join()) })`)
+      const [paper, card, ink, accent] = await t.ev(`(() => { const set = window.printStore.palette['${dark ? 'dark' : 'light'}']; return ['canvas', 'surface', 'ink', 'accent'].map(k => [1, 3, 5].map(i => parseInt(set[k].slice(i, i + 2), 16)).join()) })()`)
       // Fields and ambient dots blend at their edges, so only their paper is exact. Glyph grains are solid ink.
       check(name+' '+id+' repaints in the new palette', !dyed.some(c => house.includes(c)) && [paper, card].includes(dyed[0]) && (id !== 'motion-glyph' || dyed.includes(ink) && dyed.includes(accent)), JSON.stringify({ house: house.slice(0, 3), dyed: dyed.slice(0, 4), paper, ink, accent }))
       await dye(false)
@@ -1628,7 +1679,7 @@ if (want('play')) {
 
 if (want('loading')) {
   for (const w of [390, 1440]) for (const [path, ready] of [
-    ['/components/', '#variant .mb-segment-ink'], ['/motion/', '#large[data-mb-activity]'],
+    ['/components/', '#stage .mb-action-labels'], ['/motion/', '#large[data-mb-activity]'],
   ]) {
     const t = await tab('loading-' + w + path, { w, h: 844 })
     const door = '.shell-main a[href="' + path + '"]'
@@ -1672,6 +1723,85 @@ if (want('loading')) {
     })`)
     check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
       stats.shift < .05 && stats.jump < 16 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+    await t.close()
+  }
+}
+
+// The release inventory is independent of the current UI. Walk the actual index,
+// including the phone's inline index, then exercise each setting in isolation.
+if (want('catalog')) {
+  const { default: inventory } = await import('../test/library-inventory.json', { with: { type: 'json' } })
+  const { mkdir, writeFile } = await import('node:fs/promises')
+  const shots = process.env.CATALOG_SHOTS
+  if (shots) await mkdir(shots, { recursive: true })
+  for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
+    const name = w + '-' + (dark ? 'dark' : 'light')
+    let t
+    const shot = async label => {
+      if (!shots) return
+      await t.ev('document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))')
+      const height = await t.ev('document.documentElement.scrollHeight')
+      const { data } = await t.send('Page.captureScreenshot', {
+        format: 'jpeg', quality: 88, captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height, scale: 1 },
+      })
+      await writeFile(join(shots, name + '-' + label + '.jpg'), Buffer.from(data, 'base64'))
+    }
+    for (const [i, [id, settings]] of Object.entries(inventory).entries()) {
+      // Hundreds of shareable changes in one tab can trigger Chrome's history
+      // rate limit. Start fresh at each batch and at the motion section.
+      if (i % 15 === 0) {
+        await t?.close()
+        t = await tab(name, { w, h, dark, reduced: true })
+        await t.send('Page.navigate', { url: url + 'components/' })
+        await waitFor(() => t.ev("!!document.querySelector('#stage button')"), 'public catalog')
+      }
+      if (id === 'motion-press') {
+        await t.click('#motion')
+        await waitFor(() => t.ev("location.hash === '#motion-press'"), 'motion catalog')
+      }
+      if (w === 390) await t.ev("document.querySelector('#browse').click()")
+      if (!i || id === 'motion-press') await shot('index-' + id)
+      const entered = await t.ev(`(() => {
+        const a = document.querySelector('#entries a[href="#${id}"]')
+        if (!a?.checkVisibility() || !a.offsetWidth) return false
+        a.click()
+        return true
+      })()`)
+      if (!entered) throw new Error(name + ' missing index link ' + id)
+      await waitFor(() => t.ev(`location.hash === '#${id}' && !!document.querySelector('#entries a[href="#${id}"][aria-current]')`), id)
+      await shot(String(i + 1).padStart(2, '0') + '-' + id)
+      const issues = await t.ev(`(() => {
+        const failures = [], at = selector => document.querySelector(selector)
+        const fits = () => document.documentElement.scrollWidth <= innerWidth && at('#stage').childElementCount && at('#stage').checkVisibility()
+        if (!fits() || !at('#title').textContent || !at('#lede').textContent || !at('#symbol').textContent) failures.push('stage or documentation')
+        for (const [key, values] of Object.entries(${JSON.stringify(settings)})) {
+          const field = at('#control-' + key)
+          const rendered = field?.type === 'range' ? field : field?.parentElement.querySelector('.mb-select-trigger')
+          if (!rendered?.checkVisibility() || !rendered.offsetWidth || field.disabled) { failures.push(key); continue }
+          for (const value of [...values.slice(1), values[0]]) {
+            if (field.type === 'range') {
+              field.value = value
+              field.dispatchEvent(new Event('input', { bubbles: true }))
+              field.dispatchEvent(new Event('change', { bubbles: true }))
+            } else {
+              rendered.click()
+              const list = document.getElementById(rendered.getAttribute('aria-controls'))
+              const index = [...field.options].findIndex(option => option.value === value)
+              const option = list.children[index]
+              if (!option?.checkVisibility()) failures.push(key + ' option ' + value)
+              option?.click()
+            }
+            const query = new URLSearchParams(location.hash.split('?')[1])
+            if (field.value !== value || (query.get(key) ?? values[0]) !== value || !fits()) failures.push(key + '=' + value)
+          }
+          at('#reset').click()
+        }
+        at('#replay').click()
+        if (!fits()) failures.push('replay')
+        return failures
+      })()`)
+      check(name + ' ' + id + ' variations and replay', !issues.length, issues.join(', '))
+    }
     await t.close()
   }
 }
@@ -3553,7 +3683,7 @@ if (want('palettes')) {
 if (want('glyphs')) {
   // The stage as numbers: how many of its pixels differ from an earlier look.
   const look = "look(document.querySelector('#stage'))"
-  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [1440, 900, true, false], [390, 844, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
     const name = `glyphs ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
     // Hold on to every meter the page makes, so silence is measured rather than assumed.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { window.look = from => { const copy = document.createElement('canvas'); copy.width = from.width; copy.height = from.height; const g = copy.getContext('2d', { willReadFrequently: true }); g.drawImage(from, 0, 0); return g.getImageData(0, 0, copy.width, copy.height).data }; window.meters = []; const make = BaseAudioContext.prototype.createAnalyser; BaseAudioContext.prototype.createAnalyser = function () { const meter = make.call(this); window.meters.push(meter); return meter } })()" })
@@ -3858,7 +3988,7 @@ if (want('activity')) {
 }
 
 if (want('particles')) {
-  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
+  for (const [w, h, dark, reduced] of [[1440, 900, false, false], [1440, 900, true, false], [390, 844, false, false], [390, 844, true, false], [1280, 800, true, true]]) {
     const name = `particles ${w}px ${dark ? 'Dark' : 'Light'}${reduced ? ' reduced motion' : ''}`, t = await tab(name, { w, h, dark, reduced })
     // Count what reaches each canvas, so "asleep" is measured rather than assumed.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: "(() => { const put = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function (...args) { this.canvas.draws = (this.canvas.draws || 0) + 1; return put.apply(this, args) }; window.ink = id => { const c = document.querySelector('#' + id + ' canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < px.length; i += 4) n += px[i]; return Math.round(n / 255) }; window.drawn = async (id, ms = 500) => { const c = document.querySelector('#' + id + ' canvas'), was = c.draws || 0; await new Promise(done => setTimeout(done, ms)); return (c.draws || 0) - was } })()" })

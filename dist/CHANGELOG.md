@@ -2,6 +2,10 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.18.1 — 2026-12-27
+
+[Components](/components/) and [the original library](/library/) both open the complete catalog. Saved example links, palettes, glyphs, particles, tables, Canvas Viz, specimens, the atlas and the page tuner work on the public site again. The copy button walkthrough is in [Docs](/docs/).
+
 ## 0.18.0 — 2026-12-27
 
 The cover pairs a copyable install command with a live particle surface. Open Components, Motion, Surfaces and Docs from the same menu on every screen. Run `npm run preview -- --lab` for the full local collection, including the atlas, workflow and Canvas Viz studies.

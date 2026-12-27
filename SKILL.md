@@ -79,15 +79,15 @@ and call `theme.destroy()` on teardown.
 
 ## Compose with roles
 
-For the full local library, run `npm run preview -- --lab` in the Manaburn
-checkout and open [the catalogue](http://localhost:4173/library/).
+Open the full [component library](https://manaburn.mistystep.io/components/).
+Run `npm run preview` for the same catalog in a local checkout.
 
 - For a freeform stage or inline card, use `mountCanvasViz` from `canvas-viz.mjs` with `primitives.css`. See the README for the WebGL2 and 2D callbacks.
 
 - For a product with its own temperament, load `palettes.css` and set
   `data-mb-palette` to `slate`, `volt`, `claret`, `moss`, `signal` or `cobalt`.
   Try them, the nine motion values and the sounds on the
-  [craft page](http://localhost:4173/craft/). See the README for
+  [craft page](https://manaburn.mistystep.io/craft/). See the README for
   `ink.mjs` and `sound.mjs`: games start with sound on, apps start silent.
 - Unqualified `:root` in `manaburn.css` gives neutral, WCAG-verified Light and
   Dark fallback roles (`tokens.json`, `registers.default: null`). Author your
@@ -112,7 +112,7 @@ checkout and open [the catalogue](http://localhost:4173/library/).
   settle immediately and keep the field still.
 - To show a live rate, an open question, a break or a spread of readings in grains, pick the form
   by its question in `guide/cards/particles.md`. Feed it real data only and dress it with your palette.
-- [Local specimens](http://localhost:4173/specimens/): `instruments.css` for
+- [Specimens](https://manaburn.mistystep.io/specimens/): `instruments.css` for
   `.mb-plate` and `.mb-signature`; `instruments.mjs` for `mountWorkflow`,
   `mountScrubber` and `mountSystemGraph`. For a chart or map with its own
   rendering, use `mountPlayback` from the same module. Pair a miniature view

@@ -1,0 +1,44 @@
+.action-demo { position: relative; text-align: center; }
+.action-demo[data-shape=Square] { --mb-pill-radius: 0; }
+.action-demo[data-shape=Rounded] { --mb-pill-radius: 10px; }
+.action-demo[data-press=Deep] { --mb-press-scale: .88; }
+.action-demo[data-press=Flat] { --mb-press-scale: 1; }
+.action-demo .mb-meta {
+  position: absolute;
+  inset-block-start: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: min(230px, 65vw);
+}
+.mb .action-demo .mb-pill { white-space: normal; line-height: 1.35; }
+.mb .action-demo .mb-pill[aria-busy=true] { cursor: progress; }
+
+.action-pin { display: grid; }
+.action-pin svg { grid-area: 1 / 1; }
+[aria-pressed=false] .action-pin svg:last-child { opacity: 0; transform: scale(.4) rotate(-35deg); }
+[aria-pressed=true] .action-pin svg:first-child { opacity: 0; transform: scale(.4) rotate(35deg); }
+
+/* Split the triangle into two pieces whose corners travel to the pause bars. */
+.action-playback { display: grid; inline-size: 18px; block-size: 18px; }
+.action-playback::before, .action-playback::after {
+  content: '';
+  grid-area: 1 / 1;
+  background: currentColor;
+}
+.action-playback::before { clip-path: polygon(25% 13%, 54% 30%, 54% 70%, 25% 87%); }
+.action-playback::after { clip-path: polygon(50% 28%, 88% 50%, 88% 50%, 50% 72%); }
+[data-playing] .action-playback::before { clip-path: polygon(25% 15%, 40% 15%, 40% 85%, 25% 85%); }
+[data-playing] .action-playback::after { clip-path: polygon(60% 15%, 75% 15%, 75% 85%, 60% 85%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .action-playback::before, .action-playback::after { transition: clip-path var(--mb-lift-time) var(--mb-ease-out); }
+  .action-pin svg { transition: transform var(--mb-lift-time) var(--mb-ease-out), opacity var(--mb-tint-time); }
+}
+
+@media (forced-colors: active) {
+  .action-playback::before, .action-playback::after, .action-demo .mb-pulse i {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  :disabled .action-playback::before, :disabled .action-playback::after { background: GrayText; }
+}
