@@ -126,7 +126,7 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   await writeFile(news, (await readFile(news, 'utf8')).replace('    <!-- changelog -->', () => body).replace('<!-- releases -->', () => jumps))
   // The mixer's initial swatches and exported CSS match the first paint.
   const shell = join(out,'shell/shell.css')
-  const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, div:has(> .pagebar))')
+  const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar))')
   await writeFile(shell, (await readFile(shell,'utf8')).replace('/* house palette */', palette))
   await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
