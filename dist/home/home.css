@@ -43,7 +43,7 @@
 #field { height: min(43vw,60svh,560px); min-height: 310px; cursor: crosshair; }
 .dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
 .site .mb-segment { --mb-pill-radius: 999px; --mb-line: var(--edge); --mb-seg-width: 82px; }
-.site .mb-segment button:focus-visible[aria-pressed=true],
+.site .mb-segment:not(:has(.mb-segment-ink)) button[aria-pressed=true],
 .site .mb-segment:has(button:focus-visible) button[aria-pressed=true] { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
 .site #pause { width: 52px; height: 52px; border-radius: 50%; }
 .site section { grid-column: 1/-1; width: min(100%,760px); margin-inline: auto; }

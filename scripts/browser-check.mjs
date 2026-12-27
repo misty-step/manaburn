@@ -1626,8 +1626,14 @@ if (want('loading')) {
     // can see these even if they are excluded from the usual CLS calculation.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `
       window.shifts = []
+      window.jumps = [0]
       new PerformanceObserver(list => {
-        for (const e of list.getEntries()) shifts.push(e.value)
+        for (const e of list.getEntries()) {
+          shifts.push(e.value)
+          for (const { previousRect, currentRect } of e.sources) {
+            jumps.push(Math.abs(currentRect.y - previousRect.y))
+          }
+        }
       }).observe({type:'layout-shift',buffered:true})
     ` })
     if (w === 390) await t.click('.shell-more')
@@ -1642,13 +1648,13 @@ if (want('loading')) {
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)
     const stats = await t.ev(`({
-      shift: shifts.reduce((sum, v) => sum + v, 0),
+      shift: shifts.reduce((sum, v) => sum + v, 0), jump: Math.max(...jumps),
       current: document.querySelector('.shell-main [aria-current]')?.pathname,
       state: getComputedStyle(document.querySelector('${ready}')).visibility,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     })`)
     check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
-      stats.shift < .05 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+      stats.shift < .05 && stats.jump < 16 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
     await t.close()
   }
 }
