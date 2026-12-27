@@ -108,6 +108,36 @@
   .example .mb-segment, .example .mb-switch { margin-top: 12px; }
   .example .options:last-child { margin-top: 0; }
 }
+/* Keep the controls in the first viewport. On short phones the canvas
+   takes the space left after the introduction and the full-size buttons. */
+@media (max-width: 559px) and (max-height: 680px) {
+  .site .cover { min-height: calc(100svh - var(--shell)); padding-block: 12px 16px; grid-template-rows: auto 1fr; }
+  .site .cover h1 { font-size: min(16vw,13svh); }
+  .cover .instrument { align-self: stretch; display: grid; grid-template-rows: 1fr auto; }
+  .site .cover #field { contain: size; height: auto; min-height: 140px; }
+}
+@media (min-width: 560px) and (max-width: 860px) and (max-height: 780px) {
+  .site .cover {
+    width: calc(100% - var(--side)*2); grid-template-columns: repeat(2,minmax(0,1fr));
+    padding-block: 8px 16px; text-align: left;
+  }
+  .site .cover h1 { font-size: 8vw; }
+  .site .cover #field { height: min(44vw,60svh); }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  .site .cover { padding-block: 8px 16px; }
+  .site .cover h1 { font-size: min(8vw,20svh); }
+  .cover button.install { margin-top: 16px; }
+  .site .cover #field { min-height: 0; height: calc(100svh - var(--shell) - 96px); }
+}
+@media (max-width: 359px), (min-width: 560px) and (max-width: 740px) and (max-height: 780px) {
+  .cover .intro > p { font-size: 1rem; margin-top: 10px; }
+  .cover button.install { padding: 10px; gap: 8px; margin-top: 16px; }
+  .cover code { font-size: .75rem; }
+  .cover .dock { gap: 6px; }
+  .cover .mb-segment { --mb-seg-width: 56px; }
+  .cover .mb-segment > button, .cover .mb-segment-ink > span { padding-inline: 6px; }
+}
 .lesson #field {
   width: 100%; height: clamp(245px,28vw,360px); min-height: 0; margin-inline: auto;
   background: var(--mb-surface); border: 1px solid var(--edge); border-radius: 20px; overflow: clip;
