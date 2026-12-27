@@ -36,7 +36,10 @@ test('the release probe reports the deployed revision without caching; other pat
   const response = await worker.fetch(new Request('https://example.test/api/health'), env)
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('cache-control'), 'no-store')
-  assert.deepEqual(await response.json(), { ok: true, version: '123abc', commit_sha: '123abc' })
+  const { version } = JSON.parse(read('package.json'))
+  assert.deepEqual(await response.json(), { ok: true, version: '123abc', commit_sha: '123abc', package_version: version })
+  assert.equal(read('CHANGELOG.md').match(/^## (\S+)/m)[1], version)
+  assert.ok(read('dist/changelog/index.html').includes('id="v' + version + '"'))
   assert.equal(await (await worker.fetch(new Request('https://example.test/'), env)).text(), 'asset')
 })
 

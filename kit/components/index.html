@@ -9,6 +9,9 @@
   <meta name="description" content="Compose a copy button, a dialog and a toast with native controls.">
   <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
   <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <link rel="stylesheet" href="/src/controls.css">
@@ -42,7 +45,7 @@
         <button class="mb-pill" id="confirm">Copy link</button>
       </div>
     </dialog>
-    <div id="toast"></div>
+    <div id="toast" class="mb-toast"></div>
     <section>
       <h2>Button markup</h2>
       <p>Load <code>manaburn.css</code> and <code>primitives.css</code> on a page with <code>class="mb"</code> on the root. Wire the click to your own action.</p>

@@ -17,6 +17,11 @@
 .mb .shell .shell-main a[aria-current] { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
 .mb .shell :is(.shell-main a:not([aria-current]),button):hover { background: var(--mb-wash-hover); }
 .mb :is(.shell,.shell-end) :focus-visible { outline: 2px solid var(--mb-accent-text); outline-offset: 4px; }
+/* When the phone menu closes, keep the acknowledgement on its trigger. */
+.mb .shell .shell-main a[data-opening],
+.mb .shell .shell-more:has(+ .shell-main a[data-opening]) {
+  outline: 3px solid var(--mb-accent); outline-offset: 3px;
+}
 .mb .shell-end { position: relative; z-index: 1; background: var(--mb-canvas); padding: 16px var(--side); }
 .mb .shell-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; color: var(--mb-muted); }
 .mb .shell-legal a { display: inline-flex; align-items: center; min-height: 44px; font: 400 .875rem/1.3 var(--mb-sans); }

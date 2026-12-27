@@ -7,7 +7,7 @@
 //   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
-//   loading  enter Motion over a cold, throttled connection and check visual stability
+//   loading  enter Components and Motion over a cold, throttled connection and check visual stability
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   footers the shared nav and ending on every reading page, in both themes, and the way back to top
@@ -22,6 +22,7 @@
 //   links    a v2 link and a first-preview link reopen their view and design in a fresh profile
 //   palettes drag a pot, recolor and remember it on another page, Light beside Dark, audit, moved colors, links, undo, house colors
 //   glyphs   stroke and pour living glyphs, stay silent until asked, rest under reduced motion, three page-sized fields
+//   calm      follow changes in quiet areas even without resizing or scrolling
 //   viz       interactive WebGL2 stage and inline chat card, phone DPR, reduced motion and context loss
 //   activity  Ember, Current and Orbit at all preview sizes, state changes, live theme and motion preferences
 //   particles every form shows its data, says it in words, sleeps when settled, unseen or told to, and wears another palette
@@ -575,7 +576,7 @@ if (want('specimens')) {
         document.querySelectorAll('tbody .mb-table-sparkline').length === 5 &&
         [...document.querySelectorAll('.mb-node,#footer a,.screen button')].every(b => b.scrollWidth <= b.clientWidth + 1)
       `))
-      check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse').getAnimations().length") === (dark ? 0 : 1))
+      check(mode + ' pulse respects live motion preference', await t.ev("document.querySelector('.pulse.active').getAnimations().length") === (dark ? 0 : 1))
       await t.ev("document.querySelector('tbody tr td:nth-child(2)').click()")
       await key('ArrowRight', 39)
       await key('ArrowDown', 40, 8)
@@ -592,7 +593,15 @@ if (want('specimens')) {
       check(mode + ' opens details without losing the cell', await t.ev("document.activeElement.parentElement.dataset.expanded === 'true'"))
       await key('Enter',13)
       await t.ev("document.querySelector('#fork [data-kind=model]').click()")
-      check(mode + ' inspect a branch', await t.ev("document.querySelector('#fork .mb-inspection').textContent.includes('hikers')"))
+      check(mode + ' only the inspected branch carries the pulse and its outcome', await t.ev(`(() => {
+        const fork = document.querySelector('#fork')
+        const lit = [...fork.querySelectorAll('.pulse')].filter(p => getComputedStyle(p).display !== 'none')
+        const weight = selector => parseFloat(getComputedStyle(fork.querySelector(selector)).strokeWidth)
+        return weight('.wire.active') > weight('.wire:not(.active)') &&
+          lit.length === 2 && lit.every(p => p.classList.contains('active')) &&
+          fork.querySelector('[data-kind=model]').getAttribute('aria-pressed') === 'true' &&
+          fork.querySelector('.mb-inspection').textContent.includes('hikers')
+      })()`))
       await t.ev("document.querySelector('.mb-plot input').focus()")
       const before = await t.ev("document.querySelector('.mb-scrub output').textContent")
       await key('ArrowRight',39)
@@ -1601,10 +1610,13 @@ if (want('play')) {
 }
 
 if (want('loading')) {
-  for (const w of [390,1440]) {
-    const t = await tab('loading-' + w, { w, h: 844 })
+  for (const w of [390, 1440]) for (const [path, ready] of [
+    ['/components/', '#variant .mb-segment-ink'], ['/motion/', '#large[data-mb-activity]'],
+  ]) {
+    const t = await tab('loading-' + w + path, { w, h: 844 })
+    const door = '.shell-main a[href="' + path + '"]'
     await t.send('Page.navigate', { url })
-    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.shell-main a[href=\"/motion/\"]')"), 'the shared menu')
+    await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('${door}')`), 'the shared menu')
     await t.send('Network.enable')
     await t.send('Network.setCacheDisabled', { cacheDisabled: true })
     await t.send('Network.emulateNetworkConditions', {
@@ -1614,26 +1626,35 @@ if (want('loading')) {
     // can see these even if they are excluded from the usual CLS calculation.
     await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `
       window.shifts = []
+      window.jumps = [0]
       new PerformanceObserver(list => {
-        for (const e of list.getEntries()) shifts.push(e.value)
+        for (const e of list.getEntries()) {
+          shifts.push(e.value)
+          for (const { previousRect, currentRect } of e.sources) {
+            jumps.push(Math.abs(currentRect.y - previousRect.y))
+          }
+        }
       }).observe({type:'layout-shift',buffered:true})
     ` })
     if (w === 390) await t.click('.shell-more')
-    const door = '.shell-main a[href="/motion/"]'
-    await t.ev(`document.querySelector('${door}').scrollIntoView({ block: 'center' })`)
-    await sleep(300)
+    const feedback = w === 390 ? '.shell-more' : door
+    await t.ev(`document.addEventListener('click', () => {
+      const target = document.querySelector('${feedback}')
+      sessionStorage.setItem('press', getComputedStyle(target).outlineWidth)
+    }, { once: true })`)
     await t.click(door)
-    await waitFor(() => t.ev("!!document.querySelector('#large[data-mb-activity]')"), 'cold motion example')
+    await waitFor(() => t.ev(`!!document.querySelector('${ready}')`), 'cold ' + path + ' example')
+    check('loading ' + w + 'px: ' + path + ' acknowledges activation', await t.ev("sessionStorage.getItem('press') === '3px'"))
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)
     const stats = await t.ev(`({
-      shift: shifts.reduce((sum, v) => sum + v, 0),
+      shift: shifts.reduce((sum, v) => sum + v, 0), jump: Math.max(...jumps),
       current: document.querySelector('.shell-main [aria-current]')?.pathname,
-      state: getComputedStyle(document.querySelector('#large')).visibility,
+      state: getComputedStyle(document.querySelector('${ready}')).visibility,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     })`)
-    check('loading ' + w + 'px: Motion settles without a visible jump',
-      stats.shift < .05 && stats.current === '/motion/' && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+    check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
+      stats.shift < .05 && stats.jump < 16 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
     await t.close()
   }
 }
@@ -2297,18 +2318,21 @@ if (want('motion')) {
   check('Day/Week/Month spring selection glides and interrupts mid-flight cleanly', cxSegResult.distinct > 5 && cxSegResult.selected === 'true' && /7 days/.test(cxSegResult.title), JSON.stringify(cxSegResult))
 
   // Waiting -> mid-wait Cancel -> simulated Failure -> Retry recovery -> Empty -> Return lifecycle.
+  // The simulated response runs on the page clock. Under software rendering
+  // a fixed delay on the driver can expire while the response is still queued.
+  const orderResult = () => waitFor(() => t.ev("document.querySelector('#flow-stage .mb-notice')?.textContent"), 'the mill response', 4000)
   await t.ev(`document.getElementById('flow-run').click()`)
   await sleep(160)
   const midWait = await t.ev(`({ cancelVisible: !document.getElementById('flow-cancel').hidden, hasCadence: !!document.querySelector('#flow-stage .mb-pulse') })`)
   await t.ev(`document.getElementById('flow-cancel').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const afterFail = await t.ev(`({ err: document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? '' })`)
   await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
   await sleep(100)
   const retryWaiting = await t.ev(`document.getElementById('flow-stage').textContent`)
-  await sleep(1200)
+  await orderResult()
   const afterRetry = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
   await t.ev(`document.getElementById('flow-empty').click()`)
   await sleep(120)
@@ -2320,18 +2344,18 @@ if (want('motion')) {
   await t.ev(`document.getElementById('flow-reset').click()`)
   await sleep(100)
   await t.ev(`document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const cleanFail = await t.ev(`document.querySelector('#flow-stage .mb-notice-bad')?.textContent ?? ''`)
   await t.ev(`document.querySelector('#flow-stage button.mb-pill').click()`)
   await sleep(100)
   const attempt2Waiting = await t.ev(`document.getElementById('flow-stage').textContent`)
-  await sleep(1200)
+  await orderResult()
   const attempt2Done = await t.ev(`({ done: document.querySelector('#flow-stage .mb-notice')?.textContent ?? '', meta: document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? '' })`)
   // A clean run after starting over reports the first try.
   await t.ev(`document.getElementById('flow-reset').click(); document.getElementById('flow-fail').click(); document.getElementById('flow-run').click()`)
-  await sleep(1250)
+  await orderResult()
   const cleanFirstPass = await t.ev(`document.querySelector('#flow-stage .cx-row .mb-meta')?.textContent ?? ''`)
-  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, attempt2Waiting, attempt2Done, cleanFirstPass }))
+  check('interruptible waiting, cancel, failure recovery, empty and returning flow', midWait.cancelVisible && midWait.hasCadence && /timed out/.test(afterFail.err) && /Try 3/.test(retryWaiting) && /Order sent/.test(afterRetry.done) && /Sent on try 3/.test(afterRetry.meta) && !/first try/i.test(afterRetry.meta) && atEmpty.empty && atReturn.ready && /timed out/.test(cleanFail) && /Try 2/.test(attempt2Waiting) && /Sent on try 2, after a failure/.test(attempt2Done.meta) && !/first try/i.test(attempt2Done.meta) && /Sent on the first try/.test(cleanFirstPass), JSON.stringify({ midWait, afterFail, retryWaiting, afterRetry, atEmpty, atReturn, cleanFail, attempt2Waiting, attempt2Done, cleanFirstPass }))
   await t.close()
 
   // Regression: hovered keyboard-selected segment button keeps contrasting foreground/background in Light & Dark, reduced & normal motion, across Components, Folio and Instrument.
@@ -3559,6 +3583,49 @@ if (want('glyphs')) {
   }
 }
 
+if (want('calm')) {
+  const t = await tab('calm', { w: 390, h: 844, reduced: true })
+  await t.send('Page.navigate', { url: url + 'privacy' })
+  await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.opening h1')"), 'quiet field host')
+  const result = await t.ev(`(async () => {
+    const { mountField } = await import('/src/field.mjs')
+    const box = document.createElement('div'), canvas = document.createElement('canvas')
+    box.className = 'mb-field'
+    box.append(canvas)
+    document.body.append(box)
+    const field = mountField(box, canvas, 'light')
+    const read = async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return field.inspect().calm.join()
+    }
+    await document.fonts.ready
+    const empty = await read()
+    const first = document.querySelector('h1'), last = document.querySelector('main section:last-child')
+    first.dataset.calm = ''
+    const top = await read()
+    last.dataset.calm = ''
+    const both = await read()
+    last.parentElement.inert = true
+    const inert = await read()
+    last.parentElement.inert = false
+    const restored = await read()
+    last.hidden = true
+    const one = await read()
+    const replacement = first.cloneNode(true)
+    first.remove()
+    last.after(replacement)
+    const moved = await read()
+    delete replacement.dataset.calm
+    const gone = await read()
+    field.destroy()
+    return { empty, top, both, inert, restored, one, moved, gone }
+  })()`)
+  const { empty, top, both, inert, restored, one, moved, gone } = result
+  check('Field: new and replaced calm targets follow layout without a scroll', empty !== top && moved !== empty && moved !== top && gone === empty, JSON.stringify(result))
+  check('Field: only the visible union survives hidden and inert ancestors', both !== top && inert === empty && restored === both && one === top)
+  await t.close()
+}
+
 if (want('viz')) {
   const t = await tab('canvas-viz', { w: 1440, h: 900, dark: true })
   await t.send('Page.navigate', { url: url + 'canvas-viz/' })
@@ -3575,9 +3642,14 @@ if (want('viz')) {
   await t.media(false, true)
   await waitFor(() => t.ev("document.querySelector('#pause').hidden"), 'reduced motion')
   await sleep(350)
+  await t.ev("document.querySelector('#pulse').focus({preventScroll:true})")
   const still = await t.hash()
-  check('Canvas Viz: reduced motion rests', still === await t.hash())
-  await t.ev("document.querySelector('#pulse').click()")
+  const resting = () => t.ev("import('/src/stage.mjs').then(m => m.stageLoad().moving === 0)")
+  check('Canvas Viz: reduced motion rests', await resting() && still === await t.hash() && await resting())
+  const aim = async key => {
+    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key, code: key })
+  }
+  await aim('ArrowRight')
   check('Canvas Viz: step redraws the still', still !== await t.hash())
   await t.ev("document.querySelector('#field canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
   await waitFor(() => t.ev("document.querySelector('#mode').textContent === 'Canvas 2D'"), '2D after context loss')
@@ -3585,6 +3657,9 @@ if (want('viz')) {
     const cards = document.querySelectorAll('#field canvas'), c = cards[0]
     return cards.length === 1 && c.getContext('2d').getImageData(10,10,1,1).data[3] === 255
   })()`))
+  const fallback = await t.hash()
+  await aim('ArrowLeft')
+  check('Canvas Viz: keyboard still directs the pulse after loss', fallback !== await t.hash())
   // A second card tests the public API without any hooks in the study.
   await t.media(false, false)
   await t.ev(`(async () => {
@@ -3614,6 +3689,22 @@ if (want('viz')) {
   await waitFor(async () => await t.ev('card.frames') > asleep, 'visible again')
   check('Canvas Viz: the first frame back has current data', await t.ev("card.canvas.getContext('2d').getImageData(7,0,1,1).data[3] === 255"))
   check('Canvas Viz: release removes the canvas and calls the renderer once', await t.ev('card.destroy(); card.destroy(); window.released === 1 && !card.canvas.isConnected'))
+  await t.ev(`(async () => {
+    const { mountCanvasViz } = await import('/src/canvas-viz.mjs')
+    const wrap = document.createElement('div'), host = document.createElement('div')
+    wrap.append(host)
+    document.body.prepend(wrap)
+    window.cleaned = 0
+    const make = () => ({ draw() {}, destroy() { cleaned++ } })
+    window.detached = mountCanvasViz(host, { label:'Signal', webgl2:make, fallback:make, fps:0 })
+    host.scrollIntoView({behavior:'instant'})
+  })()`)
+  await waitFor(() => t.ev('detached.frames > 0'), 'a visible static card')
+  await t.ev('document.body.append(detached.canvas.parentNode.parentNode)')
+  check('Canvas Viz: moving a message retains its drawing', await t.ev('cleaned === 0 && detached.canvas.isConnected'))
+  await t.ev('detached.canvas.parentNode.parentNode.remove()')
+  check('Canvas Viz: discarding a message releases its static renderer', await t.ev('cleaned === 1 && !detached.canvas.parentNode'))
+  await t.ev('detached.destroy()')
   await t.close()
 }
 

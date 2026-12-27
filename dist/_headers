@@ -8,6 +8,8 @@
   Content-Type: text/javascript; charset=utf-8
 /home/tools.mjs
   Content-Type: text/javascript; charset=utf-8
+/interaction.mjs
+  Content-Type: text/javascript; charset=utf-8
 /motion/activity.mjs
   Content-Type: text/javascript; charset=utf-8
 /shell/shell.mjs

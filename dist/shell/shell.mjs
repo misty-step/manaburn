@@ -1,4 +1,5 @@
 // One theme controller, one palette for every page.
+import '../interaction.mjs'
 import { createTheme } from '/src/theme.mjs'
 import { createPaletteStore } from '/src/palette.mjs'
 import { createIcon } from '/src/icons.mjs'

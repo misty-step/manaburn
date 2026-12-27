@@ -509,6 +509,7 @@ export function mountField(
     let r = null
     for (const el of list) {
       if (!el?.isConnected || el.closest('[hidden], [inert]')) continue
+      if (el.checkVisibility?.({ visibilityProperty: true }) === false) continue
       const b = el.getBoundingClientRect()
       if (!(b.width > 0 && b.height > 0)) continue
       els.push(el)
@@ -527,24 +528,36 @@ export function mountField(
     calmEls = els
   }
 
-  function measureCalm(snap = true) {
-    if (!alive) return
-    const { els, r } = resolveCalm()
-    bindCalm(els)
-    if (!st.H) return
-    if (!r) {
-      st.calm = st.calmT = [-2, -2, -2, -2]
-      kick()
-      return
-    }
+  // A new panel, or an inert ancestor, may leave every observed size
+  // unchanged. Batch DOM changes and avoid waking a still field for unrelated edits.
+  let pendingCalm = 0
+  const changes = window.MutationObserver && new window.MutationObserver(() => {
+    pendingCalm ||= requestAnimationFrame(() => {
+      pendingCalm = 0
+      measureCalm(true, true)
+    })
+  })
+
+  function calmBounds(r) {
+    if (!r) return [-2, -2, -2, -2]
     const pad = st.tune.calm
     const padX = st.cssW < 640 ? Math.min(pad, 10) : pad
     const padY = st.cssW < 640 ? Math.min(pad, 12) : pad
     const { left = 0, top = 0 } = box.getBoundingClientRect?.() ?? {}
     const a = toP(r.left - left - padX, r.bottom - top + padY)
     const b = toP(r.right - left + padX, r.top - top - padY)
-    st.calmT = [a[0], a[1], b[0], b[1]]
-    if (snap || reduce) st.calm = st.calmT.slice()
+    return [a[0], a[1], b[0], b[1]]
+  }
+
+  function measureCalm(snap = true, onlyChanged = false) {
+    if (!alive) return
+    const { els, r } = resolveCalm()
+    bindCalm(els)
+    if (!st.cssW || !st.cssH) return
+    const next = calmBounds(r)
+    if (onlyChanged && next.every((value, i) => value === st.calmT[i])) return
+    st.calmT = next
+    if (!r || snap || reduce || paused) st.calm = next.slice()
     kick()
   }
 
@@ -793,7 +806,7 @@ export function mountField(
     resize()
   }
   const observer = new ResizeObserver(resize)
-  const onScroll = () => measureCalm(true)
+  const snapCalm = () => measureCalm(true)
   const onMotion = ({ matches }) => {
     reduce = matches
     if (reduce) {
@@ -816,8 +829,13 @@ export function mountField(
     document.addEventListener('visibilitychange', onVisibility)
     motion.addEventListener('change', onMotion)
     observer.observe(box)
-    document.addEventListener('scroll', onScroll, { passive: true, capture: true })
-    document.fonts?.ready.then(() => measureCalm(true))
+    document.addEventListener('scroll', snapCalm, { passive: true, capture: true })
+    changes?.observe(document, {
+      childList: true, subtree: true,
+      attributeFilter: ['data-calm', 'hidden', 'inert', 'class', 'style'],
+    })
+    document.fonts?.addEventListener?.('loadingdone', snapCalm)
+    document.fonts?.ready.then(snapCalm)
     resize()
   }
 
@@ -896,8 +914,11 @@ export function mountField(
       raf = 0
       observer.disconnect()
       calmObserver.disconnect()
+      changes?.disconnect()
+      if (pendingCalm) cancelAnimationFrame(pendingCalm)
+      document.fonts?.removeEventListener?.('loadingdone', snapCalm)
       calmEls = []
-      document.removeEventListener('scroll', onScroll, { capture: true })
+      document.removeEventListener('scroll', snapCalm, { capture: true })
       canvas.removeEventListener('webglcontextlost', onLost)
       canvas.removeEventListener('webglcontextrestored', onRestored)
       document.removeEventListener('visibilitychange', onVisibility)

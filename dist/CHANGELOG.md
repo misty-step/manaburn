@@ -2,6 +2,17 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.18.0 — 2026-12-27
+
+The cover pairs a copyable install command with a live particle surface. Open Components, Motion, Surfaces and Docs from the same menu on every screen. Run `npm run preview -- --lab` for the full local collection, including the atlas, workflow and Canvas Viz studies.
+
+Canvas Viz lets a drawing fill a stage or sit inside a message. Supply a WebGL2 or local Three.js renderer and a 2D fallback. The drawing keeps its input after context loss and releases its renderer when the message leaves the page.
+
+- Components and Motion acknowledge a selection while the example loads. Workflow pulses follow only the selected branch.
+- Quiet areas follow panels as they appear, move or become inactive. Exported designs keep all marked reading areas clear.
+- Two optional helpers let apps update a POST form in place and serve private media from R2 through a Worker. See the runtime guide for setup.
+- The package checker catches layout shifts and checks a running page on Boat. The health endpoint now pairs the deployed revision with the package version.
+
 ## 0.17.0 — 2026-12-26
 
 **Ember**, **Current** and **Orbit** show six states of work in particles. Use `mountActivity` from `activity.mjs` to change the state, size or palette in place. Each state has a still frame for reduced motion.

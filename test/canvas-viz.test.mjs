@@ -10,11 +10,12 @@ function fixture(t, { gpu = true } = {}) {
   const observers = [], media = new Map(), children = new Set(), contexts = new Set()
   class Watch {
     constructor(callback) { observers.push(this); this.fire = callback }
-    observe() {}
+    observe() { this.closed = false }
     disconnect() { this.closed = true }
   }
+  class Sizes extends Watch {}
   const win = {
-    AbortController, ResizeObserver: Watch, IntersectionObserver: Watch, MutationObserver: Watch,
+    AbortController, ResizeObserver: Sizes, IntersectionObserver: Watch, MutationObserver: Watch,
     devicePixelRatio: 1.5,
     getComputedStyle: () => ({ color: 'black', getPropertyValue: () => '' }),
     matchMedia(query) {
@@ -55,7 +56,8 @@ function fixture(t, { gpu = true } = {}) {
     t.after(() => { viz.destroy(); advance(); delete globalThis.requestAnimationFrame })
     return viz
   }
-  return { mount, doc, win, visible, observers, children, contexts, advance, change, frames, sizes, released }
+  const resize = () => observers.findLast(o => o instanceof Sizes).fire()
+  return { mount, doc, win, visible, resize, observers, children, contexts, advance, change, frames, sizes, released }
 }
 
 test('Canvas Viz sleeps out of view, redraws at the current DPR and cleans up', t => {
@@ -71,7 +73,7 @@ test('Canvas Viz sleeps out of view, redraws at the current DPR and cleans up', 
   assert.deepEqual([viz.canvas.width, viz.canvas.height], [400, 250])
   f.visible(false); f.advance()
   viz.canvas.clientWidth = 100
-  f.observers[0].fire()
+  f.resize()
   viz.set('latest'); f.advance()
   assert.equal(viz.frames, 2)
   f.visible(true); f.advance()

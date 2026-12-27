@@ -34,12 +34,21 @@ function controls() {
 controls()
 motion.addEventListener('change', controls)
 pause.addEventListener('click', () => { paused = !paused; viz.pause(paused); controls() })
+const directions = new Map([
+  ['ArrowLeft', { x: .15, y: .5 }], ['ArrowRight', { x: .85, y: .5 }],
+  ['ArrowUp', { x: .5, y: .15 }], ['ArrowDown', { x: .5, y: .85 }],
+])
 let step = 0
-function fire(origin) {
+function fire(origin, keyboard = false) {
   step = (step + 1) % 6
-  viz.set({ origin, start: time, step })
+  viz.set({ origin, start: time, step, keyboard })
 }
-pulse.addEventListener('click', () => fire(center))
+pulse.addEventListener('click', event => fire(center, event.detail === 0))
+pulse.addEventListener('keydown', event => {
+  if (event.altKey || event.metaKey || event.ctrlKey || !directions.has(event.key)) return
+  event.preventDefault()
+  fire(directions.get(event.key), true)
+})
 field.addEventListener('pointerdown', event => {
   const box = field.getBoundingClientRect()
   fire({ x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height })
