@@ -19,6 +19,7 @@
 .site p { color: var(--mb-muted); line-height: 1.5; text-wrap: pretty; }
 .intro > p { font-size: clamp(1.125rem,1.52vw,1.375rem); letter-spacing: -.02em; margin-top: 20px; max-width: 37ch; }
 .site .meta { font: 400 .875rem/1.5 var(--mb-mono); letter-spacing: 0; }
+.site .meta a { color: var(--mb-accent-text); text-underline-offset: 3px; }
 .site code, .site pre { font: 400 .875rem/1.65 var(--mb-mono); }
 .site button[data-copy], .site #pause {
   position: relative; display: inline-flex; gap: 20px; align-items: center; justify-content: center;
