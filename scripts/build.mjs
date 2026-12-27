@@ -1,8 +1,8 @@
-// Assemble the public playground as plain static files: the kit at the site
-// root, the package under /src/, isolated package-only consumer proofs under
-// /examples/, and a _headers file carrying the same strict CSP the preview
-// server sends. Nothing else (tests, intent, scripts) ships.
+// Only the public pages ship. The full collection of local regression fixtures
+// uses the same shell, CSP and package in a separate, temporary build.
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -65,31 +65,45 @@ async function requireFrame(dirs) {
 async function dress(out) {
   const parts = {}
   for (const name of ['head', 'nav', 'footer']) parts[name] = (await readFile(join(root, 'kit/shell', `${name}.html`), 'utf8')).trimEnd()
+  const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   for (const file of (await files(out)).filter(path => path.endsWith('.html'))) {
     const page = await readFile(file, 'utf8')
     const route = '/' + relative(out, file).split('\\').join('/').replace(/(?:index)?\.html$/, '')
     const above = route.replace(/[^/]+$/, '')
     const here = html => html.includes(`href="${route}"`) ? html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
       : above === '/' ? html : html.replaceAll(`href="${above}"`, `href="${above}" aria-current="true"`)
-    await writeFile(file, page.replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
+    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
   }
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
 }
 
-export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
+const PUBLIC = ['index.html', 'home', 'components', 'motion', 'surfaces', 'docs',
+  'privacy.html', 'terms.html', '404.html', 'changelog', 'shell', '_redirects']
+
+export async function build(out = join(root, 'dist'), kit = join(root, 'kit'), { lab = false } = {}) {
   const examplesDir = join(root, 'examples'), hasExamples = await stat(examplesDir).then((s) => s.isDirectory(), () => false)
   await requireFrame([[kit, ''], ...hasExamples ? [[examplesDir, 'examples/']] : []])
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
-  await cp(kit, out, { recursive: true })
+  if (lab) {
+    await cp(kit, out, { recursive: true })
+    await writeFile(join(out, '_redirects'), '/portal /library/#print 301\n/portal/ /library/#print 301\n/portal/* /library/#print 301\n')
+  } else {
+    for (const name of PUBLIC) await cp(join(kit, name), join(out, name), { recursive: true })
+  }
   await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
   for (const file of ['brand.json', 'BRAND.md']) {
     await cp(join(root, 'brand', file), join(out, 'brand', file))
   }
   for (const file of PAPERS) await cp(join(root, file), join(out, file))
-  if (hasExamples) await cp(examplesDir, join(out, 'examples'), { recursive: true })
+  if (lab && hasExamples) await cp(examplesDir, join(out, 'examples'), { recursive: true })
   const news = join(out, 'changelog/index.html'), { body, jumps } = releaseNotes(await readFile(join(root, 'CHANGELOG.md'), 'utf8'))
   await writeFile(news, (await readFile(news, 'utf8')).replace('    <!-- changelog -->', () => body).replace('<!-- releases -->', () => jumps))
+  if (!lab) {
+    // Historical release notes mention experiments that now only run locally.
+    const notes = await readFile(news, 'utf8')
+    await writeFile(news, notes.replace(/<a href="\/[^"]+">([^<]+)<\/a>/g, '$1'))
+  }
   await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
     .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()
@@ -104,6 +118,13 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   ].join('\n')
   await writeFile(join(out, '_headers'), headers)
   return out
+}
+
+// Keep regression pages out of dist, including during simultaneous test runs.
+export function buildLab() {
+  const out = mkdtempSync(join(tmpdir(), 'manaburn-lab-'))
+  process.on('exit', () => rmSync(out, { recursive: true, force: true }))
+  return build(out, undefined, { lab: true })
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

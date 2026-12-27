@@ -224,13 +224,13 @@ test('package exports resolve without installs, build steps or dependencies', ()
 })
 
 test('the browser owns page links without stage link interception or per-link allowlists', () => {
-  const html = read('dist/tune/index.html')
-  const kitJs = read('dist/tune/kit.mjs')
+  const html = read('kit/tune/index.html')
+  const kitJs = read('kit/tune/kit.mjs')
   for (const attr of ['data-external', 'data-standalone', 'data-noop']) {
-    assert.ok(!html.includes(attr), `dist/tune/index.html must not carry per-link attribute ${attr}`)
-    assert.ok(!kitJs.includes(attr), `dist/tune/kit.mjs must not recognize per-link attribute ${attr}`)
+    assert.ok(!html.includes(attr), `kit/tune/index.html must not carry per-link attribute ${attr}`)
+    assert.ok(!kitJs.includes(attr), `kit/tune/kit.mjs must not recognize per-link attribute ${attr}`)
   }
-  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'dist/tune/kit.mjs must not whitelist individual links')
+  assert.doesNotMatch(kitJs, /dataset\.(?:external|standalone)/, 'kit/tune/kit.mjs must not whitelist individual links')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-go\s*=/i, 'anchors must use native href destinations, not data-go interception')
   assert.doesNotMatch(html, /<a\b[^>]*\bdata-example\s*=/i, 'anchors must not imitate navigation with data-example')
   assert.doesNotMatch(kitJs, /closest\([^)]*a\[href\]/, 'stage click handler must not intercept a[href]')
@@ -238,7 +238,7 @@ test('the browser owns page links without stage link interception or per-link al
 })
 
 test('buttons and interactive links use plain labels with zero decorative arrow icons or glyphs', () => {
-  for (const file of ['dist/index.html', 'dist/tune/index.html', 'dist/404.html', 'dist/examples/folio.html', 'dist/examples/instrument.html']) {
+  for (const file of ['dist/index.html', 'dist/components/index.html', 'dist/motion/index.html', 'dist/surfaces/index.html', 'dist/docs/index.html', 'kit/tune/index.html', 'dist/404.html', 'examples/folio.html', 'examples/instrument.html']) {
     const html = read(file)
     assert.doesNotMatch(html, /#i-arrow|#i-out|id="i-arrow"|id="i-out"/, `${file} must not ship decorative arrow symbols`)
     for (const [, inner] of html.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)>/gi)) {

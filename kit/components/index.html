@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="mb site" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Components · Manaburn</title>
+  <meta name="description" content="Compose a copy button, a dialog and a toast with native controls.">
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/controls.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/home/home.css">
+  <script type="module" src="/components/button.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <main id="content" class="lesson">
+    <div class="intro">
+      <h1>Components</h1>
+      <p>Build a copy button. Try it in a dialog and see how a toast confirms the action.</p>
+    </div>
+    <div class="example">
+      <div class="preview"><button class="mb-pill" id="sample">Copy link</button></div>
+      <div class="options">
+        <div class="mb-segment" id="variant" role="group" aria-label="Button treatment"><button aria-pressed="true" type="button">Solid</button><button aria-pressed="false" type="button">Outline</button><button aria-pressed="false" type="button">Quiet</button></div>
+        <label class="mb-switch"><input type="checkbox" role="switch" id="symbol"><span class="mb-switch-track"></span>Icon</label>
+      </div>
+      <div class="options">
+        <label class="mb-switch"><input type="checkbox" role="switch" id="disable"><span class="mb-switch-track"></span>Disabled</label>
+        <button id="open" class="mb-pill mb-pill-secondary">Open dialog</button>
+      </div>
+    </div>
+    <dialog class="mb-modal" aria-labelledby="share-title">
+      <h2 id="share-title">Share this example</h2>
+      <p>Copy a link with your button settings.</p>
+      <div class="acts">
+        <button class="mb-pill mb-pill-secondary" data-mb-close autofocus>Cancel</button>
+        <button class="mb-pill" id="confirm">Copy link</button>
+      </div>
+    </dialog>
+    <div id="toast"></div>
+    <section>
+      <h2>Button markup</h2>
+      <p>Load <code>manaburn.css</code> and <code>primitives.css</code> on a page with <code>class="mb"</code> on the root. Wire the click to your own action.</p>
+      <div class="snippet"><pre><code id="code">&lt;button type="button" class="mb-pill"&gt;Copy link&lt;/button&gt;</code></pre><button type="button" data-copy="code" aria-label="Copy code"><span class="icon" aria-hidden="true"></span><span role="status"></span></button></div>
+      <p>Pair <code>mountDialog(trigger, dialog)</code> and <code>mountToast(host)</code> from <code>controls.mjs</code> with <code>controls.css</code>. Call <code>toast.show(message)</code> once the action succeeds.</p>
+    </section>
+  </main>
+  <!-- shell:footer -->
+</body>
+</html>
