@@ -590,7 +590,7 @@ export const components = [
       info.textContent = selectable ? 'Select rows, sort a column, or drag a divider.' : 'Sort a column or drag a divider.'
       const holder = box('cp-table-demo', wrap, line(info))
       if (stage.id === 'stage') {
-        const more = make('button', { type:'button', class:'plain' }, 'Try bulk actions ↓')
+        const more = make('button', { type:'button', class:'plain' }, 'Try bulk actions')
         more.onclick = () => document.querySelector('#repairs').scrollIntoView()
         holder.append(more)
       }
