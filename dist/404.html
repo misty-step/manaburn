@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
 </head>
-<body>
+<body class="mb-page">
+  <div class="mb-page-main">
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
     <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
@@ -27,13 +28,14 @@
     </nav>
     <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
-  <main class="page" id="content">
-    <header class="opening">
-      <h1>Page not found</h1>
-      <p>It may have moved, or the address has a typo. These are good places to start again.</p>
-    </header>
-    <div class="acts"><a class="mb-pill" href="/">Go to the front page</a><a class="mb-pill mb-pill-secondary" href="/components/">Browse components</a></div>
-  </main>
+    <main class="page" id="content">
+      <header class="opening">
+        <h1>Page not found</h1>
+        <p>It may have moved, or the address has a typo. These are good places to start again.</p>
+      </header>
+      <div class="acts"><a class="mb-pill" href="/">Go to the front page</a><a class="mb-pill mb-pill-secondary" href="/components/">Browse components</a></div>
+    </main>
+  </div>
   <footer class="shell-end" data-shell="footer">
     <div class="shell-legal">
       <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>

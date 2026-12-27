@@ -769,12 +769,12 @@ if (want('shell')) {
         && terms?.pathname === '/terms' && links.length === 4 && links.some(a => a.pathname === '/privacy')
         && links.every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 }) && document.documentElement.scrollWidth <= innerWidth
     })()`)
-    for (const path of ['library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
+    for (const path of ['404.html', 'library/#buttons', 'library/#registers', 'library/#motion-glyph', 'glyphs/']) {
       await t.send('Page.navigate', { url: url + path })
       await waitFor(() => t.ev(`document.readyState === 'complete' && !!${foot}`), path)
       if (path.startsWith('library')) await waitFor(() => t.ev("!!document.querySelector('#title').textContent"), 'the library')
       await sleep(300)
-      if (path.startsWith('library')) check(name + ' ' + path + ' starts the shared footer below the fold, with 44px links and Terms of Service', await below())
+      if (path === '404.html' || path.startsWith('library')) check(name + ' ' + path + ' starts the shared footer below the fold, with 44px links and Terms of Service', await below())
       check(name + ' ' + path + ' wears one navigation bar and one theme button', await t.ev("document.querySelectorAll('[data-shell=nav]').length === 1 && document.querySelectorAll('#theme').length === 1 && document.querySelector('.shell').getBoundingClientRect().top === 0"))
       const reached = await t.ev(`(() => { scrollTo(0, document.documentElement.scrollHeight); return new Promise(r => requestAnimationFrame(() => r(${foot}.getBoundingClientRect().bottom <= innerHeight + 1))) })()`)
       check(name + ' ' + path + ' reaches the footer at the end of the page', reached)
