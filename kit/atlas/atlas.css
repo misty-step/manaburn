@@ -65,7 +65,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .picks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 22px; }
 .mb .picks button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mb-muted); font-size: .875rem; cursor: pointer; }
 .notice:not(:empty) { position: fixed; bottom: 22px; left: 50%; z-index: 30; translate: -50% 0; padding: 12px 22px; border-radius: 14px; background: var(--mb-cta-bg); color: var(--mb-cta-fg); pointer-events: none; }
-#full { width: 100vw; height: 100dvh; max-height: none; max-width: none; background: #101113; color: #f6f2e6; --mb-line-strong: #ffffff70; --mb-surface: #26282c; --mb-accent-text: #ff8d74; } /* manaburn-allow-hex */
+#full { width: 100vw; height: 100dvh; max-height: none; max-width: none; background: #101113; --mb-ink: #f6f2e6; color: var(--mb-ink); --mb-line-strong: #ffffff70; --mb-surface: #26282c; --mb-accent-text: #ff8d74; --mb-accent: var(--mb-accent-text); } /* manaburn-allow-hex */
+#full .mb-range-rail::before { opacity: .4; }
 #full-art { height: calc(100% - 72px); display: grid; grid-template-rows: minmax(0,1fr) auto; justify-items: center; }
 .full-caption { display: flex; align-items: center; gap: 10px; padding: 10px 4%; }
 .full-caption span { margin-right: auto; }

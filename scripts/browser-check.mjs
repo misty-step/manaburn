@@ -2051,6 +2051,24 @@ if (want('atlas')) {
     await waitFor(() => t.ev("document.querySelector('.transport input').value !== '2000'"), 'manual play')
     await t.click('.transport button')
     check(`atlas ${w}px: reduced motion starts paused and allows play and pause`, stopped === '2000' && await t.ev("document.querySelector('.transport button').textContent === 'Play'"))
+    await t.ev("document.querySelector('#primary .expand').scrollIntoView({ block: 'center', behavior: 'instant' })")
+    await t.click('#primary .expand')
+    await t.click('#full .transport button')
+    const ratios = await t.ev(`import('/src/craft.mjs').then(({ contrast }) => {
+      const bar = document.querySelector('#full .transport')
+      const style = (selector, pseudo) => getComputedStyle(bar.querySelector(selector), pseudo)
+      const rgb = color => color.match(/\\d+/g).map(Number)
+      const surface = rgb(getComputedStyle(bar).backgroundColor)
+      const rail = style('.mb-range-rail', '::before')
+      const unplayed = rgb(rail.color).map((v, i) => surface[i] + (v - surface[i]) * rail.opacity)
+      return {
+        pause: contrast(rgb(style('button').color), surface),
+        thumb: contrast(rgb(style('.mb-range-thumb').backgroundColor), surface),
+        played: contrast(rgb(style('.mb-range-fill', '::before').color), surface),
+        unplayed: contrast(unplayed, surface)
+      }
+    })`)
+    check(`atlas ${w}px: fullscreen Pause and scrub bar contrast`, ratios.pause >= 4.5 && ratios.thumb >= 3 && ratios.played >= 3 && ratios.unplayed >= 3, JSON.stringify(ratios))
     await t.close()
   }
 }
