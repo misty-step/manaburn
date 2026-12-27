@@ -27,6 +27,10 @@
 .mb .shell-legal a { display: inline-flex; align-items: center; min-height: 44px; font: 400 .875rem/1.3 var(--mb-sans); }
 .mb .shell-legal a:first-child { margin-inline-end: auto; }
 .mb .shell-end a:hover { color: var(--mb-ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (761px <= width <= 860px) {
+  .mb .shell .shell-main a { padding-inline: 9px; }
+  .mb .shell .shell-theme { margin-left: 4px; }
+}
 @media (max-width: 760px) {
   .mb .shell .shell-more { display: inline-flex; }
   .mb .shell .shell-theme { margin-left: 0; }

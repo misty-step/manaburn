@@ -42,6 +42,20 @@ test('a page without the shared bar and footer does not build', async (t) => {
   assert.deepEqual(bare, Object.keys(STANDS_ALONE).sort())
 })
 
+test('unlisted atlas studies and private references stay out of the release', async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'manaburn-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const kit = join(temp, 'kit'), out = join(temp, 'out')
+  cpSync(join(root, 'kit'), kit, { recursive: true })
+  const privateFiles = ['reference.webp', 'art/draft.webp', 'thumbs/draft.webp', 'motion/draft.mjs']
+  for (const file of privateFiles) writeFileSync(join(kit, 'atlas', file), 'unpublished')
+  await build(out, kit)
+  for (const file of privateFiles) assert.ok(!existsSync(join(out, 'atlas', file)), file)
+  for (const file of ['art/woodblock-scene.webp', 'motion/woodblock.mjs', 'thumbs/woodblock-motion.webp']) {
+    assert.ok(existsSync(join(out, 'atlas', file)), file)
+  }
+})
+
 test('the site publishes only public showcase assets with the strict CSP', () => {
   const dist = join(root, 'dist')
   const files = list(dist)
