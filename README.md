@@ -158,6 +158,18 @@ Each numbered promise in `intent/*.md` has the ID `filename/number` without the 
 
 [Scheduled walks](automations/simulacra/) give the visitor a title and a task. Keep expected outcomes under `## Observer` and map IDs in `verifies`. Run `node --test test/intent.test.mjs` to catch dangling and uncovered IDs. A mapped promise still needs a recorded result on the current release.
 
+### Enable scheduled walks in Hands
+
+On an isolated machine with Overmind’s `hands` executable on the path, rehearse the committed Manaburn and trusted Supercortex checkouts.
+
+```sh
+npm run --silent prepare:walks -- /path/to/supercortex
+```
+
+Hands reads both Git heads, syncs twice into temporary state and simulates two weeks of clock ticks without dispatching workers. Success prints one JSON entry for the controller’s `projects` list. The entry uses local paths. The scheduler owner must use the corresponding trusted host paths for the same revisions.
+
+Activate only once Hands owns scheduling for Manaburn and the host has the shared catalog. Add or replace the single `manaburn` entry. This sync includes shared and project orders as well as walks. Check that `sync-manaburn` is healthy, each `walk-*` order appears once and the next due visitor is queued once. Keep the two-folder layout and avoid parallel cron jobs.
+
 ## Check source files and rendered pages in CI
 
 After installing Manaburn, add a script to your app’s `package.json` and run `npm run lint` in CI. The command works with or without Oxlint; it needs only Node, not a plugin or a test runner.
