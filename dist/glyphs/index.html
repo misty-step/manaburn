@@ -18,11 +18,13 @@
   <script type="module" src="/shell/shell.mjs"></script>
   <link rel="stylesheet" href="/glyphs/glyphs.css">
   <script type="module" src="/glyphs/glyphs.mjs"></script>
+<link rel="stylesheet" href="/shell/playground.css">
+  <script type="module" src="/shell/playground.mjs"></script>
 </head>
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.18.1" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -35,12 +37,112 @@
   </header>
   <div>
   <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#play">Play</a><a href="#work">At work</a><a href="#code">Use it</a><a href="#water">Whole page</a></nav></div>
+  <div class="layout"><aside id="shelf">
+      <nav id="catalog" aria-label="Playground">
+        <label class="finder"><span data-rail-icon="search"></span>
+          <input id="find" class="mb-input" type="search" aria-label="Search playground" placeholder="Search library" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="rail-scroll">
+          <section class="rail-group"><h2>Primitives</h2>
+<a href="/motion/" data-search="ember current orbit activity"><span data-rail-icon="play"></span>Motion</a>
+<a href="/surfaces/" data-search="webgl wave ring sphere"><span data-rail-icon="layers"></span>Surfaces</a>
+<a href="/canvas-viz/" data-search=""><span data-rail-icon="grid"></span>Canvas</a>
+<a href="/glyphs/" aria-current="page" data-search=""><span data-rail-icon="star"></span>Glyphs</a>
+<a href="/palettes/" data-search=""><span data-rail-icon="brush"></span>Palettes</a>
+<a href="/docs/#tokens" data-search=""><span data-rail-icon="sliders"></span>Tokens</a>
+<a href="/specimens/" data-search="whole pages"><span data-rail-icon="sidebar"></span>Specimens</a></section>
+          <div id="entries"><section class="rail-group"><h2>Components</h2>
+<a href="/components/#buttons" data-entry="buttons" data-search="buttons .mb-pill Hold to feel the press, then release to reserve a loaf. Try undoing it or recovering from an error.">Buttons</a>
+<a href="/components/#accordions" data-entry="accordions" data-search="accordions .mb-accordion · details Open an answer to see ink settle along each line. Compare the whole answer at once or change the settling time.">Accordions</a>
+<a href="/components/#icon-buttons" data-entry="icon-buttons" data-search="icon-buttons .mb-icon A radio player. Watch the play symbol split into two pause bars. The button announces the next action.">Icon buttons</a>
+<a href="/components/#toggle-buttons" data-entry="toggle-buttons" data-search="toggle-buttons button[aria-pressed] Follow a tram stop to hear about delays. The label stays in place as the selection changes.">Toggle buttons</a></section>
+<section class="rail-group"><h2>Navigation</h2>
+<a href="/components/#tabs" data-entry="tabs" data-search="tabs mountTabs Move between sections with the arrow keys. Home and End jump to the edges.">Tabs</a>
+<a href="/components/#segment" data-entry="segment" data-search="segment mountPillBar · .mb-segment See how busy the museum was. The pill bounces to each choice and reverses while it is still moving.">Pill bar</a>
+<a href="/components/#rail" data-entry="rail" data-search="rail mountRail · .mb-rail Collapse the clinic’s rail to icons. Hover, tap or tab to an icon to see its name. The rail remembers your choice.">Collapsible rail</a>
+<a href="/components/#directory-rail" data-entry="directory-rail" data-search="directory-rail mountRail · .mb-rail Find a place in town, see what is open, then collapse the list to its marks. Search from the collapsed rail to open it again.">Directory rail</a>
+<a href="/components/#section-tabs" data-entry="section-tabs" data-search="section-tabs mountPillBar · .mb-segment Move between sections and filters. Both bars use the same spring pill, with labels of any width and an icon in each choice.">Section tabs</a>
+<a href="/components/#capsule" data-entry="capsule" data-search="capsule mountCapsule · nav.mb-capsule Open Resources. The pill expands into a menu of destinations. Click outside or press Escape to fold it away.">Capsule menu</a>
+<a href="/components/#drawer" data-entry="drawer" data-search="drawer mountDrawer · dialog.mb-drawer Open the index. A serif drawer slides in from the edge. Tab stays inside and Escape returns focus to the button.">Drawer index</a>
+<a href="/components/#route" data-entry="route" data-search="route mountRouteShell Step through three prints. The reading surface departs one way and the next arrives from the other. Reduced motion swaps at once.">Route shell</a>
+<a href="/components/#links" data-entry="links" data-search="links .mb-feedback a Hover or focus a printing method to preview it. Follow the link to inspect the print.">Links</a>
+<a href="/components/#chrome" data-entry="chrome" data-search="chrome .mb-chrome Scroll inside the journal. The header stays put and picks up a paper backing as the prints pass under it.">Page header</a>
+<a href="/components/#footer" data-entry="footer" data-search="footer .mb-footer End a public page with the product and a painting. Compare the compact ending for a working tool.">Footer</a>
+<a href="/components/#illustrated-footer" data-entry="illustrated-footer" data-search="illustrated-footer .mb-footer-illustrated Choose a landscape for the atlas. Follow its title to the full print.">Illustrated footer</a>
+<a href="/components/#studio-footer" data-entry="studio-footer" data-search="studio-footer .mb-page · .mb-studio-footer The page fills one window before its footer begins, so even a short notice opens on its content. Scroll the preview to reach the footer.">Quiet footer</a></section>
+<section class="rail-group"><h2>Forms</h2>
+<a href="/components/#text-field" data-entry="text-field" data-search="text-field .mb-input Edit the address to clear an error or compare a locked field.">Text input</a>
+<a href="/components/#search" data-entry="search" data-search="search .mb-input Find a print in the atlas. Try “whale” for a subject or “woodblock” for a medium.">Search</a>
+<a href="/components/#select" data-entry="select" data-search="select mountSelect · .mb-select Choose an island by pointer or keyboard. Type a few letters to jump, use the arrows, Home and End, and press Escape to leave it unchanged.">Select</a>
+<a href="/components/#range" data-entry="range" data-search="range mountRange Book a museum tour. Set the size of your group by dragging the thumb or pressing the arrow keys.">Range slider</a>
+<a href="/components/#checkbox" data-entry="checkbox" data-search="checkbox .mb-option Tell the ferry what you are bringing, with a click or the space bar.">Checkboxes</a>
+<a href="/components/#radio" data-entry="radio" data-search="radio .mb-options Choose how to see the doctor. Arrow keys move the selection within the group.">Radio buttons</a>
+<a href="/components/#switch" data-entry="switch" data-search="switch .mb-switch Toggle the caption below the print. The full label is a touch target.">Switch</a></section>
+<section class="rail-group"><h2>Content</h2>
+<a href="/components/#typography" data-entry="typography" data-search="typography .mb-display · .mb-title · .mb-meta See how display type, running text and metadata divide the work.">Typography</a>
+<a href="/components/#cards" data-entry="cards" data-search="cards .mb-card · .mb-lift A museum card. Choose a layout and open the print. Compare the resting and pressed edges.">Cards</a>
+<a href="/components/#lists" data-entry="lists" data-search="lists .mb-card-divide Follow a print to the atlas. Check how the metadata responds to a long title.">Lists</a>
+<a href="/components/#table" data-entry="table" data-search="table mountTable · table.css A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.">Tables</a>
+<a href="/components/#keycaps" data-entry="keycaps" data-search="keycaps .mb-kbd Compare compact modifier symbols with written names.">Keyboard shortcuts</a></section>
+<section class="rail-group"><h2>Feedback</h2>
+<a href="/components/#badges" data-entry="badges" data-search="badges .mb-badge Compare four states and a New marker, with or without an icon. The label carries the meaning.">Badges</a>
+<a href="/components/#toast" data-entry="toast" data-search="toast mountToast · controls.css Show a confirmation, pause it with hover or focus, or dismiss it early.">Toasts<span class="mb-badge mb-badge-new">New</span></a>
+<a href="/components/#notices" data-entry="notices" data-search="notices .mb-notice Dismiss a message or retry a failed booking and watch the status change in place.">Notices</a>
+<a href="/components/#empty-state" data-entry="empty-state" data-search="empty-state .mb-empty Clear the filter to go from no matches to the works on show.">Empty results</a>
+<a href="/components/#progress" data-entry="progress" data-search="progress .mb-progress Read one water sample at a time. A count stays visible even when motion is reduced.">Progress bar</a></section>
+<section class="rail-group"><h2>Overlays</h2>
+<a href="/components/#dialog" data-entry="dialog" data-search="dialog dialog · .mb-dialog Look closer at a print. Try Escape, then check where keyboard focus returns.">Dialog</a>
+<a href="/components/#menu" data-entry="menu" data-search="menu mountPopover · createPopoverGroup Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.">Menu and submenu</a>
+<a href="/components/#popover" data-entry="popover" data-search="popover mountPopover · .mb-popover · .mb-options Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.">Popover</a></section>
+<section class="rail-group"><h2>Brand</h2>
+<a href="/components/#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Compare Instrument and Editorial ink, or apply Neutral, Instrument, or Editorial ink to the whole library.">Token registers</a>
+<a href="/components/#flipbook" data-entry="flipbook" data-search="flipbook mountFlipbook · flipbook.css Turn through the brand book of a night-train company. Use the chapters, the buttons or the arrow keys, then open the values behind it.">Brand flipbook</a>
+<a href="/components/#identity" data-entry="identity" data-search="identity Mark studies Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.">Manaburn identity</a>
+<a href="/components/#marks" data-entry="marks" data-search="marks createProductMark Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.">Product marks</a>
+<a href="/components/#identity-kit" data-entry="identity-kit" data-search="identity-kit Product brief Try your name and mark at two sizes. Choose lettering, ink and a print, then take the brief into your product.">Identity kit</a>
+<a href="/components/#custom-palette" data-entry="custom-palette" data-search="custom-palette palette.mjs · createPaletteStore Choose four colors and every component follows, in Light and Dark, with text that stays easy to read. This card shows the palette the page is wearing now.">Custom palette<span class="mb-badge mb-badge-new">New</span></a>
+<a href="/components/#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 66 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
+<a href="/components/#print" data-entry="print" data-search="print print.mjs · mountPrint Print an atlas plate as halftone, stipple, dither or particles. Move across it or tap it to push the ink around.">Imagery and print</a>
+<a href="/components/#field-glyphs" data-entry="field-glyphs" data-search="field-glyphs createFieldGlyph · mountField Each five-by-five symbol stands for a different pattern in the moving halftone. Pick one to see the field it represents.">Field glyphs</a></section>
+<section class="rail-group"><h2>Transitions</h2>
+<a href="/library/#motion-press" data-entry="motion-press" data-search="motion-press primitives.css · mb-lift Press and hold the print, then release to feel the return at different speeds.">Press and lift</a>
+<a href="/library/#motion-switch" data-entry="motion-switch" data-search="motion-switch primitives.css · mb-switch-track Toggle the title twice quickly to reverse the thumb while the track changes tint.">Switch travel</a>
+<a href="/library/#motion-capsule" data-entry="motion-capsule" data-search="motion-capsule motion.mjs · mountSegment Jump from Day to Month and back to watch the trailing edge catch up.">Selection spring</a>
+<a href="/library/#motion-underline" data-entry="motion-underline" data-search="motion-underline motion.mjs · mountTabs Choose another period before the underline settles to redirect it.">Sliding underline</a>
+<a href="/library/#motion-swap" data-entry="motion-swap" data-search="motion-swap motion.mjs · createSwapper Step through three prints of a crossing. Only one is ever on screen. Press Next twice quickly to interrupt the settle. Try 200, 320 or 560 ms.">Panel transition</a>
+<a href="/library/#motion-disclosure" data-entry="motion-disclosure" data-search="motion-disclosure feedback.css · details Expand the print notes and close them halfway to reverse the reveal.">Disclosure</a>
+<a href="/library/#motion-overlay" data-entry="motion-overlay" data-search="motion-overlay feedback.css · dialog, popover Open the preview, dismiss it with Escape and compare how each surface arrives.">Overlay entrance</a>
+<a href="/library/#motion-loading" data-entry="motion-loading" data-search="motion-loading primitives.css · mb-pulse, mb-progress, mb-skeleton Compare three ways to signal a wait when the completion time is unknown.">Loading rhythm</a>
+<a href="/library/#motion-recovery" data-entry="motion-recovery" data-search="motion-recovery motion.mjs · createFlowMachine Start a search, interrupt it or follow the first error through a successful retry.">Wait and recovery</a>
+<a href="/library/#motion-field" data-entry="motion-field" data-search="motion-field field.mjs · mountField Pick a pattern, then move across the print or tap it. Each of the three fields responds in its own way.">Field and ripple</a>
+<a href="/library/#motion-glyph" data-entry="motion-glyph" data-search="motion-glyph glyphs.mjs · mountGlyph Move through the grains or press them. Change the form and every grain finds its new place. Sound stays off until you turn it on.">Living glyphs<span class="mb-badge mb-badge-new">New</span></a>
+<a href="/library/#ambient" data-entry="ambient" data-search="ambient mountAmbient · .mb-ambient A quiet field of dots behind a game or app. Dots catch a little light now and then, lean away from the pointer and ripple where you tap. With reduced motion on, they hold still.">Ambient dot field</a>
+<a href="/library/#tactile" data-entry="tactile" data-search="tactile pop · shake · spark · stagger · .mb-squish Answer the question. Buttons squash when pressed, a right answer pops and sparks, a wrong one shakes, and each new question deals its answers in one at a time.">Tactile feedback</a></section></div>
+          <section class="rail-group"><h2>Studies</h2>
+<a href="/components/copy" data-search="">Copy button</a>
+<a href="/particles/" data-search="">Particle systems</a>
+<a href="/craft/" data-search="">Craft lab</a>
+<a href="/tune/" data-search="">Page tuner</a>
+<a href="/atlas/" data-search="">Visual atlas</a>
+<a href="/press/" data-search="">Print studies</a>
+<a href="/atlas/guide.html" data-search="">Art direction</a></section>
+<section class="rail-group"><h2>Reference</h2>
+<a href="/docs/" data-search="">Installation</a>
+<a href="/laws/" data-search="">Design laws</a>
+<a href="/changelog/" data-search="">Release notes</a>
+<a href="/examples/folio.html" data-search="">Folio</a>
+<a href="/examples/instrument.html" data-search="">Instrument</a></section>
+          <p id="no-results" hidden>No matches. Try a shorter search.</p>
+        </div>
+      </nav>
+    </aside>
   <main id="content" class="page glyphs">
     <section id="play" aria-labelledby="page-name">
       <header class="opening">
         <h1 id="page-name">Glyphs</h1>
         <p>Twelve small shapes made of loose ink. Stroke one to part it. Press to ring it.</p>
-      </header>
+      </header><button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Library<span data-rail-icon="chevron"></span></button><div id="mobile-catalog" hidden></div>
       <div class="bench">
         <div class="stage mount"><canvas id="stage" class="mb-glyph"></canvas></div>
         <section class="stage-hands" aria-labelledby="name" aria-live="polite">
@@ -86,6 +188,7 @@
     </section>
   </main>
   </div>
+  </div>
   <footer class="shell-end" data-shell="footer">
     <div class="shell-legal">
       <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">© 2026 Misty Step</a>
@@ -94,6 +197,7 @@
       <a href="/terms">Terms of Service</a>
       <a href="#top">Back to top</a>
     </div>
+    <div class="signature" aria-hidden="true"><img src="/src/manaburn.svg" alt=""><span>Manaburn</span></div>
   </footer>
 </body>
 </html>

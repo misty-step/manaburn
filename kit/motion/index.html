@@ -20,28 +20,28 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="lesson">
-    <div class="intro">
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#content">Preview</a><a href="#usage">Use it</a></nav></div>
+  <main id="content" class="page lesson">
+    <header class="opening">
       <h1>Motion</h1>
       <p>Pause a task, finish it or interrupt it with an error. Each transition starts where the last one left off.</p>
+    </header>
+    <div class="intro mount">
+      <h2>Controls</h2>
       <div class="sequence">
         <button class="mb-pill" id="run">Pause</button>
         <button class="mb-pill mb-pill-secondary" id="finish">Finish</button>
         <button class="mb-pill mb-pill-secondary" id="fail">Fail</button>
       </div>
       <div class="readout"><canvas id="small" width="24" height="24"></canvas><span role="status" id="state">Working</span></div>
-      <div class="studies">
-        <a href="/library/#motion-press">Motion library</a>
-        <a href="/particles/">Particles</a>
-        <a href="/glyphs/">Glyphs</a>
-        <a href="/craft/">Craft lab</a>
-      </div>
+
     </div>
     <div class="instrument">
       <div class="activity"><canvas id="large" width="240" height="240"></canvas></div>
       <div class="dock"><div class="mb-segment" id="variant" role="group" aria-label="Activity indicator"><button aria-pressed="true" type="button">Ember</button><button aria-pressed="false" type="button">Current</button><button aria-pressed="false" type="button">Orbit</button></div></div>
     </div>
-    <section>
+    <section id="usage">
       <h2>Show task progress</h2>
       <p>Keep a text label beside the particles. Reduced motion shows the final shape immediately.</p>
       <div class="snippet"><pre><code id="code">import { mountActivity } from '@misty-step/manaburn/activity.mjs'
@@ -53,6 +53,7 @@ task.set({ state: 'complete' })</code></pre><button type="button" data-copy="cod
       <p>Use <code>idle</code> before a task starts and <code>thinking</code> while preparing it. Call <code>task.destroy()</code> on removal.</p>
     </section>
   </main>
+  </div>
   <!-- shell:footer -->
 </body>
 </html>

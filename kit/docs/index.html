@@ -17,14 +17,18 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="lesson">
-    <section>
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#content">Install</a><a href="#start">Setup</a><a href="#tokens">Tokens</a></nav></div>
+  <main id="content" class="page lesson">
+    <header class="opening">
       <h1>Docs</h1>
       <p>Install with access to the Misty Step repository, or copy its <code>src/</code> directory intact. No runtime dependencies.</p>
-      <button class="install" type="button" data-copy="command" aria-label="Copy install command"><code id="command">npm i github:misty-step/manaburn</code><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
+    </header>
+    <div class="intro">
+      <button class="install" type="button" data-copy="command" aria-label="Copy install command"><code id="command">npm install github:misty-step/manaburn</code><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
       <p class="meta"><a href="/changelog/">Release notes · v<!-- version --></a></p>
-    </section>
-    <section>
+    </div>
+    <section id="start">
       <h2>Start a page</h2>
       <p>Serve the package’s <code>src/</code> at the same path on your domain. Load the theme script before the stylesheets to apply saved preferences before paint.</p>
       <div class="snippet"><pre><code id="code">&lt;html lang="en" class="mb"&gt;
@@ -53,6 +57,7 @@
       <p>See how the pieces fit together in <a href="/specimens/">whole pages</a> and two standalone examples, <a href="/examples/folio.html">Folio</a> and <a href="/examples/instrument.html">Instrument</a>.</p>
     </section>
   </main>
+  </div>
   <!-- shell:footer -->
 </body>
 </html>

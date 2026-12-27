@@ -1,3 +1,4 @@
+import { mountToast } from '../src/controls.mjs'
 import { studies } from '../atlas/studies.mjs'
 import { createProductMark } from '../src/brand.mjs'
 import { createIcon } from '../src/icons.mjs'
@@ -534,7 +535,7 @@ export const components = [
         link(!i && v.length === 'Long' ? 'The crossing through the high mountain pass at first light' : p.name, atlas(p)), meta(p.medium))
       stage.append(make('ul', { class: 'cp-list' + (v.frame === 'Card' ? ' mb-card' : '') }, ...editions.map(row)))
     }),
-  content('table', 'Table behaviors', 'mountTable · table.css', 'A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.',
+  content('table', 'Tables', 'mountTable · table.css', 'A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.',
     [choice('density', 'Rows', 'Comfortable', 'Compact'), choice('select', 'Selection', 'Multi-select', 'Off')], (stage, v, signal) => {
       const selectable = v.select === 'Multi-select'
       const rowsData = [
@@ -587,8 +588,12 @@ export const components = [
       const wrap = box('mb-table-wrap', scroll)
       const info = status()
       info.textContent = selectable ? 'Select rows, sort a column, or drag a divider.' : 'Sort a column or drag a divider.'
-      const fullLink = link('Open the full table page', '../table-behaviors/')
-      const holder = box('cp-table-demo', wrap, line(info, fullLink))
+      const holder = box('cp-table-demo', wrap, line(info))
+      if (stage.id === 'stage') {
+        const more = make('button', { type:'button', class:'plain' }, 'Try bulk actions ↓')
+        more.onclick = () => document.querySelector('#repairs').scrollIntoView()
+        holder.append(more)
+      }
       stage.append(holder)
       const ctrl = mountTable(tbl, {
         selectable,
@@ -610,6 +615,15 @@ export const components = [
       const badge = (text, cls, icon) => make('span', { class: 'mb-badge ' + cls }, v.icon === 'Show' ? createIcon(icon) : '', text)
       stage.append(box('cp-line cp-badges', badge('Queued', '', 'st-running'), badge('Passed', 'mb-badge-ok', 'st-passed'),
         badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed'), badge('New', 'mb-badge-new', 'plus')))
+    }),
+  feedback('toast', 'Toasts', 'mountToast · controls.css', 'Show a confirmation, pause it with hover or focus, or dismiss it early.',
+    [choice('duration', 'Duration', '5 seconds', 'Persistent')], (stage, v, signal) => {
+      const button = make('button', { type:'button', class:'mb-pill' }, 'Show toast')
+      const host = box('mb-toast')
+      const toast = mountToast(host, { duration:v.duration === 'Persistent' ? 0 : 5000 })
+      button.onclick = () => toast.show('Your changes are saved.')
+      stage.append(button,host)
+      signal.addEventListener('abort', () => toast.destroy(), {once:true})
     }),
   feedback('notices', 'Notices', '.mb-notice', 'Dismiss a message or retry a failed booking and watch the status change in place.',
     [choice('tone', 'Tone', 'Error', 'Info', 'Success')], (stage, v) => {

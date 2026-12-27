@@ -8,6 +8,7 @@
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Components and Motion over a cold, throttled connection and check visual stability
+//   playground  cross-route search, width, edit restoration, inline table and toast controls
 //   catalog  every public example and control in both themes and widths (optional CATALOG_SHOTS directory)
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
@@ -181,7 +182,7 @@ ws.addEventListener('message', ({ data }) => {
   const where = m.sessionId ? sessions.get(m.sessionId) ?? '' : ''
   if (m.method === 'Runtime.exceptionThrown') problems.push(`${where} page exception: ${m.params.exceptionDetails.exception?.description}`)
   else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type)) problems.push(`${where} console ${m.params.type}: ${JSON.stringify(m.params.args.map((a) => a.value ?? a.description))}`)
-  else if (m.method === 'Log.entryAdded' && ['error', 'warning'].includes(m.params.entry.level)) problems.push(`${where} log: ${m.params.entry.text}`)
+  else if (m.method === 'Log.entryAdded' && ['error', 'warning'].includes(m.params.entry.level)) problems.push(`${where} log: ${m.params.entry.url ? new URL(m.params.entry.url, url).pathname : ""} ${m.params.entry.text}`)
 })
 const sessions = new Map()
 const raw = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
@@ -1833,6 +1834,71 @@ if (want('catalog')) {
       })()`)
       check(name + ' ' + id + ' variations and replay', !issues.length, issues.join(', '))
     }
+    await t.close()
+  }
+}
+
+// Follow the shared rail across documents, then back into two live component
+// studies. Exercise the inline index with the same links on a phone.
+if (want('playground')) {
+  for (const [w, h] of [[1440,900],[390,844]]) for (const dark of [false,true]) {
+    const name = `playground ${w}px ${dark ? 'Dark' : 'Light'}`
+    const t = await tab(name, { w,h,dark,reduced:true })
+    const openRail = async () => {
+      if (w === 390) await t.ev("document.querySelector('#browse').click()")
+      await waitFor(() => t.ev("!!document.querySelector('#find')?.checkVisibility() && !document.querySelector('dialog:modal')"), 'inline search')
+    }
+    const search = term => t.ev(`(() => {
+      const field = document.querySelector('#find')
+      field.value = ${JSON.stringify(term)}
+      field.dispatchEvent(new Event('input'))
+      field.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
+    })()`)
+    await t.send('Page.navigate',{url:url+'components/'})
+    await waitFor(() => t.ev("!!document.querySelector('#control-shape')"), 'buttons')
+    await t.ev("const shape = document.querySelector('#control-shape'); shape.value = 'Square'; shape.dispatchEvent(new Event('change'))")
+    const box = () => t.ev(`(() => {
+      const content = document.querySelector('#content').getBoundingClientRect()
+      return [content.x, content.width, document.querySelector('.opening h1').getBoundingClientRect().left].join()
+    })()`)
+    const original = await box()
+    for (const path of ['motion/', 'surfaces/', 'canvas-viz/', 'glyphs/', 'palettes/', 'specimens/', 'docs/']) {
+      await openRail()
+      await t.ev(`document.querySelector('#catalog a[href="/${path}"]').click()`)
+      await waitFor(() => t.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`),path)
+      check(name + ' one canvas width on ' + path, await box() === original && await t.ev(
+        "document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('#catalog [data-entry]').length >= 59 && document.querySelector('#catalog [aria-current]')?.pathname === location.pathname"))
+    }
+    await openRail()
+    await search('buttons')
+    await waitFor(() => t.ev("!!document.querySelector('#control-shape')"), 'return to buttons')
+    check(name + ' a return from docs restores the chosen variation', await t.ev("document.querySelector('#control-shape').value === 'Square'"))
+    await openRail()
+    await search('tables')
+    await waitFor(() => t.ev("!!document.querySelector('#repairs-table[data-mb-columns-locked=true]')"), 'inline table')
+    check(name + ' both tables work inside the selected component', await t.ev(`(() => {
+      const filter = document.querySelector('#tb-filter')
+      filter.value = 'mantel'
+      filter.dispatchEvent(new Event('input'))
+      return location.hash === '#table' && document.querySelector('#stage table').checkVisibility()
+        && document.querySelectorAll('#repairs-body .mb-table-row:not([hidden])').length === 1
+        && document.querySelector('#repairs-table').checkVisibility()
+    })()`))
+    await openRail()
+    await search('toasts')
+    await waitFor(() => t.ev("!!document.querySelector('#control-duration')"), 'toasts')
+    check(name + ' toasts can persist, dismiss and replay', await t.ev(`(() => {
+      const duration = document.querySelector('#control-duration')
+      duration.value = 'Persistent'
+      duration.dispatchEvent(new Event('change'))
+      document.querySelector('#stage .mb-pill').click()
+      const toast = document.querySelector('#stage .mb-toast')
+      const visible = toast.hasAttribute('data-visible') && toast.textContent.includes('saved')
+      toast.querySelector('button').click()
+      document.querySelector('#replay').click()
+      return visible && !toast.isConnected && !document.querySelector('#stage .mb-toast[data-visible]')
+        && location.hash === '#toast?duration=Persistent' && document.querySelector('#repairs').hidden
+    })()`))
     await t.close()
   }
 }

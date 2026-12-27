@@ -1,4 +1,5 @@
 import '/shell/shell.mjs'
+import { closeCatalog, editKey, filter, reveal } from '../shell/playground.mjs'
 import '../interaction.mjs'
 import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
@@ -15,14 +16,10 @@ const byId = new Map(examples.map(item => [item.id, item]))
 // The three product studies became the example marks.
 byId.set('family', byId.get('marks'))
 const catalog = $('catalog')
-const mobileCatalog = $('mobile-catalog')
 const browse = $('browse')
 const notebook = $('notebook')
 const votes = [...document.querySelectorAll('.verdict button')]
-const narrow = matchMedia('(max-width: 820px)')
-const labels = new Map()
-// Examples added in recent releases. Retire the New tag with the next minor release.
-const fresh = new Set(['motion-glyph', 'custom-palette'])
+const labels = new Map([...catalog.querySelectorAll('[data-entry]')].map(a => [a.dataset.entry,a]))
 const two = n => String(n).padStart(2, '0')
 let current, values, life, timer, downloadURL, pickedFromCatalog = false
 
@@ -153,7 +150,6 @@ function readMix(query) {
 }
 // A trip back to the cover should keep this tab's edits. Persist only the
 // enumerated controls used in links, never a typed product name or local mark.
-const editKey = 'manaburn.library.edits.1'
 try {
   for (const [id,query] of new URLSearchParams(sessionStorage.getItem(editKey) || '')) {
     const item = byId.get(id)
@@ -225,39 +221,22 @@ function showMix() {
   }
 }
 
+for (const a of labels.values()) {
+  a.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    pickedFromCatalog = true
+    closeCatalog()
+    if (a.hash === location.hash) route()
+  }
+}
 function renderIndex() {
-  const term = $('find').value.trim().toLowerCase()
-  const isMotion = current.group === 'Motion'
-  const entries = $('entries')
-  entries.replaceChildren()
-  labels.clear()
-  let group
   for (const item of examples) {
-    if (term ? ![item.name,item.group,item.source,item.description,fresh.has(item.id) ? 'new' : ''].join(' ').toLowerCase().includes(term)
-      : (item.group === 'Motion') !== isMotion) continue
-    if (group !== item.group) {
-      group = item.group
-      entries.append(make('h2',group))
-    }
-    const a = make('a',item.name)
-    if (fresh.has(item.id)) {
-      const tag = make('span','New')
-      tag.className = 'mb-badge mb-badge-new'
-      a.append(tag)
-    }
+    const a = labels.get(item.id)
     a.href = address(item,chosen.get(item.id))
     if (board.hidden && current === item) a.setAttribute('aria-current','page')
-    a.onclick = e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      pickedFromCatalog = true
-      closeCatalog()
-      $('find').value = ''
-      if (a.hash === location.hash) route()
-    }
-    labels.set(item.id,a)
-    entries.append(a)
+    else a.removeAttribute('aria-current')
   }
-  $('empty').hidden = !!labels.size
+  filter()
   mark()
 }
 function select(item) {
@@ -267,51 +246,11 @@ function select(item) {
   if (location.hash === hash) renderIndex()
   else location.hash = hash
 }
-function catalogOpen() { return !mobileCatalog.hidden }
-function openCatalog() {
-  if (catalogOpen()) return
-  mobileCatalog.append(catalog)
-  mobileCatalog.hidden = false
-  browse.setAttribute('aria-expanded', 'true')
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    mobileCatalog.getAnimations().forEach(a => a.cancel())
-    mobileCatalog.animate(
-      [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
-    )
-  }
-  if (!matchMedia('(pointer: coarse)').matches) $('find').focus({ preventScroll: true })
-}
-function closeCatalog({ focus = false } = {}) {
-  if (!catalogOpen()) return
-  mobileCatalog.hidden = true
-  browse.setAttribute('aria-expanded', 'false')
-  $('shelf').append(catalog)
-  $('find').value = ''
-  renderIndex()
-  if (focus) browse.focus({ preventScroll: true })
-}
 const sections = [actions[0],motions[0]]
 const switcher = mountSegment(document.querySelector('.filter'), {
   manageSelection: true,
   onSelect: index => select(sections[index]),
 })
-browse.append(createIcon('chevron'))
-$('find').oninput = () => renderIndex()
-$('find').onkeydown = e => {
-  if (e.key === 'Enter' && labels.size && !e.isComposing) {
-    e.preventDefault()
-    labels.values().next().value.click()
-  }
-}
-browse.onclick = () => catalogOpen() ? closeCatalog() : openCatalog()
-mobileCatalog.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeCatalog({ focus: true })
-  }
-})
-narrow.onchange = () => { if (!narrow.matches) closeCatalog() }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close()
 
 let liveControls
@@ -398,11 +337,13 @@ function route() {
     if (mix.has(current.id)) mix.set(current.id,values)
   }
   syncMix()
+  $('repairs').hidden = mixing || current.id !== 'table'
+  if (!$('repairs').hidden) import('../table-behaviors/demo.mjs')
   renderIndex()
   if (previous && previous !== current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const direction = index ? 1 : -1
     const targets = [$('title'),$('lede'),mixing ? board : document.querySelector('.workbench')]
-    if (previous.group !== current.group) targets.push($('entries'))
+
     for (const el of targets) {
       el.getAnimations().forEach(a => a.cancel())
       el.animate([{opacity:.35,transform:'translateX(' + direction * 12 + 'px)'},{opacity:1,transform:'none'}],
@@ -423,12 +364,7 @@ function route() {
   $('thoughts').value = notes.get(current.id)?.body || ''
   controls()
   mount()
-  const a = labels.get(current.id)
-  if (a && !narrow.matches) {
-    const y = a.getBoundingClientRect()
-    const bounds = $('entries').getBoundingClientRect()
-    if (y.bottom > bounds.bottom || y.top < bounds.top) a.scrollIntoView({block:'center'})
-  }
+  reveal(labels.get(current.id))
   if (!picking) window.scrollTo(0,0)
   if (picking) $('stage').querySelector('.br-choices [aria-current]')?.focus({preventScroll:true})
   if (entering) $('title').focus({preventScroll:true})

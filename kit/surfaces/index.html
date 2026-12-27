@@ -17,21 +17,21 @@
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="lesson">
-    <div class="intro">
+  <div>
+  <div class="pagebar"><nav class="choice" aria-label="On this page"><a href="#content">Preview</a><a href="#usage">Use it</a></nav></div>
+  <main id="content" class="page lesson">
+    <header class="opening">
       <h1>Surfaces</h1>
       <p>Move through the particles. The canvas follows its container and rests offscreen.</p>
+    </header>
+    <div class="intro mount">
+      <h2>Controls</h2>
       <label class="density">Density <output id="amount" for="density">100%</output>
         <span class="mb-range"><input type="range" min="10" max="100" value="100" step="5" id="density"></span>
       </label>
       <label class="mb-switch"><input type="checkbox" role="switch" id="compact"><span class="mb-switch-track"></span>Compact card</label>
       <p class="meta">Renderer <span id="backend"></span></p>
-      <div class="studies">
-        <a href="/canvas-viz/">Canvas Viz</a>
-        <a href="/library/#print">Living print</a>
-        <a href="/press/">Print studies</a>
-        <a href="/atlas/">Visual atlas</a>
-      </div>
+
     </div>
     <div class="instrument">
       <div class="frame"><div id="field"></div></div>
@@ -40,7 +40,7 @@
         <button id="pause" type="button" aria-label="Pause"></button>
       </div>
     </div>
-    <section>
+    <section id="usage">
       <h2>Mount a canvas</h2>
       <p>Give the host a height and serve the package at <code>/src/</code>. Pass your renderers or use <a href="/surfaces/field.mjs" download>the particle example</a>. If WebGL2 is unavailable or loses context, Canvas 2D takes over.</p>
       <div class="snippet"><pre><code id="code">import { mountCanvasViz } from '@misty-step/manaburn/canvas-viz.mjs'
@@ -54,6 +54,7 @@ scene.set({ shape: 1, density: 0.6 })</code></pre><button type="button" data-cop
       <p>Call <code>scene.destroy()</code> when you remove the surface.</p>
     </section>
   </main>
+  </div>
   <!-- shell:footer -->
 </body>
 </html>

@@ -1,7 +1,8 @@
+import { HOUSE } from '../shell/colors.mjs'
 // Four pots of color on the left, a printed page on the right, and the whole site in between.
 import { contrast, hex } from '/src/color.mjs'
 import { mountGlyph } from '/src/glyphs.mjs'
-import { auditPalette, createPalette, decodePalette, HOUSE, paletteCSS, SEEDS } from '/src/palette.mjs'
+import { auditPalette, createPalette, decodePalette, paletteCSS, SEEDS } from '/src/palette.mjs'
 import { SVG_NS } from '/src/icons.mjs'
 import { pinFrame } from '/src/motion.mjs'
 import { mountRange } from '/src/range.mjs'
