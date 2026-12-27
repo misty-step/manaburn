@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; img-src data:; font-src data:; style-src CSS_HASH; script-src JS_HASH">
+<title>Manaburn · Design Studio</title>
+<link rel="icon" href="MARK_URL">
+<style>/* CSS */</style>
+</head>
+<body>
+<header class="tools">
+  <strong><span data-icon="layers"></span>Design Studio</strong>
+  <nav aria-label="Directions">
+    <button data-view="a" title="Horizon"><b>A</b> Horizon</button>
+    <button data-view="b" title="Spring"><b>B</b> Spring</button>
+    <button data-view="c" title="Print"><b>C</b> Print</button>
+    <button data-view="all" title="Compare side by side" aria-label="Compare side by side"><span data-icon="grid"></span><span>Compare</span></button>
+  </nav>
+  <div class="options">
+    <div role="group" aria-label="Preview size">
+      <button data-device="desktop" aria-label="Desktop" title="Desktop"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="17" height="12" rx="1.5"/><path d="M10 15v3m-4 0h8"/></svg></button>
+      <button data-device="phone" aria-label="Phone" title="Phone"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="1.5" width="10" height="17" rx="1.7"/><path d="M8.5 15.5h3"/></svg></button>
+    </div>
+    <div role="group" aria-label="Theme">
+      <button data-theme="light" title="Light" aria-label="Light"><span data-icon="light"></span></button>
+      <button data-theme="dark" title="Dark" aria-label="Dark"><span data-icon="dark"></span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <article id="a">
+    <button class="expand" data-view="a">A · Horizon <span data-icon="expand"></span></button>
+    <div class="window"><div class="frame">
+      <section class="horizon">
+        <header class="site">
+          <div class="lockup"><img src="MARK_URL" width="32" height="32" alt="">Misty Step</div>
+          <button class="find" data-index=""><span data-icon="search"></span>Index <kbd>/</kbd></button>
+        </header>
+        <div class="hero">
+          <h1>Manaburn</h1>
+          <p>A design system for the web.<br>Plain CSS and JavaScript.</p>
+          <div class="actions">
+            <button class="mb-pill" data-index="Components">Browse components <span data-icon="arrow"></span></button>
+            <button class="install" data-install><span data-icon="copy"></span>Copy install</button>
+          </div>
+        </div>
+        <canvas id="sea" aria-label="An interactive surface of ember particles"></canvas>
+        <div class="dock">
+          <div class="mb-segment" id="forms" role="tablist" aria-label="Particle shape"><button role="tab" aria-selected="true">Tide</button><button role="tab">Halo</button><button role="tab">Dunes</button></div>
+          <button id="hold" aria-label="Pause"></button>
+        </div>
+      </section>
+    </div>
+    </div>
+  </article>
+  <article id="b">
+    <button class="expand" data-view="b">B · Spring <span data-icon="expand"></span></button>
+    <div class="window"><div class="frame" data-register="instrument">
+      <section class="spring">
+        <aside>
+          <div class="lockup"><img src="MARK_URL" width="32" height="32" alt="">Manaburn</div>
+          <p>Misty Step’s design system<br>for the web.</p>
+          <button class="find" data-index=""><span data-icon="search"></span>Search <kbd>/</kbd></button>
+          <nav aria-label="Browse Manaburn">
+            <button data-index="Components"><span data-icon="grid"></span>Components</button>
+            <button data-index="Motion"><span data-icon="st-running"></span>Motion</button>
+            <button data-index="Surfaces"><span data-icon="layers"></span>Surfaces</button>
+            <button data-index="Palettes"><span data-icon="brush"></span>Tokens & palettes</button>
+            <button data-index="Docs"><span data-icon="book"></span>Docs</button>
+          </nav>
+          <button class="install" data-install aria-label="Copy install command" title="Copy install command"><span data-icon="copy"></span><span>Copy install</span></button>
+        </aside>
+        <div class="bench">
+          <div class="bench-head">
+            <div><small>Motion &nbsp; / &nbsp; Pill bar</small><h1>Selection spring</h1></div>
+            <button id="replay" class="mb-pill"><span data-icon="refresh"></span>Replay</button>
+          </div>
+          <div class="plot">
+            <div class="tray">
+              <div id="period" role="tablist" aria-label="Time interval" class="mb-segment"><button role="tab" aria-selected="true">Day</button><button role="tab">Week</button><button role="tab">Month</button></div>
+            </div>
+            <canvas id="trace" aria-label="Position of the leading and trailing edges of the pill over time"></canvas>
+            <div class="legend"><span>Leading edge</span><span>Trailing edge</span></div>
+          </div>
+          <div class="tune">
+            <label>Stiffness <output for="stiff"></output><span class="mb-range"><input type="range" id="stiff" min="100" max="1000" step="10" value="420"></span></label>
+            <label>Damping ratio <output for="damp"></output><span class="mb-range"><input type="range" id="damp" min="0.15" max="1.25" step=".01" value="0.36"></span></label>
+          </div>
+          <div class="bench-foot"><button id="restore"><span data-icon="reset"></span>Reset</button><button data-index="Components">Browse components <span data-icon="arrow"></span></button></div>
+        </div>
+      </section>
+    </div>
+    </div>
+  </article>
+  <article id="c">
+    <button class="expand" data-view="c">C · Print <span data-icon="expand"></span></button>
+    <div class="window"><div class="frame" data-mb-pair="grove">
+      <section class="print">
+        <header class="site">
+          <div class="lockup"><img src="MARK_URL" width="32" height="32" alt="">Misty Step</div>
+          <button class="find" data-index=""><span data-icon="menu"></span>Library</button>
+        </header>
+        <div class="intro">
+          <h1>Manaburn</h1>
+          <p>Web components, motion and color<br>from Misty Step’s design system.</p>
+          <div class="dyes" role="group" aria-label="Palette">
+            <button data-mb-pair="grove" aria-pressed="true"><i></i>Grove</button>
+            <button data-mb-pair="alpine" aria-pressed="false"><i></i>Alpine</button>
+            <button data-mb-pair="orchid" aria-pressed="false"><i></i>Orchid</button>
+          </div>
+          <div class="actions">
+            <button class="mb-pill" data-index="Components">Components <span data-icon="arrow"></span></button>
+            <button data-install class="install"><span data-icon="copy"></span>Copy install</button>
+          </div>
+        </div>
+        <div class="press">
+          <div class="edition"><small>Living print</small><small id="number"></small></div>
+          <canvas id="print" aria-label="Generative floral print in three inks"></canvas>
+          <div class="press-controls">
+            <button id="variant"><span data-icon="refresh"></span>New print</button>
+            <label class="mb-switch"><input type="checkbox" id="reverse"><span class="mb-switch-track"></span>Invert</label>
+            <button id="download" aria-label="Save print as PNG" title="Save print as PNG"><span data-icon="download"></span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+  </article>
+</main>
+<dialog aria-labelledby="index-title">
+  <header><strong id="index-title">Manaburn</strong><small>vVERSION</small><button id="close" aria-label="Close"><span data-icon="x"></span></button></header>
+  <label class="query"><span data-icon="search"></span><input type="search" id="query" placeholder="Find a component or page" aria-label="Search all examples and pages"></label>
+  <nav aria-label="Filter index"></nav>
+  <div id="results"></div>
+  <footer><span id="count" role="status"></span>Opens on Manaburn <span data-icon="out"></span></footer>
+</dialog>
+<div id="status" role="status" hidden></div>
+<script>/* JS */</script>
+<!--
+NOTICES
+-->
+</body></html>
