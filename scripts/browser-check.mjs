@@ -266,6 +266,23 @@ const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledg
 
 // The same journey works against a production preview without any of the lab fixtures.
 if (want('site')) {
+  // Rotate a live cover. The canvas's previous intrinsic size must not
+  // push the controls off screen when the new viewport is shorter.
+  const phone = await tab('short cover', { w: 390, h: 844 })
+  await phone.send('Page.navigate', { url })
+  await waitFor(() => phone.ev("document.readyState === 'complete' && document.querySelector('#field canvas')?.width > 0"), 'cover canvas')
+  await phone.ev('document.fonts.ready.then(() => true)')
+  for (const [w, h] of [[320, 568], [568, 320], [844, 390], [800, 600], [360, 640]]) {
+    await phone.size(w, h)
+    const clipped = await phone.ev(`['h1', '.install', '#field canvas', '#shapes', '#pause'].filter(selector => {
+      const box = document.querySelector(selector).getBoundingClientRect()
+      return box.top < document.querySelector('.shell').getBoundingClientRect().bottom ||
+        box.bottom > innerHeight || box.left < 0 || box.right > innerWidth || box.height < 44
+    })`)
+    check(`cover ${w}×${h} fits before scrolling`, !clipped.length, clipped.join(', '))
+  }
+  await phone.close()
+
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
     const name = `site ${w}px ${dark ? 'Dark' : 'Light'}`
     const t = await tab(name, { w, h, dark })
