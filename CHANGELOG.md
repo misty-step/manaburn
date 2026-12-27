@@ -8,6 +8,7 @@ Manaburn is v0 until the owner graduates it: a minor release may change things a
 
 - [Motion](https://manaburn.mistystep.io/library/#motion-press) opens directly from the cover. On a workflow, pulses follow only the selected branch.
 - Quiet areas follow panels as they appear, move or become inactive. Exported designs keep all marked reading areas clear.
+- Two optional helpers let apps update a POST form in place and serve private media from R2 through a Worker. See the runtime guide for setup.
 - The package checker catches layout shifts and checks a running page on Boat. The health endpoint now pairs the deployed revision with the package version.
 
 ## 0.17.0 — 2026-12-26
