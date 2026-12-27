@@ -1030,18 +1030,27 @@ if (want('print')) {
     check(name+' keeps the URL on the chosen variations', await t.ev("location.hash === '#print?process=Particles&force=None&subject=Crossing'"), await t.ev('location.hash'))
     check(name+' fits the viewport', await t.ev('document.documentElement.scrollWidth <= innerWidth'))
     // A palette of your own reaches every printed canvas without a reload.
-    const dye = colors => t.ev(`import('/shell/shell.mjs').then(({ store }) => ${colors ? "store.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })" : 'store.clear()'})`)
+    // Keep a strong reference through the paint. Chrome's debugger only holds
+    // a weak reference to the promise while waiting for a dynamic import.
+    const loadStore = () => t.ev(`window.printStoreReady = import('/shell/shell.mjs').then(({ store }) => {
+      window.printStore = store
+    })`)
+    const dye = colors => t.ev(colors
+      ? "window.printStore.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })"
+      : 'window.printStore.clear()')
+    await loadStore()
     await dye(true)
     await sleep(200)
     check(name+' repaints the print when the page palette changes', await bitmap() !== end)
     await dye(false)
     for (const id of ['field-glyphs', 'motion-field', 'motion-glyph', 'ambient']) {
       await t.send('Page.navigate', { url: url+'library/?' + id + '#' + id })
-      await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#stage canvas')"), id)
+      await waitFor(() => t.ev(`location.hash === '#${id}' && document.readyState === 'complete' && !!document.querySelector('#stage canvas')`), id)
+      await loadStore()
       await sleep(500)
       const shot = async () => {
         const [x, y, width, height] = await t.ev("(() => { const c = document.querySelector('#stage canvas'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.x + scrollX, r.y + scrollY, r.width, r.height] })()")
-        await t.ev('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        await t.ev('window.printPaint = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
         const { data, height: h, width: w, bpp } = decodePngPixels(Buffer.from((await t.send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data, 'base64'))
         const seen = new Map()
         for (let i = 0; i < w * h * bpp; i += bpp) { const key = [data[i], data[i + 1], data[i + 2]].join(); seen.set(key, (seen.get(key) ?? 0) + 1) }
@@ -1051,7 +1060,7 @@ if (want('print')) {
       await dye(true)
       await sleep(400)
       const dyed = await shot()
-      const [paper, card, ink, accent] = await t.ev(`import('/shell/shell.mjs').then(({ store }) => { const set = store.palette['${dark ? 'dark' : 'light'}']; return ['canvas', 'surface', 'ink', 'accent'].map(k => [1, 3, 5].map(i => parseInt(set[k].slice(i, i + 2), 16)).join()) })`)
+      const [paper, card, ink, accent] = await t.ev(`(() => { const set = window.printStore.palette['${dark ? 'dark' : 'light'}']; return ['canvas', 'surface', 'ink', 'accent'].map(k => [1, 3, 5].map(i => parseInt(set[k].slice(i, i + 2), 16)).join()) })()`)
       // Fields and ambient dots blend at their edges, so only their paper is exact. Glyph grains are solid ink.
       check(name+' '+id+' repaints in the new palette', !dyed.some(c => house.includes(c)) && [paper, card].includes(dyed[0]) && (id !== 'motion-glyph' || dyed.includes(ink) && dyed.includes(accent)), JSON.stringify({ house: house.slice(0, 3), dyed: dyed.slice(0, 4), paper, ink, accent }))
       await dye(false)
