@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" class="mb site" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Motion · Manaburn</title>
+  <meta name="description" content="Try particle activity transitions with Ember, Current and Orbit.">
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/home/home.css">
+  <script type="module" src="/motion/activity.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <main id="content" class="lesson">
+    <div class="intro">
+      <h1>Motion</h1>
+      <p>Pause a task, finish it or interrupt it with an error. Each transition starts where the last one left off.</p>
+      <div class="sequence">
+        <button class="mb-pill" id="run">Pause</button>
+        <button class="mb-pill mb-pill-secondary" id="finish">Finish</button>
+        <button class="mb-pill mb-pill-secondary" id="fail">Fail</button>
+      </div>
+      <div class="readout"><canvas id="small" width="24" height="24"></canvas><span role="status" id="state">Working</span></div>
+    </div>
+    <div class="instrument">
+      <div class="activity"><canvas id="large" width="240" height="240"></canvas></div>
+      <div class="dock"><div class="mb-segment" id="variant" role="group" aria-label="Activity indicator"><button aria-pressed="true" type="button">Ember</button><button aria-pressed="false" type="button">Current</button><button aria-pressed="false" type="button">Orbit</button></div></div>
+    </div>
+    <section>
+      <h2>Show task progress</h2>
+      <p>Keep a text label beside the particles. Reduced motion shows the final shape immediately.</p>
+      <div class="snippet"><pre><code id="code">import { mountActivity } from '@misty-step/manaburn/activity.mjs'
+
+const task = mountActivity(canvas, {
+  variant: 'ember', state: 'active', size: 24
+})
+task.set({ state: 'complete' })</code></pre><button type="button" data-copy="code" aria-label="Copy code"><span class="icon" aria-hidden="true"></span><span role="status"></span></button></div>
+      <p>Use <code>idle</code> before a task starts and <code>thinking</code> while preparing it. Call <code>task.destroy()</code> on removal.</p>
+    </section>
+  </main>
+  <!-- shell:footer -->
+</body>
+</html>

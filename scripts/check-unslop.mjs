@@ -34,7 +34,7 @@ const { openPage, auditUrl, cleanup } = await startChrome({ local: args.includes
 let baseUrl = urlArg
 if (!baseUrl) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  server = spawn(process.execPath, [join(root, 'scripts/serve.mjs')], {
+  server = spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--lab'], {
     env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
   })
@@ -44,9 +44,18 @@ if (!baseUrl) {
 }
 baseUrl = baseUrl.replace(/#.*$/, '').replace(/\/$/, '')
 
-const DEFAULT_NEUTRAL_ROUTES = [
-  // Cover wordmark intentionally sets 208px Instrument Serif on neutral #F5F5F5 canvas (score 35 < 40, 0 triggers)
-  { route: '/', maxBroadsheetScore: 35 },
+const PUBLIC_ROUTES = [
+  { route: '/', maxBroadsheetScore: 0 },
+  { route: '/components/', maxBroadsheetScore: 0 },
+  { route: '/motion/', maxBroadsheetScore: 0 },
+  { route: '/surfaces/', maxBroadsheetScore: 0 },
+  { route: '/docs/', maxBroadsheetScore: 0 },
+  { route: '/privacy', maxBroadsheetScore: 0 },
+  { route: '/terms', maxBroadsheetScore: 0 },
+  { route: '/404.html', maxBroadsheetScore: 0 },
+  { route: '/changelog/', maxBroadsheetScore: 0 },
+]
+const LAB_ROUTES = [
   { route: '/library/', maxBroadsheetScore: 0 },
   { route: '/craft/', maxBroadsheetScore: 0 },
   { route: '/particles/', maxBroadsheetScore: 0 },
@@ -60,12 +69,11 @@ const DEFAULT_NEUTRAL_ROUTES = [
   { route: '/atlas/', maxBroadsheetScore: 0 },
   { route: '/press/', maxBroadsheetScore: 0 },
   { route: '/atlas/guide.html', maxBroadsheetScore: 0 },
-  { route: '/changelog/', maxBroadsheetScore: 0 },
 ]
 
 const neutralRoutes = routesArg
-  ? routesArg.split(',').map((r) => r.trim()).filter(Boolean).map((route) => ({ route, maxBroadsheetScore: route === '/' ? 35 : 0 }))
-  : DEFAULT_NEUTRAL_ROUTES
+  ? routesArg.split(',').map((r) => r.trim()).filter(Boolean).map((route) => ({ route, maxBroadsheetScore: 0 }))
+  : urlArg ? PUBLIC_ROUTES : [...PUBLIC_ROUTES, ...LAB_ROUTES]
 
 const results = []
 let failedChecks = 0
@@ -86,7 +94,7 @@ try {
     for (const { route, maxBroadsheetScore } of neutralRoutes) {
       for (const vp of VIEWPORTS) {
         const slug = route === '/' ? 'home' : route.replace(/^\/|\/$/g, '').replace(/\//g, '-')
-        const shotPath = shotsDir && (route === '/' || route === '/library/' || route === '/laws/')
+        const shotPath = shotsDir
           ? join(shotsDir, `${slug}-${vp.key}.png`)
           : null
         const report = await auditUrl(`${baseUrl}${route}`, { ...vp, shotPath })
@@ -106,7 +114,7 @@ try {
   }
 
   // 2. Explicit editorial-ink opt-in + instrument opt-in + nested .mb-neutral isolation
-  if (want('editorial')) {
+  if (want('editorial') && (!urlArg || onlySet?.has('editorial'))) {
     // 2a. /examples/folio.html (explicit editorial-ink opt-in)
     for (const vp of VIEWPORTS) {
       const shotPath = shotsDir ? join(shotsDir, `folio-${vp.key}.png`) : null

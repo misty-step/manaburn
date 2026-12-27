@@ -41,7 +41,7 @@ Never feed it invented values to make it move. Put `data-mb-motion="still"` on a
 
 ## Activity
 
-For the state of a single task, use [Ember, Current or Orbit](https://manaburn.mistystep.io/particles/#activity). The three shapes express the same states. None reports a percentage or an elapsed time. Keep real durations and status text in HTML next to the canvas.
+For the state of a single task, use [Ember, Current or Orbit](https://manaburn.mistystep.io/motion/). The three shapes express the same states. None reports a percentage or an elapsed time. Keep real durations and status text in HTML next to the canvas.
 
 ```js
 import '@misty-step/manaburn/manaburn.css'

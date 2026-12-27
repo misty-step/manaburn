@@ -72,11 +72,11 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 
 Choose a field by its silhouette and response. Organic gathers pools of ink. Currents traces streams. Caustics catches points of light. The three stills must remain distinct when motion is off.
 
-## Library and print studies
+## Local library and print studies
 
-Manaburn is a library of components and motion. Its own emblem takes the slant of the studio mark into the landscape of the cover. Pair Ridge with Book, the upright Instrument Serif study. Keep the name on one line. The cover owns its warm paper, ink and vermilion even when a visitor has tuned an example. Leave paper between the emblem and the moving field. Compare proposals at cover, header and favicon sizes against the same landscape. Keep a mark still when the pointer crosses it. The Misty Step mark belongs to the studio. Preserve its original files.
+Use `npm run preview -- --lab` for the full regression collection. It keeps older experiments, private notes and product studies available to maintainers. Only the public pages named in `scripts/build.mjs` ship on the site. Keep the studio mark and Manaburn emblem distinct.
 
-Lead with two choices. Use the real selection spring for category changes and separate the navigation from the work with paper tones and rules. Reserve a button’s footprint across states. Resolve dots into type line by line from the leading edge. Never paint two panels at once over the field: the outgoing panel leaves before the incoming one settles in with opacity and a 12 px shift, and native route transitions fade the old page out before the new one arrives. Allow 320 ms for a print to replace its neighbour. Keep Previous and Next available throughout so a press interrupts the settle. The panel can open promptly while the ink takes a little longer to settle. A slider needs one clear axis and a steady thumb. Use a round thumb. Let short diagonal strokes fill in sequence across the rail. Keep a continuous line available for quieter controls. Settle to crisp, selectable type. Give plain forms quiet feedback and keep reduced motion immediate. Put the actual component or motion in the middle of the page. Give it room for changes in size and state. Keep the index close and the selected example addressable on its own. A reviewer should be able to keep private notes against individual examples and take them away as one file.
+Use the real selection spring for category changes and separate the navigation from the work with paper tones and rules. Reserve a button’s footprint across states. Resolve dots into type line by line from the leading edge. Never paint two panels at once over the field: the outgoing panel leaves before the incoming one settles in with opacity and a 12 px shift, and native route transitions fade the old page out before the new one arrives. Allow 320 ms for a print to replace its neighbour. Keep Previous and Next available throughout so a press interrupts the settle. The panel can open promptly while the ink takes a little longer to settle. A slider needs one clear axis and a steady thumb. Use a round thumb. Let short diagonal strokes fill in sequence across the rail. Keep a continuous line available for quieter controls. Settle to crisp, selectable type. Give plain forms quiet feedback and keep reduced motion immediate. Put the actual component or motion in the middle of the page. Give it room for changes in size and state. Keep the index close and the selected example addressable on its own. A reviewer should be able to keep private notes against individual examples and take them away as one file.
 
 Develop each identity inside its own product. Manaburn supplies material, typography, a proof at multiple sizes and a portable brief. A clinic opens on today’s visits, a ferry on the next boat, a repair shop on what is ready. Try each mark beside its name on that surface, then shrink it to a tab icon. Keep the same hierarchy, focus and feedback when changing the mark, face, ink and field. Bring repeated needs back into Manaburn. The product owns its name, assets and voice.
 
@@ -90,19 +90,19 @@ Use the halftone to connect different media. In the print studies, preserve the 
 
 Explore the relationship between the living field and the material that carries an image. Try the scale of a tiny witness in a vast world, the structure of a single wing and the marks left by the printing surface. Test motion as a change in the subject itself. The gallery should give different media equal room to argue their case. Keep the original cover and separate the studies from the consumer package.
 
-A starting point to try in the [visual atlas](https://manaburn.mistystep.io/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
+A starting point to try in the [visual atlas](http://localhost:4173/atlas/guide.html) is a woodblock landscape with one halftone transition. In *Lantern wake*, warm blank paper becomes mist. The blue-green river breaks into dots along the ferry’s wake. One vermilion lantern fixes the scale. Keep the light, the hierarchy and the change in marks across products. Find a fresh subject in each product’s work. A footpath through shelves suits a search tool. A flock unfolding from a gramophone suits a recorder.
 
 ## One shell
 
-Every page wears the same bar and the same closing scene, stamped in from `kit/shell/` at build time so nothing arrives late. The bar names six places people look for: Specimens, Components, Palettes, Glyphs, Particles, Craft lab. More holds the rest. On a phone one Menu holds everything. The rider's valley closes each page at day and at night, with a flock that is a living glyph. Under a custom palette the valley is reprinted in that palette's inks.
+Name four destinations once. Components, Motion, Surfaces and Docs share one navigation tree. On narrow screens use a native Menu popover. The mark returns home. Keep the theme control available everywhere. End with the studio credit, privacy, terms and a way back to the top. No second index.
 
 ## One page frame
 
-`kit/shell/page.css` is the page between the bar and the closing scene. A second bar, 60 px high, says which part of the page or which view you are in, and its choices are always the same pills. The page then opens with its name, one plain sentence and at most three actions. Sections follow with one heading size and one rhythm. Anything you can play with sits on a framed stage with its settings to the right, or below on a phone. Code sits on one card. A new page starts from these parts and adds only what is its own. The bar leaves with its page, so it never covers the closing scene. The build refuses a page without the shared bar and footer. The few that stand alone are named in `STANDS_ALONE` in `scripts/build.mjs`.
+Use the self-hosted sans face, neutral surfaces and generous clear space in both themes. No accent stripes on rounded containers. Put a working example beside a short explanation, with controls close to their effect. Stack them on the phone. Follow with the minimum code needed to use it. Leave experiment galleries, brand studies, sound tuning and speculative catalog entries in the local lab. The build rejects unframed pages outside the named standalone fixtures.
 
 ## Front page
 
-The front page is the emblem and name over the valley, one sentence and two ways in. Phaedrus kept it on 22 December 2026 over three replacements, so improve it in place and do not design another. On a desktop its index runs along the ground of the valley. On a phone the index follows the picture, so the rider stays clear.
+Identify Manaburn as Misty Step’s web design system. Give one action for installation and a live, interruptible demonstration of a spring segment driving a particle surface. Keep controls in reach without scrolling at 390×844. Keyboard and still-frame input must work with WebGL2 disabled or lost.
 
 ## Any four colors
 
@@ -120,7 +120,7 @@ The page being tuned gets the space. Keep controls quiet, organized by what chan
 
 Spellbook reads like a well-set field guide. Overmind uses compact rows and aligned figures. Carry the same material, typography and tactile feedback into actual components and their states. Avoid wrapping every view in the same card.
 
-## Shipped playground
+## Local playground fixtures
 
 - **Frame.** The page being tuned sits in a framed stage under the shared page opening, almost one screen high, with a 360 px controls panel on its right. At 760 px and below the stage takes the full width and the panel is a bottom sheet at `min(48svh, 440px)` that starts closed and stays in reach while the stage is in view. On short screens the sheet contents scroll together below the dock. `Hide controls` slides the panel away (240 ms drawer ease) without losing its tab or scroll; the dock (theme icon and `Show controls`) then floats mid-right on desktop and anchors in a 52 px surface strip below the stage on phones, with a sliders icon and `Tune` to reopen. The panel keeps the package defaults: tuning never restyles it.
 - **Studio and Advisory.** Recreated at the live proportions with tuning hidden: 64 px header (60 px under 640 px) with the mark pill, the Studio/Advisory segment (80/98 px buttons on the tuned spring) and `Scope a build`; the headline at `clamp(48px, 6.7cqi, 100px)`, leading .93, tracking −.018em, max 16ch, directly on the canvas; the four-product index (1.45fr) beside the always-slate Advisory door (1fr), 12 px apart, max 1000 px; the mono footer, which waits below the fold because the header and page fill the first screen. Advisory shows the three-rung ladder (middle rung tinted) and `Request a …`, whose label follows the chosen rung. Header controls are 40 px on desktop as on the live site and 44 px on phones. Navigation belongs to the browser: every page link—verified public outbound destinations (`Chrondle`, `Linejam`, `Cantrip`, `Book a call`, `Privacy`, `Terms`, `llms.txt`), standalone proofs, and internal `#kit/<view>` routes—follows native browser navigation with no stage link interception or per-link allowlists, while inquiry CTAs remain non-submitting preview buttons and all page subresources stay self-contained under the strict CSP.
@@ -130,14 +130,14 @@ Spellbook reads like a well-set field guide. Overmind uses compact rows and alig
 - **Settings.** Color: twelve WCAG-verified expressive accent presets, then canvas, surface, text, accent and divider (with strength) for the theme showing, each with contrast feedback; small accent text is derived to keep 4.5:1. Type: face, size, weight, leading and tracking for display, body and metadata. Space: reading width, margins, gaps, padding, row height, corner radius, stroke, elevation. Buttons and motion: shape (0–24 px sharp through pill), size (44–60 px), press depth, transition timing, spring stiffness and damping. Field: Halftone, Dots, Hatch, Still or Off; three living behaviors (`Organic`, `Currents`, `Caustics`) and a `Page` setting that follows the example with distinct kinematics, pointer response and poke response; dot spacing and restrained default size (`70%`); density/forms (`5`); calmer default speed (`60%`); ink and accent balance; subtle default intensity (`80%`); quiet area; lens and ripple strength and reach.
 - **Share tab.** The link (view plus changed settings and theme, no form input or URL query) with `Copy link`; the exported CSS and JSON with `Copy CSS` and `Copy JSON`; the package-only consumer recipe (`Copy package code`) plus direct links to the isolated Folio and Instrument standalone proofs (`examples/folio.html`, `examples/instrument.html`); `Reset everything`.
 - **Comparing** shows the starting point (defaults, or the design a link opened) on the page and field with every control disabled; edits, the page and its task state return unchanged.
-- **Theme.** One 44 px icon button cycles System (half disc), Light (sun), Dark (moon); its label names the current state and the next. Palette and field form are independent: a dark Studio keeps `organic`, a light Advisory keeps `caustics`.
+- **Theme.** One 44 px button starts on System (half disc). The first click chooses the opposite of the device theme, the next pins the device color and the third restores System. The label names the current and next choices. Palette and field form are independent: a dark Studio keeps `organic`, a light Advisory keeps `caustics`.
 - **404.** `Page not found` on the shared page frame, with the front page and the components as ways back.
 
 ## Identity in a consuming product
 
 Start in the product repository with a real task, its vocabulary and the smallest place its mark must fit. Collect one object, one verb and one feeling specific to that task. Sketch their silhouettes in one ink. Reject anything that depends on color, a gradient or a large canvas to be understood. Try the strongest mark alone at 16 px, in a header at 32 px and next to the full name on paper and slate.
 
-Use the [identity kit](https://manaburn.mistystep.io/library/#identity-kit) to test a name and a local raster proof. Hold two choices steady while changing one. Book gives a long name narrow proportions, Sans suits compact controls and Mono emphasizes measured intervals. Set the gap by eye against the first letter. Take the brief back into the product and check both themes, an unfamiliar long name and the smallest real screen.
+Use the [identity kit](http://localhost:4173/library/#identity-kit) to test a name and a local raster proof. Hold two choices steady while changing one. Book gives a long name narrow proportions, Sans suits compact controls and Mono emphasizes measured intervals. Set the gap by eye against the first letter. Take the brief back into the product and check both themes, an unfamiliar long name and the smallest real screen.
 
 Keep Manaburn’s type hierarchy, surface contrast, focus, feedback and reduced motion. Vary the subject, silhouette, lettering, accent and print together. Use the atlas as a reference for material and composition. The product owns the final vectors, exports, usage rules and accessible name. Confirm the result in a working header and at the end of a real page.
 
@@ -173,7 +173,7 @@ Games and playful apps may sit on the ambient dot field: a quiet phosphor grid, 
 
 ## Specimens
 
-The cover’s rider, the atlas and print plates, the invented product marks and the Folio and Instrument scenes are specimens of the house family. They live only on the docs site and are labelled as references. The package carries no illustrations or photography, so no product can pick one up by installing Manaburn. Each product commissions or generates its own subject.
+The archived rider, the atlas and print plates, the invented product marks and the Folio and Instrument scenes are specimens of the house family. They live in the local lab and are labelled as references. The package carries no illustrations or photography, so no product can pick one up by installing Manaburn. Each product commissions or generates its own subject.
 
 ## Small halftones
 
@@ -202,7 +202,7 @@ Source: `misty-step/misty-step` master at `33441f854a337cd1cee92a46fd64c1cc7798a
 
 ## Print study and product surfaces
 
-The print study lives in the library at `/library/#print`; the retired Brand Portal redirects there. Manaburn is the package, not Misty Step’s brand site. Keep the studio mark still. Let the print carry motion. Compare processes at a fixed crop and ink, then change the subject. A regular screen varies dot area, stipple varies point density, dithering trades tone for binary ink, and particles retain identity as the picture changes. Leave text on quiet paper. Stop motion at the reader’s request.
+The local lab keeps the print study at `/library/#print`. The retired Brand Portal opens Surfaces on the public site. Manaburn is the package, not Misty Step’s brand site. Keep the studio mark still. Let the print carry motion. Compare processes at a fixed crop and ink, then change the subject. A regular screen varies dot area, stipple varies point density, dithering trades tone for binary ink, and particles retain identity as the picture changes. Leave text on quiet paper. Stop motion at the reader’s request.
 
 Choose space by relationship. Use 2px within one fact, 4px from label to target, 8px among siblings, 16px between groups, 24px between sections and 40px between page regions. Containers use 16, 24 or 32px of padding and the same inner gap. A nested card recedes into its parent, with no second frame. Subtract padding from the outer radius and clamp to at least 2px.
 
@@ -227,7 +227,7 @@ The gallery is a working field notebook for product designers and developers. Le
 
 ## Craft
 
-The craft page is the front door to how Manaburn feels, anchored on the owner’s pick, slate-prism. Its name is the demonstration: eight letters, five palettes, each printed by its own process and turned on its own spring. The page around them stays neutral so all the color belongs to the palettes. One live frame carries the playground and the checks, so what a reader tunes is exactly what gets measured.
+The local craft page is a test of how Manaburn feels, anchored on the owner’s pick, slate-prism. Its name is the demonstration: eight letters, five palettes, each printed by its own process and turned on its own spring. The page around them stays neutral so all the color belongs to the palettes. One live frame carries the playground and the checks, so what a reader tunes is exactly what gets measured.
 
 - **Palettes** replace color, never structure. Neutral fallback tokens stay on `:root` until a product sets its own palette or register. Choose one per product, by temperament. Never mix two inside one task.
 - **Motion** comes from nine numbers taken from Salt Murmur: dot spacing, stiffness, damping, ripple speed, width and fade, push, kick and waiting swell. Buttons share the ink’s spring. Reduced motion keeps every state and drops the travel.
@@ -236,10 +236,10 @@ The craft page is the front door to how Manaburn feels, anchored on the owner’
 
 ## Canvas Viz
 
-The frame inherits the host’s type, controls, focus and palette. Leave the picture to the product. In the Overmind study the original crimson diamond eye holds still while light travels along fine, branching bundles. Keep ember and violet synapses legible against near-black tissue in both themes. Tap to start a wave at that point. On a still frame, let the same action step the wave forward. Keep labels and controls off the picture, with a readable caption under it even in a narrow thread.
+The frame inherits the host’s type, controls, focus and palette. Leave the picture to the product. In the local Overmind study the original crimson diamond eye holds still while light travels along fine, branching bundles. Keep ember and violet synapses legible against near-black tissue in both themes. Tap to start a wave at that point. On a still frame, let the same action step the wave forward. Keep labels and controls off the picture, with a readable caption under it even in a narrow thread.
 
 The eye comes from Overmind’s Stage B specimen (`thing-06ha1vd9fg0kjrg0/static/eye.svg`). Like the rider it belongs only on the showcase. The shader, the eye and the drawing on the 2D plate can all change together without altering the package API.
 
 ## Reference decisions
 
-Phaedrus kept the valley cover over Harbour, Score and Dye on 22 December 2026. Preserve the Book lettering, clear space around the rider, and the two entrances. Use Slate Prism for the craft lab, Salt Murmur for the nine motion settings and Amber Relay for sound. The lab choices behind the specimens were the paired surfaces in wave 2, the drawn fork and drag filter in LAB-3, stipple in LAB-4 and the scrubbed topology with distinct actors in LAB-5. The retained field family is Organic, Currents and Caustics. Use these references to judge a change in context.
+The 27 December focus decision supersedes the valley cover and the six-link navigation. Keep the earlier art in the local collection. Use Slate Prism for the craft lab, Salt Murmur for the nine motion settings and Amber Relay for sound. The lab choices behind the specimens were the paired surfaces in wave 2, the drawn fork and drag filter in LAB-3, stipple in LAB-4 and the scrubbed topology with distinct actors in LAB-5. The retained field family is Organic, Currents and Caustics. Use these references to judge a change in context.

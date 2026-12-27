@@ -6,7 +6,7 @@ verifies = ["craft-spine-slate-prism-audio-motion-and-identity/1", "dp-r2-mute-t
 
 # Trying sound and motion in two products
 
-Review the Craft lab for a game and a quiet utility. Try a sound before and after muting, tune the feel, decide a couple of rows with the keyboard and compare activity indicators. Switch on reduced motion while something is moving.
+Use the local lab at `/craft/` with `npm run preview -- --lab`. Review the Craft lab for a game and a quiet utility. Try a sound before and after muting, tune the feel, decide a couple of rows with the keyboard and compare activity indicators. Switch on reduced motion while something is moving.
 
 ## Observer
 

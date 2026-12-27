@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" class="mb site" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/src/theme-init.js"></script>
+  <title>Surfaces · Manaburn</title>
+  <meta name="description" content="An interactive WebGL canvas with a 2D fallback.">
+  <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/manaburn.css">
+  <link rel="stylesheet" href="/src/primitives.css">
+  <!-- shell:head -->
+  <link rel="stylesheet" href="/home/home.css">
+  <script type="module" src="/home/home.mjs"></script>
+</head>
+<body>
+  <!-- shell:nav -->
+  <main id="content" class="lesson">
+    <div class="intro">
+      <h1>Surfaces</h1>
+      <p>Move through the particles. The canvas follows its container and rests offscreen.</p>
+      <label class="density">Density <output id="amount" for="density">100%</output>
+        <span class="mb-range"><input type="range" min="10" max="100" value="100" step="5" id="density"></span>
+      </label>
+      <label class="mb-switch"><input type="checkbox" role="switch" id="compact"><span class="mb-switch-track"></span>Compact card</label>
+      <p class="meta">Renderer <span id="backend"></span></p>
+    </div>
+    <div class="instrument">
+      <div class="frame"><div id="field"></div></div>
+      <div class="dock">
+        <div class="mb-segment" id="shapes" role="group" aria-label="Particle shape"><button aria-pressed="false" type="button">Ring</button><button aria-pressed="true" type="button">Wave</button><button aria-pressed="false" type="button">Sphere</button></div>
+        <button id="pause" type="button" aria-label="Pause"></button>
+      </div>
+    </div>
+    <section>
+      <h2>Mount a canvas</h2>
+      <p>Give the host a height and serve the package at <code>/src/</code>. Pass your renderers or use <a href="/surfaces/field.mjs" download>the particle example</a>. If WebGL2 is unavailable or loses context, Canvas 2D takes over.</p>
+      <div class="snippet"><pre><code id="code">import { mountCanvasViz } from '@misty-step/manaburn/canvas-viz.mjs'
+import { webgl2, fallback } from './field.mjs'
+
+const scene = mountCanvasViz(host, {
+  label: 'Wave of embers', webgl2, fallback,
+  data: { shape: 1, density: 1 }
+})
+scene.set({ shape: 1, density: 0.6 })</code></pre><button type="button" data-copy="code" aria-label="Copy code"><span class="icon" aria-hidden="true"></span><span role="status"></span></button></div>
+      <p>Call <code>scene.destroy()</code> when you remove the surface.</p>
+    </section>
+  </main>
+  <!-- shell:footer -->
+</body>
+</html>
