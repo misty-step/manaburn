@@ -4,6 +4,8 @@ device = "desktop"
 verifies = ["promote-and-trim-manaburn/1", "project-skill-md/1", "release/1", "oxlint-mechanical-token-and-honesty-gates/1", "lint-colors/1"]
 +++
 
+# Installing Manaburn in a new project
+
 In a temporary project use Manaburn’s guide to assemble a screen from the package. Check what version is available and which files ship. Try the checker on a focused test, a raw color and clean equivalents. Do not publish anything.
 
 ## Observer

@@ -156,7 +156,7 @@ function showSignal(host, scene, camera) {
 
 Each numbered promise in `intent/*.md` has the ID `filename/number` without the extension. Keep IDs stable when editing. The [design contract](intent/design/DESIGN.md) can change independently. [Shared packs](automations/packs.toml) select the studio foundations catalog and craft. The scheduler needs a catalog containing `packs/foundations/automations/*.toml`. Each other top-level TOML file describes one project action and its limits and evidence.
 
-[Scheduled walks](automations/simulacra/) give the visitor a task. Keep expected outcomes under `## Observer` and map IDs in `verifies`. Run `node --test test/intent.test.mjs` to catch dangling and uncovered IDs. A mapped promise still needs a recorded result on the current release.
+[Scheduled walks](automations/simulacra/) give the visitor a title and a task. Keep expected outcomes under `## Observer` and map IDs in `verifies`. Run `node --test test/intent.test.mjs` to catch dangling and uncovered IDs. A mapped promise still needs a recorded result on the current release.
 
 ## Check source files and rendered pages in CI
 

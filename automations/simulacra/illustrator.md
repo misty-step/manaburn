@@ -4,6 +4,8 @@ device = "desktop"
 verifies = ["artwork/1", "frontier/1", "manaburn-frontier/1", "print/1", "footer/1"]
 +++
 
+# Giving an archive its own identity
+
 Plan an identity for a small archive. Compare artwork, try a local reference and a name, explore the print processes and backgrounds, then see how the product could end on a phone. Collect a design brief and something you could reuse.
 
 ## Observer

@@ -4,6 +4,8 @@ device = "desktop"
 verifies = ["canvas-viz/1"]
 +++
 
+# Showing a signal in a conversation
+
 Open Canvas Viz from the Manaburn index. You want to show a branching signal to someone reading a conversation. Try a pulse away from the center, pause it and see how it reads in the thread. Try the phone and keyboard too.
 
 ## Observer

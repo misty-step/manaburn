@@ -50,8 +50,12 @@ test('scheduled walks cover every numbered promise and reference only current ID
   }
   for (const file of files('automations/simulacra')) {
     assert.match(file, /^[a-z0-9-]+\.md$/)
-    const [header, visitor, observer] = read('automations/simulacra/' + file).split(/\n(?:\+\+\+|## Observer)\n/)
-    assert.ok(header.startsWith('+++\n') && visitor.trim() && observer.trim(), file)
+    const walk = read('automations/simulacra/' + file)
+    const [header, body] = walk.split('\n+++\n')
+    assert.ok(header.startsWith('+++\n') && body, file)
+    const [visitor, observer, extra] = body.split('\n## Observer\n')
+    assert.match(visitor.trim(), /^# \S[^\n]*\n\s*\S/, file + ' needs a title and visitor brief')
+    assert.ok(observer?.trim() && extra === undefined, file + ' needs one observer section')
     const { schedule, verifies, device } = fields(header.slice(4), ['schedule', 'device', 'verifies'])
     assert.ok(['daily', 'every-2d', 'weekly'].includes(schedule) && device.trim(), file)
     assert.ok(Array.isArray(verifies) && verifies.length && verifies.length === new Set(verifies).size, file)

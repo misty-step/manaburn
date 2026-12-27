@@ -4,6 +4,8 @@ device = "phone"
 verifies = ["library/1", "controls/1", "navigation-and-brand-showcase/1", "simulacra-specimen-and-mobile-polish/1", "design-laws-primitives-and-live-version/1"]
 +++
 
+# Choosing controls for a settings screen
+
 You need a compact settings screen. Browse Components, change a button, try a long select, open Capsule and try a disclosure. Move between examples and back. Find a way to send a colleague the one you would use, without sending anything.
 
 ## Observer

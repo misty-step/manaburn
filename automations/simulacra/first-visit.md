@@ -4,6 +4,8 @@ device = "phone"
 verifies = ["cover/1", "cohesive-shell-dynamic-palettes-and-organic-glyphs/1", "legal-privacy-and-terms/1", "native-navigation/1", "theme/1"]
 +++
 
+# Visiting Manaburn for the first time
+
 You are deciding whether to use Manaburn. Begin at https://manaburn.mistystep.io on your phone. Find a moving example, explore the labs, try another theme and return to your starting point. Find out who runs the site, how to request deletion and what terms apply.
 
 ## Observer

@@ -4,6 +4,8 @@ device = "desktop"
 verifies = ["manaburn-system-and-playground/1", "share-design/1", "palettes/1", "living-manaburn/1"]
 +++
 
+# Sharing a design across devices
+
 Make a high-contrast design for Advisory with your own colors. Try it on other working pages. Compare it to the original, copy the link, edit it on a phone and reopen that link on the laptop. Decide which parts to reuse in an instrument.
 
 ## Observer
