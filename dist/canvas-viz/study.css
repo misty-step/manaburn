@@ -1,0 +1,35 @@
+#preview.chat { max-width: 470px; margin-inline: auto; }
+.message p { margin: 4px 0 16px; }
+figure { margin: 0; overflow: hidden; }
+.scene {
+  position: relative; height: clamp(330px, 58svh, 720px);
+  background: rgb(9 6 15); cursor: crosshair;
+}
+.chat .scene { height: 236px; }
+#field { position: absolute; inset: 0; }
+/* Keep the halo on the stage so the SVG stays sharp at fractional pixel ratios. */
+#field::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 96px 84px, rgb(255 60 17 / .72), transparent);
+}
+.chat #field::after { background: radial-gradient(ellipse 62px 54px, rgb(255 60 17 / .72), transparent); }
+.scene img {
+  pointer-events: none; position: absolute; inset: 0; margin: auto;
+  width: min(28%, 138px); height: auto;
+}
+.chat img { width: 72px; }
+figcaption, .credit { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+figcaption { padding: 14px 20px; justify-content: space-between; }
+.credit strong { font-size: 1.125rem; font-weight: 500; }
+#mode { font: 400 .8125rem var(--mb-mono); color: var(--mb-muted); }
+.chat .credit { flex-direction: column; align-items: start; gap: 2px; }
+.mb #pulse { min-height: 44px; }
+#preview .acts { gap: 16px; }
+@media (max-width: 600px) {
+  .opening { grid-template-columns: 1fr; }
+  .opening .choice { grid-row: 3; justify-self: start; margin-top: 6px; }
+  .scene { height: clamp(280px, 46svh, 440px); }
+  figcaption { padding: 12px; }
+  .credit { flex-direction: column; align-items: start; gap: 2px; }
+  .credit strong { font-size: 1rem; }
+}

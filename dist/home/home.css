@@ -15,7 +15,7 @@
   margin: auto;
   padding-block: 48px 80px;
 }
-.site .cover { min-height: calc(100svh - var(--shell) - 76px); padding-block: 10px 40px; }
+.site .cover { min-height: calc(100svh - var(--shell)); padding-block: 10px 40px; }
 .site h1, .site h2, .site p { margin: 0; }
 .site h1 { font: 600 clamp(3rem,5vw,4.5rem)/1.04 var(--mb-sans); letter-spacing: -.06em; }
 .site .cover h1 { font-size: clamp(4rem,7.65vw,7.25rem); letter-spacing: -.075em; margin-left: -.055em; }
@@ -30,6 +30,10 @@
   border: 1px solid var(--edge); background: var(--mb-surface);
 }
 .site button.install { max-width: 100%; margin-top: 32px; padding: 14px 18px; box-shadow: 0 2px 6px rgb(0 0 0 / .035); }
+.entrances, .studies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+.site .cover .install { margin-top: 16px; }
+.studies { gap: 0 20px; }
+.studies a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; font-weight: 500; }
 .install code { overflow-wrap: anywhere; text-align: left; }
 .site .icon { display: flex; color: var(--mb-muted); }
 .site button[data-copy]:hover, .site #pause:hover { border-color: var(--mb-line-strong); }
@@ -60,6 +64,8 @@
   .site .cover { text-align: center; align-content: center; gap: 16px; padding-block: 44px; }
   .site .cover h1 { font-size: clamp(3.2rem,16vw,5.75rem); }
   .intro > p { margin-top: 14px; font-size: 1.125rem; }
+  .entrances { justify-content: center; margin-top: 18px; }
+  .entrances .mb-pill { padding-inline: 14px; }
   .cover p { margin-inline: auto; }
   #field { height: min(92vw,44svh); min-height: 250px; }
   .dock { margin-top: 12px; }
@@ -93,7 +99,7 @@
 .line { background: var(--mb-line); }
 .accent { background: var(--mb-accent); }
 @media (max-width: 580px) {
-  .site .cover { min-height: calc(100svh - var(--shell) - 120px); padding-block: 28px 16px; gap: 8px; }
+  .site .cover { min-height: calc(100svh - var(--shell)); padding-block: 28px 16px; gap: 8px; }
   .site #field { height: min(86vw,40svh); }
   .example .preview { min-height: 148px; }
   .example .options { padding-inline: 0; }

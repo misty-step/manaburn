@@ -1,15 +1,13 @@
-import { buildLab } from '../scripts/build.mjs'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { marks, faces, pairing, markURL } from '../dist/tune/identity.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { actions } from '../dist/library/actions.mjs'
+import { components } from '../dist/library/components.mjs'
+import { brandExamples } from '../dist/library/brand.mjs'
+import { motions } from '../dist/library/motion.mjs'
+import inventory from './library-inventory.json' with { type: 'json' }
 import { GLYPHS } from '../src/glyphs.mjs'
-
-const lab = await buildLab()
-const { marks, faces, pairing, markURL } = await import(lab + '/tune/identity.mjs')
-const { actions } = await import(lab + '/library/actions.mjs')
-const { components } = await import(lab + '/library/components.mjs')
-const { brandExamples } = await import(lab + '/library/brand.mjs')
-const { motions } = await import(lab + '/library/motion.mjs')
 
 test('each library example and variation has a stable, unambiguous link', () => {
   const entries = [...actions, ...components, ...brandExamples, ...motions]
@@ -31,7 +29,15 @@ test('each library example and variation has a stable, unambiguous link', () => 
       }
     }
   }
-  for (const id of ['icons','field-glyphs','marks','custom-palette','identity-kit','motion-glyph','buttons','accordions','illustrated-footer','motion-capsule','motion-field','motion-recovery','segment','capsule','drawer','route']) assert.ok(ids.has(id), id)
+  // The pre-#33 catalog is a floor. A shorter catalog cannot define its own passing test.
+  for (const [id, settings] of Object.entries(inventory)) {
+    const item = entries.find(entry => entry.id === id)
+    assert.ok(item, id)
+    for (const [key, values] of Object.entries(settings)) {
+      const control = item.controls.find(c => c.key === key)
+      for (const value of values) assert.ok(control?.options.includes(value), id + ' ' + key + '=' + value)
+    }
+  }
 })
 
 test('each cover mark has a file and a lettering treatment in the library', () => {
@@ -41,15 +47,15 @@ test('each cover mark has a file and a lettering treatment in the library', () =
     assert.ok(existsSync(new URL(markURL(mark))), mark)
     assert.ok(faces.includes(pairing(mark)), mark)
   }
-  assert.ok(existsSync(lab + '/marks/cut.svg'))
+  assert.ok(existsSync(new URL('../dist/marks/cut.svg', import.meta.url)))
 })
 
 test('the library shows invented products only, and nothing of the retired studies is served', () => {
-  const dir = lab + '/library/'
+  const dir = new URL('../dist/library/', import.meta.url)
   for (const file of readdirSync(dir)) {
-    assert.doesNotMatch(readFileSync(dir + file, 'utf8').replace(/© 2026 Misty Step/g, ''), /spellbook|overmind|chrondle|\bscry\b|misty step|\b(?:bloom|cinders)\b/i, file)
+    assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8').replace(/© 2026 Misty Step/g, ''), /spellbook|overmind|chrondle|\bscry\b|misty step|\b(?:bloom|cinders)\b/i, file)
   }
-  assert.ok(!existsSync(lab + '/marks/family'))
+  assert.ok(!existsSync(new URL('../dist/marks/family', import.meta.url)))
 })
 
 test('living glyphs offer every form and stay silent until asked', () => {

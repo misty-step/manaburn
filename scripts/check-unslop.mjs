@@ -34,7 +34,7 @@ const { openPage, auditUrl, cleanup } = await startChrome({ local: args.includes
 let baseUrl = urlArg
 if (!baseUrl) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  server = spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--lab'], {
+  server = spawn(process.execPath, [join(root, 'scripts/serve.mjs')], {
     env: { ...process.env, PORT: String(port) },
     stdio: 'ignore',
   })
@@ -54,8 +54,7 @@ const PUBLIC_ROUTES = [
   { route: '/terms', maxBroadsheetScore: 0 },
   { route: '/404.html', maxBroadsheetScore: 0 },
   { route: '/changelog/', maxBroadsheetScore: 0 },
-]
-const LAB_ROUTES = [
+  { route: '/components/copy', maxBroadsheetScore: 0 },
   { route: '/library/', maxBroadsheetScore: 0 },
   { route: '/craft/', maxBroadsheetScore: 0 },
   { route: '/particles/', maxBroadsheetScore: 0 },
@@ -73,7 +72,7 @@ const LAB_ROUTES = [
 
 const neutralRoutes = routesArg
   ? routesArg.split(',').map((r) => r.trim()).filter(Boolean).map((route) => ({ route, maxBroadsheetScore: 0 }))
-  : urlArg ? PUBLIC_ROUTES : [...PUBLIC_ROUTES, ...LAB_ROUTES]
+  : PUBLIC_ROUTES
 
 const results = []
 let failedChecks = 0
@@ -114,7 +113,7 @@ try {
   }
 
   // 2. Explicit editorial-ink opt-in + instrument opt-in + nested .mb-neutral isolation
-  if (want('editorial') && (!urlArg || onlySet?.has('editorial'))) {
+  if (want('editorial')) {
     // 2a. /examples/folio.html (explicit editorial-ink opt-in)
     for (const vp of VIEWPORTS) {
       const shotPath = shotsDir ? join(shotsDir, `folio-${vp.key}.png`) : null

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="mb" data-mb-palette="cobalt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../src/theme-init.js"></script>
+  <title>Guess the year · Manaburn</title>
+  <link rel="icon" href="../../src/manaburn.svg">
+  <link rel="stylesheet" href="../../src/manaburn.css">
+  <link rel="stylesheet" href="../../src/primitives.css">
+  <link rel="stylesheet" href="../../src/palettes.css">
+  <link rel="stylesheet" href="specimen.css">
+  <script type="module" src="specimen.mjs"></script>
+</head>
+<body>
+  <canvas id="ink" aria-hidden="true"></canvas>
+  <header>
+    <p><b id="name"></b> <span id="line"></span></p>
+    <button id="sound" class="icon"></button>
+  </header>
+  <main></main>
+  <p class="mb-sr" id="live" aria-live="polite"></p>
+</body>
+</html>

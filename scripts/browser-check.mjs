@@ -1,13 +1,14 @@
 // Real-browser behaviour check for the site, with no dependencies.
 // Starts the preview (or takes a URL), drives Chrome over the DevTools
 // protocol and fails on any promise unit tests cannot see:
-//   site     four public destinations, live controls, keyboard focus, motion, resizing, docs
+//   site     five public destinations, live controls, keyboard focus, motion, resizing, docs
 //   pages    every page shares its heading, side, bar and paper; no bar covers the ending; the front page and old links
 //   craft    flip letters, drag the ink, tune nine values, hear and mute real output, pass the craft checks and fail them flattened
 //   room     hover, focus and press everything on every page, in every library component and in open menus and dialogs: each highlight clears its words
 //   laws     measure layout, keyboard access, multiple choices and stationary overlays
 //   table    gliding sort, bounded live-guide resize, shift-range select, gliding focus ring and zero-jump expand
 //   loading  enter Components and Motion over a cold, throttled connection and check visual stability
+//   catalog  every public example and control in both themes and widths (optional CATALOG_SHOTS directory)
 //   library  navigate, remix, tune and share live examples and prints
 //   controls tuning panel navigation, exports, footer, keyboard focus, landscape and live motion changes
 //   footers the shared nav and ending on every reading page, in both themes, and the way back to top
@@ -140,7 +141,7 @@ const preview = args.find((arg) => arg !== '--on-this-computer')
 let url = preview
 if (!url) {
   const port = 4300 + Math.floor(Math.random() * 500)
-  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs'), '--lab'], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
+  children.push(spawn(process.execPath, [join(root, 'scripts/serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' }))
   url = `http://127.0.0.1:${port}/`
   await waitFor(() => fetch(url).then((r) => r.ok), 'the preview server')
 }
@@ -256,7 +257,7 @@ async function tab(name, { w = 1280, h = 900, dark = false, reduced = false, con
 }
 
 const results = []
-const only = process.env.ONLY?.split(',') ?? (preview ? ['site','loading'] : null)
+const only = process.env.ONLY?.split(',') ?? null
 const want = (section) => !only || only.includes(section)
 const check = (name, ok, detail) => {
   results.push({ name, ok })
@@ -264,7 +265,7 @@ const check = (name, ok, detail) => {
 }
 const VIEWS = ['studio', 'advisory', 'spellbook', 'guide', 'inbox', 'run', 'ledger', 'settings', 'components', 'brand']
 
-// The same journey works against a production preview without any of the lab fixtures.
+// Exercise the primary navigation against the same build that ships.
 if (want('site')) {
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
     const name = `site ${w}px ${dark ? 'Dark' : 'Light'}`
@@ -276,14 +277,22 @@ if (want('site')) {
         await t.click('.shell-main a[href="/' + path + '/"]')
       } else await t.send('Page.navigate', { url })
       await waitFor(() => t.ev(`location.pathname === '/${path ? path + '/' : ''}' && document.readyState === 'complete' && !!document.querySelector('${ready}')`), name + ' ' + ready)
-      check(name + ' /' + path + ' fits with four destinations and one current page', await fits() && await t.ev(
-        "document.querySelectorAll('.shell nav a').length === 4 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
+      check(name + ' /' + path + ' fits with five destinations and one current page', await fits() && await t.ev(
+        "document.querySelectorAll('.shell nav a').length === 5 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
     }
     await visit('', '#field canvas')
     await t.click('#shapes button:nth-child(3)')
     await t.click('#pause')
     check(name + ' shape and pause respond', await t.ev("document.querySelector('#shapes [aria-pressed=true]').textContent === 'Sphere' && document.querySelector('#pause').ariaLabel === 'Play'"))
-    await visit('components', '#variant .mb-segment-ink')
+    await visit('components', '#stage .mb-action-labels')
+    check(name + ' enters the interactive catalog', await t.ev("!!document.querySelector('#entries a[href=\"#accordions\"]') && !!document.querySelector('#controls select')"))
+    await visit('palettes', '#starts button')
+    await t.click('#surprise')
+    check(name + ' palette can be applied and undone', await t.ev("!!document.documentElement.dataset.mbDye && !document.querySelector('#undo').disabled"))
+    await t.click('#undo')
+    await visit('docs', '#command')
+    await t.ev("document.querySelector('a[href=\"/components/copy\"]').click()")
+    await waitFor(() => t.ev("!!document.querySelector('#variant .mb-segment-ink')"), 'copy button')
     await t.ev("document.querySelector('#symbol').click(); document.querySelector('#disable').click()")
     check(name + ' button and markup agree', await t.ev("document.querySelector('#sample').disabled && !!document.querySelector('#sample svg') && document.querySelector('#code').textContent.includes('disabled')"))
     await t.ev("document.querySelector('#disable').click()")
@@ -368,15 +377,15 @@ if (want('pages')) {
     list('no bar ever covers the ending', odd(page => page.covered === 0))
     await t.send('Page.navigate', { url })
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#field canvas')"), 'the front page')
-    check(`${label}: one live surface and one four-item navigation`, await t.ev(`(() => {
+    check(`${label}: one live surface and one five-item navigation`, await t.ev(`(() => {
       const links = [...document.querySelectorAll('.shell-main a')]
       const menu = document.querySelector('.shell-more')
       if (innerWidth < 760) menu.click()
       return document.querySelector('.cover h1').textContent.trim() === 'Manaburn'
-        && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/docs/'
+        && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/palettes/,/docs/'
         && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
         && menu.checkVisibility() === (innerWidth < 760)
-        && document.links.length <= 10 && document.documentElement.scrollWidth <= innerWidth
+        && document.links.length <= 14 && document.documentElement.scrollWidth <= innerWidth
     })()`))
     await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
     check(`${label}: old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').then(() => true, () => false))
@@ -1611,7 +1620,7 @@ if (want('play')) {
 
 if (want('loading')) {
   for (const w of [390, 1440]) for (const [path, ready] of [
-    ['/components/', '#variant .mb-segment-ink'], ['/motion/', '#large[data-mb-activity]'],
+    ['/components/', '#stage .mb-action-labels'], ['/motion/', '#large[data-mb-activity]'],
   ]) {
     const t = await tab('loading-' + w + path, { w, h: 844 })
     const door = '.shell-main a[href="' + path + '"]'
@@ -1655,6 +1664,85 @@ if (want('loading')) {
     })`)
     check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
       stats.shift < .05 && stats.jump < 16 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
+    await t.close()
+  }
+}
+
+// The release inventory is independent of the current UI. Walk the actual index,
+// including the phone's inline index, then exercise each setting in isolation.
+if (want('catalog')) {
+  const { default: inventory } = await import('../test/library-inventory.json', { with: { type: 'json' } })
+  const { mkdir, writeFile } = await import('node:fs/promises')
+  const shots = process.env.CATALOG_SHOTS
+  if (shots) await mkdir(shots, { recursive: true })
+  for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
+    const name = w + '-' + (dark ? 'dark' : 'light')
+    let t
+    const shot = async label => {
+      if (!shots) return
+      await t.ev('document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))')
+      const height = await t.ev('document.documentElement.scrollHeight')
+      const { data } = await t.send('Page.captureScreenshot', {
+        format: 'jpeg', quality: 88, captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height, scale: 1 },
+      })
+      await writeFile(join(shots, name + '-' + label + '.jpg'), Buffer.from(data, 'base64'))
+    }
+    for (const [i, [id, settings]] of Object.entries(inventory).entries()) {
+      // Hundreds of shareable changes in one tab can trigger Chrome's history
+      // rate limit. Start fresh at each batch and at the motion section.
+      if (i % 15 === 0) {
+        await t?.close()
+        t = await tab(name, { w, h, dark, reduced: true })
+        await t.send('Page.navigate', { url: url + 'components/' })
+        await waitFor(() => t.ev("!!document.querySelector('#stage button')"), 'public catalog')
+      }
+      if (id === 'motion-press') {
+        await t.click('#motion')
+        await waitFor(() => t.ev("location.hash === '#motion-press'"), 'motion catalog')
+      }
+      if (w === 390) await t.ev("document.querySelector('#browse').click()")
+      if (!i || id === 'motion-press') await shot('index-' + id)
+      const entered = await t.ev(`(() => {
+        const a = document.querySelector('#entries a[href="#${id}"]')
+        if (!a?.checkVisibility() || !a.offsetWidth) return false
+        a.click()
+        return true
+      })()`)
+      if (!entered) throw new Error(name + ' missing index link ' + id)
+      await waitFor(() => t.ev(`location.hash === '#${id}' && !!document.querySelector('#entries a[href="#${id}"][aria-current]')`), id)
+      await shot(String(i + 1).padStart(2, '0') + '-' + id)
+      const issues = await t.ev(`(() => {
+        const failures = [], at = selector => document.querySelector(selector)
+        const fits = () => document.documentElement.scrollWidth <= innerWidth && at('#stage').childElementCount && at('#stage').checkVisibility()
+        if (!fits() || !at('#title').textContent || !at('#lede').textContent || !at('#symbol').textContent) failures.push('stage or documentation')
+        for (const [key, values] of Object.entries(${JSON.stringify(settings)})) {
+          const field = at('#control-' + key)
+          const rendered = field?.type === 'range' ? field : field?.parentElement.querySelector('.mb-select-trigger')
+          if (!rendered?.checkVisibility() || !rendered.offsetWidth || field.disabled) { failures.push(key); continue }
+          for (const value of [...values.slice(1), values[0]]) {
+            if (field.type === 'range') {
+              field.value = value
+              field.dispatchEvent(new Event('input', { bubbles: true }))
+              field.dispatchEvent(new Event('change', { bubbles: true }))
+            } else {
+              rendered.click()
+              const list = document.getElementById(rendered.getAttribute('aria-controls'))
+              const index = [...field.options].findIndex(option => option.value === value)
+              const option = list.children[index]
+              if (!option?.checkVisibility()) failures.push(key + ' option ' + value)
+              option?.click()
+            }
+            const query = new URLSearchParams(location.hash.split('?')[1])
+            if (field.value !== value || (query.get(key) ?? values[0]) !== value || !fits()) failures.push(key + '=' + value)
+          }
+          at('#reset').click()
+        }
+        at('#replay').click()
+        if (!fits()) failures.push('replay')
+        return failures
+      })()`)
+      check(name + ' ' + id + ' variations and replay', !issues.length, issues.join(', '))
+    }
     await t.close()
   }
 }

@@ -2,7 +2,51 @@
   Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+/atlas/appearance.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/atlas.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/guide.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/cyanotype.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/gouache.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/halftone.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/paper.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/silver.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/tapestry.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/motion/woodblock.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/player.mjs
+  Content-Type: text/javascript; charset=utf-8
+/atlas/studies.mjs
+  Content-Type: text/javascript; charset=utf-8
+/canvas-viz/nerve.mjs
+  Content-Type: text/javascript; charset=utf-8
+/canvas-viz/page.mjs
+  Content-Type: text/javascript; charset=utf-8
 /components/button.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/craft.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/letters.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/press.mjs
+  Content-Type: text/javascript; charset=utf-8
+/craft/specimen/specimen.mjs
+  Content-Type: text/javascript; charset=utf-8
+/examples/folio.mjs
+  Content-Type: text/javascript; charset=utf-8
+/examples/instrument.mjs
+  Content-Type: text/javascript; charset=utf-8
+/glyphs/forms.mjs
+  Content-Type: text/javascript; charset=utf-8
+/glyphs/glyphs.mjs
   Content-Type: text/javascript; charset=utf-8
 /home/home.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -10,11 +54,53 @@
   Content-Type: text/javascript; charset=utf-8
 /interaction.mjs
   Content-Type: text/javascript; charset=utf-8
+/laws/book.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/actions.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/brand.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/components.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/custom-palette.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/dye.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/identity-kit.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/library.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/motion.mjs
+  Content-Type: text/javascript; charset=utf-8
+/library/showcase.mjs
+  Content-Type: text/javascript; charset=utf-8
 /motion/activity.mjs
+  Content-Type: text/javascript; charset=utf-8
+/palettes/mix.mjs
+  Content-Type: text/javascript; charset=utf-8
+/palettes/palettes.mjs
+  Content-Type: text/javascript; charset=utf-8
+/particles/activity.mjs
+  Content-Type: text/javascript; charset=utf-8
+/particles/page.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/plates.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/print.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/screen.mjs
+  Content-Type: text/javascript; charset=utf-8
+/press/switchyard.mjs
   Content-Type: text/javascript; charset=utf-8
 /shell/shell.mjs
   Content-Type: text/javascript; charset=utf-8
 /shell/water.mjs
+  Content-Type: text/javascript; charset=utf-8
+/specimens/gallery.mjs
+  Content-Type: text/javascript; charset=utf-8
+/specimens/ridge.mjs
+  Content-Type: text/javascript; charset=utf-8
+/specimens/whole.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/activity.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -83,6 +169,22 @@
 /src/theme.mjs
   Content-Type: text/javascript; charset=utf-8
 /surfaces/field.mjs
+  Content-Type: text/javascript; charset=utf-8
+/table-behaviors/demo.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/design.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/freight.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/identity.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/jobs.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/kit.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/seeds.mjs
+  Content-Type: text/javascript; charset=utf-8
+/tune/settings.mjs
   Content-Type: text/javascript; charset=utf-8
 /IDENTITY.md
   Content-Type: text/plain; charset=utf-8

@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { health } from './worker.mjs'
-import { build, buildLab } from './build.mjs'
+import { build } from './build.mjs'
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -20,11 +20,7 @@ const types = {
   '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 }
-const lab = process.argv.includes('--lab')
-const out = lab ? await buildLab() : await build()
-if (lab) {
-  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit())
-}
+const out = await build()
 const rules = []
 for (const line of (await readFile(resolve(out, '_headers'), 'utf8')).split('\n')) {
   if (!line.trim()) continue
@@ -69,7 +65,7 @@ createServer(async (req, res) => {
       res.end(head ? undefined : JSON.stringify(health(sha)))
       return
     }
-    if (['/privacy', '/terms'].includes(pathname)) pathname += '.html'
+    if (['/privacy', '/terms', '/components/copy', '/examples/instrument', '/examples/folio', '/atlas/guide'].includes(pathname)) pathname += '.html'
     if (!redirectFor(pathname) && ['/components', '/motion', '/surfaces', '/docs', '/canvas-viz', '/changelog', '/tune', '/palettes', '/glyphs', '/particles', '/specimens', '/craft', '/table-behaviors', '/library', '/laws', '/atlas', '/press'].includes(pathname)) {
       res.writeHead(301, { Location: pathname + '/', ...headersFor(pathname) }).end()
       return
