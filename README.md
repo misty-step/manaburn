@@ -10,7 +10,7 @@ Misty Step’s shared design system (`@misty-step/manaburn`) for **Scry**, **Spe
 
 ## Use it
 
-The scoped name identifies the package in imports. This repository has no npm registry release workflow. Install with `npm install github:misty-step/manaburn` (with access to the repository), or vendor `src/` intact. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#check-source-files-and-rendered-pages-in-ci), install the package rather than copying the assets.
+Install from GitHub with `npm install github:misty-step/manaburn`, or vendor `src/` intact. Once the [first public npm release](#npm-releases) is available, you can also use `npm install @misty-step/manaburn`. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#check-source-files-and-rendered-pages-in-ci), install the package rather than copying the assets.
 
 Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer` or `type="module"`. Apply `.mb` to the root or to a wrapper for the primitive surface and typography:
 
@@ -424,3 +424,11 @@ Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` a
 Start with the [agent router](guide/start.md), [working floor](guide/lite.md) and [portable brand](brand/brand.json). The [voice guide](brand/BRAND.md) and [asset workshop](brand/ASSETS.md) separate approved artwork from proposed commissions. Read the [package boundary](intent/promote-and-trim-manaburn.md) before adding product assets.
 
 Open [Imagery and print](https://manaburn.mistystep.io/library/#print). Switch the print process, poke the image, then select Particles and change the subject. `/portal/` redirects there. Run `npm test` and, on a Boat box, `npm run check:browser`. Set `ONLY=print` for the focused browser journey.
+
+## npm releases
+
+**First publication.** A maintainer with access to the `@misty-step` npm scope should verify that the name is available while signed in. Start from a clean checkout of the matching `v<version>` tag. Run `npm test`, `node bin/manaburn-check` and `npm pack --dry-run`. Review the files before running `npm publish --ignore-scripts`. This makes the package public.
+
+**One-time setup.** Just before the next release, protect the `npm` GitHub environment with a required reviewer. In the package’s [npm trusted publisher settings](https://docs.npmjs.com/trusted-publishers/), authorize GitHub Actions for `misty-step/manaburn`, workflow `npm-release.yml`, environment `npm`, with permission for `npm publish`. No stored npm token is needed.
+
+**Later releases.** Update the package version and changelog, then publish a stable GitHub Release tagged `v<version>`. The [workflow](.github/workflows/npm-release.yml) verifies the tag, tests the release and lists the package contents before requesting approval. Check the files before approving. Merges, tags alone and prereleases do not publish. A published version cannot be reused. Deprecate a broken release and issue a new patch.
