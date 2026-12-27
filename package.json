@@ -4,6 +4,11 @@
   "description": "Manaburn, Misty Step’s design system: CSS, type, halftone, and tactile motion.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/misty-step/manaburn.git"
+  },
+  "publishConfig": { "access": "public" },
   "files": [
     "src",
     "scripts/chrome-audit.mjs",
@@ -13,7 +18,7 @@
     "intent/design/DESIGN.md",
     "IDENTITY.md"
   ],
-  "bin": { "manaburn-check": "./bin/manaburn-check" },
+  "bin": { "manaburn-check": "bin/manaburn-check" },
   "exports": {
     "./lint": "./src/lint.mjs",
     "./manaburn.css": "./src/manaburn.css",
