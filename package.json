@@ -32,6 +32,8 @@
     "./primitives.css": "./src/primitives.css",
     "./controls.css": "./src/controls.css",
     "./controls.mjs": "./src/controls.mjs",
+    "./optimistic-action.mjs": "./src/primitives/optimistic-action.mjs",
+    "./cf-edge-media.mjs": "./src/primitives/cf-edge-media.mjs",
     "./instruments.mjs": "./src/instruments.mjs",
     "./instruments.css": "./src/instruments.css",
     "./table.css": "./src/table.css",
