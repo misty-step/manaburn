@@ -53,7 +53,8 @@ body > main.page, body > div:has(> .pagebar) { min-block-size: calc(100dvh - var
 :is(.opening,.part-head) > p { grid-column: 1 / -1; grid-row: 2; max-width: 65ch; margin: 0; text-wrap: pretty; }
 .mb .opening h1 { font:600 clamp(38px,3.55vw,60px)/1.08 var(--mb-display); letter-spacing:-.052em; margin:0; text-wrap:balance; }
 .opening h1:focus { outline: none; }
-.mb .opening > p { font:400 clamp(16px,1.22vw,19px)/1.5 var(--mb-sans); color:var(--mb-muted); max-width:76ch; }
+/* Keep the line length steady while the fallback font gives way to Plex. */
+.mb .opening > p { font:400 clamp(16px,1.22vw,19px)/1.5 var(--mb-sans); color:var(--mb-muted); max-width:46em; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* Sections. */

@@ -785,9 +785,15 @@ export function buildBrowserAuditExpression() {
       if (directText.length < 2) continue
       const cs = getComputedStyle(el)
       if (parseFloat(cs.opacity) < 0.85) continue
-      const fg = parseRgba(cs.color)
+      // When all layers are clipped to transparent glyphs, the gradient paints
+      // the letters. Compare its tint to the surface behind the element.
+      const clippedTint = cs.backgroundClip.split(',').every(clip => clip.trim() === 'text')
+        && parseRgba(cs.webkitTextFillColor)?.a === 0
+        ? resolveGradientStop(cs.backgroundImage, cs.backgroundSize)
+        : null
+      const fg = clippedTint ?? parseRgba(cs.color)
       if (!fg) continue
-      const bg = resolveBg(el)
+      const bg = resolveBg(clippedTint ? el.parentElement : el)
       const effFg = fg.a < 0.995 ? blendOver(fg, bg) : fg
       const ratio = contrastRatio(effFg, bg)
       const fontSize = parseFloat(cs.fontSize) || 16

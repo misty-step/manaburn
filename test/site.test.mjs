@@ -123,6 +123,9 @@ test('every page wears the same navigation and closing footer, stamped in before
   const part = (html, tag, name) => strip(html.match(new RegExp(`<${tag} class="[^"]+" data-shell="${name}">[\\s\\S]*?</${tag}>`))?.[0] ?? '')
   const pages = list(dist).filter(file => file.endsWith('.html') && !bare.has(file))
   const home = readFileSync(join(dist, 'index.html'), 'utf8')
+  const signature = part(home, 'footer', 'footer').match(/class="signature"[^>]*>\s*<img\b[^>]*>/)?.[0] ?? ''
+  assert.match(signature, /\bwidth="64"/)
+  assert.match(signature, /\bheight="64"/)
   for (const file of pages) {
     const html = readFileSync(join(dist, file), 'utf8')
     for (const [tag, name] of [['header', 'nav'], ['footer', 'footer']]) {
