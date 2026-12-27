@@ -145,7 +145,8 @@ if (!url) {
   url = `http://127.0.0.1:${port}/`
   await waitFor(() => fetch(url).then((r) => r.ok), 'the preview server')
 }
-url = url.replace(/#.*$/, '')
+// The journeys append relative routes, even when given a bare HTTPS origin.
+url = url.replace(/[?#].*$/, '').replace(/\/?$/, '/')
 const cdpPort = 9500 + Math.floor(Math.random() * 400)
 children.push(spawn(process.env.CHROME ?? 'google-chrome', [
   '--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 MistyStep-QA/1.0',

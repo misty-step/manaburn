@@ -224,6 +224,7 @@ This separate run checks just that URL at 1440×900 and 390×844 in Light and Da
 - `mountSegmentedTabs(container)` wires a labeled `.mb-segment` of buttons with aria-controls pointing at separate panel IDs. Use arrow keys, Home and End. Place a rail and its reading column in `.mb-rail-layout`; set --mb-rail-width there. Use the existing mountRail and mountDrawer mounts.
 - `mountDialog(trigger, dialog)` uses a named native dialog.mb-modal with header, scrolling .mb-modal-body and footer. Place data-mb-close on dismiss buttons. Override --mb-modal-height and --mb-modal-width to fit the task. `mountToast(emptyContainer).show(message)` announces without taking focus; the timeout pauses on focus and hover. Pair with a visible .mb-badge for lasting feedback. Call destroy() on unmount.
 - Deploy from a clean checkout via `npm run deploy` to bind the reviewed revision to `/api/health`. The response keeps the Git revision in `commit_sha` and `version`. Match `package_version` to the heading in [release notes](CHANGELOG.md). Plain static assets still serve all documentation routes.
+- Before retrying a deploy, compare [live health](https://manaburn.mistystep.io/api/health) with the merged revision. A squash merge gives the release a different SHA from the branch. On Boat, run `ONLY=site,catalog,loading npm run check:browser -- https://manaburn.mistystep.io` to exercise the live menu, catalog and cold page loads.
 
 ## Craft: palettes, tactile ink, sound and checks
 
