@@ -85,9 +85,11 @@
   font:600 16.45vw/.96 var(--mb-sans); letter-spacing:-.075em; padding-right:.07em;
   color:var(--mb-accent); user-select:none;
 }
-.signature img { width:.85em; }
+.signature img { width:.85em; height:.85em; }
 .signature span {
-  background:linear-gradient(#ec5022a8,#d23c149c),url(/home/pass-night.webp) center 72%/cover;
+  /* Keep the landscape legible against the footer even at the brightest and darkest pixels. */
+  background:linear-gradient(light-dark(#bf3009b8,#ff8142a6),light-dark(#ac2604ac,#ff7542b0)),
+    url(/home/pass-night.webp) center 72%/cover;
   background-clip:text; -webkit-text-fill-color:transparent; padding-inline:.05em .13em;
 }
 @media (prefers-reduced-motion:no-preference) {

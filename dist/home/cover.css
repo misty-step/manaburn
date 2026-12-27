@@ -1,5 +1,5 @@
 .site {
-  --mb-glow:#fff9ed; --mb-cinder:#1c0900;
+  --mb-glow:#fff9ed; --mb-cinder:#1b100ca6;
   --art: url(/home/pass-day.webp);
   --mb-sky: #ffe3b2;
   --mb-mist: #ffe7c0;
@@ -39,8 +39,9 @@
 .cover #shapes button { flex:1; padding:0; border:0; background:none; cursor:crosshair; }
 .cover #shapes button:focus-visible { outline:2px solid currentColor; outline-offset:-5px; }
 .wind { position:absolute; right:var(--side); bottom:32px; display:flex; align-items:center; gap:14px; color:var(--mb-glow); }
-.wind span { font:500 .875rem var(--mb-sans); text-shadow:0 1px 5px var(--mb-cinder); }
-.site .wind #pause { width:46px; height:46px; background:#1b100ca6; color:inherit; backdrop-filter:blur(8px); border-color:#fff6; }
+.wind span, .site .wind #pause { background:var(--mb-cinder); backdrop-filter:blur(8px); }
+.wind span { font:500 .875rem var(--mb-sans); padding:6px 10px; border-radius:8px; }
+.site .wind #pause { width:46px; height:46px; color:inherit; border-color:#fff6; }
 @media (max-width: 950px) {
   .site .cover:not(:has(.imprint)) { padding-inline:var(--side); }
   .site .cover h1:not(.imprint) { font-size:9vw; }

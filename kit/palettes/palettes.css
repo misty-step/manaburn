@@ -141,6 +141,7 @@
   .jar { height:250px; }
 }
 @media (min-width:1281px) {
-  .starts { height:auto; flex-wrap:wrap; }
-  .mb .start { flex:1 1 14%; min-height:72px; font-size:1rem; }
+  /* Reserve both rows before the fourteen starting palettes mount. */
+  .starts { --row-height:72px; height:auto; min-height:calc(2 * var(--row-height)); flex-wrap:wrap; }
+  .mb .start { flex:1 1 14%; min-height:var(--row-height); font-size:1rem; }
 }
