@@ -9,6 +9,8 @@
 html.mb { font-size: 100%; }
 html { scroll-padding-top: calc(var(--top) + 16px); scrollbar-gutter: stable; }
 body { margin: 0; -webkit-tap-highlight-color: transparent; }
+/* Keep the sticky bar with its page and the footer below the first screen. */
+body > main.page, body > div:has(> .pagebar) { min-block-size: calc(100dvh - var(--shell)); }
 /* A page sliding in may pass the edge for a moment. */
 .page { overflow-x: clip; padding: 0 var(--side) clamp(72px,8vw,120px); }
 .page:focus { outline: none; }

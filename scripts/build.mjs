@@ -2,6 +2,7 @@
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { studies } from '../kit/atlas/studies.mjs'
 
 export const CSP = "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
 // Also served as plain text, for agents and scripts.
@@ -76,9 +77,23 @@ async function dress(out) {
     const above = section ? '/' + section + '/' : route.replace(/[^/]+$/, '')
     const here = html => html.includes(`href="${route}"`) ? html.replaceAll(`href="${route}"`, `href="${route}" aria-current="page"`)
       : above === '/' ? html : html.replaceAll(`href="${above}"`, `href="${above}" aria-current="true"`)
-    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => here(parts[name])))
+    // The cover always opens in Manaburn's colors, even before the modules load.
+    const head = route === '/' ? parts.head : '  <script src="/src/palette-init.js"></script>\n' + parts.head
+    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => name === 'head' ? head : here(parts[name])))
   }
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
+}
+
+// Only the published catalog and the field guide can contribute atlas files.
+// A local reference or a work in progress beside a finished plate stays private.
+const atlas = new Set([
+  'index.html', 'guide.html', 'atlas.css', 'atlas.mjs', 'appearance.mjs', 'guide.mjs',
+  'player.mjs', 'studies.mjs', 'art', 'art/lantern-wake.webp', 'thumbs', 'motion',
+])
+for (const { id, plates } of studies) for (const subject of Object.keys(plates)) {
+  const file = `${id}-${subject}.webp`
+  atlas.add(`thumbs/${file}`)
+  atlas.add(subject === 'motion' ? `motion/${id}.mjs` : `art/${file}`)
 }
 
 export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
@@ -86,7 +101,10 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   await requireFrame([[kit, ''], ...hasExamples ? [[examplesDir, 'examples/']] : []])
   await rm(out, { recursive: true, force: true })
   await mkdir(out, { recursive: true })
-  await cp(kit, out, { recursive: true })
+  await cp(kit, out, { recursive: true, filter(path) {
+    const name = relative(kit, path).split('\\').join('/')
+    return !name.startsWith('atlas/') || atlas.has(name.slice('atlas/'.length))
+  } })
   // Both entry points load the same catalog. A redirect would break cached
   // /library/ → /components/ redirects and links with saved variations.
   await cp(join(out, 'library/index.html'), join(out, 'components/index.html'))

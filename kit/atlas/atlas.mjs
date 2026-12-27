@@ -67,9 +67,42 @@ function bookmark(id) {
   refreshSaves()
 }
 
+// Assemble the handoff only from catalog entries. Local files and page URLs stay out.
+function commission(ids) {
+  const sections = [
+    '# Artwork commission',
+    'Fill in the brackets before sharing this brief with an illustrator.',
+    'Create an original [subject] for [product and audience]. The eye should go to [detail]. Leave [area] clear for text.',
+    'Deliver [file types and sizes] for [placements and usage period]. Budget [amount]. First sketches [date]. Final files [date].',
+    'Please quote for two thumbnail sketches and [number] rounds of changes. Confirm usage and delivery before starting. Show the chosen sketch at phone and desktop sizes.',
+    '## Style references',
+    'Borrow the materials and palette. Replace the subjects and compose a new scene.',
+  ]
+  for (const id of ids) {
+    const [medium,k] = id.split('/')
+    const s = byId(medium), plate = s.plates[k]
+    sections.push(
+      '### ' + plate.title + ' · ' + s.name + ' · ' + subjects[k],
+      s.medium, s.palette.join('  '), plate.prompt,
+    )
+    if (k === 'motion') sections.push('Make an eight-second seamless loop. Supply a still from the two-second mark for reduced motion.')
+  }
+  const url = URL.createObjectURL(new Blob([sections.join('\n\n') + '\n'], {type:'text/markdown'}))
+  const a = link('Download commission brief',url)
+  a.className = 'mb-pill mb-pill-secondary'
+  a.download = 'artwork-brief.md'
+  return a
+}
+
+function clearInspector() {
+  const file = $('a[download]',content)
+  if (file) URL.revokeObjectURL(file.href)
+  content.replaceChildren()
+}
+inspector.onclose = clearInspector
 function openInspector(title) {
   $('#inspector-title').textContent = title
-  content.replaceChildren()
+  clearInspector()
   $('.notice', inspector).textContent = ''
   if (!inspector.open) inspector.showModal()
   content.scrollTop = 0
@@ -79,9 +112,12 @@ function recipe(s, k) {
   openInspector(p.title)
   content.append(make('p', s.name + '  /  ' + subjects[k], 'label'), make('p', s.use))
   if (k === 'motion') {
-    content.append(make('h3','Choreography'),make('p',p.prompt),make('h3','Use the drawing'),
+    content.append(make('h3','Choreography'),make('p',p.prompt),
+      button('Copy motion prompt',()=>copy(p.prompt,'Motion prompt copied'),'mb-pill'),
+      make('h3','Use the drawing'),
       make('p','This loop is a specimen. Write your product’s own draw(ctx, phase) in the same way: work on a 1200 × 675 canvas, save and restore the context around each draw and pass a phase between 0 and 1. Hold at 0.25 for reduced motion.'),
       make('pre',`ctx.save()\ndraw(ctx, (timeMs % 8000) / 8000)\nctx.restore()`))
+    content.append(commission([key(s,k)]))
     return
   }
   const ratio = k === 'specimen' ? '1:1' : k === 'ending' ? '21:9' : '16:9'
@@ -90,7 +126,7 @@ function recipe(s, k) {
   content.append(make('h3','Image brief'),make('p',prompt),button('Copy brief',()=>copy(prompt,'Brief copied'),'mb-pill'))
   if (k !== 'scene') content.append(make('p','Study this medium’s landscape for palette and marks, then change the composition and subject completely.'))
   content.append(make('h3','Try in Midjourney'),make('p',mj),button('Copy Midjourney prompt',()=>copy(mj,'Midjourney prompt copied'),'mb-pill'),
-    make('p','Generated this study with Nano Banana 3. The Midjourney prompt is a starting point. Use Compare your image to place your result beside this one.'))
+    make('p','Generated this study with Nano Banana 3. The Midjourney prompt is a starting point. Use Compare your image to place your result beside this one.'),commission([key(s,k)]))
 }
 
 function tile(s,k,caption) {
@@ -120,7 +156,9 @@ function showSaved() {
     row.append(item,button('Remove',()=>{ bookmark(id); showSaved() }))
     grid.append(row)
   }
-  content.append(button('Copy list of links',()=>copy(links.join('\n'),'Links copied'),'mb-pill'),grid)
+  const actions = make('div',null,'acts')
+  actions.append(commission(saved),button('Copy list of links',()=>copy(links.join('\n'),'Links copied'),'mb-pill'))
+  content.append(make('p','Take the prompts and ink colors into an editable text file. Add your subject, budget and dates offline.'),actions,grid)
 }
 $('#saved').onclick = showSaved
 

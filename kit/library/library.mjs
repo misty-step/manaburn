@@ -151,7 +151,25 @@ function readMix(query) {
     chosen.set(item.id,options)
   }
 }
-try { readMix(sessionStorage.getItem(mixKey) || '') } catch {}
+// A trip back to the cover should keep this tab's edits. Persist only the
+// enumerated controls used in links, never a typed product name or local mark.
+const editKey = 'manaburn.library.edits.1'
+try {
+  for (const [id,query] of new URLSearchParams(sessionStorage.getItem(editKey) || '')) {
+    const item = byId.get(id)
+    if (item) chosen.set(item.id,optionsFor(item,query))
+  }
+  readMix(sessionStorage.getItem(mixKey) || '')
+} catch {}
+function remember(item,options) {
+  try {
+    const edits = new URLSearchParams(sessionStorage.getItem(editKey) || '')
+    const query = address(item,options).split('?')[1]
+    if (query) edits.set(item.id,query)
+    else edits.delete(item.id)
+    sessionStorage.setItem(editKey,edits.toString())
+  } catch {}
+}
 
 function syncMix() {
   const params = new URLSearchParams()
@@ -313,6 +331,7 @@ function mount() {
 function change(key,value,fromStage = false) {
   values = {...values,[key]:value}
   chosen.set(current.id,values)
+  remember(current,values)
   if (mix.has(current.id)) {
     mix.set(current.id,values)
     syncMix()
@@ -373,7 +392,8 @@ function route() {
   if (mixing) $('mix').setAttribute('aria-current','page')
   else $('mix').removeAttribute('aria-current')
   if (!mixing) {
-    values = optionsFor(current,query)
+    // Explicit links always win, including a link to the unedited example.
+    values = !location.hash && chosen.has(current.id) ? chosen.get(current.id) : optionsFor(current,query)
     chosen.set(current.id,values)
     if (mix.has(current.id)) mix.set(current.id,values)
   }
@@ -424,6 +444,7 @@ $('replay').onclick = mount
 $('reset').onclick = () => {
   history.replaceState(null,'',address(current))
   route()
+  remember(current,values)
 }
 window.addEventListener('hashchange', route)
 route()

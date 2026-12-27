@@ -283,6 +283,12 @@ if (want('site')) {
     })`)
     check(`cover ${w}×${h} fits before scrolling`, !clipped.length, clipped.join(', '))
   }
+  await phone.size(761, 844)
+  check('tablet navigation keeps full targets and single-line labels', await phone.ev(`[...document.querySelectorAll('.shell-main a,.shell-theme')].every(el => {
+    const r = el.getBoundingClientRect(), text = document.createRange()
+    text.selectNodeContents(el)
+    return r.width >= 44 && r.height >= 44 && (el.matches('button') || text.getClientRects().length === 1)
+  })`))
   await phone.close()
 
   for (const [w, h] of [[1440, 900], [390, 844]]) for (const dark of [false, true]) {
@@ -299,11 +305,14 @@ if (want('site')) {
         "document.querySelectorAll('.shell nav a').length === 5 && document.querySelector('.shell [aria-current=page]')?.pathname === location.pathname"))
     }
     await visit('', '#field canvas')
+    const cover = () => t.ev("[getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.querySelector('h1')).color].join()")
+    const original = await cover()
     await t.click('#shapes button:nth-child(3)')
     await t.click('#pause')
     check(name + ' shape and pause respond', await t.ev("document.querySelector('#shapes [aria-pressed=true]').textContent === 'Sphere' && document.querySelector('#pause').ariaLabel === 'Play'"))
     await visit('components', '#stage .mb-action-labels')
     check(name + ' enters the interactive catalog', await t.ev("!!document.querySelector('#entries a[href=\"#accordions\"]') && !!document.querySelector('#controls select')"))
+    await t.ev("document.querySelector('#control-shape').value = 'Square'; document.querySelector('#control-shape').dispatchEvent(new Event('change'))")
     await visit('palettes', '#starts button')
     check(name + ' all palette starting points update both themes', await t.ev(`(() => {
       const starts = [...document.querySelectorAll('#starts button')]
@@ -317,6 +326,14 @@ if (want('site')) {
     await t.click('#surprise')
     check(name + ' palette can be applied and undone', await t.ev("!!document.documentElement.dataset.mbDye && !document.querySelector('#undo').disabled"))
     await t.click('#undo')
+    const dye = await t.ev("document.documentElement.dataset.mbDye")
+    await visit('', '#field canvas')
+    check(name + ' retains the original cover after trying a palette', await cover() === original && await t.ev("!document.documentElement.dataset.mbDye"))
+    await t.click('.entrances a[href="/components/"]')
+    await waitFor(() => t.ev("!!document.querySelector('#control-shape')"), 'edited buttons')
+    check(name + ' returns to the edited example and palette', !!dye && await t.ev("document.documentElement.dataset.mbDye") === dye && await t.ev("document.querySelector('#control-shape').value === 'Square'"))
+    await t.ev("document.querySelector('#reset').click()")
+    await visit('palettes', '#starts button')
     await t.ev("document.querySelector('#house').click()")
     await visit('docs', '#command')
     await t.ev("document.querySelector('a[href=\"/components/copy\"]').click()")
@@ -818,6 +835,14 @@ if (want('specimens')) {
 // Registers swap the skin while the structure holds, and the Misty Step footer
 // never starts above the fold on the library or on a short page.
 if (want('shell')) {
+  const tall = await tab('tall screen', { w:1440, h:1600, reduced:true })
+  for (const path of ['privacy', 'terms', 'canvas-viz/']) {
+    await tall.send('Page.navigate', { url:url + path })
+    await waitFor(() => tall.ev(`location.pathname === '/${path}' && document.readyState === 'complete'`), path)
+    check(path + ' keeps the footer below a tall first screen', await tall.ev(`
+      document.querySelector('.shell-end').getBoundingClientRect().top >= innerHeight - 1`))
+  }
+  await tall.close()
   for (const [w, h] of [[1440, 900], [1280, 800], [390, 844]]) for (const dark of [false, true]) {
     const name = 'shell ' + w + 'x' + h + (dark ? ' Dark' : ' Light')
     const t = await tab(name, { w, h, dark, reduced: true })
@@ -1679,11 +1704,11 @@ if (want('play')) {
 }
 
 if (want('loading')) {
-  for (const w of [390, 1440]) for (const [path, ready] of [
+  for (const w of [390, 1440]) for (const entry of ['.shell-main', '.entrances']) for (const [path, ready] of [
     ['/components/', '#stage .mb-action-labels'], ['/motion/', '#large[data-mb-activity]'],
   ]) {
     const t = await tab('loading-' + w + path, { w, h: 844 })
-    const door = '.shell-main a[href="' + path + '"]'
+    const door = entry + ' a[href="' + path + '"]'
     await t.send('Page.navigate', { url })
     await waitFor(() => t.ev(`document.readyState === 'complete' && !!document.querySelector('${door}')`), 'the shared menu')
     await t.send('Network.enable')
@@ -1705,15 +1730,16 @@ if (want('loading')) {
         }
       }).observe({type:'layout-shift',buffered:true})
     ` })
-    if (w === 390) await t.click('.shell-more')
-    const feedback = w === 390 ? '.shell-more' : door
+    const mobileMenu = w === 390 && entry === '.shell-main'
+    if (mobileMenu) await t.click('.shell-more')
+    const feedback = mobileMenu ? '.shell-more' : door
     await t.ev(`document.addEventListener('click', () => {
       const target = document.querySelector('${feedback}')
       sessionStorage.setItem('press', getComputedStyle(target).outlineWidth)
     }, { once: true })`)
     await t.click(door)
     await waitFor(() => t.ev(`!!document.querySelector('${ready}')`), 'cold ' + path + ' example')
-    check('loading ' + w + 'px: ' + path + ' acknowledges activation', await t.ev("sessionStorage.getItem('press') === '3px'"))
+    check('loading ' + w + 'px ' + entry + ' ' + path + ' acknowledges activation', await t.ev("sessionStorage.getItem('press') === '3px'"))
     await t.ev('document.fonts.ready.then(() => true)')
     await sleep(700)
     const stats = await t.ev(`({
@@ -1722,7 +1748,7 @@ if (want('loading')) {
       state: getComputedStyle(document.querySelector('${ready}')).visibility,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     })`)
-    check('loading ' + w + 'px: ' + path + ' settles without a visible jump',
+    check('loading ' + w + 'px ' + entry + ' ' + path + ' settles without a visible jump',
       stats.shift < .05 && stats.jump < 16 && stats.current === path && stats.state === 'visible' && stats.overflow === 0, JSON.stringify(stats))
     await t.close()
   }
@@ -2033,7 +2059,11 @@ if (want('library')) {
 if (want('atlas')) {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const t = await tab('atlas-' + w, { w, h, dark: w === 390, reduced: true })
-    await t.send('Page.navigate', { url: url + 'atlas/' })
+    await t.send('Page.navigate', { url })
+    await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('.cover')"), 'cover')
+    const atlas = '.shell-end a[href="/atlas/"]'
+    await t.ev(`document.querySelector('${atlas}').scrollIntoView({block:'center',behavior:'instant'})`)
+    await t.click(atlas)
     const ready = () => waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#strip button')"), 'the visual atlas')
     await ready()
     await t.ev("document.querySelector('#primary .save').scrollIntoView({ block: 'center' })")
@@ -2047,6 +2077,21 @@ if (want('atlas')) {
     const restored = await t.ev("document.querySelector('#primary .save').getAttribute('aria-pressed') === 'true' && !document.querySelector('#secondary').hidden")
     check(`atlas ${w}px: compare link, saved study and fit survive reload`, pair && restored)
     await t.click('#compare')
+    await t.ev(`document.querySelector('[data-kind=surface]').click()
+      document.querySelector('#primary .save').click()
+      const canvas = document.createElement('canvas')
+      new Promise(resolve => canvas.toBlob(blob => {
+        const files = new DataTransfer(), input = document.querySelector('#file')
+        files.items.add(new File([blob], 'private-reference.png', { type:'image/png' }))
+        input.files = files.files
+        input.dispatchEvent(new Event('change'))
+        resolve(true)
+      }))`)
+    await waitFor(() => t.ev("!!document.querySelector('#secondary canvas[aria-label]')"), 'local reference')
+    check(`atlas ${w}px: private comparison stays out of links and bookmarks`, await t.ev(`
+      document.querySelector('#link').disabled && !document.querySelector('#secondary .save').checkVisibility()
+      && location.hash === '#woodblock/surface' && !JSON.stringify(localStorage).includes('private-reference')`))
+    await t.ev("document.querySelector('#compare').click()")
     await t.ev("document.querySelector('[data-kind=motion]').scrollIntoView({ block: 'center', behavior: 'instant' })")
     await t.click('[data-kind=motion]')
     await waitFor(() => t.ev("document.querySelector('.transport button')?.textContent === 'Play'"), 'motion controls')
@@ -2056,6 +2101,18 @@ if (want('atlas')) {
     await waitFor(() => t.ev("document.querySelector('.transport input').value !== '2000'"), 'manual play')
     await t.click('.transport button')
     check(`atlas ${w}px: reduced motion starts paused and allows play and pause`, stopped === '2000' && await t.ev("document.querySelector('.transport button').textContent === 'Play'"))
+    await t.ev("document.querySelector('#primary .save').click(); document.querySelector('#saved').click()")
+    const downloads = mkdtempSync(join(profile, 'brief-'))
+    await raw('Browser.setDownloadBehavior', { behavior:'allow', browserContextId:t.context, downloadPath:downloads })
+    await t.click('#inspector a[download]')
+    const file = join(downloads, 'artwork-brief.md')
+    await waitFor(() => existsSync(file), 'offline brief')
+    const { readFile } = await import('node:fs/promises')
+    const brief = await readFile(file, 'utf8')
+    check(`atlas ${w}px: the offline commission contains all three studies and no private file`,
+      ['The crossing','Mountain grain','Short passage','eight-second','[subject]','#1E292D'].every(word => brief.includes(word))
+      && !/private-reference|data:image|blob:/.test(brief))
+    await t.ev("document.querySelector('#inspector').close()")
     await t.ev("document.querySelector('#primary .expand').scrollIntoView({ block: 'center', behavior: 'instant' })")
     await t.click('#primary .expand')
     await t.click('#full .transport button')

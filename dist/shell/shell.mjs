@@ -5,7 +5,7 @@ import { createPaletteStore } from '/src/palette.mjs'
 import { createIcon } from '/src/icons.mjs'
 
 export const theme = createTheme()
-export const store = createPaletteStore()
+export const store = document.querySelector('script[src="/src/palette-init.js"]') ? createPaletteStore() : null
 
 const button = document.querySelector('.shell-theme')
 const device = matchMedia('(prefers-color-scheme: dark)')
