@@ -42,6 +42,20 @@ for (const fault of faults) test('CLI kills ' + fault.name + ' → ' + fault.rul
   if (proof) await writeFile(join(proof, fault.name + '.json'), result.stdout)
 })
 
+test('CLI accepts optional --json before or after target and rejects unknown flags', async () => {
+  const cleanDir = 'guide/starter'
+  for (const args of [[cleanDir, '--json'], ['--json', cleanDir]]) {
+    const { stdout } = await promisify(execFile)('bin/manaburn-audit.mjs', args)
+    const report = JSON.parse(stdout)
+    assert.equal(report.pass, true)
+    assert.equal(report.checks, 4)
+    assert.deepEqual(report.findings, [])
+  }
+  const bad = await promisify(execFile)('bin/manaburn-audit.mjs', [cleanDir, '--bogus']).catch(e => e)
+  assert.equal(bad.code, 2)
+  assert.match(bad.stderr, /Unknown flag: --bogus/)
+})
+
 test('runtime errors, missing imports, small targets, top stripes and document overflow cannot pass', async () => {
   const file = await plant('other', {
     imports: false,

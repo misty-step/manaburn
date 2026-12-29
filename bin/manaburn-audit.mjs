@@ -121,10 +121,36 @@ export async function audit(target, { browser, screenshots } = {}) {
   } finally { if (!browser) await instance.close() }
 }
 
+const USAGE = 'Usage: manaburn-audit <directory|file.html|URL> [--json] [--screenshots directory]'
+
+export function parseArgs(argv) {
+  let target, screenshots
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === '--json') continue
+    if (arg === '--screenshots') {
+      const value = argv[++i]
+      if (screenshots !== undefined || !value || value.startsWith('-')) throw new Error(USAGE)
+      screenshots = value
+      continue
+    }
+    if (arg.startsWith('--screenshots=')) {
+      const value = arg.slice('--screenshots='.length)
+      if (screenshots !== undefined || !value) throw new Error(USAGE)
+      screenshots = value
+      continue
+    }
+    if (arg.startsWith('-')) throw new Error(`Unknown flag: ${arg}\n${USAGE}`)
+    if (target !== undefined) throw new Error(USAGE)
+    target = arg
+  }
+  if (!target) throw new Error(USAGE)
+  return { target, screenshots, json: true }
+}
+
 if (import.meta.main) {
-  const [target, flag, screenshots] = process.argv.slice(2)
   try {
-    if (!target || flag && (flag !== '--screenshots' || !screenshots)) throw new Error('Usage: manaburn-audit <directory|file.html|URL> [--screenshots directory]')
+    const { target, screenshots } = parseArgs(process.argv.slice(2))
     const report = await audit(target, { screenshots })
     console.log(JSON.stringify(report, null, 2))
     if (!report.pass) process.exitCode = 1

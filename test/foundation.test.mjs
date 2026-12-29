@@ -1,11 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { promisify } from 'node:util'
 import { check } from '@misty-step/manaburn/lint'
 import { contrast } from '@misty-step/manaburn/color.mjs'
 import { ICON_NAMES, createIcon } from '@misty-step/manaburn/icons.mjs'
 import { COMPOSITIONS, readParticles } from '@misty-step/manaburn/particles.mjs'
 import { projectField } from '@misty-step/manaburn/field.mjs'
+import { parseArgs } from '../bin/manaburn-audit.mjs'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
@@ -82,4 +85,31 @@ test('literal sizes and marked input icons keep source coordinates even inside H
   assert.deepEqual(check('index.html', html).map(f => [f.line, f.rule]), [
     [2, 'layout/full-row-action'], [4, 'mobile/topbar'], [5, 'mobile/touch-target'], [8, 'foundation/ad-hoc-icon'],
   ])
+})
+
+test('manaburn-audit CLI parser accepts optional --json in any position and rejects unknown flags', async () => {
+  assert.deepEqual(parseArgs(['./index.html']), { target: './index.html', screenshots: undefined, json: true })
+  assert.deepEqual(parseArgs(['./index.html', '--json']), { target: './index.html', screenshots: undefined, json: true })
+  assert.deepEqual(parseArgs(['--json', './index.html']), { target: './index.html', screenshots: undefined, json: true })
+  assert.deepEqual(parseArgs(['./index.html', '--screenshots', 'proof', '--json']), { target: './index.html', screenshots: 'proof', json: true })
+  assert.deepEqual(parseArgs(['--json', '--screenshots', 'proof', './index.html']), { target: './index.html', screenshots: 'proof', json: true })
+  assert.deepEqual(parseArgs(['--screenshots=proof', './index.html', '--json']), { target: './index.html', screenshots: 'proof', json: true })
+
+  for (const invalid of [
+    [],
+    ['--json'],
+    ['./a.html', './b.html'],
+    ['./index.html', '--screenshots'],
+    ['./index.html', '--screenshots', '--json'],
+    ['./index.html', '--screenshots', 'a', '--screenshots', 'b'],
+    ['./index.html', '--unknown'],
+    ['-x', './index.html'],
+  ]) {
+    assert.throws(() => parseArgs(invalid), /Usage: manaburn-audit/, JSON.stringify(invalid))
+  }
+  assert.throws(() => parseArgs(['./index.html', '--unknown']), /Unknown flag: --unknown/)
+
+  const bad = await promisify(execFile)('bin/manaburn-audit.mjs', ['./index.html', '--unknown']).catch(e => e)
+  assert.equal(bad.code, 2)
+  assert.match(bad.stderr, /Unknown flag: --unknown/)
 })
