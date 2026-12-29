@@ -1,0 +1,38 @@
+[
+  {
+    "name": "paperclip",
+    "rule": "foundation/ad-hoc-icon",
+    "body": "<button aria-label='Attach'><svg width='18' height='18'><path d='M2 11L10 3Q15 0 15 6L5 16'/></svg></button>"
+  },
+  {
+    "name": "clipped-mobile-chip",
+    "rule": "layout/inner-clipping",
+    "body": "<div class='chip'><span>Long deployment name</span></div>",
+    "css": ".chip { display:flex; overflow:hidden; white-space:nowrap } @media(max-width:400px){ .chip { width:84px } }",
+    "mobileOnly": true
+  },
+  {
+    "name": "duplicate-collapse",
+    "rule": "interaction/duplicate-trigger",
+    "body": "<button aria-label='Collapse Stage'></button><button>Hide stage</button>"
+  },
+  {
+    "name": "full-row",
+    "rule": "layout/full-row-action",
+    "body": "<button>Approve change</button>",
+    "css": "button {width:75%}"
+  },
+  {
+    "name": "two-row-header",
+    "rule": "mobile/topbar",
+    "body": "<header><div>Workspace</div><div>Runs</div></header>",
+    "css": "header { display:flex; line-height:44px } @media(max-width:400px){ header { flex-direction:column } }",
+    "mobileOnly": true
+  },
+  {
+    "name": "card-stripe",
+    "rule": "slop/colored-left-border",
+    "body": "<article class='card'>Ready for review</article>",
+    "css": ".card {border:1px solid gray; border-left:2px solid orange}"
+  }
+]

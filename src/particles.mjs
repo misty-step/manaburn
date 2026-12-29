@@ -1,7 +1,11 @@
 /**
- * Six particle forms, each with one job. A form is told what is true and shows exactly that:
+ * Six data forms, each with one job. A form is told what is true and shows exactly that:
  * grains stand for a rate, an open question, a moment, a reading, a break or a word. Without
  * data nothing moves and the picture says so. All six stand on stage.mjs, one clock and one budget.
+ *
+ * For an expressive field rather than measured data, use a composition:
+ *   const cloud = mountParticles(canvas, 'wave', { amplitude: .85, speed: 1 })
+ *   cloud.set({ shape: 'sphere' })
  *
  *   const picture = mountParticles(canvas, 'quorum', { noun: 'decisions', items: [{ name: 'Lease', open: true }] })
  *   picture.set({ items })      // new facts, at any moment, even halfway through the last change
@@ -11,6 +15,8 @@
  * `output` is an element that shows the words. `say(data, words)` replaces them, for another language or voice.
  * Color, grain and tempo come from the product's CSS; see stage.mjs.
  */
+import { FIELD_COMPOSITIONS, projectField } from './field.mjs'
+import { springFromRatio, snapSpring, stepSpring } from './springs.mjs'
 import { clamp, createGrains, ease, fract, mix, mountStage, TAU } from './stage.mjs'
 
 const { PI, abs, cos, exp, floor, log2, max, min, round, sin, sqrt } = Math
@@ -63,7 +69,54 @@ function arrow(s, x, y, ink, alpha) {
 /* read(data) turns the caller's data into facts, or null for "nobody knows".
    words(facts) says them. draw(s, facts) draws them and returns how often it wants to: 0 is at rest.
    s has W, H, dt, t, tempo, still, snap, dot(x, y, r, ink, alpha), grains and a `keep` of its own. */
+// These two are compositions, not counters: no invented measurements. Move
+// between projections on a single damped spring without re-seeding the cloud.
+function composition(initial) {
+  return {
+    grains: 16000,
+    read({ shape = initial, amplitude = .85, speed = 1 }) {
+      if (!FIELD_COMPOSITIONS.includes(shape)) throw new RangeError('Expected wave or sphere')
+      return { shape, amplitude: known(amplitude) ? clamp(amplitude) : .85, speed: known(speed) ? clamp(speed, 0, 3) : 1 }
+    },
+    words: ({ shape }) => shape === 'sphere' ? 'Rotating particle sphere.' : 'Travelling particle wave.',
+    draw(s, { shape, amplitude, speed }) {
+      const { W, H, keep } = s
+      const goal = Number(shape === 'sphere')
+      const morph = keep.morph ??= springFromRatio(135, .95, goal)
+      morph.t = goal
+      const settled = s.snap || stepSpring(morph, s.dt)
+      if (settled) snapSpring(morph, goal)
+      const rising = glide(keep, 'lift', amplitude, s, .12)
+      const t = keep.phase = (keep.phase ?? 1.6) + s.dt * speed * s.tempo
+      const wave = keep.wave ??= [0, 0, 0], ball = keep.ball ??= [0, 0, 0]
+      const radius = min(W, H) * .49, m = morph.x
+      const scale = clamp(sqrt(W * H / 300000), .74, 1.35)
+      s.clean()
+      for (let i = 0, n = s.count(12500 * scale); i < n; i++) {
+        const grain = s.grains[i]
+        if (s.away(grain)) continue
+        if (!settled || !goal) projectField(wave, grain, t, keep.lift, false)
+        if (!settled || goal) projectField(ball, grain, t, keep.lift, true)
+        const x = W / 2 + mix(wave[0] * W / 2, ball[0] * radius, m)
+        const y = H / 2 + mix(wave[1] * H / 2, ball[1] * radius, m)
+        const focus = clamp(.5 + .5 * mix(wave[2], ball[2], m))
+        const glint = grain[4] ** 8
+        const r = scale * (.43 + .55 * focus + glint * .86)
+        const ink = focus < .35 ? 2 : focus < .78 ? 1 : 0
+        const opacity = (.34 + .66 * focus) * (.84 + .16 * sin(t + grain[0] * TAU + grain[3]))
+        if (glint > .75) s.dot(x, y, r * 3, ink, opacity * .09)
+        s.dot(x, y, r, ink, opacity)
+      }
+      return !settled || rising || speed * s.tempo ? 60 : 0
+    },
+  }
+}
+
+export { FIELD_COMPOSITIONS as COMPOSITIONS }
+
 const FORMS = {
+  wave: composition('wave'),
+  sphere: composition('sphere'),
   confluence: {
     grains: 3400,
     read({ lanes, to = '', unit = '', focus = null, full }) {

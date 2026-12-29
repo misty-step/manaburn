@@ -1,6 +1,6 @@
 // CI companion to Oxlint. Inspect text only; never load the app or its tests.
 
-import { createUiRules } from './lint-ui.mjs'
+import { createUiRules, checkFoundation, checkIcon, checkDimensions, checkStripe } from './lint-ui.mjs'
 
 const { evaluateCubicOvershoot, interactiveState, vagueControl } = createUiRules()
 
@@ -38,10 +38,16 @@ function styles(source, report) {
   for (const part of css.matchAll(/[^{};]*[;{}]|[^{};]+$/g)) {
     const end = part[0].at(-1)
     if (end === '{') {
-      states.push(states.at(-1) || (!/^\s*@/.test(part[0]) && interactiveState(part[0])))
+      const parent = states.at(-1)
+      const selector = part[0].slice(0, -1).trim()
+      states.push({
+        selector,
+        active: parent?.active || (!selector.startsWith('@') && interactiveState(selector)),
+        mobile: parent?.mobile || /^@media.*max-width:\s*(?:39\d|[4-9]\d\d)px/i.test(selector),
+      })
       continue
     }
-    const active = states.at(-1)
+    const scope = states.at(-1) ?? {}
     if (end === '}') states.pop()
     const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
     if (!declaration || declaration[1].startsWith('--mb-')) continue
@@ -49,11 +55,9 @@ function styles(source, report) {
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
     const pixels = /(?:^|\s)(\d+(?:\.\d+)?)px\b/i.exec(value)?.[1]
-    if (/^border-(?:left|inline-start)$/.test(name) && pixels >= 2.5 &&
-        /\b(?:solid|dashed|dotted|double)\b/i.test(value) && !/\btransparent\b/i.test(value)) {
-      report(offset, 'slop/colored-left-border', 'Remove the accent stripe. Use a hairline around the whole surface.')
-    }
-    if (active && ((name === 'font-weight' && !/^inherit$/i.test(value)) ||
+    checkDimensions(name, value, scope, offset, report)
+    checkStripe(name, value, pixels, scope.selector, offset, report)
+    if (scope.active && ((name === 'font-weight' && !/^inherit$/i.test(value)) ||
         (/^border(?:-top|-right|-bottom|-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
       report(offset, 'layout/cls-layout-shift', 'Keep text weight and border width steady across interactive states.')
     }
@@ -69,7 +73,7 @@ function styles(source, report) {
 // Literal controls only. Dynamic labels, visibility, CSS sizing and actual
 // column positions belong to the rendered check. Never interpret app code.
 const ignoredMarkup = /<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
-const tag = /<(button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
+const tag = /<(button|\/button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
 
 function markup(source, report, jsx) {
   let text = source.replace(ignoredMarkup, blank)
@@ -78,11 +82,27 @@ function markup(source, report, jsx) {
     if (/^["'][^<>]*$/.test(literal) && /\s(?:d|value|type|width|height)\s*=\s*$/i.test(text.slice(Math.max(0, i - 40), i))) return literal
     return blank(literal)
   }).replace(/=>/g, '  ')
+  if (!jsx) {
+    checkFoundation(source, report)
+    for (const match of source.matchAll(ignoredMarkup)) {
+      if (match[1]?.toLowerCase() !== 'style') continue
+      const start = match.index + match[0].indexOf('>') + 1
+      const end = match.index + match[0].lastIndexOf('<')
+      styles(source.slice(start, end), (offset, ...args) => report(start + offset, ...args))
+    }
+  }
+  let button = false
+  for (const label of text.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/gi)) {
+    if (!/<input\b/i.test(label[0])) continue
+    for (const svg of label[0].matchAll(/<svg\b([^>]*)>/gi)) checkIcon(svg[1], label.index + svg.index, report)
+  }
   const icons = []
   for (const match of text.matchAll(tag)) {
     const name = match[1].toLowerCase()
     const attrs = match[2]
+    if (name === 'button' || name === '/button') button = name === 'button' && !attrs.endsWith('/')
     if (name === 'svg') {
+      if (button) checkIcon(attrs, match.index, report)
       // Ignore explicit icon sizes. Chrome can also resolve CSS dimensions.
       const width = /\swidth\s*=\s*["'{](\d+)(?:px)?["'}]/i.exec(attrs)?.[1]
       const height = /\sheight\s*=\s*["'{](\d+)(?:px)?["'}]/i.exec(attrs)?.[1]
@@ -131,18 +151,20 @@ export function supports(file) {
 
 export function check(file, source) {
   const findings = []
-  // The checks report in source order. Count each newline just once.
+  const issues = []
+  checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }))
+  // Independent passes report in source order. Count each newline just once.
   let line = 1
   let start = 0
   let newline = source.indexOf('\n')
-  checker(file)?.(source, (index, rule, message) => {
+  for (const { index, rule, message } of issues.sort((a, b) => a.index - b.index)) {
     while (newline !== -1 && newline < index) {
       line++
       start = newline + 1
       newline = source.indexOf('\n', start)
     }
     findings.push({ file, line, column: index - start + 1, rule, message })
-  })
+  }
   return findings
 }
 

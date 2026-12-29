@@ -14,16 +14,6 @@
   <script type="module" src="atlas.mjs"></script>
 </head>
 <body>
-  <svg class="mb-sr" aria-hidden="true" focusable="false">
-    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></symbol>
-    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></symbol>
-    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
-    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-  </svg>
   <!-- shell:nav -->
   <div>
   <div class="pagebar">
@@ -33,7 +23,7 @@
     <header class="opening">
       <h1 id="medium" aria-live="polite">Woodblock</h1>
       <p id="about-medium">Build distance in layers of ink. Leave the paper bare where the fog sits. A single red coat makes the gorge feel enormous.</p>
-      <div class="acts"><span class="folio-count folio">01 / 07</span><button type="button" class="plain" id="compare" aria-pressed="false">Compare</button><button type="button" class="plain" id="saved" aria-label="Saved">Saved<small id="count" hidden></small></button><button type="button" class="round" data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button type="button" class="round" data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="acts"><span class="folio-count folio">01 / 07</span><button type="button" class="plain" id="compare" aria-pressed="false">Compare</button><button type="button" class="plain" id="saved" aria-label="Saved">Saved<small id="count" hidden></small></button><button type="button" class="round" data-step="-1" aria-label="Previous medium"><!-- icon:back --></button><button type="button" class="round" data-step="1" aria-label="Next medium"><!-- icon:hide --></button></div>
     </header>
     <nav id="subjects" class="choice" aria-label="Subject"></nav>
     <div id="stage">
@@ -57,10 +47,10 @@
   <template id="study">
     <div class="frame mount">
       <div class="work"></div>
-      <button type="button" class="expand round" aria-label="View full size"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+      <button type="button" class="expand round" aria-label="View full size"><!-- icon:expand --></button>
     </div>
     <div class="caption">
-      <div class="panel-head"><h2 class="label panel-title"></h2><button type="button" class="save round" aria-label="Save study" title="Save study"><svg aria-hidden="true"><use href="#i-save"/></svg></button></div>
+      <div class="panel-head"><h2 class="label panel-title"></h2><button type="button" class="save round" aria-label="Save study" title="Save study"><!-- icon:bookmark --></button></div>
       <select class="mb-input" hidden></select>
       <div class="inks" role="group" aria-label="Ink palette"></div>
       <div class="actions"><button type="button" class="recipe mb-pill">View prompt</button></div>
@@ -74,7 +64,7 @@
   </dialog>
   <dialog id="full" aria-label="Full size study">
     <div id="full-art"></div>
-    <div class="full-caption"><span></span><button class="round" data-step="-1" aria-label="Previous medium"><svg aria-hidden="true"><use href="#i-left"/></svg></button><button class="round" data-step="1" aria-label="Next medium"><svg aria-hidden="true"><use href="#i-right"/></svg></button><button class="round" data-dismiss aria-label="Close full size"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="full-caption"><span></span><button class="round" data-step="-1" aria-label="Previous medium"><!-- icon:back --></button><button class="round" data-step="1" aria-label="Next medium"><!-- icon:hide --></button><button class="round" data-dismiss aria-label="Close full size"><!-- icon:x --></button></div>
   </dialog>
   <div class="notice" role="status"></div>
 </body>

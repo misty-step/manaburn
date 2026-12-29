@@ -2,6 +2,7 @@
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ICONS } from '../src/icons.mjs'
 import { HOUSE } from '../kit/shell/colors.mjs'
 import { createPalette, paletteCSS } from '../src/palette.mjs'
 import { playground } from './playground.mjs'
@@ -63,6 +64,15 @@ async function requireFrame(dirs) {
   if (bare.length) throw new Error(`Every page needs the shared bar and footer.\n  ${bare.join('\n  ')}\nAdd the lines, or name the page in STANDS_ALONE in scripts/build.mjs if it stands alone on purpose.`)
 }
 
+// Static controls get the same strokes as createIcon(), even before hydration.
+function stampIcon(_, name, size = 16) {
+  const parts = ICONS[name].map(([tag, attrs]) => {
+    const attributes = Object.entries(attrs).map(([key, value]) => `${key}="${text(String(value))}"`).join(' ')
+    return `<${tag} ${attributes}/>`
+  })
+  return `<svg data-manaburn-icon="${name}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16">${parts.join('')}</svg>`
+}
+
 /** Stamp the shared head, navigation and footer into every page, and mark where the reader is. */
 async function dress(out) {
   const frame = await playground(out)
@@ -87,7 +97,10 @@ async function dress(out) {
       : above === '/' ? html : html.replaceAll(`href="${above}"`, `href="${above}" aria-current="true"`)
     // The cover always opens in Manaburn's colors, even before the modules load.
     const head = route === '/' ? parts.head : '  <script src="/src/palette-init.js"></script>\n' + parts.head
-    await writeFile(file, page.replaceAll('<!-- version -->', version).replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => name === 'head' ? head : here(parts[name].replaceAll('<!-- version -->', version))))
+    const dressed = page.replaceAll('<!-- version -->', version)
+      .replace(/^ *<!-- shell:(head|nav|footer) -->$/gm, (_, name) => name === 'head' ? head : here(parts[name].replaceAll('<!-- version -->', version)))
+      .replace(/<!-- icon:([a-z-]+)(?::(\d+))? -->/g, stampIcon)
+    await writeFile(file, dressed)
   }
   for (const name of Object.keys(parts)) await rm(join(out, 'shell', `${name}.html`))
 }
@@ -126,7 +139,7 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   await writeFile(news, (await readFile(news, 'utf8')).replace('    <!-- changelog -->', () => body).replace('<!-- releases -->', () => jumps))
   // The mixer's initial swatches and exported CSS match the first paint.
   const shell = join(out,'shell/shell.css')
-  const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar))')
+  const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-manaburn-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar))')
   await writeFile(shell, (await readFile(shell,'utf8')).replace('/* house palette */', palette))
   await dress(out)
   const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))

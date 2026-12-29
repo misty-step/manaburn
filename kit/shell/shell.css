@@ -51,7 +51,7 @@
 
 /* Keep the neutral package root available to embedded products. */
 /* house palette */
-:root:not([data-register]) > body > :is(main.page, .mb-page-main, div:has(> .pagebar)) {
+:root:not([data-register],[data-manaburn-register]) > body > :is(main.page, .mb-page-main, div:has(> .pagebar)) {
   background:var(--mb-canvas);
   color:var(--mb-ink);
 }

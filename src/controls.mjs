@@ -1,4 +1,5 @@
 /** Compose the native controls with primitives.css, navigation.css and controls.css. */
+import { prepareTabs } from './navigation.mjs'
 import { mountSegment } from './motion.mjs'
 import { createIcon } from './icons.mjs'
 export { mountSelect, mountMultiSelect } from './select.mjs'
@@ -9,25 +10,7 @@ let ids = 0
 
 /** A labelled .mb-segment. Each button's aria-controls names its panel. */
 export function mountSegmentedTabs(container, { onSelect, spring } = {}) {
-  const tabs = [...container.querySelectorAll(':scope > button')]
-  const panels = tabs.map(tab => container.ownerDocument.getElementById(tab.getAttribute('aria-controls')))
-  if (!tabs.length || panels.some(panel => !panel) || new Set(panels).size !== tabs.length) {
-    throw new TypeError('Give each tab a distinct panel via aria-controls')
-  }
-  container.setAttribute('role', 'tablist')
-  const initial = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'))
-  tabs.forEach((tab, i) => {
-    tab.type = 'button'
-    if (!tab.id) tab.id = 'mb-tab-' + ++ids
-    tab.setAttribute('role', 'tab')
-    tab.setAttribute('aria-selected', String(i === initial))
-    tab.tabIndex = i === initial ? 0 : -1
-    const panel = panels[i]
-    panel.setAttribute('role', 'tabpanel')
-    panel.setAttribute('aria-labelledby', tab.id)
-    if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0
-    panel.hidden = i !== initial
-  })
+  const { panels } = prepareTabs(container)
   return mountSegment(container, {
     spring,
     manageSelection: true,

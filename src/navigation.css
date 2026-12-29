@@ -216,3 +216,81 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }
 }
+
+.mb-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mb-gap-siblings);
+}
+.mb .mb-view-tabs > button {
+  border: 0;
+  min-block-size: var(--mb-tap);
+  min-inline-size: var(--mb-tap);
+  border-radius: var(--mb-pill-radius);
+  padding-inline: var(--mb-gap-groups);
+  cursor: pointer;
+  background: transparent;
+  color: var(--mb-muted);
+  font-weight: 500;
+}
+.mb .mb-view-tabs > button:hover { background: var(--mb-wash-hover); }
+.mb .mb-view-tabs > button[aria-selected=true] {
+  color: var(--mb-cta-fg);
+  background: var(--mb-cta-bg);
+}
+.mb-views { overflow: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  .mb-view-tabs > button:active { transform: scale(var(--mb-press-scale)); }
+  :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
+  :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }
+  :root:has(.mb-views.mb-route)::view-transition-group(mb-page) {
+    animation-duration: var(--mb-view-time, 240ms);
+    overflow: clip;
+  }
+  :root:has(.mb-views.mb-route)::view-transition-old(mb-page) { animation-duration: 60ms; }
+  :root:has(.mb-views.mb-route)::view-transition-new(mb-page) {
+    animation-delay: 60ms;
+    animation-duration: calc(var(--mb-view-time, 240ms) - 60ms);
+  }
+}
+
+/* Stage split: parent supplies available height. A 44px hit area surrounds
+   the grip, which changes axis with the layout. */
+.mb-split {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.mb-split > * { min-inline-size: 0; min-block-size: 0; }
+.mb-split > :first-child { flex: 1; overflow: auto; }
+.mb-split > [data-stage] { flex: 0 0 calc((100% - var(--mb-tap)) * var(--mb-share, .6)); overflow: auto; }
+.mb-split > [role=separator] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--mb-tap);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.mb-split > [role=separator]::after {
+  content: '';
+  inline-size: 4px;
+  block-size: 44px;
+  border-radius: 3px;
+  background: var(--mb-line);
+}
+.mb-split > [role=separator]:is(:focus-visible, :hover, :active)::after { background: var(--mb-accent); }
+@media (max-width: 700px) {
+  .mb-split { flex-direction: column; }
+  .mb-split > [role=separator] { inline-size: auto; block-size: var(--mb-tap); cursor: row-resize; }
+  .mb-split > [role=separator]::after { inline-size: 44px; block-size: 4px; }
+}
+.mb-split > [role=separator][hidden], .mb-split > [data-stage][hidden] { display: none; }
+.mb-split > [data-stage-full] {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background-color: var(--mb-canvas);
+}
+html:has([data-stage-full]) { overflow: hidden; }

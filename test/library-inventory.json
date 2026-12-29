@@ -35,7 +35,7 @@
   "dialog": {"shape":["Drawer","Centered"]},
   "menu": {"open":["Click","Hover"],"grace":["Forgiving","Strict"],"corridor":["Hidden","Shown"],"pace":["Normal","Slow"]},
   "popover": {"mode":["One","Several"],"pace":["Normal","Slow"]},
-  "registers": {"register":["Neutral","Instrument","Editorial ink"],"view":["Side by side","Single"],"scope":["This example","Whole library"]},
+  "registers": {"register":["Neutral","Instrument","Editorial ink","Cantrip particles","Teenage engineering"],"view":["Side by side","Single"],"scope":["This example","Whole library"]},
   "flipbook": {"start":["Marks","Palette","Type","Pictures","Voice"]},
   "identity": {"mark":["Ridge","Pass","Ember","Sun","Flight","Seal","Knot"],"type":["Paired","Book","Cut","Italic","Capitals","Plex"]},
   "marks": {"size":["48","64","32","20"]},

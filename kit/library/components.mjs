@@ -1,3 +1,4 @@
+import { REGISTERS as skins } from '../src/design.mjs'
 import { mountToast } from '../src/controls.mjs'
 import { studies } from '../atlas/studies.mjs'
 import { createProductMark } from '../src/brand.mjs'
@@ -164,7 +165,8 @@ function studioPage(stage, v, signal) {
 
 // Registers swap the stylistic skin (palette, display lettering, corners,
 // press) while structure, spacing and motion stay the same.
-const REGISTERS = { Neutral: null, Instrument: 'instrument', 'Editorial ink': 'editorial-ink' }
+const REGISTERS = { Neutral: null, ...Object.fromEntries(Object.entries(skins).map(([id, spec]) => [spec.label, id])) }
+const attribute = id => skins[id]?.attribute ?? 'data-register'
 const OPT_IN_REGISTERS = ['Instrument', 'Editorial ink']
 function registerSheet(name) {
   const id = REGISTERS[name]
@@ -174,10 +176,10 @@ function registerSheet(name) {
   const open = button('Start cooling')
   open.onclick = () => { done.textContent = 'Cooling.' }
   const attrs = { class: 'mb rg-sheet', 'aria-label': id ? name + ' register' : 'Neutral root fallback' }
-  if (id) attrs['data-register'] = id
+  if (id) attrs[attribute(id)] = id
   else attrs.class += ' mb-neutral'
   return make('section', attrs,
-    make('code', { class: 'rg-code' }, id ? 'data-register="' + id + '"' : ':root (no data-register)'),
+    make('code', { class: 'rg-code' }, id ? attribute(id) + '="' + id + '"' : ':root (no data-register)'),
     make('h3', { class: 'mb-title' }, 'Kiln three'),
     make('p', {}, 'Stoneware, climbing since six this morning. Forty bowls and one teapot.'),
     line(make('span', { class: 'mb-badge mb-badge-ok' }, createIcon('st-passed'), 'On curve'), meta('Firing 48')),
@@ -192,10 +194,13 @@ function registers(stage, v) {
   if (v.scope === 'Whole library') {
     const id = REGISTERS[v.register]
     try { id ? localStorage.setItem(WORN, id) : localStorage.removeItem(WORN) } catch {}
-    id ? root.setAttribute('data-register', id) : root.removeAttribute('data-register')
+    root.removeAttribute('data-register')
+    root.removeAttribute('data-manaburn-register')
+    if (id) root.setAttribute(attribute(id), id)
   }
-  const names = v.view === 'Side by side' ? OPT_IN_REGISTERS : [v.register]
-  const current = root.dataset.register ?? null
+  const pair = skins[REGISTERS[v.register]]?.attribute ? ['Cantrip particles', 'Teenage engineering'] : OPT_IN_REGISTERS
+  const names = v.view === 'Side by side' ? pair : [v.register]
+  const current = root.dataset.manaburnRegister ?? root.dataset.register ?? null
   const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === current) ?? 'Neutral'
   const note = make('p', { class: 'mb-meta rg-note', role: 'status' }, worn === 'Neutral'
     ? 'The library wears the neutral :root fallback.'
@@ -710,6 +715,6 @@ export const components = [
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))
     }),
-  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, neutral fallback on :root, and explicit opt-in skins. Compare Instrument and Editorial ink, or apply Neutral, Instrument, or Editorial ink to the whole library.',
+  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, neutral fallback on :root, and explicit opt-in skins. Choose Cantrip particles or Teenage engineering to compare the new pair. Apply any register to the whole library.',
     [choice('register', 'Register', ...Object.keys(REGISTERS)), choice('view', 'View', 'Side by side', 'Single'), choice('scope', 'Apply to', 'This example', 'Whole library')], registers),
 ]

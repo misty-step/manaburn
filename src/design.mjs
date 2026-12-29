@@ -37,8 +37,10 @@ export function fieldEdge(ink, backgrounds) {
 // `light`/`dark` drive marks, rules, focus and display type (>= 3:1);
 // `text` carries the same hue at >= 4.5:1 across all four surfaces
 // (including --mb-surface-inset) and 8%/14% hover/press washes in Light and Dark.
-/** Built-in stylistic registers. Opt in with data-register on the root or an .mb wrapper; unqualified :root uses neutral fallback roles. */
+/** Built-in stylistic registers. Use the indicated attribute (otherwise data-register) on the root or an .mb wrapper; unqualified :root uses neutral fallback roles. */
 export const REGISTERS = Object.freeze({
+  'cantrip-particles': Object.freeze({ label: 'Cantrip particles', attribute: 'data-manaburn-register', description: 'Luminous waves and spheres on ice and midnight.' }),
+  'teenage-engineering': Object.freeze({ label: 'Teenage engineering', attribute: 'data-manaburn-register', alias: 'hardware-instrument', description: 'Matte aluminum, graphite wells and signal-orange state.' }),
   'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Explicit literary opt-in: archival paper, slate, Instrument Serif display, vermilion and round pills.' }),
   instrument: Object.freeze({ label: 'Instrument', description: 'Vivid, high-contrast carbon and stone, cobalt accent, IBM Plex Sans 600 display and sharp corners.' }),
 })

@@ -8,6 +8,68 @@ Misty Step’s shared design system (`@misty-step/manaburn`) for **Scry**, **Spe
 
 `@misty-step/manaburn` is the upstream source of truth for shared Misty Step visual, motion, field, and component craft. **Any shared visual, motion, or component refinement must land directly in `misty-step/manaburn` first** and be consumed downstream by Scry, Spellbook, MistyStep, Overmind, and Cantrip rather than patched ad hoc inside consuming apps. Product-specific variation stays in CSS custom property overrides (`--mb-*`) and package control presets.
 
+## Build and verify a first-class register
+
+Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and
+[stylesheet](guide/starter/phase.css). Serve the three files together, with the package
+`src/` mounted as `/manaburn/`. Load `palettes.css` after `manaburn.css`. Choose
+`data-manaburn-register="cantrip-particles"` or `data-manaburn-register="teenage-engineering"`
+(alias `hardware-instrument`) on the root or an `.mb` wrapper. Both follow the same theme
+controller. See `tokens.json → registers` for palette, surface and motion overrides.
+
+- **Cantrip:** `mountParticles(canvas, 'wave', { amplitude: .85, speed: 1 })` returns
+  a controller. Call `.set({ shape: 'sphere' })` to retarget the same grains,
+  `.set({ speed: 0 })` to pause and `.destroy()` to release. Amplitude is 0–1, speed
+  0–3. These are expressive fields, not substitutes for the six data forms.
+- **Hardware:** `instruments.css` provides a graphite `.mb-well`, `.mb-readout`
+  output and tactile `.mb-key` button. Use `aria-pressed` for a latched key.
+  `mountRuler(input, output, { divisions: 20, format: String })` enhances an
+  `input[type=range]` inside `.mb-range`. Call `.sync()` after programmatic writes.
+- **Views:** `mountViewTabs(bar, host, { onSelect })` in `navigation.mjs` connects
+  direct child buttons via `aria-controls` to panels in a stable host. It uses
+  `mountRouteShell`, not link interception or a travelling navbar decoration.
+  Set `--mb-view-time` in milliseconds. Keep app routes as native links.
+- **Split:** with `navigation.css`, give a sized container two children: a workspace
+  with an empty `button[data-stage-toggle]`, and a `[data-stage]` containing
+  `button[data-stage-screen]`. Call `mountStageSplit(container, { share: .6, mobileShare: .5 })`
+  from `stage.mjs`. Drag or arrow the separator; Home/End select 30/70%. Below
+  701px the split stacks. Use `.collapse()`, `.expand()`, `.resize(fraction)`,
+  `.fullscreen(true | false)` (viewport, Escape to exit) and `.destroy()`.
+- **Icons:** `createIcon('paperclip', { size: 18 })` from `icons.mjs` sets
+  `data-manaburn-icon`. Name the button. For a missing metaphor, install `lucide`
+  and use its ESM API, e.g. `import { createIcons, Cable } from 'lucide'` then
+  `createIcons({ icons: { Cable } })` on a page with `<i data-lucide="cable"></i>`.
+  Preserve `data-lucide` on the resulting SVG. Don't use provenance attributes to
+  bless hand-drawn icons.
+
+### Agent and CI entry points
+
+Use Node 24. Configure MCP stdio with command `manaburn-mcp` (or an absolute path to
+`bin/manaburn-mcp`), no arguments. Protocol 2025-06-18: `manaburn_catalog({})`,
+`manaburn_register({name})`, `manaburn_starter({register})` and
+`manaburn_audit({target})`. The first three require no browser. The starter returns
+files, never writes to your workspace. Audit only trusted targets: it runs their JS
+in a fresh Chromium context.
+
+```sh
+npm i -D playwright
+npx playwright install chromium
+npx manaburn-check
+npx manaburn-audit ./public/index.html --screenshots proof
+```
+
+A target can be an HTTP(S) URL, an HTML file or a directory containing index.html.
+File mode mounts its directory and package assets at `/manaburn/` in memory, with
+external network requests blocked. Use a live URL for framework routing. The audit
+lints loaded HTML/CSS, verifies package sources (or recognizable bundled CSS/JS),
+and checks computed geometry and errors in both themes at 1440×900 and 390×844.
+Use the matching package revision for unbundled modules. Resource fingerprints
+are evidence, not proof of invocation; heavily transformed bundles can be missed.
+Run the source checker separately for JSX and files not served by the app.
+Exit 0 means clean, 1 findings, 2 a runner error. Inspect JSON for rule, phase,
+viewport, selector or source location. From this checkout, `PROOF_DIR=/tmp/proof npm run test:foundation`
+replays the six planted faults, MCP exchange and both starters.
+
 ## Use it
 
 Install from GitHub with `npm install github:misty-step/manaburn`, or vendor `src/` intact. Once the [first public npm release](#npm-releases) is available, you can also use `npm install @misty-step/manaburn`. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#check-source-files-and-rendered-pages-in-ci), install the package rather than copying the assets.
@@ -44,7 +106,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   }
   ```
 
-- **Registers (`data-register`):** structure, spacing, motion, particles and the field are universal; unqualified `:root` provides clean, accessible neutral fallback roles (achromatic light/dark surfaces, IBM Plex Sans display, balanced corners) with **no** stylistic register forced by default. Products choose their own visual register by overriding `--mb-*` roles in their own stylesheet (or under `[data-register='your-name']`), or by explicitly opting into one of two built-in registers on `<html>` or any `.mb` wrapper: `data-register="instrument"` (vivid high-contrast carbon and stone, cobalt, IBM Plex Sans 600 and sharp corners) or the explicit literary opt-in `data-register="editorial-ink"` (archival paper, slate, Instrument Serif and vermilion — reserved for genuinely literary surfaces). `tokens.json` (`registers.default: null`) lists every role per register and `design.mjs` exports `REGISTERS`. [Compare them live](https://manaburn.mistystep.io/library/#registers) or apply one to the whole library.
+- **Registers (`data-register`):** structure, spacing, motion, particles and the field are universal; unqualified `:root` provides clean, accessible neutral fallback roles (achromatic light/dark surfaces, IBM Plex Sans display, balanced corners) with **no** stylistic register forced by default. Products choose their own visual register by overriding `--mb-*` roles in their own stylesheet (or under `[data-register='your-name']`), or by explicitly opting into one of two classic registers on `<html>` or any `.mb` wrapper: `data-register="instrument"` (vivid high-contrast carbon and stone, cobalt, IBM Plex Sans 600 and sharp corners) or the explicit literary opt-in `data-register="editorial-ink"` (archival paper, slate, Instrument Serif and vermilion — reserved for genuinely literary surfaces). `tokens.json` (`registers.default: null`) lists every role per register and `design.mjs` exports `REGISTERS`. [Compare them live](https://manaburn.mistystep.io/library/#registers) or apply one to the whole library.
 
   ```html
   <!-- Neutral fallback (or override --mb-* in your own product stylesheet) -->

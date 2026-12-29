@@ -5,6 +5,77 @@ export function mountPillBar(bar, onSelect) {
   return mountSegment(bar, { manageSelection: true, onSelect })
 }
 
+let ids = 0
+/** Shared semantics for spring segments and stationary view tabs. */
+export function prepareTabs(container) {
+  const tabs = [...container.querySelectorAll(':scope > button')]
+  const panels = tabs.map(tab => container.ownerDocument.getElementById(tab.getAttribute('aria-controls')))
+  if (!tabs.length || panels.some(panel => !panel) || new Set(panels).size !== tabs.length) {
+    throw new TypeError('Give each tab a distinct panel via aria-controls')
+  }
+  container.setAttribute('role', 'tablist')
+  const initial = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'))
+  tabs.forEach((tab, i) => {
+    tab.type = 'button'
+    if (!tab.id) tab.id = 'mb-tab-' + ++ids
+    tab.setAttribute('role', 'tab')
+    tab.setAttribute('aria-selected', String(i === initial))
+    tab.tabIndex = i === initial ? 0 : -1
+    const panel = panels[i]
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-labelledby', tab.id)
+    if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0
+    panel.hidden = i !== initial
+  })
+  return { tabs, panels, initial }
+}
+
+/** Tab changes use the same interruptible snapshots as routes. Only the
+ * panel host is captured: controls remain live and no indicator chases clicks.
+ * Pass a stable host containing each button's aria-controls target. */
+export function mountViewTabs(bar, host, { onSelect } = {}) {
+  const { tabs, panels, initial } = prepareTabs(bar)
+  if (panels.some(panel => !host.contains(panel))) throw new TypeError('Keep all tab panels in the view host')
+  const shell = mountRouteShell(host)
+  const life = new AbortController()
+  const { signal } = life
+  host.classList.add('mb-views')
+  bar.classList.add('mb-view-tabs')
+  let current = initial
+  function select(index) {
+    if (!tabs[index] || current === index) return
+    const direction = index - current
+    current = index
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === index ? 0 : -1
+      tab.setAttribute('aria-selected', String(i === index))
+    })
+    return shell.show(() => {
+      panels.forEach((panel, i) => { panel.hidden = i !== index })
+      onSelect?.(index, { button: tabs[index], panel: panels[index] })
+    }, direction)
+  }
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i), { signal }))
+  bar.addEventListener('keydown', event => {
+    const n = tabs.length
+    const index = { ArrowLeft: (current + n - 1) % n, ArrowRight: (current + 1) % n, Home: 0, End: n - 1 }[event.key]
+    if (!Number.isInteger(index)) return
+    event.preventDefault()
+    tabs[index].focus({ preventScroll: true })
+    select(index)
+  }, { signal })
+  return {
+    select, getIndex: () => current,
+    destroy() {
+      life.abort()
+      shell.destroy()
+      panels.forEach((panel, i) => { panel.hidden = i !== current })
+      host.classList.remove('mb-views')
+      bar.classList.remove('mb-view-tabs')
+    },
+  }
+}
+
 /** Pair a trigger with a native modal dialog or auto popover. */
 function mountLayer(trigger, panel, modal) {
   const controller = new AbortController()
@@ -69,11 +140,13 @@ export function mountRouteShell(panel) {
   function show(render, direction = 1) {
     const ticket = ++revision
     stop()
-    if (media.matches) return render()
+    const tabs = panel.classList.contains('mb-views')
+    const duration = tabs ? parseFloat(getComputedStyle(panel).getPropertyValue('--mb-view-time') || '240') : 340
+    if (media.matches || duration === 0) return render()
     if (!document.startViewTransition) {
       render()
       animation = panel.animate?.([{ opacity: .45, translate: direction < 0 ? '-24px' : '24px' }, { opacity: 1, translate: '0' }],
-        { duration: 340, easing: 'linear(0, .55 22%, .91 45%, 1.025 72%, 1)' })
+        { duration, easing: 'linear(0, .55 22%, .91 45%, 1.025 72%, 1)' })
       return
     }
     panel.classList.add('mb-route')

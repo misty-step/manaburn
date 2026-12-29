@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+import { createRequire } from 'node:module'
+import { readFile, realpath, stat, mkdir, lstat } from 'node:fs/promises'
+import { basename, dirname, extname, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { check } from '../src/lint.mjs'
+import { inspectUI } from '../src/lint-ui.mjs'
+
+const src = fileURLToPath(new URL('../src/', import.meta.url))
+const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
+const modules = new Set(Object.values(manifest.exports).map(path => basename(path)))
+const origin = 'http://manaburn.test'
+const types = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' }
+
+// Playwright is a development tool, never a dependency of the browser package.
+export function chromium() {
+  for (const base of [import.meta.url, resolve('package.json'), resolve(dirname(process.execPath), '../lib/node_modules/playwright/package.json')]) {
+    try { return createRequire(base)('playwright').chromium } catch (error) {
+      if (error.code !== 'MODULE_NOT_FOUND') throw error
+    }
+  }
+  throw new Error('Install Playwright in the project: npm i -D playwright && npx playwright install chromium')
+}
+
+// No listening socket, local scripts run in Chromium, never in the MCP process.
+// Only the entry directory and package assets are mounted; no symlink escapes.
+export async function openTarget(target) {
+  if (/^https?:\/\//i.test(target)) return { url: new URL(target).href }
+  const path = await realpath(target)
+  const entry = (await stat(path)).isDirectory() ? join(path, 'index.html') : path
+  if (!/\.html?$/i.test(entry) || !(await stat(entry)).isFile()) throw new Error('Expected a directory with index.html, HTML file or HTTP(S) URL')
+  // A vendored directory must stand on its own. Never silently repair
+  // missing or fake assets in the target using the runner's own copy.
+  const vendored = await lstat(join(dirname(entry), 'manaburn')).catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  return {
+    url: origin + '/' + encodeURIComponent(basename(entry)),
+    async route(route) {
+      try {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin) return await route.abort()
+        const rel = decodeURIComponent(url.pathname.slice(1))
+        const vendor = !vendored && rel.startsWith('manaburn/')
+        const root = vendor ? resolve(src) : dirname(entry)
+        const file = await realpath(resolve(root, vendor ? rel.slice(9) : rel))
+        const type = types[extname(file)]
+        if (!type || !file.startsWith(root + sep)) return await route.abort()
+        await route.fulfill({ path: file, contentType: type + (type.startsWith('text/') ? '; charset=utf-8' : '') })
+      } catch { await route.abort() }
+    },
+  }
+}
+
+async function inspectSource(response) {
+  const type = response.request().resourceType()
+  if (!['document', 'stylesheet', 'script'].includes(type) || !response.ok()) return
+  const url = new URL(response.url())
+  const file = url.pathname
+  const source = await response.text()
+  const name = basename(file)
+  // A URL, register attribute or class name alone isn't import evidence.
+  // Compare unpacked modules against the installed version. Bundlers that
+  // rename resources retain distinctive CSS and runtime strings.
+  const canonical = modules.has(name) && /\.(mjs|css)$/.test(name) &&
+    source.trim() === (await readFile(join(src, name), 'utf8')).trim()
+  const css = type === 'stylesheet' && (canonical && name === 'manaburn.css' ||
+    ['--mb-page-fold:', '--mb-body-leading:', '--mb-grip:', '--mb-display-tracking:'].filter(token => source.includes(token)).length >= 3)
+  const js = type === 'script' && (canonical && name.endsWith('.mjs') ||
+    /data-manaburn-icon/.test(source) && source.includes('st-passed') ||
+    source.includes('mb-route-back') && source.includes('skipTransition') ||
+    source.includes('data-mb-motion') && source.includes('--mb-grain-tempo'))
+  const extension = type === 'document' ? '.html' : type === 'stylesheet' ? '.css' : ''
+  const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source)
+  return { css, js, findings }
+}
+
+export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
+async function runPage(browser, target, viewport, colorScheme, screenshots) {
+  const key = viewport.width + 'x' + viewport.height + '-' + colorScheme
+  const page = await browser.newPage({ viewport, colorScheme, hasTouch: viewport.width === 390, isMobile: viewport.width === 390, serviceWorkers: 'block' })
+  const findings = [], sources = []
+  const fail = (rule, message) => findings.push({ rule, message })
+  try {
+    if (target.route) await page.route('**/*', target.route)
+    page.on('pageerror', e => fail('runtime/page-error', e.message))
+    page.on('console', msg => { if (msg.type() === 'error') fail('runtime/console-error', msg.text()) })
+    page.on('requestfailed', req => fail('runtime/request-failed', req.url()))
+    page.on('response', response => {
+      if (response.status() >= 400) fail('runtime/http-error', response.status() + ' ' + response.url())
+      sources.push(inspectSource(response).catch(e => fail('runtime/source-error', e.message)))
+    })
+    await page.goto(target.url, { timeout: 20000 })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
+    findings.push(...await page.evaluate(inspectUI))
+    if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
+    const files = (await Promise.all(sources)).filter(Boolean)
+    for (const file of files) for (const issue of file.findings) findings.push({ ...issue, phase: 'static' })
+    const missing = ['css', 'js'].filter(kind => !files.some(file => file[kind]))
+    if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources')
+  } catch (error) {
+    fail('runtime/audit-error', error.message)
+  } finally { await page.close() }
+  return findings.map(item => ({ viewport: key, phase: 'live', ...item }))
+}
+
+export async function audit(target, { browser, screenshots } = {}) {
+  const entry = await openTarget(target)
+  if (screenshots) await mkdir(screenshots, { recursive: true })
+  const instance = browser ?? await chromium().launch()
+  try {
+    const findings = []
+    for (const viewport of viewports) for (const scheme of ['light', 'dark']) {
+      findings.push(...await runPage(instance, entry, viewport, scheme, screenshots))
+    }
+    return { target, pass: !findings.length, checks: viewports.length * 2, findings }
+  } finally { if (!browser) await instance.close() }
+}
+
+if (import.meta.main) {
+  const [target, flag, screenshots] = process.argv.slice(2)
+  try {
+    if (!target || flag && (flag !== '--screenshots' || !screenshots)) throw new Error('Usage: manaburn-audit <directory|file.html|URL> [--screenshots directory]')
+    const report = await audit(target, { screenshots })
+    console.log(JSON.stringify(report, null, 2))
+    if (!report.pass) process.exitCode = 1
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 2
+  }
+}

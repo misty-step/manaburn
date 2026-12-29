@@ -58,7 +58,7 @@
 .mb .pagebar :is(.choice,.mb-segment) { border-radius:12px; }
 .mb .pagebar .choice :is(a,button) { border-radius:9px; }
 .mb .pagebar .choice:not(:has([aria-current])) > a:first-child { color:var(--mb-accent-text); }
-:root:not([data-mb-dye],[data-register]) .pagebar { background:var(--mb-toolbar); }
+:root:not([data-mb-dye],[data-register],[data-manaburn-register]) .pagebar { background:var(--mb-toolbar); }
 .site .lesson {
   display:grid; grid-template-columns:minmax(0,1fr) clamp(230px,20vw,310px);
   gap:0 clamp(22px,3vw,50px); align-items:start;

@@ -1,4 +1,4 @@
-import { SVG_NS } from './icons.mjs'
+import { createIcon, SVG_NS } from './icons.mjs'
 import { mountRange } from './range.mjs'
 
 /** DOM-free on import. Products supply labels, relationships and events. */
@@ -20,17 +20,12 @@ function range(label, min, max, value) {
   return input
 }
 
-const symbols = {
-  code: 'M7 6 1 12l6 6M17 6l6 6-6 6M14 3l-4 18',
-  model: 'M10 3Q10 12 1 13Q10 14 10 23Q11 14 19 13Q11 12 10 3ZM19 1v7m-3.5-3.5h7',
-  owner: 'M16.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM3 21a9 7 0 0 1 18 0Z',
-}
 const roles = { code: 'Code', model: 'Model', owner: 'Owner' }
 
 /** Lay out a fork or join from directed edges; predecessors can appear in any order. */
 export function workflowColumns(nodes, edges) {
   const remaining = new Set(nodes.map(n => n.id))
-  if (!nodes.length || remaining.size !== nodes.length || nodes.some(n => n.id == null || !Object.hasOwn(symbols,n.kind)))
+  if (!nodes.length || remaining.size !== nodes.length || nodes.some(n => n.id == null || !Object.hasOwn(roles,n.kind)))
     throw new TypeError('Provide unique nodes with code, model or owner glyphs')
   if (edges.some(([a,b]) => !remaining.has(a) || !remaining.has(b)))
     throw new RangeError('Unknown edge endpoint')
@@ -79,8 +74,7 @@ export function mountWorkflow(root, { nodes, edges, onInspect, label = 'Workflow
       const button = element('button', 'mb-node')
       button.type = 'button'
       button.dataset.kind = node.kind
-      const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true })
-      icon.append(svg('path', { d: symbols[node.kind] }))
+      const icon = createIcon(node.kind)
       button.append(icon, element('small', '', roles[node.kind]), element('span', '', node.label))
       button.onclick = () => inspect(node.id)
       buttons.set(node.id, button)
@@ -151,12 +145,7 @@ export function mountPlayback(root, { frames, initial = 0, interval = 1600, labe
     const control = element('button', 'mb-pill mb-pill-ghost mb-icon')
     control.type = 'button'
     control.setAttribute('aria-label', name)
-    const icon = svg('svg', {width:18, height:18, viewBox:'0 0 24 24', 'aria-hidden':'true'})
-    icon.append(svg('path', {
-      d: delta < 0 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7',
-      fill:'none', stroke:'currentColor', 'stroke-width':2, 'stroke-linecap':'round', 'stroke-linejoin':'round',
-    }))
-    control.append(icon)
+    control.append(createIcon(delta < 0 ? 'back' : 'hide', { size: 18 }))
     control.onclick = () => {
       const index = adjacent(delta)
       if (index >= 0 && index <= last) seek(index)
@@ -788,4 +777,34 @@ export function contactSheet(aspects, { width, target = 200, gap = 12, minWidth 
   const result = []
   for (let i = 0; i < n; i = rows[i].end) result.push(rows[i])
   return result
+}
+
+/** Calibrate a native linear range. Tick marks span the thumb's travel,
+ * not the wider hit box. Keep its readout in view on keyboard changes. */
+export function mountRuler(input, output, { format = String, divisions = 10 } = {}) {
+  if (!Number.isInteger(divisions) || divisions < 1 || divisions > 100) throw new RangeError('Expected 1–100 divisions')
+  const range = mountRange(input)
+  const ticks = element('span', 'mb-ruler')
+  ticks.setAttribute('aria-hidden', 'true')
+  for (let i = 0; i <= divisions; i++) ticks.append(element('span'))
+  input.parentElement.append(ticks)
+  function sync() {
+    range.sync()
+    output.textContent = format(input.valueAsNumber)
+    input.setAttribute('aria-valuetext', output.textContent)
+  }
+  const reset = () => queueMicrotask(sync)
+  input.addEventListener('input', sync)
+  input.form?.addEventListener('reset', reset)
+  sync()
+  return {
+    sync,
+    destroy() {
+      input.removeEventListener('input', sync)
+      input.form?.removeEventListener('reset', reset)
+      input.removeAttribute('aria-valuetext')
+      ticks.remove()
+      range.destroy()
+    },
+  }
 }

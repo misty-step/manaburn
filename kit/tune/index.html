@@ -19,14 +19,6 @@
 <body>
   <!-- shell:nav -->
   <svg class="mb-sr" aria-hidden="true" focusable="false">
-    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-back" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 4.5h7m3 0h2M2 11.5h2m3 0h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="4.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.5" cy="11.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
-    <symbol id="i-hide" viewBox="0 0 16 16"><path d="M10.5 3.5 6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 8 8)"/></symbol>
-    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.8v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="m-boat" viewBox="0 0 32 32"><path d="M3 19h26c-1.6 5.6-5.4 8-10 8h-6c-4.8 0-8.4-2.4-10-8Z" fill="currentColor"/><path d="M15 4v12H6.5C10.4 13 13.4 9 15 4Z" fill="currentColor"/><path d="M18 8c3 2 5.4 4.7 7 8h-7Z" fill="var(--mb-accent)"/></symbol>
     <symbol id="m-seed" viewBox="0 0 32 32"><path d="M15 30c-5-3.2-7.5-7.4-7.5-11.5S10.5 11 15 9c4.5 2 7.5 5.4 7.5 9.5S20 26.8 15 30Z" fill="currentColor"/><path d="M16 8c0-4 3-6.5 8-7 0 5-3 7.5-8 7Z" fill="var(--mb-accent)"/></symbol>
     <symbol id="m-mend" viewBox="0 0 32 32"><path d="M18 5.2A11 11 0 1 0 26.8 14" fill="none" stroke="currentColor" stroke-width="5"/><path d="m21 4.5 6.5 6.5" fill="none" stroke="var(--mb-accent)" stroke-width="5" stroke-linecap="round"/></symbol>
@@ -91,9 +83,9 @@
               <p class="ms-lede">Start with a drawing. Decide on the boat once you know its price, its timber and the week it floats.</p>
             </div>
             <ol class="ms-ladder" id="ladder">
-              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="a drawing"><span class="n"><span>01</span><span>2 weeks</span></span><span class="nm">The drawing</span><span class="pr">£450</span><span class="mt">Lines, timber list and a fixed quote. Comes off the price of the boat.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
-              <li><button class="ms-rung key" type="button" aria-pressed="false" data-rung="a build"><span class="n"><span>02</span><span>10 to 14 weeks</span></span><span class="nm">The build</span><span class="pr">£7,800 to £16,500</span><span class="mt">Larch on oak, copper riveted. Come and watch on any Friday.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
-              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="upkeep"><span class="n"><span>03</span><span>every spring</span></span><span class="nm">The upkeep</span><span class="pr">£380 a year</span><span class="mt">Fresh varnish, a rigging check and a dry winter berth.</span><span class="pl"><svg aria-hidden="true"><use href="#i-plus"/></svg></span></button></li>
+              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="a drawing"><span class="n"><span>01</span><span>2 weeks</span></span><span class="nm">The drawing</span><span class="pr">£450</span><span class="mt">Lines, timber list and a fixed quote. Comes off the price of the boat.</span><span class="pl"><!-- icon:plus --></span></button></li>
+              <li><button class="ms-rung key" type="button" aria-pressed="false" data-rung="a build"><span class="n"><span>02</span><span>10 to 14 weeks</span></span><span class="nm">The build</span><span class="pr">£7,800 to £16,500</span><span class="mt">Larch on oak, copper riveted. Come and watch on any Friday.</span><span class="pl"><!-- icon:plus --></span></button></li>
+              <li><button class="ms-rung" type="button" aria-pressed="false" data-rung="upkeep"><span class="n"><span>03</span><span>every spring</span></span><span class="nm">The upkeep</span><span class="pr">£380 a year</span><span class="mt">Fresh varnish, a rigging check and a dry winter berth.</span><span class="pl"><!-- icon:plus --></span></button></li>
             </ol>
             <div class="ms-cta-row">
               <button class="mb-pill ms-btn-lg" type="button" id="request" data-example="The yard would call you back. This is an example, so nothing is sent."><span id="request-label">Ask about a drawing</span></button>
@@ -176,7 +168,7 @@
           <form class="kit-search" id="search" role="search">
             <h1 class="kit-question"><label for="q">What would you like <em>to grow?</em></label></h1>
             <div class="kit-searchbox">
-              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <!-- icon:search -->
               <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="A crop, a variety or a month">
               <button class="mb-pill" type="submit">Search</button>
             </div>
@@ -272,7 +264,7 @@
           <p class="mb-sr" id="inbox-live" role="status"></p>
         </section>
         <section class="app-page mb-calm om-run" data-calm data-view-panel="run" aria-labelledby="run-h" hidden>
-          <a class="om-back" href="#kit/inbox"><svg aria-hidden="true"><use href="#i-back"/></svg>Intake</a>
+          <a class="om-back" href="#kit/inbox"><!-- icon:back -->Intake</a>
           <header class="om-run-head">
             <p class="mb-meta" id="run-ticket"></p>
             <h1 class="mb-title" id="run-h"></h1>
@@ -421,7 +413,7 @@
                 <button class="mb-pill" type="button">Primary</button>
                 <button class="mb-pill mb-pill-secondary" type="button">Secondary</button>
                 <button class="mb-pill mb-pill-ghost" type="button">Ghost</button>
-                <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+                <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><!-- icon:search --></button>
                 <button class="mb-pill" type="button" disabled>Disabled</button>
               </div>
               <div class="cx-row">
@@ -486,9 +478,9 @@
               </table></div>
             </section>
             <section class="cx-sec cx-wide" aria-labelledby="cx-fb"><h2 id="cx-fb" class="cx-h">Feedback</h2>
-              <p class="k-note is-ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Saved. Tomorrow’s labels use these settings.</p>
-              <p class="k-note is-bad"><svg aria-hidden="true"><use href="#i-x"/></svg>Could not reach the printer. Try again in a minute.</p>
-              <p class="k-note"><svg aria-hidden="true"><use href="#i-info"/></svg>Orders older than a week move to the archive.</p>
+              <p class="k-note is-ok"><!-- icon:check -->Saved. Tomorrow’s labels use these settings.</p>
+              <p class="k-note is-bad"><!-- icon:x -->Could not reach the printer. Try again in a minute.</p>
+              <p class="k-note"><!-- icon:info -->Orders older than a week move to the archive.</p>
               <div class="k-progress" role="progressbar" aria-label="Bake progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span></div>
             </section>
           </div>
@@ -507,7 +499,7 @@
         <p class="kp-title">Tune</p>
         <button class="kp-btn" type="button" id="compare" aria-pressed="false">Compare</button>
         <div class="kp-dock" id="dock">
-          <button class="kp-icon" id="toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide controls"><svg aria-hidden="true"><use href="#i-hide"/></svg><span>Tune</span></button>
+          <button class="kp-icon" id="toggle" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide controls"><!-- icon:hide --><span>Tune</span></button>
         </div>
       </div>
       <div class="kp-tabs" role="tablist" aria-label="What to tune" id="tabs"></div>

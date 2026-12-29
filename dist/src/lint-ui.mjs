@@ -164,3 +164,123 @@ export function createUiRules() {
 
   return { sidebarColumns, parsePathCubicSegments, evaluateCubicOvershoot, vagueControl, interactiveState }
 }
+
+// Literal markup and declarations only. CSS cascade, mobile breakpoints,
+// accessible names and actual box geometry belong to the browser.
+export function checkFoundation(source, report) {
+  const html = source.replace(/<!--[\s\S]*?-->/g, s => s.replace(/[^\n]/g, ' '))
+  const claim = /\sdata-manaburn-register\s*=|<html\b[^>]*\sclass=["'](?:[^"']*\s)?mb(?:\s|["'])/i.exec(html)
+  if (!claim) return
+  // An external entry may import both the JS and CSS. Audit its loaded
+  // resources as a group rather than accusing a partial template.
+  if (!/<script\b[^>]*\ssrc\s*=/i.test(html) && !/\bimport\s*(?:[^;]*?from\s*)?['"][^'"]*manaburn\//.test(html)) {
+    report(claim.index, 'foundation/missing-import', 'Load Manaburn CSS and import real JS primitives.')
+  }
+}
+
+export function checkIcon(attrs, index, report) {
+  if (!/\sdata-(?:manaburn-icon|lucide|brand-mark)(?=\s|=|\/|$)/i.test(attrs)) {
+    report(index, 'foundation/ad-hoc-icon', 'Use createIcon or Lucide, not an unmarked control SVG.')
+  }
+}
+
+// Only flag exact dimensions on direct action/topbar selectors. Do not
+// guess at min(), calc(), responsive visibility or the intrinsic size of text.
+export function checkDimensions(name, value, { selector, mobile }, index, report) {
+  const action = /^(?:button|\.action|button\.action|\[role=button\])$/.test(selector)
+  const horizontal = /^(width|inline-size)$/.test(name)
+  const vertical = /^(height|block-size)$/.test(name)
+  if (action && horizontal && /^\d+(?:\.\d+)?%$/.test(value) && parseFloat(value) >= 75) {
+    report(index, 'layout/full-row-action', 'Size this action to its contents, below 75% of its parent.')
+  }
+  if (!mobile || !/^\d+(?:\.\d+)?px$/.test(value)) return
+  if (action && (horizontal || vertical) && parseFloat(value) < 44) {
+    report(index, 'mobile/touch-target', 'Keep the mobile hit box at least 44px in both directions.')
+  }
+  if (/^(header|\.topbar|\[role=banner\])$/.test(selector) && vertical && parseFloat(value) > 64) {
+    report(index, 'mobile/topbar', 'Keep the mobile header within 64px.')
+  }
+}
+
+export function checkStripe(name, value, pixels, selector, index, report) {
+  const left = /^border-(left|inline-start)$/.test(name)
+  const top = /^border-(top|block-start)$/.test(name)
+  const card = /(?:card|panel|tile|\barticle\b|well)/i.test(selector)
+  if ((left && pixels >= 2.5 || (left || top) && card && pixels >= 2) &&
+      /\b(?:solid|dashed|dotted|double)\b/i.test(value) && !/\btransparent\b/i.test(value)) {
+    report(index, left ? 'slop/colored-left-border' : 'slop/colored-top-border', 'Remove the accent stripe. Use a hairline around the whole surface.')
+  }
+}
+
+// Self-contained so Playwright can run this function in the page without
+// modifying the application or injecting an external script.
+export function inspectUI() {
+  const findings = [], actions = new Map()
+  const root = document.documentElement
+  // On phones a wide child can expand the layout viewport. Measure the device, not the failed layout.
+  const mobile = screen.width <= 390 || innerWidth <= 390
+  const action = 'button,[role=button],input:is([type=button],[type=submit],[type=reset],[type=image])'
+  const targets = action + ',a[href],input,select,textarea,summary,[role=tab],[role=switch],[role=link],[role=checkbox],[role=radio],[role=slider],[role=menuitem],[role=separator][tabindex],[onclick]'
+  function selector(el) {
+    if (el.id) return '#' + CSS.escape(el.id)
+    if (!el.parentElement) return el.localName
+    const index = Array.prototype.indexOf.call(el.parentElement.children, el) + 1
+    return selector(el.parentElement) + ' > ' + el.localName + ':nth-child(' + index + ')'
+  }
+  function fail(el, rule, message) {
+    findings.push({ rule, selector: selector(el), message })
+  }
+  function semantic(el) {
+    const labelled = el.getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent).join(' ')
+    const label = el.dataset.action || el.getAttribute('aria-label') || labelled || el.innerText?.trim() || el.value || el.title ||
+      el.querySelector('svg')?.getAttribute('aria-label')
+    if (!label) return
+    const words = label.toLowerCase().replace(/[-_\s]+/g, ' ').trim()
+    if ((/\bstage\b/.test(words) || /stage/i.test(el.getAttribute('aria-controls'))) && /\b(collapse|hide|close|minimize)\b/.test(words)) return 'collapse stage'
+    return words + (el.hasAttribute('aria-controls') ? ' → ' + el.getAttribute('aria-controls') : '')
+  }
+  if (root.scrollWidth > root.clientWidth + 1) fail(root, 'layout/horizontal-overflow', root.scrollWidth + 'px in ' + root.clientWidth + 'px')
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    const rect = el.getBoundingClientRect()
+    if (!rect.width || !rect.height) continue
+    const css = getComputedStyle(el)
+    if ((css.display.includes('flex') || el.matches('[class*="chip" i],[data-chip],[class*="pill" i]')) &&
+        el.scrollWidth > el.clientWidth + 1) {
+      fail(el, 'layout/inner-clipping', el.scrollWidth + 'px inside ' + el.clientWidth + 'px')
+    }
+    if (mobile && el.matches('header,[role=banner],.topbar,.top-bar,[data-topbar]') && rect.height > 64) {
+      fail(el, 'mobile/topbar', rect.height + 'px tall; maximum 64px')
+    }
+    if (el.matches('svg:not([data-manaburn-icon],[data-lucide],[data-brand-mark])') &&
+        el.closest(action + ',[role=tab],[role=textbox],label:has(input),[data-input]')) {
+      fail(el, 'foundation/ad-hoc-icon', 'Use createIcon or Lucide for control icons.')
+    }
+    if (el.matches(targets) && !el.closest('[inert]')) {
+      if (mobile && Math.min(rect.width, rect.height) < 44) {
+        fail(el, 'mobile/touch-target', rect.width + '×' + rect.height + 'px; minimum 44×44')
+      }
+      if (el.matches(action)) {
+        const parent = el.parentElement.getBoundingClientRect()
+        if (parent.width && rect.width / parent.width >= .75) {
+          fail(el, 'layout/full-row-action', (100 * rect.width / parent.width).toFixed(1) + '% of parent')
+        }
+        const name = semantic(el)
+        if (name && actions.has(name)) fail(el, 'interaction/duplicate-trigger', name + ' also at ' + actions.get(name))
+        else if (name) actions.set(name, selector(el))
+      }
+    }
+    if (el.matches('article,[class*="card" i],[class*="panel" i],.tile,.mb-well,[data-card]')) {
+      for (const edge of ['Left', 'Top']) {
+        const color = css['border' + edge + 'Color']
+        const width = parseFloat(css['border' + edge + 'Width'])
+        if (width >= 2 && color !== 'rgba(0, 0, 0, 0)' &&
+            ['Left', 'Right', 'Top', 'Bottom'].filter(side => side !== edge).every(side =>
+              css['border' + side + 'Width'] === '0px' || css['border' + side + 'Color'] !== color)) {
+          fail(el, 'slop/colored-' + edge.toLowerCase() + '-border', width + 'px ' + color + ' accent stripe')
+        }
+      }
+    }
+  }
+  return findings
+}

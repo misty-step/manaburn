@@ -50,7 +50,7 @@
 @media (forced-colors: active) { .shell-main a[aria-current] { text-decoration: underline; } }
 
 /* Keep the neutral package root available to embedded products. */
-:root.mb:not([data-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar)) {
+:root.mb:not([data-register],[data-manaburn-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar)) {
   --mb-canvas: light-dark(#FCF9F4, #1A100B);
   --mb-surface: light-dark(#F5F2EE, #231914);
   --mb-surface-inset: light-dark(#EEECE7, #140A06);
@@ -72,7 +72,7 @@
   --mb-spot: light-dark(#CE411A, #FB6B46);
   --mb-hairline: var(--mb-stroke) solid var(--mb-line);
 }
-:root:not([data-register]) > body > :is(main.page, .mb-page-main, div:has(> .pagebar)) {
+:root:not([data-register],[data-manaburn-register]) > body > :is(main.page, .mb-page-main, div:has(> .pagebar)) {
   background:var(--mb-canvas);
   color:var(--mb-ink);
 }

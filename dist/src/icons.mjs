@@ -12,7 +12,15 @@ const c = (cx, cy, r, extra = {}) => ['circle', { cx: String(cx), cy: String(cy)
 const dot = (cx, cy) => ['circle', { cx, cy, r: 1, fill: 'currentColor' }]
 const icon = (...parts) => Object.freeze(parts)
 
-export const ICONS = Object.freeze({
+const shapes = {
+  paperclip: icon(p('M13.8 7.1 7.6 13.3a3.6 3.6 0 0 1-5.1-5.1l6-6a2.4 2.4 0 0 1 3.4 3.4l-6 6a1.2 1.2 0 0 1-1.7-1.7l5.6-5.6', { 'stroke-width': '1.3' })),
+  'collapse-stage': icon(p('M13.5 2v12M5 4l4 4-4 4')),
+  'expand-stage': icon(p('M13.5 2v12M9 4 5 8l4 4')),
+  undo: icon(p('M5.5 2 2 5.5 5.5 9M2 5.5h8a4 4 0 0 1 0 8H7')),
+  'external-link': icon(p('M7 3H2.5v10.5H13V9M8 8l6-6M9.5 2H14v4.5')),
+  code: icon(p('M4 4 1 8l3 4m8-8 3 4-3 4M9.5 2l-3 12')),
+  model: icon(p('M7 2Q7 8 1.5 8.5 7 9 7 15 7 9 12.5 8.5 7 8 7 2ZM13 1v4m-2-2h4')),
+
   system: Object.freeze([
     ['path', { d: 'M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4' }],
     ['path', { d: 'M8 2a6 6 0 0 1 0 12Z', fill: 'currentColor' }],
@@ -117,14 +125,22 @@ export const ICONS = Object.freeze({
     p('m5.9 5.9 4.2 4.2m0-4.2-4.2 4.2', { 'stroke-width': '1.4' }),
   ]),
   'st-passed': Object.freeze([p('m3.5 8.4 2.9 2.9 6.1-6.6', { 'stroke-width': '1.6' })]),
+}
+
+// Semantic names share geometry with the original public names.
+export const ICONS = Object.freeze({
+  ...shapes, attachment: shapes.paperclip, approve: shapes.check, andon: shapes.pause,
+  fullscreen: shapes.expand, 'exit-fullscreen': shapes.collapse, owner: shapes.user,
+  sun: shapes.light, moon: shapes.dark,
 })
 
 export const ICON_NAMES = Object.freeze(Object.keys(ICONS))
 
 /** Create an inline SVG element for a drawn Manaburn icon. */
 export function createIcon(name, { size = 16, className = '', label = '', doc = document } = {}) {
-  const shapes = ICONS[name] ?? ICONS.info
+  if (!Object.hasOwn(ICONS, name)) name = 'info'
   const svg = doc.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('data-manaburn-icon', name)
   svg.setAttribute('viewBox', '0 0 16 16')
   svg.setAttribute('width', String(size))
   svg.setAttribute('height', String(size))
@@ -136,7 +152,7 @@ export function createIcon(name, { size = 16, className = '', label = '', doc = 
   } else {
     svg.setAttribute('aria-hidden', 'true')
   }
-  for (const [tag, attrs] of shapes) {
+  for (const [tag, attrs] of ICONS[name]) {
     const node = doc.createElementNS(SVG_NS, tag)
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
     svg.append(node)

@@ -44,7 +44,9 @@
   <link rel="modulepreload" href="../src/brand.mjs">
   <link rel="modulepreload" href="../interaction.mjs">
   <link rel="stylesheet" href="../src/manaburn.css">
+  <link rel="stylesheet" href="../src/palettes.css">
   <link rel="stylesheet" href="../src/primitives.css">
+  <link rel="stylesheet" href="../src/instruments.css">
   <link rel="stylesheet" href="../src/feedback.css">
   <link rel="stylesheet" href="../src/navigation.css">
   <link rel="stylesheet" href="../src/controls.css">
@@ -73,7 +75,7 @@
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
     <a class="shell-brand" data-version="v0.18.1" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
-    <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/" aria-current="true">Components</a>
       <a href="/motion/">Motion</a>
@@ -81,7 +83,7 @@
       <a href="/palettes/">Tokens &amp; Palettes</a>
       <a href="/docs/">Docs</a>
     </nav>
-    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
   <!-- The bar sticks for as long as the library is on screen, then leaves with it. -->
   <div>
@@ -155,13 +157,13 @@
 <a href="#menu" data-entry="menu" data-search="menu mountPopover · createPopoverGroup Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.">Menu and submenu</a>
 <a href="#popover" data-entry="popover" data-search="popover mountPopover · .mb-popover · .mb-options Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.">Popover</a></section>
 <section class="rail-group"><h2>Brand</h2>
-<a href="#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Compare Instrument and Editorial ink, or apply Neutral, Instrument, or Editorial ink to the whole library.">Token registers</a>
+<a href="#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Choose Cantrip particles or Teenage engineering to compare the new pair. Apply any register to the whole library.">Token registers</a>
 <a href="#flipbook" data-entry="flipbook" data-search="flipbook mountFlipbook · flipbook.css Turn through the brand book of a night-train company. Use the chapters, the buttons or the arrow keys, then open the values behind it.">Brand flipbook</a>
 <a href="#identity" data-entry="identity" data-search="identity Mark studies Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.">Manaburn identity</a>
 <a href="#marks" data-entry="marks" data-search="marks createProductMark Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.">Product marks</a>
 <a href="#identity-kit" data-entry="identity-kit" data-search="identity-kit Product brief Try your name and mark at two sizes. Choose lettering, ink and a print, then take the brief into your product.">Identity kit</a>
 <a href="#custom-palette" data-entry="custom-palette" data-search="custom-palette palette.mjs · createPaletteStore Choose four colors and every component follows, in Light and Dark, with text that stays easy to read. This card shows the palette the page is wearing now.">Custom palette<span class="mb-badge mb-badge-new">New</span></a>
-<a href="#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 66 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
+<a href="#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 81 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
 <a href="#print" data-entry="print" data-search="print print.mjs · mountPrint Print an atlas plate as halftone, stipple, dither or particles. Move across it or tap it to push the ink around.">Imagery and print</a>
 <a href="#field-glyphs" data-entry="field-glyphs" data-search="field-glyphs createFieldGlyph · mountField Each five-by-five symbol stands for a different pattern in the moving halftone. Pick one to see the field it represents.">Field glyphs</a></section>
 <section class="rail-group"><h2>Transitions</h2>

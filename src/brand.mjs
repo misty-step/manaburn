@@ -91,7 +91,7 @@ export const PRODUCT_MARKS = Object.freeze({
 
 export function createProductMark(variant, { size = 32, className = 'mb-brand-mark', label = '', doc = document } = {}) {
   const spec = PRODUCT_MARKS[variant] ?? PRODUCT_MARKS.folio
-  const svg = svgEl(doc, 'svg', { viewBox: '0 0 32 32', width: size, height: size, fill: 'none', focusable: 'false' })
+  const svg = svgEl(doc, 'svg', { 'data-brand-mark': variant, viewBox: '0 0 32 32', width: size, height: size, fill: 'none', focusable: 'false' })
   if (className) svg.setAttribute('class', className)
   if (label) {
     svg.setAttribute('role', 'img')

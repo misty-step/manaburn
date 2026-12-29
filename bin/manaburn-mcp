@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Newline-delimited JSON-RPC over stdio. Keep stdout exclusively for replies.
+import { createInterface } from 'node:readline'
+import { readFile } from 'node:fs/promises'
+import { audit } from './manaburn-audit.mjs'
+import { REGISTERS } from '../src/design.mjs'
+import { ICON_NAMES } from '../src/icons.mjs'
+import { COMPOSITIONS, PARTICLES } from '../src/particles.mjs'
+import * as controls from '../src/controls.mjs'
+import * as instruments from '../src/instruments.mjs'
+import * as navigation from '../src/navigation.mjs'
+import * as stage from '../src/stage.mjs'
+import * as motion from '../src/motion.mjs'
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8')
+const pkg = JSON.parse(await read('package.json'))
+const tokens = JSON.parse(await read('src/tokens.json'))
+const starterModule = await read('guide/starter/phase.mjs')
+const names = [...Object.keys(REGISTERS), REGISTERS['teenage-engineering'].alias, 'neutral', ...Object.keys(tokens.palettes)]
+const register = { type: 'string', enum: names }
+const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false })
+const tools = [
+  { name: 'manaburn_catalog', description: 'List shipped modules, registers, transitions, components, particles and icons.', inputSchema: schema({}) },
+  { name: 'manaburn_register', description: 'Get a register’s tokens and exact HTML, CSS and ESM imports.', inputSchema: schema({ name: register }, ['name']) },
+  { name: 'manaburn_starter', description: 'Return three runnable files. Defaults to cantrip-particles. No files are written.', inputSchema: schema({ register }) },
+  { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources and four Playwright renders.', inputSchema: schema({ target: { type: 'string', minLength: 1 } }, ['target']) },
+]
+
+function catalog() {
+  const mounts = api => Object.keys(api).filter(name => name.startsWith('mount'))
+  return {
+    package: pkg.name, version: pkg.version, modules: Object.keys(pkg.exports).map(path => path.slice(2)),
+    registers: names, transitions: [...mounts(navigation), ...mounts(motion), 'createSwapper'],
+    icons: ICON_NAMES, particles: [...COMPOSITIONS, ...Object.keys(PARTICLES)],
+    components: { controls: mounts(controls), instruments: mounts(instruments), stage: mounts(stage) },
+  }
+}
+
+function usage(name) {
+  const canonical = name === 'hardware-instrument' ? 'teenage-engineering' : name
+  const palette = Object.hasOwn(tokens.palettes, name)
+  const attribute = palette ? 'data-mb-palette' : REGISTERS[canonical]?.attribute ?? tokens.registers.attribute
+  const attr = name === 'neutral' ? '' : ' ' + attribute + '="' + name + '"'
+  const styles = ['manaburn', 'palettes', 'primitives', 'navigation', 'instruments']
+  return {
+    name, selector: attr ? '[' + attr.trim() + ']' : ':root', html: '<html lang="en" class="mb"' + attr + '>',
+    css: styles.map(file => "import '@misty-step/manaburn/" + file + ".css'").join('\n'),
+    // These selectors and IDs refer to the exact markup returned by manaburn_starter.
+    js: starterModule.replaceAll("from '/manaburn/", "from '@misty-step/manaburn/"),
+    tokens: name === 'neutral' ? tokens.colors : palette ? tokens.palettes[name] : tokens.registers[canonical],
+    motion: tokens.motion,
+  }
+}
+
+async function starter(name = 'cantrip-particles') {
+  const files = { 'phase.mjs': starterModule }
+  for (const path of ['index.html', 'phase.css']) files[path] = await read('guide/starter/' + path)
+  files['index.html'] = files['index.html'].replace(usage('cantrip-particles').html, usage(name).html)
+  return {
+    register: name, files,
+    run: 'Save files together. Copy the package src/ directory to manaburn/ beside index.html. Serve that directory over HTTP. manaburn-audit can mount /manaburn/ directly from the package.',
+  }
+}
+
+const handlers = {
+  manaburn_catalog: catalog,
+  manaburn_register: args => usage(args.name),
+  manaburn_starter: args => starter(args.register),
+  manaburn_audit: args => audit(args.target),
+}
+
+function reply(id, result, error) {
+  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result, error }) + '\n')
+}
+async function request(line) {
+  let message
+  try { message = JSON.parse(line) } catch { return reply(null, undefined, { code: -32700, message: 'Parse error' }) }
+  if (message?.jsonrpc !== '2.0' || typeof message.method !== 'string') return reply(null, undefined, { code: -32600, message: 'Invalid request' })
+  const { id, method, params } = message
+  if (id === undefined) return // Notifications (including initialized) never get replies.
+  const fail = (code, message) => reply(id, undefined, { code, message })
+  if (method === 'initialize') return reply(id, {
+    protocolVersion: '2025-06-18', capabilities: { tools: { listChanged: false } },
+    serverInfo: { name: 'manaburn', version: pkg.version },
+  })
+  if (method === 'ping') return reply(id, {})
+  if (method === 'tools/list') return reply(id, { tools })
+  if (method !== 'tools/call') return fail(-32601, 'Method not found')
+  const tool = tools.find(t => t.name === params?.name)
+  if (!tool) return fail(-32602, 'Unknown tool')
+  const args = params.arguments ?? {}
+  const { properties, required } = tool.inputSchema
+  if (typeof args !== 'object' || Array.isArray(args) || required.some(k => !args[k]) ||
+      Object.entries(args).some(([k, v]) => !Object.hasOwn(properties, k) || typeof v !== 'string' ||
+        properties[k].enum && !properties[k].enum.includes(v))) return fail(-32602, 'Invalid tool arguments')
+  try {
+    const structuredContent = await handlers[tool.name](args)
+    reply(id, { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent })
+  } catch (error) {
+    reply(id, { content: [{ type: 'text', text: error.message }], isError: true })
+  }
+}
+
+for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+  if (line.trim()) await request(line)
+}

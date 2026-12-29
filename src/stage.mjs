@@ -1,3 +1,6 @@
+import { pinFrame } from './motion.mjs'
+import { createIcon } from './icons.mjs'
+
 /**
  * The stage under everything in Manaburn that draws grains: one clock for the page, one way
  * to follow size, theme and sight, one way to put a grain on paper. glyphs, particles, print,
@@ -132,7 +135,7 @@ const start = () => { raf ||= requestAnimationFrame(tick) }
 /** What the clock is doing now, for a meter: stages moving, milliseconds a frame, share of grains drawn. */
 export const stageLoad = () => ({ moving: awake.size, ms: spent, share: quality })
 
-const WATCHED = ['class', 'data-mb-theme', 'data-theme', 'data-mb-palette', 'data-mb-pair', 'data-register', 'data-mb-dye', 'data-mb-motion']
+const WATCHED = ['class', 'data-mb-theme', 'data-theme', 'data-mb-palette', 'data-mb-pair', 'data-register', 'data-manaburn-register', 'data-mb-dye', 'data-mb-motion']
 const number = (style, name) => { const v = parseFloat(style.getPropertyValue(name)); return Number.isFinite(v) && v >= 0 ? v : 1 }
 
 /** `paper: false` leaves the context to the caller. `tempo`, `density` and `grain` in what it returns come from CSS. */
@@ -198,4 +201,111 @@ export function mountStage(canvas, { paint, resize, recolor, paper: wanted = tru
   /** Call once the caller is ready to paint. */
   stage.open = () => { watchRatio(); colors(); measure(); sizes.observe(canvas); sights.observe(canvas); return stage }
   return stage
+}
+
+let splitId = 0
+/** Two children: workspace, then [data-stage]. The toggle lives outside
+ * the stage; the fullscreen button stays inside it, including on iOS.
+ * Fullscreen fills the viewport without requiring browser permissions. */
+export function mountStageSplit(root, { share = .6, mobileShare = .5, name = 'Stage' } = {}) {
+  const doc = root.ownerDocument
+  const stage = root.querySelector(':scope > [data-stage]')
+  const full = stage?.querySelector('[data-stage-screen]')
+  const toggle = root.querySelector('[data-stage-toggle]')
+  if (!full || !toggle || stage.contains(toggle)) throw new TypeError('Expected a Stage with a screen button and an external toggle')
+  const grip = doc.createElement('div')
+  const mobile = doc.defaultView.matchMedia('(max-width: 700px)')
+  const frame = pinFrame(root)
+  const life = new AbortController(), options = { signal: life.signal }
+  const shares = [share, mobileShare]
+  const value = () => shares[+mobile.matches]
+  let drag, restore, masked = []
+  if (!stage.id) stage.id = 'mb-stage-' + ++splitId
+  grip.tabIndex = 0
+  grip.setAttribute('role', 'separator')
+  grip.setAttribute('aria-label', 'Resize ' + name)
+  grip.setAttribute('aria-valuemin', '30')
+  grip.setAttribute('aria-valuemax', '70')
+  for (const node of [grip, full, toggle]) node.setAttribute('aria-controls', stage.id)
+  root.classList.add('mb-split')
+  stage.before(grip)
+  function resize(next) {
+    const fraction = clamp(Number.isFinite(next) ? next : .5, .3, .7)
+    shares[+mobile.matches] = fraction
+    frame.set({ '--mb-share': String(fraction) })
+    grip.setAttribute('aria-valuenow', String(Math.round(fraction * 100)))
+    grip.setAttribute('aria-orientation', mobile.matches ? 'horizontal' : 'vertical')
+  }
+  function label(button, text, icon) {
+    button.type = 'button'
+    button.setAttribute('aria-label', text)
+    button.title = text
+    button.replaceChildren(createIcon(icon, { size: 18, doc }))
+  }
+  function fullscreen(on) {
+    if (on && stage.hidden) collapse(false)
+    if (on && !stage.hasAttribute('data-stage-full')) {
+      restore = doc.activeElement
+      for (let el = stage; el.parentElement && el !== doc.body; el = el.parentElement) {
+        for (const sibling of el.parentElement.children) if (sibling !== el && !sibling.inert) {
+          sibling.inert = true
+          masked.push(sibling)
+        }
+      }
+      full.focus({ preventScroll: true })
+    } else if (!on) {
+      for (const sibling of masked) sibling.inert = false
+      masked = []
+      restore?.focus({ preventScroll: true })
+      restore = null
+    }
+    stage.toggleAttribute('data-stage-full', on)
+    label(full, on ? 'Exit fullscreen' : 'Fullscreen ' + name, on ? 'exit-fullscreen' : 'fullscreen')
+  }
+  function collapse(on) {
+    if (on) fullscreen(false)
+    if (on && (stage.contains(doc.activeElement) || doc.activeElement === grip)) toggle.focus()
+    stage.hidden = grip.hidden = on
+    toggle.setAttribute('aria-expanded', String(!on))
+    label(toggle, (on ? 'Expand ' : 'Collapse ') + name, on ? 'expand-stage' : 'collapse-stage')
+  }
+  toggle.addEventListener('click', () => collapse(!stage.hidden), options)
+  full.addEventListener('click', () => fullscreen(!stage.hasAttribute('data-stage-full')), options)
+  doc.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && stage.hasAttribute('data-stage-full')) fullscreen(false)
+  }, options)
+  grip.addEventListener('keydown', event => {
+    const delta = mobile.matches ? { ArrowUp: .05, ArrowDown: -.05 } : { ArrowLeft: .05, ArrowRight: -.05 }
+    const next = { Home: .3, End: .7 }[event.key] ?? value() + delta[event.key]
+    if (!Number.isFinite(next)) return
+    event.preventDefault()
+    resize(next)
+  }, options)
+  const axis = event => mobile.matches ? event.clientY : event.clientX
+  grip.addEventListener('pointerdown', event => {
+    if (event.button || !event.isPrimary) return
+    const size = mobile.matches ? 'clientHeight' : 'clientWidth'
+    drag = { start: axis(event), value: value(), range: root[size] - grip[size] }
+    grip.setPointerCapture(event.pointerId)
+  }, options)
+  grip.addEventListener('pointermove', event => {
+    if (drag && grip.hasPointerCapture(event.pointerId)) resize(drag.value + (drag.start - axis(event)) / drag.range)
+  }, options)
+  grip.addEventListener('lostpointercapture', () => { drag = null }, options)
+  mobile.addEventListener('change', () => { drag = null; resize(value()) }, options)
+  resize(value())
+  fullscreen(false)
+  collapse(stage.hidden)
+  return {
+    resize, collapse: () => collapse(true), expand: () => collapse(false),
+    fullscreen: (on = true) => fullscreen(on),
+    destroy() {
+      fullscreen(false)
+      collapse(false)
+      life.abort()
+      grip.remove()
+      frame.clear()
+      root.classList.remove('mb-split')
+    },
+  }
 }

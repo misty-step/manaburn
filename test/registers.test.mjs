@@ -68,7 +68,7 @@ test('unqualified :root uses neutral fallback roles while editorial-ink and inst
   assert.ok(neutral.includes("--mb-display: 'IBM Plex Sans', sans-serif;"))
 
   // Metadata, tokens.json, design.mjs DEFAULTS, and palette.mjs HOUSE agree 100%.
-  assert.deepEqual(Object.keys(REGISTERS), ['editorial-ink', 'instrument'])
+  assert.deepEqual(Object.keys(REGISTERS), ['cantrip-particles', 'teenage-engineering', 'editorial-ink', 'instrument'])
   assert.doesNotMatch(REGISTERS['editorial-ink'].description, /the default/i)
   assert.equal(tokens.registers.default, null)
   assert.equal(tokens.registers.attribute, 'data-register')

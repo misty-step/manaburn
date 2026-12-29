@@ -929,3 +929,38 @@ export function mountField(
     },
   }
 }
+
+/** Compositional fields, separate from the halftone shader catalogue. Both
+ * project the same seeded grains; z controls focus rather than draw order.
+ * The caller owns the clock and reuses the result buffer across frames. */
+export const FIELD_COMPOSITIONS = Object.freeze(['wave', 'sphere'])
+export function projectField(point, grain, phase, lift, sphere) {
+  const [u, v, jitter, dust] = grain
+  const tau = 2 * Math.PI
+  // Strand the sheet into fine ridges, then scatter just the loose grains.
+  const row = Math.floor(v * 48) / 48
+  const spread = (jitter - .5) * (.005 + .36 * dust ** 8)
+  const a = (u - .5) * tau
+  if (sphere) {
+    // Equal-area sampling, a slow precession and two oblique travelling tides.
+    const h = 2 * (row + .01) - 1
+    const r = Math.sqrt(1 - h * h)
+    const angle = a + phase * .26 + h * 2
+    const x = r * Math.cos(angle), z = r * Math.sin(angle)
+    const ripple = Math.sin(angle * 3 + h * 6 - phase) * r
+    const radius = .86 + lift * (.035 * ripple + .018 * Math.sin(9 * x + phase)) + spread
+    const y = h + .072 * ripple * lift
+    const depth = .8 * z + .6 * y
+    point[0] = (.92 * x - .392 * (.8 * y - .6 * z)) * radius
+    point[1] = (.392 * x + .92 * (.8 * y - .6 * z)) * radius
+    point[2] = depth
+  } else {
+    const depth = row * 2 - 1
+    const swell = Math.sin(1.28 * a + phase + 1.75 * depth)
+    const chop = Math.cos(2.2 * a - phase * .68 + depth * 2.8)
+    point[0] = 2 * u - 1
+    point[1] = lift * (.52 * swell + .16 * chop) + .23 * depth + spread
+    point[2] = depth
+  }
+  return point
+}

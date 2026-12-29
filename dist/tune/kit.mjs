@@ -513,7 +513,7 @@ function setPanel(openIt, focus = false) {
   toggle.setAttribute('aria-expanded', String(openIt))
   toggle.setAttribute('aria-label', openIt ? 'Hide controls' : 'Show controls to tune this page')
   toggle.title = openIt ? 'Hide controls (focus on the page)' : 'Show controls'
-  $('use', toggle).setAttribute('href', openIt ? '#i-hide' : '#i-sliders')
+  $('svg', toggle).replaceWith(createIcon(openIt ? 'hide' : 'sliders'))
   if (openIt) $('.kp-head').append(dock)
   else float.append(dock)
   panel.inert = !openIt

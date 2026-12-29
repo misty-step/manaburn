@@ -112,3 +112,66 @@
 [data-mb-palette] { --mb-hairline: var(--mb-stroke) solid var(--mb-line); }
 :where([data-mb-palette]) { background-color: var(--mb-canvas); color: var(--mb-ink); }
 [data-mb-palette] :focus-visible { outline-color: var(--mb-accent-text); }
+
+[data-manaburn-register='cantrip-particles'] {
+  --mb-canvas: light-dark(#f2f6ff, #070d20);
+  --mb-surface: light-dark(#ffffff, #0f1931);
+  --mb-surface-inset: light-dark(#e6edfc, #060c1c);
+  --mb-float: light-dark(#fafcff, #16223d);
+  --mb-ink: light-dark(#101c42, #eef7ff);
+  --mb-muted: light-dark(#465675, #a9bdde);
+  --mb-line: light-dark(#b4c3dc, #344664);
+  --mb-line-strong: light-dark(#697d9d, #869dbe);
+  --mb-accent: light-dark(#1757e8, #60defd);
+  --mb-accent-text: light-dark(#194ac4, #88eaff);
+  --mb-accent-secondary: light-dark(#633bc1, #c2abff);
+  --mb-cta-bg: light-dark(#173ab3, #93eafa);
+  --mb-cta-fg: light-dark(#ffffff, #08132a);
+  --mb-particle-ink: light-dark(#123fd4, #b6ffff);
+  --mb-particle-accent: light-dark(#007fbd, #56baff);
+  --mb-particle-second: light-dark(#733ae5, #a584ff);
+  --mb-card-radius: 24px;
+  --mb-pill-radius: 24px;
+  --mb-grain-tempo: 0.82;
+  --mb-grain-shape: round;
+  --mb-grain-size: 1;
+  --mb-grain-density: 1;
+  --mb-press-time: 160ms;
+  --mb-view-time: 260ms;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+[data-manaburn-register='hardware-instrument'],
+[data-manaburn-register='teenage-engineering'] {
+  --mb-canvas: light-dark(#f1f2f2, #101113);
+  --mb-surface: light-dark(#fafafa, #1e1f21);
+  --mb-surface-inset: light-dark(#e1e3e4, #08090b);
+  --mb-float: light-dark(#ffffff, #28292c);
+  --mb-ink: light-dark(#121315, #f1f2f2);
+  --mb-muted: light-dark(#505356, #b3b7bd);
+  --mb-line: light-dark(#b1b4b6, #484b4e);
+  --mb-line-strong: light-dark(#696c70, #92969c);
+  --mb-accent: light-dark(#e1560d, #e1560d);
+  --mb-accent-text: light-dark(#121315, #f1f2f2);
+  --mb-accent-secondary: light-dark(#383a3c, #d5d6d7);
+  --mb-cta-bg: light-dark(#191a1c, #f1f2f2);
+  --mb-cta-fg: light-dark(#ffffff, #101113);
+  --mb-particle-ink: light-dark(#131416, #f1f2f2);
+  --mb-particle-accent: light-dark(#e1560d, #e1560d);
+  --mb-particle-second: light-dark(#515459, #aeafb1);
+  --mb-card-radius: 8px;
+  --mb-pill-radius: 5px;
+  --mb-grain-tempo: 0.64;
+  --mb-grain-shape: square;
+  --mb-grain-size: 0.95;
+  --mb-grain-density: 0.85;
+  --mb-press-time: 90ms;
+  --mb-view-time: 190ms;
+  --mb-oled: #101113;
+  --mb-signal: #e1560d;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
