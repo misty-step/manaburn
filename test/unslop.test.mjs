@@ -225,3 +225,24 @@ test('sidebar column checks tolerate subpixel offsets and one level of label ind
     misaligned: true, totalColumns: 3, iconColumns: [], labelColumns: [32, 40, 48],
   })
 })
+
+test('missing reports and unavailable CLS cannot pass as measured zeros', () => {
+  for (const report of [undefined, {}, { metrics: {}, findings: [] }]) {
+    assert.equal(evaluateAuditGate(report).pass, false)
+  }
+  const install = new Function('window', 'PerformanceObserver', CLS_OBSERVER_BOOTSTRAP)
+  class Observer {
+    static supportedEntryTypes = ['layout-shift']
+    observe() {}
+  }
+  for (const impl of [undefined, class { static supportedEntryTypes = [] },
+    class extends Observer { observe() { throw Error('disabled') } }, Observer]) {
+    const win = {}
+    install(win, impl)
+    const cls = win.__unslopCLS.total
+    assert.equal(cls, impl === Observer ? 0 : null)
+    const result = evaluateAuditGate({ metrics: { overflowPx: 0, cls, broadsheetScore: 0 },
+      findings: [], runtime: { consoleErrors: [], pageErrors: [], failedRequests: [] } })
+    assert.equal(result.pass, impl === Observer)
+  }
+})

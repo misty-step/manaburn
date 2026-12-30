@@ -69,9 +69,12 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   assert.ok(headers.startsWith(`/*\n  Content-Security-Policy: ${CSP}\n`))
   assert.match(CSP, /^default-src 'self';/)
   assert.doesNotMatch(CSP, /unsafe|\*|https?:/)
-  for (const module of files.filter((f) => f.endsWith('.mjs'))) {
-    assert.ok(headers.includes(`/${module}\n  Content-Type: text/javascript; charset=utf-8`), module)
-  }
+  const rules = headers.split('\n').filter(line => /^[^\s#]/.test(line))
+  assert.ok(rules.length <= 100, 'Cloudflare limit')
+  assert.ok(rules.length <= 25, 'release budget')
+  assert.ok(headers.includes('  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Cache-Control: public, max-age=0, must-revalidate'))
+  assert.ok(headers.includes('/*.mjs\n  Content-Type: text/javascript; charset=utf-8'))
+  assert.ok(headers.includes('/assets/hashed/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable'))
   // `npx wrangler deploy` serves exactly this directory, with the bespoke 404.
   const wrangler = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''))
   assert.deepEqual(wrangler.routes, [{ pattern: 'manaburn.mistystep.io', custom_domain: true }])

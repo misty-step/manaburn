@@ -337,3 +337,15 @@ test('stdio MCP 2025-06-18: initialize, ping, list and call every tool; run the 
   if (proof) await writeFile(join(proof, 'mcp.jsonl'), exchange.map(row => JSON.stringify(row)).join('\n') + '\n')
   server.stdin.end()
 })
+
+test('marker comments and stub scripts are not imports', async () => {
+  await writeFile(join(temp, 'stub.css'), '/* --mb-page-fold: --mb-body-leading: --mb-display-tracking: */')
+  await writeFile(join(temp, 'stub.js'), '/* data-manaburn-icon st-passed */ export function createIcon() {}')
+  const file = await plant('markers', { imports: false, body: `
+    <!-- data-manaburn-icon st-passed -->
+    <link rel="stylesheet" href="stub.css">
+    <script type="module" src="stub.js"></script><p>Placeholder</p>` })
+  const report = await audit(file)
+  assert.equal(report.pass, false)
+  assert.ok(report.findings.some(f => f.phase === 'live' && f.rule === 'foundation/missing-import' && f.message.includes('css + js')))
+})

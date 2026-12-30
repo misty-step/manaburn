@@ -142,17 +142,24 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   const palette = paletteCSS(createPalette(HOUSE), ':root.mb:not([data-register],[data-manaburn-register],[data-mb-dye]) > body > :where(.shell-skip, .shell, .shell-end, main, .mb-page-main, div:has(> .pagebar))')
   await writeFile(shell, (await readFile(shell,'utf8')).replace('/* house palette */', palette))
   await dress(out)
-  const modules = (await files(out)).filter((file) => file.endsWith('.mjs'))
-    .map((file) => '/' + relative(out, file).split('\\').join('/')).sort()
   const headers = [
     '/*',
     `  Content-Security-Policy: ${CSP}`,
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
-    ...modules.flatMap((path) => [path, '  Content-Type: text/javascript; charset=utf-8']),
+    '  Cache-Control: public, max-age=0, must-revalidate',
+    '/*.mjs',
+    '  Content-Type: text/javascript; charset=utf-8',
+    // Reserved for content-addressed files. Remove the inherited policy first.
+    '/assets/hashed/*',
+    '  ! Cache-Control',
+    '  Cache-Control: public, max-age=31536000, immutable',
     ...PAPERS.flatMap((file) => ['/' + file, '  Content-Type: text/plain; charset=utf-8']),
     '',
   ].join('\n')
+  const count = headers.split('\n').filter(line => /^[^\s#]/.test(line)).length
+  if (count > 100) throw new Error(`Cloudflare _headers limit exceeded: ${count}/100`)
+  if (count > 25) throw new Error(`_headers rule budget exceeded: ${count}/25`)
   await writeFile(join(out, '_headers'), headers)
   return out
 }

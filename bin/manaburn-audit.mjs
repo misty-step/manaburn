@@ -53,6 +53,11 @@ export async function openTarget(target) {
   }
 }
 
+// Match module contents even when the asset filename is fingerprinted.
+// Marker strings in comments, inert literals or stub functions prove nothing.
+const scripts = new Set(await Promise.all(Object.values(manifest.exports).filter(name => name.endsWith('.mjs'))
+  .map(async path => (await readFile(new URL('../' + path, import.meta.url), 'utf8')).trim())))
+
 async function inspectSource(response) {
   const type = response.request().resourceType()
   if (!['document', 'stylesheet', 'script'].includes(type) || !response.ok()) return
@@ -60,17 +65,11 @@ async function inspectSource(response) {
   const file = url.pathname
   const source = await response.text()
   const name = basename(file)
-  // A URL, register attribute or class name alone isn't import evidence.
-  // Compare unpacked modules against the installed version. Bundlers that
-  // rename resources retain distinctive CSS and runtime strings.
-  const canonical = modules.has(name) && /\.(mjs|css)$/.test(name) &&
+  const js = type === 'script' && scripts.has(source.trim())
+  const canonical = js || type === 'stylesheet' && modules.has(name) && name.endsWith('.css') &&
     source.trim() === (await readFile(join(src, name), 'utf8')).trim()
-  const css = type === 'stylesheet' && (canonical && name === 'manaburn.css' ||
-    ['--mb-page-fold:', '--mb-body-leading:', '--mb-grip:', '--mb-display-tracking:'].filter(token => source.includes(token)).length >= 3)
-  const js = type === 'script' && (canonical && name.endsWith('.mjs') ||
-    /data-manaburn-icon/.test(source) && source.includes('st-passed') ||
-    source.includes('mb-route-back') && source.includes('skipTransition') ||
-    source.includes('data-mb-motion') && source.includes('--mb-grain-tempo'))
+  const css = type === 'stylesheet' && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
+    .every(token => source.includes(token))
   const extension = type === 'document' ? '.html' : type === 'stylesheet' ? '.css' : ''
   const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source)
   return { css, js, findings }
@@ -100,7 +99,14 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     for (const file of files) for (const issue of file.findings) findings.push({ ...issue, phase: 'static' })
-    const missing = ['css', 'js'].filter(kind => !files.some(file => file[kind]))
+    const applied = await page.evaluate(() => {
+      const style = getComputedStyle(document.body)
+      return ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
+        .every(token => style.getPropertyValue(token).trim())
+    })
+    const missing = []
+    if (!applied || !files.some(file => file.css)) missing.push('css')
+    if (!files.some(file => file.js)) missing.push('js')
     if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources')
   } catch (error) {
     fail('runtime/audit-error', error.message)

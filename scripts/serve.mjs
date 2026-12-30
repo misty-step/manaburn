@@ -25,6 +25,7 @@ const rules = []
 for (const line of (await readFile(resolve(out, '_headers'), 'utf8')).split('\n')) {
   if (!line.trim()) continue
   if (!line.startsWith(' ')) rules.push({ path: line.trim(), headers: {} })
+  else if (line.trim().startsWith('! ')) continue // replaced by the following declaration
   else {
     const [name, ...value] = line.trim().split(':')
     rules.at(-1).headers[name] = value.join(':').trim()
@@ -34,7 +35,7 @@ const redirects = (await readFile(resolve(out, '_redirects'), 'utf8').catch(() =
   .map((line) => line.trim().split(/\s+/)).filter(([from, to]) => from?.startsWith('/') && to)
 const redirectFor = (pathname) => redirects.find(([from]) => from === pathname || (from.endsWith('/*') && pathname.startsWith(from.slice(0, -1))))
 const headersFor = (pathname) => Object.assign({}, ...rules
-  .filter(({ path }) => path === pathname || (path.endsWith('/*') && pathname.startsWith(path.slice(0, -1))))
+  .filter(({ path }) => path === pathname || (path.includes('*') && pathname.startsWith(path.split('*')[0]) && pathname.endsWith(path.split('*')[1])))
   .map(({ headers }) => headers))
 
 async function send(res, file, status, pathname, head) {
