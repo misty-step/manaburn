@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+fail() { echo "INFRA_BROKEN: $*" >&2; exit 78; }
+for tool in git node; do
+  command -v "$tool" >/dev/null || fail "missing $tool"
+done
+node -e 'const m=process.versions.node.split(".").map(Number); if (m[0] < 20) process.exit(1)' || fail "need Node 20+"
+test -f package.json && test -f scripts/build.mjs && test -w . || fail "not a writable Manaburn checkout"
+echo "manaburn env/smoke: PASS"
