@@ -43,10 +43,12 @@ export const REGISTERS = Object.freeze({
   'teenage-engineering': Object.freeze({ label: 'Teenage engineering', attribute: 'data-manaburn-register', alias: 'hardware-instrument', description: 'Matte aluminum, graphite wells and signal-orange state.' }),
   'editorial-ink': Object.freeze({ label: 'Editorial ink', description: 'Explicit literary opt-in: archival paper, slate, Instrument Serif display, vermilion and round pills.' }),
   instrument: Object.freeze({ label: 'Instrument', description: 'Vivid, high-contrast carbon and stone, cobalt accent, IBM Plex Sans 600 display and sharp corners.' }),
+  'systems-schematic': Object.freeze({ label: 'Systems schematic', attribute: 'data-manaburn-register', description: 'Pitch black or bright paper, square corners, large lettering, sky-blue signal and copper caution.' }),
+  'quiet-stationery': Object.freeze({ label: 'Quiet stationery', attribute: 'data-manaburn-register', description: 'Warm writing paper and soft obsidian, blue-black ink and room between things.' }),
 })
 
 export const ACCENTS = Object.freeze({
-  vermilion: Object.freeze({ label: 'Vermilion', light: '#D23F1E', dark: '#E85B3A', text: Object.freeze(['#A62200', '#FF8D72']) }),
+  vermilion: Object.freeze({ label: 'Vermilion', light: '#D23F1E', dark: '#E85B3A', text: Object.freeze(['#9F1F00', '#FF8D72']) }),
   ultramarine: Object.freeze({ label: 'Ultramarine', light: '#2F4FC4', dark: '#7EA2FF', text: Object.freeze(['#2B4ABF', '#89ABFF']) }),
   moss: Object.freeze({ label: 'Moss', light: '#4A6A26', dark: '#9CBF6A', text: Object.freeze(['#3F5E19', '#9CBF6A']) }),
   ochre: Object.freeze({ label: 'Ochre', light: '#946500', dark: '#E0A93B', text: Object.freeze(['#744E00', '#E0A93B']) }),
@@ -363,7 +365,7 @@ export function fieldFor(design, fallbackForm = 'organic') {
       canvas: [d.canvasL, d.canvasD],
       ink: [d.textL, d.textD === DEFAULTS.textD && d.canvasD === DEFAULTS.canvasD ? '#A6A6A6' : mix(d.textD, d.canvasD, 0.35)],
       primary: [d.accentL, d.accentD],
-      secondary: [d.accentL === DEFAULTS.accentL ? '#3B52A4' : d.accentL, d.accentD === DEFAULTS.accentD ? '#94B0FF' : '#7EA2FF'],
+      secondary: [d.accentL === DEFAULTS.accentL ? '#3A51A3' : d.accentL, d.accentD === DEFAULTS.accentD ? '#94B0FF' : '#7EA2FF'],
       accent: accent ? [d.accentL, d.accentD] : null,
     },
   }

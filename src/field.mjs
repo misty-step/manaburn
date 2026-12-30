@@ -239,7 +239,7 @@ const SOURCE = {
   canvas: ['#F5F5F5', '#101010'],
   ink: ['#171717', '#A6A6A6'],
   primary: ['#0E6E6B', '#4AC7BE'],
-  secondary: ['#3B52A4', '#94B0FF'],
+  secondary: ['#3A51A3', '#94B0FF'],
 }
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 const defaultFormForPalette = (pal) => (pal === 1 ? 2 : 0)

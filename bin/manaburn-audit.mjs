@@ -4,7 +4,7 @@ import { readFile, realpath, stat, mkdir, lstat } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { check } from '../src/lint.mjs'
-import { inspectUI } from '../src/lint-ui.mjs'
+import { auditExpression } from '../src/lint-ui.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
@@ -96,7 +96,7 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
       await document.fonts.ready
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
-    findings.push(...await page.evaluate(inspectUI))
+    findings.push(...await page.evaluate(auditExpression()))
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     for (const file of files) for (const issue of file.findings) findings.push({ ...issue, phase: 'static' })

@@ -29,9 +29,9 @@ import {
 const root = fileURLToPath(new URL('../', import.meta.url))
 const checkScript = fileURLToPath(new URL('../scripts/check-unslop.mjs', import.meta.url))
 
-test('calibrated catalog defines all 18 deterministic UI Unslop rules and valid browser expressions', () => {
+test('calibrated catalog defines all 20 deterministic UI Unslop rules and valid browser expressions', () => {
   const ids = Object.keys(RULE_META)
-  assert.equal(ids.length, 18)
+  assert.equal(ids.length, 20)
   for (const [id, meta] of Object.entries(RULE_META)) {
     assert.ok(meta.family && meta.source, id)
     assert.ok(meta.severity === 'error' || meta.severity === 'warn', `${id} severity`)

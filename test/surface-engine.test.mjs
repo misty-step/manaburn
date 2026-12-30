@@ -151,9 +151,12 @@ test('neutral HOUSE and explicit editorial-ink seeds stay untouched with flat ca
   assert.match(css, /--mb-wash-hover: color-mix\(in srgb, var\(--mb-ink\) 8%, transparent\);/)
   assert.match(css, /--mb-wash-press: color-mix\(in srgb, var\(--mb-ink\) 14%, transparent\);/)
   assert.match(css, /--mb-shadow-float: 0 40px 80px light-dark\(rgb\(0 0 0 \/ 0\.078\), rgb\(0 0 0 \/ 0\.235\)\)/)
-  assert.doesNotMatch(css, /--mb-inset:/, 'recessed surface token must never collide with --mb-inset density padding')
 
+  // --mb-inset names the recessed surface. Container padding keeps its own property, so neither can overwrite the other.
   const primitives = read('src/primitives.css')
+  assert.match(css, /--mb-inset: var\(--mb-surface-inset\);/)
+  assert.doesNotMatch(primitives, /(?:^|[\s{;])--mb-inset:/, 'density must never write a length into the --mb-inset surface token')
+  assert.match(primitives, /@property --mb-inset-length \{ syntax: '<length-percentage>'/)
   assert.match(primitives, /\.mb-card \{\s*min-inline-size: 0;\s*background: var\(--mb-surface\);\s*border: var\(--mb-hairline\);\s*border-radius: var\(--mb-card-radius\);\s*box-shadow: var\(--mb-shadow\);/)
   assert.match(primitives, /\.mb-listbox, \.mb-menu \{[\s\S]*?background: var\(--mb-float\);[\s\S]*?box-shadow: var\(--mb-shadow-float\);/)
   assert.match(primitives, /\.mb-popover \{[\s\S]*?background: var\(--mb-float\);[\s\S]*?box-shadow: var\(--mb-shadow-float\);/)

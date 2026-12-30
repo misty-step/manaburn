@@ -64,6 +64,8 @@
   Content-Type: text/javascript; charset=utf-8
 /library/brand.mjs
   Content-Type: text/javascript; charset=utf-8
+/library/cardless.mjs
+  Content-Type: text/javascript; charset=utf-8
 /library/components.mjs
   Content-Type: text/javascript; charset=utf-8
 /library/custom-palette.mjs
@@ -175,6 +177,8 @@
 /src/tactile.mjs
   Content-Type: text/javascript; charset=utf-8
 /src/theme.mjs
+  Content-Type: text/javascript; charset=utf-8
+/src/viz.mjs
   Content-Type: text/javascript; charset=utf-8
 /surfaces/field.mjs
   Content-Type: text/javascript; charset=utf-8

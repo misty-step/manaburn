@@ -13,7 +13,7 @@ const css = read('src/manaburn.css')
 const colors = {
   light: {
     canvas: '#F5F5F5', surface: '#FFFFFF', 'surface-inset': '#EAEAEA', float: '#FFFFFF', ink: '#171717', muted: '#525252',
-    line: '#C4C4C4', 'line-strong': '#6B6B6B', accent: '#0E6E6B', 'accent-text': '#005F5D', 'accent-secondary': '#3B52A4', 'cta-bg': '#171717', 'cta-fg': '#FFFFFF',
+    line: '#C4C4C4', 'line-strong': '#6B6B6B', accent: '#0E6E6B', 'accent-text': '#005F5D', 'accent-secondary': '#3A51A3', 'cta-bg': '#171717', 'cta-fg': '#FFFFFF',
   },
   dark: {
     canvas: '#101010', surface: '#161616', 'surface-inset': '#090909', float: '#222222', ink: '#F2F2F2', muted: '#ADADAD',

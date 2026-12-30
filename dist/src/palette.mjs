@@ -15,11 +15,25 @@ import { contrast, hex, luminance, mix } from './color.mjs'
 export const PALETTE_KEY = 'manaburn.palette'
 export const SEEDS = Object.freeze(['paper', 'ink', 'accent', 'second'])
 /** The house colors, as four seeds. */
-export const HOUSE = Object.freeze({ paper: '#F5F5F5', ink: '#171717', accent: '#0E6E6B', second: '#3B52A4' })
-/** What each role must clear across all surfaces (and interactive washes for muted, accent-text and line-strong). */
+export const HOUSE = Object.freeze({ paper: '#F5F5F5', ink: '#171717', accent: '#0E6E6B', second: '#3A51A3' })
+/** What each role must clear on all four surfaces. muted, accent-text and line-strong also clear it on their hover and press washes. accent-secondary is a color someone picked, so it moves only if it fails at rest; --mb-viz-secondary is its wash-safe twin. */
 export const TARGETS = Object.freeze({ ink: 7, muted: 4.5, 'line-strong': 3, accent: 3, 'accent-text': 4.5, 'accent-secondary': 4.5 })
 /** Minimum contrast for structural hairlines against all four surfaces. */
 export const LINE_TARGET = 1.35
+/** Connectors and axes in a schematic: quieter than a mark, always visible. */
+export const WIRE_TARGET = 2
+
+const WASH_SAFE = new Set(['muted', 'line-strong', 'accent-text'])
+/** Status hues as [on light, on dark]. They match --mb-viz-* in manaburn.css. */
+export const STATUS = Object.freeze({
+  positive: Object.freeze(['#005832', '#5FD08F']), caution: Object.freeze(['#6F4000', '#F0B35A']), danger: Object.freeze(['#9D0104', '#FF9B91']),
+})
+/** Each paired token, and the role that lends it a hue. */
+export const PAIRS = Object.freeze({ signal: 'accent', ok: 'viz-positive', warn: 'viz-caution', bad: 'viz-danger' })
+/** Series, status and label roles for charts and diagrams, in both themes. */
+const VIZ_ROLES = Object.freeze(['primary', 'primary-ink', 'secondary', 'positive', 'caution', 'danger', 'wire', 'label-muted'].map(name => `viz-${name}`))
+/** The status hue tinted into a card, and how much of it stays in the words on top. */
+export const PAIR_MIX = Object.freeze({ bg: .14, fg: .6 })
 
 const COLOR_ROLES = Object.freeze([
   'canvas', 'surface', 'surface-inset', 'float',
@@ -136,6 +150,35 @@ export function floatShadowCSS(lightIsDark = false, darkIsDark = true) {
   ).join(', ')
 }
 
+const surfacesOf = set => [set['surface-inset'] ?? set.canvas, set.canvas, set.surface, set.float ?? set.surface]
+/** Each background as it rests, hovered (8% ink) and pressed (14% ink). */
+const washed = (backs, ink) => backs.flatMap(back => [back, mix(back, ink, .08), mix(back, ink, .14)])
+
+/** Chart, status and paired roles on top of a solved set of surfaces and text. */
+function craftRoles(set, isDark) {
+  const backs = surfacesOf(set), everywhere = washed(backs, set.ink)
+  const out = {
+    'viz-primary': set.accent,
+    'viz-primary-ink': set['accent-text'],
+    'viz-secondary': solve(set['accent-secondary'], everywhere, 4.5),
+    ...Object.fromEntries(Object.entries(STATUS).map(([name, hues]) => [`viz-${name}`, solve(hues[+isDark], everywhere, 4.5)])),
+    'viz-wire': solve(mix(set.canvas, set['line-strong'], .8), backs, WIRE_TARGET),
+    'viz-label-muted': set.muted,
+  }
+  for (const [name, role] of Object.entries(PAIRS)) {
+    const hue = out[role] ?? set[role], text = name === 'signal' ? set['accent-text'] : hue
+    // On a mid-tone card a full tint leaves no room for words once pressed. Tint less until it does.
+    let tint = PAIR_MIX.bg, bg, fg
+    do {
+      bg = mix(set.surface, hue, Math.max(0, tint))
+      fg = solve(mix(set.ink, text, PAIR_MIX.fg), washed([bg], set.ink), 4.5)
+    } while (!fg && (tint -= .02) > -.02)
+    out[`${name}-bg`] = bg
+    out[`${name}-fg`] = fg ?? set.ink
+  }
+  return out
+}
+
 /** Four seeds to the full 4-surface, wash-safe role set for one theme. */
 function roles(seeds) {
   let ladder = surfaceLadder(seeds.paper)
@@ -152,24 +195,22 @@ function roles(seeds) {
     if (now <= 0 || now >= 1) break
   }
   const { canvas, surface, float: flt } = ladder, inset = ladder['surface-inset']
-  // Interactive .mb-lit hover (8%) and press (14%) washes paint over canvas, surface and float.
-  const washes = [canvas, surface, flt].flatMap(back => [mix(back, ink, .08), mix(back, ink, .14)])
-  const allLums = [...backLums, ...washes.map(luminance)]
-  const on4 = (role, color) => solveLum(color, backLums, TARGETS[role])
-  const on10 = (role, color) => solveLum(color, allLums, TARGETS[role])
+  // Interactive .mb-lit hover and press washes paint over every surface, wells included.
+  const allLums = washed(backs, ink).map(luminance)
+  const on = (role, color) => solveLum(color, WASH_SAFE.has(role) ? allLums : backLums, TARGETS[role])
   const isDark = toLch(canvas)[0] < .5
-  return {
+  const set = {
     canvas,
     surface,
     'surface-inset': inset,
     float: flt,
     ink,
-    muted: on10('muted', mix(ink, canvas, .36)),
+    muted: on('muted', mix(ink, canvas, .36)),
     line: solveLum(mix(canvas, ink, .17), backLums, LINE_TARGET),
-    'line-strong': on10('line-strong', mix(canvas, ink, .46)),
-    accent: on4('accent', seeds.accent),
-    'accent-text': on10('accent-text', seeds.accent),
-    'accent-secondary': on4('accent-secondary', seeds.second),
+    'line-strong': on('line-strong', mix(canvas, ink, .46)),
+    accent: on('accent', seeds.accent),
+    'accent-text': on('accent-text', seeds.accent),
+    'accent-secondary': on('accent-secondary', seeds.second),
     'cta-bg': ink,
     'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
     'wash-hover': mix(surface, ink, .08),
@@ -177,6 +218,7 @@ function roles(seeds) {
     shadow: 'none',
     'shadow-float': floatShadow(isDark),
   }
+  return { ...set, ...craftRoles(set, isDark) }
 }
 
 /** What those four colors become after dark. */
@@ -210,21 +252,24 @@ export function auditPalette(palette) {
   })
 }
 
-/** Full 4-surface, 8%/14% interactive wash, hairline and dark-float elevation audit for both themes. */
+/** Full 4-surface, 8%/14% interactive wash, hairline, chart, paired-token and dark-float elevation audit for both themes. */
 export function auditSurfaces(palette) {
-  const washRoles = new Set(['muted', 'accent-text', 'line-strong'])
   return ['light', 'dark'].flatMap(theme => {
     const set = palette[theme]
-    const backs = [set['surface-inset'] ?? set.canvas, set.canvas, set.surface, set.float ?? set.surface]
-    const washes = [set.canvas, set.surface, set.float ?? set.surface].flatMap(back => [mix(back, set.ink, .08), mix(back, set.ink, .14)])
-    const allBacks = [...backs, ...washes]
+    const backs = surfacesOf(set), allBacks = washed(backs, set.ink)
+    const least = (role, on) => Math.min(...on.map(back => contrast(set[role], back)))
     const rows = [
       ...Object.entries(TARGETS).map(([role, target]) => ({
         theme, role, target,
-        ratio: Math.min(...(washRoles.has(role) ? allBacks : backs).map(back => contrast(set[role], back))),
+        ratio: least(role, WASH_SAFE.has(role) ? allBacks : backs),
       })),
-      { theme, role: 'line', target: LINE_TARGET, ratio: Math.min(...backs.map(back => contrast(set.line, back))) },
+      { theme, role: 'line', target: LINE_TARGET, ratio: least('line', backs) },
       { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) },
+      { theme, role: 'viz-primary', target: 3, ratio: least('viz-primary', backs) },
+      { theme, role: 'viz-wire', target: WIRE_TARGET, ratio: least('viz-wire', backs) },
+      ...['viz-primary-ink', 'viz-secondary', 'viz-positive', 'viz-caution', 'viz-danger', 'viz-label-muted']
+        .map(role => ({ theme, role, target: 4.5, ratio: least(role, allBacks) })),
+      ...Object.keys(PAIRS).map(name => ({ theme, role: `${name}-fg`, target: 4.5, ratio: least(`${name}-fg`, washed([set[`${name}-bg`]], set.ink)) })),
     ].map(row => ({ ...row, ok: row.ratio >= row.target }))
     if (toLch(set.canvas)[0] < .5) {
       const ratio = contrast(set.float ?? set.surface, set.surface)
@@ -235,12 +280,15 @@ export function auditSurfaces(palette) {
   })
 }
 
-/** Declarations for any selector. Paired figure, field, spot, wash and float-shadow roles follow along. */
+/** Declarations for any selector. Chart, status, figure, field, spot, wash and float-shadow roles follow along. */
 export function paletteCSS(palette, selector = ':root') {
   const pair = role => `light-dark(${palette.light[role]}, ${palette.dark[role]})`
-  const lines = COLOR_ROLES.map(role => `  --mb-${role}: ${pair(role)};`)
+  const lines = [...COLOR_ROLES, ...VIZ_ROLES, ...Object.keys(PAIRS).flatMap(name => [`${name}-bg`, `${name}-fg`])].map(role => `  --mb-${role}: ${pair(role)};`)
   const shadowFloat = floatShadowCSS(toLch(palette.light.canvas)[0] < .5, toLch(palette.dark.canvas)[0] < .5)
   lines.push(
+    '  --mb-inset: var(--mb-surface-inset);',
+    '  --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);',
+    '  --mb-viz-hatch: color-mix(in srgb, var(--mb-ink) 34%, transparent);',
     '  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);',
     '  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);',
     `  --mb-shadow-float: ${shadowFloat};`,

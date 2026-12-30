@@ -1,5 +1,6 @@
 import { REGISTERS as skins } from '../src/design.mjs'
 import { mountToast } from '../src/controls.mjs'
+import { bars, tray } from './cardless.mjs'
 import { studies } from '../atlas/studies.mjs'
 import { createProductMark } from '../src/brand.mjs'
 import { createIcon } from '../src/icons.mjs'
@@ -167,7 +168,7 @@ function studioPage(stage, v, signal) {
 // press) while structure, spacing and motion stay the same.
 const REGISTERS = { Neutral: null, ...Object.fromEntries(Object.entries(skins).map(([id, spec]) => [spec.label, id])) }
 const attribute = id => skins[id]?.attribute ?? 'data-register'
-const OPT_IN_REGISTERS = ['Instrument', 'Editorial ink']
+const PAIRS = [['Instrument', 'Editorial ink'], ['Cantrip particles', 'Teenage engineering'], ['Systems schematic', 'Quiet stationery']]
 function registerSheet(name) {
   const id = REGISTERS[name]
   const key = id ?? 'neutral'
@@ -198,7 +199,7 @@ function registers(stage, v) {
     root.removeAttribute('data-manaburn-register')
     if (id) root.setAttribute(attribute(id), id)
   }
-  const pair = skins[REGISTERS[v.register]]?.attribute ? ['Cantrip particles', 'Teenage engineering'] : OPT_IN_REGISTERS
+  const pair = PAIRS.find(names => names.includes(v.register)) ?? PAIRS[0]
   const names = v.view === 'Side by side' ? pair : [v.register]
   const current = root.dataset.manaburnRegister ?? root.dataset.register ?? null
   const worn = Object.keys(REGISTERS).find(name => REGISTERS[name] === current) ?? 'Neutral'
@@ -615,6 +616,7 @@ export const components = [
       stage.append(stack(shortcut('Copy', keys[0], 'C'), shortcut('Paste', keys[0], 'V'), shortcut('Reopen tab', ...keys, 'T')))
     }),
 
+  bars,
   feedback('badges', 'Badges', '.mb-badge', 'Compare four states and a New marker, with or without an icon. The label carries the meaning.',
     [choice('icon', 'Icons', 'Show', 'Hide')], (stage, v) => {
       const badge = (text, cls, icon) => make('span', { class: 'mb-badge ' + cls }, v.icon === 'Show' ? createIcon(icon) : '', text)
@@ -715,6 +717,7 @@ export const components = [
       group.onchange()
       stage.append(box('cp-center', trigger, current, pop))
     }),
-  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, neutral fallback on :root, and explicit opt-in skins. Choose Cantrip particles or Teenage engineering to compare the new pair. Apply any register to the whole library.',
+  tray,
+  specimen('Brand')('registers', 'Token registers', '[data-register]', 'One structure, neutral fallback on :root, and explicit opt-in skins. Choose one to see it beside its counterpart. Apply any register to the whole library.',
     [choice('register', 'Register', ...Object.keys(REGISTERS)), choice('view', 'View', 'Side by side', 'Single'), choice('scope', 'Apply to', 'This example', 'Whole library')], registers),
 ]

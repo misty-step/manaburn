@@ -9,7 +9,7 @@
   try {
     const saved = localStorage.getItem('manaburn.library.register')
     if (saved === 'editorial-ink' || saved === 'instrument') document.documentElement.dataset.register = saved
-    if (saved === 'cantrip-particles' || saved === 'teenage-engineering') document.documentElement.dataset.manaburnRegister = saved
+    if (['cantrip-particles', 'teenage-engineering', 'systems-schematic', 'quiet-stationery'].includes(saved)) document.documentElement.dataset.manaburnRegister = saved
   } catch {
     // Without storage the library stays on the neutral :root fallback.
   }

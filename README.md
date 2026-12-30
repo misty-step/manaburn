@@ -119,6 +119,25 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   <html lang="en" class="mb" data-register="editorial-ink">
   ```
 
+  Four more take `data-manaburn-register` and need `palettes.css`: `cantrip-particles`, `teenage-engineering`, `systems-schematic` (pitch black or bright paper, square corners, for diagrams and system maps) and `quiet-stationery` (warm paper and soft obsidian, wider spacing).
+
+- **Briefs without a stylesheet:** `guide/brief/` is a whole page made only of these parts. Read [the card](guide/cards/brief.md).
+  - `.mb-gutters`, `.mb-measure-wide` and `.mb-text-display` set the page’s margins, its width and its one large headline.
+  - `.mb-grid-marginalia` puts each `.mb-margin-note` beside its paragraph, or below it on a phone.
+  - `.mb-scrolly` pins `.mb-scrolly-stage` while its steps scroll past.
+  - `.mb-rule-list` separates rows with hairlines. `.mb-bar-row`, `.mb-bar-track` and `.mb-bar-fill` draw a named bar from `--mb-bar`, 0 to 100.
+  - `.mb-tray` opens beside a choice. Toggle its `hidden` attribute.
+- **Chart colors (`viz.mjs`):** in CSS and SVG, use `--mb-viz-*`. Marks clear 3:1, wires 2:1, and every color that may set words 4.5:1. Quiet a label with `--mb-viz-label-muted`, never with opacity. For a canvas:
+
+  ```js
+  import { isReducedMotion, onThemeChange, readVizTokens } from '@misty-step/manaburn/viz.mjs'
+  const draw = () => paint(readVizTokens(canvas), { still: isReducedMotion(canvas) })
+  const stop = onThemeChange(draw, canvas) // call stop() when the drawing leaves
+  draw()
+  ```
+- **Paired colors:** use `--mb-signal-bg` with `--mb-signal-fg`, and the same for `ok`, `warn` and `bad`. A wrapper that sets its own `--mb-accent` needs a `data-register` name for these and the chart colors to follow it.
+- **Cascade:** plain `button`, `a`, `input` and `summary` styles sit in `@layer manaburn.base`, so any unlayered rule of yours wins. Registers, palettes and classed components are unlayered.
+
 - **Your own palette (`palette.mjs`):** give four colors, get every role for Light and Dark. Contrast is solved, not hoped for: a color that already reads is left alone, one that doesn't moves in lightness and keeps its hue. [Mix one live](https://manaburn.mistystep.io/palettes/).
 
   ```js
@@ -412,7 +431,7 @@ The [studies](kit/atlas/studies.mjs) are reference specimens, not product artwor
 - To try the CLI in another app before upgrading, run `npm pack` here, then `npm install --no-save /path/to/the.tgz` in a scratch app and run `npx manaburn-check`. The [package manifest](package.json) maps the [command](bin/manaburn-check) and [text API](src/lint.mjs); neither loads the playground.
 - `ONLY=loading npm run check:browser` opens Components and Motion from the cover with the cache disabled, 105 ms latency and 390 KB/s downloads. It measures layout shifts at 390 and 1440 px after the click and waits for the fonts.
 - `npm run check:browser [-- <url>]` drives Chrome (`HEADED=1` for a visible window) against the preview or a deployed URL. It starts only on a Boat box. From any other computer, `boat run --push . -- npm run check:browser` runs it on a new box and deletes the box afterwards. To allow it on your own computer for one run, use `npm run check:browser -- --on-this-computer`. It checks that every setting changes the rendered page, springs and lens follow the tuning, compare and reload keep state, links reopen in a fresh profile (v2 and first-preview), 1280 and 390 px have no overflow and keep 44 px targets in Light and Dark, text contrast holds at every accent preset, and there are no console or CSP errors.
-- `npm run check:unslop [-- <url>]` runs Misty Step’s calibrated 18-rule Chrome UI Unslop Linter ([scripts/check-unslop.mjs](scripts/check-unslop.mjs) & [scripts/unslop-probe.mjs](scripts/unslop-probe.mjs)) across 1440×900 and 390×844 in Light and Dark. It verifies that default neutral `:root` pages keep 0 newspaper-broadsheet triggers, 0 CTA baseline drift, 0 horizontal overflow/clipped text, and 0 WCAG AA contrast violations, while explicit `editorial-ink` opt-in still renders intentionally and nested `.mb-neutral` specimens stay neutral. Like `check:browser`, it runs on a Boat box (or `--on-this-computer` for one local run).
+- `npm run check:unslop [-- <url>]` runs Misty Step’s calibrated 20-rule Chrome UI Unslop Linter ([scripts/check-unslop.mjs](scripts/check-unslop.mjs) & [scripts/unslop-probe.mjs](scripts/unslop-probe.mjs)) across 1440×900 and 390×844 in Light and Dark. It verifies that default neutral `:root` pages keep 0 newspaper-broadsheet triggers, 0 CTA baseline drift, 0 horizontal overflow/clipped text, and 0 WCAG AA contrast violations, while explicit `editorial-ink` opt-in still renders intentionally and nested `.mb-neutral` specimens stay neutral. Like `check:browser`, it runs on a Boat box (or `--on-this-computer` for one local run).
 - [The design contract](intent/design/DESIGN.md) records the approved look, the source revision and extraction boundaries. [The checksum manifest](test/source-sha256.txt) pins the original mark and font bytes. Font license notices ship under `src/fonts/`.
 
 ### Product footers

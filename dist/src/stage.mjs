@@ -1,5 +1,6 @@
 import { pinFrame } from './motion.mjs'
 import { createIcon } from './icons.mjs'
+import { THEME_ATTRIBUTES as WATCHED } from './viz.mjs'
 
 /**
  * The stage under everything in Manaburn that draws grains: one clock for the page, one way
@@ -135,7 +136,6 @@ const start = () => { raf ||= requestAnimationFrame(tick) }
 /** What the clock is doing now, for a meter: stages moving, milliseconds a frame, share of grains drawn. */
 export const stageLoad = () => ({ moving: awake.size, ms: spent, share: quality })
 
-const WATCHED = ['class', 'data-mb-theme', 'data-theme', 'data-mb-palette', 'data-mb-pair', 'data-register', 'data-manaburn-register', 'data-mb-dye', 'data-mb-motion']
 const number = (style, name) => { const v = parseFloat(style.getPropertyValue(name)); return Number.isFinite(v) && v >= 0 ? v : 1 }
 
 /** `paper: false` leaves the context to the caller. `tempo`, `density` and `grain` in what it returns come from CSS. */

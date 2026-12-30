@@ -749,7 +749,7 @@ const HOUSE_SHIELD = `.kit-page, .mb-field {
   --mb-line-strong: light-dark(#6B6B6B, #8F8F8F);
   --mb-accent: light-dark(#0E6E6B, #4AC7BE);
   --mb-accent-text: light-dark(#005F5D, #5CD6CC);
-  --mb-accent-secondary: light-dark(#3B52A4, #94B0FF);
+  --mb-accent-secondary: light-dark(#3A51A3, #94B0FF);
   --mb-cta-bg: light-dark(#171717, #F2F2F2);
   --mb-cta-fg: light-dark(#FFFFFF, #101010);
   --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);

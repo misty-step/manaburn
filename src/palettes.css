@@ -2,8 +2,8 @@
    <html> or on any .mb wrapper. Each family fills the same 4-surface and
    wash-safe roles in Light and Dark and follows the system live, exactly
    like the default paper and slate. Text pairs and --mb-accent-secondary
-   meet 4.5:1 (ink 7:1), --mb-line-strong and --mb-accent meet 3:1, and
-   --mb-line clears 1.35:1 across all four surfaces.
+   meet 4.5:1 (ink 7:1) and --mb-line-strong meets 3:1 on all four surfaces, at
+   rest, hovered and pressed. --mb-accent meets 3:1 and --mb-line 1.35:1 at rest.
    test/craft.test.mjs holds these values to tokens.json and to those ratios. */
 
 /* Cool paper and vermilion. The neutral one. */
@@ -15,10 +15,10 @@
   --mb-ink: light-dark(#0C0D10, #F3F4F6);
   --mb-muted: light-dark(#4D525B, #A9AEB8);
   --mb-line: light-dark(#BFC5CE, #3A3F48);
-  --mb-line-strong: light-dark(#6E7581, #868D9A);
+  --mb-line-strong: light-dark(#69707C, #868D9A);
   --mb-accent: light-dark(#D23F1E, #FF6A45);
-  --mb-accent-text: light-dark(#A82806, #FF8F71);
-  --mb-accent-secondary: light-dark(#1F4FD8, #8FB4FF);
+  --mb-accent-text: light-dark(#A42300, #FF8F71);
+  --mb-accent-secondary: light-dark(#1846CE, #8FB4FF);
   --mb-cta-bg: light-dark(#0C0D10, #F3F4F6);
   --mb-cta-fg: light-dark(#FFFFFF, #0C0D10);
 }
@@ -35,7 +35,7 @@
   --mb-line-strong: light-dark(#0A0A0A, #DCFF00);
   --mb-accent: light-dark(#5B12F0, #DCFF00);
   --mb-accent-text: light-dark(#4B0BD6, #DCFF00);
-  --mb-accent-secondary: light-dark(#C2185B, #9C6FFF);
+  --mb-accent-secondary: light-dark(#A9004B, #B79FFF);
   --mb-cta-bg: light-dark(#5B12F0, #DCFF00);
   --mb-cta-fg: light-dark(#FFFFFF, #0A0A0A);
 }
@@ -49,10 +49,10 @@
   --mb-ink: light-dark(#12151C, #F7EEEE);
   --mb-muted: light-dark(#555B67, #BBA6AA);
   --mb-line: light-dark(#C6CBD3, #4E3139);
-  --mb-line-strong: light-dark(#727986, #A68089);
+  --mb-line-strong: light-dark(#707784, #A68089);
   --mb-accent: light-dark(#8C1D2B, #F0A3AA);
   --mb-accent-text: light-dark(#8C1D2B, #F0A3AA);
-  --mb-accent-secondary: light-dark(#8A6A00, #E8C66A);
+  --mb-accent-secondary: light-dark(#735700, #E8C66A);
   --mb-cta-bg: light-dark(#8C1D2B, #F0A3AA);
   --mb-cta-fg: light-dark(#FFFFFF, #1B0A0D);
 }
@@ -64,12 +64,12 @@
   --mb-surface-inset: light-dark(#D2D6CF, #070B08);
   --mb-float: light-dark(#F0F2EE, #222723);
   --mb-ink: light-dark(#1B211B, #DEE5DA);
-  --mb-muted: light-dark(#495248, #A4AFA2);
+  --mb-muted: light-dark(#454E44, #A4AFA2);
   --mb-line: light-dark(#B0B9AD, #343E35);
-  --mb-line-strong: light-dark(#636D61, #818F81);
+  --mb-line-strong: light-dark(#5E685D, #818F81);
   --mb-accent: light-dark(#3A5C34, #A9CA98);
   --mb-accent-text: light-dark(#335230, #A9CA98);
-  --mb-accent-secondary: light-dark(#8A4B12, #E3B27A);
+  --mb-accent-secondary: light-dark(#773C00, #E3B27A);
   --mb-cta-bg: light-dark(#3A5C34, #A9CA98);
   --mb-cta-fg: light-dark(#F3F6F0, #0E140D);
 }
@@ -81,11 +81,11 @@
   --mb-surface-inset: light-dark(#D4D7DA, #0B0C0E);
   --mb-float: light-dark(#FAFBFC, #2A2C2F);
   --mb-ink: light-dark(#14161A, #ECEDEF);
-  --mb-muted: light-dark(#4A5058, #AFB5BD);
+  --mb-muted: light-dark(#464C54, #AFB5BD);
   --mb-line: light-dark(#A4AAB1, #41464D);
-  --mb-line-strong: light-dark(#646B73, #8D939C);
+  --mb-line-strong: light-dark(#5F666E, #8D939C);
   --mb-accent: light-dark(#D94100, #FF5A14);
-  --mb-accent-text: light-dark(#952600, #FF9C71);
+  --mb-accent-text: light-dark(#902300, #FF9C71);
   --mb-accent-secondary: light-dark(#14161A, #C9CDD2);
   --mb-cta-bg: light-dark(#FF4D00, #FF5A14);
   --mb-cta-fg: light-dark(#14161A, #111214);
@@ -98,12 +98,12 @@
   --mb-surface-inset: light-dark(#E2E7F1, #050830);
   --mb-float: light-dark(#FFFFFF, #222B4E);
   --mb-ink: light-dark(#1A25C4, #E9EEFF);
-  --mb-muted: light-dark(#4651B4, #A9B5F0);
+  --mb-muted: light-dark(#434DB0, #A9B5F0);
   --mb-line: light-dark(#A9B6F2, #3E4BA8);
-  --mb-line-strong: light-dark(#6572CF, #7D8CF0);
+  --mb-line-strong: light-dark(#5E6BC7, #7D8CF0);
   --mb-accent: light-dark(#E8482A, #FFE04A);
-  --mb-accent-text: light-dark(#B32801, #FFE04A);
-  --mb-accent-secondary: light-dark(#1A25C4, #FF8063);
+  --mb-accent-text: light-dark(#A82300, #FFE04A);
+  --mb-accent-secondary: light-dark(#1A25C4, #FF9B83);
   --mb-cta-bg: light-dark(#1A25C4, #FFE04A);
   --mb-cta-fg: light-dark(#FFFFFF, #0A1036);
 }
@@ -121,7 +121,7 @@
   --mb-ink: light-dark(#101c42, #eef7ff);
   --mb-muted: light-dark(#465675, #a9bdde);
   --mb-line: light-dark(#b4c3dc, #344664);
-  --mb-line-strong: light-dark(#697d9d, #869dbe);
+  --mb-line-strong: light-dark(#617594, #869dbe);
   --mb-accent: light-dark(#1757e8, #60defd);
   --mb-accent-text: light-dark(#194ac4, #88eaff);
   --mb-accent-secondary: light-dark(#633bc1, #c2abff);
@@ -169,8 +169,79 @@
   --mb-grain-density: 0.85;
   --mb-press-time: 90ms;
   --mb-view-time: 190ms;
+  --mb-viz-primary: light-dark(#de5306, #e1560d);
   --mb-oled: #101113;
   --mb-signal: #e1560d;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+/* Pitch black or bright paper, square corners, large lettering. For diagrams, traces and system maps. */
+[data-manaburn-register='systems-schematic'] {
+  --mb-canvas: light-dark(#FAFAFA, #060606);
+  --mb-surface: light-dark(#F3F3F3, #151515);
+  --mb-surface-inset: light-dark(#EDEDED, #030303);
+  --mb-float: light-dark(#FFFFFF, #202020);
+  --mb-ink: light-dark(#060606, #F7F7F7);
+  --mb-muted: light-dark(#4F4F4F, #ABABAB);
+  --mb-line: light-dark(#C2C2C2, #373737);
+  --mb-line-strong: light-dark(#6A6A6A, #8A8A8A);
+  --mb-accent: light-dark(#1F5F9C, #9AC7F8);
+  --mb-accent-text: light-dark(#185996, #9AC7F8);
+  --mb-accent-secondary: light-dark(#854705, #E39A58);
+  --mb-cta-bg: light-dark(#060606, #F7F7F7);
+  --mb-cta-fg: light-dark(#FAFAFA, #060606);
+  --mb-viz-secondary: light-dark(#5B4796, #C5B2F2);
+  --mb-viz-caution: light-dark(#854705, #E39A58);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 600;
+  --mb-display-leading: 1.02;
+  --mb-display-tracking: -0.035em;
+  --mb-card-radius: 0px;
+  --mb-drawer-radius: 0px;
+  --mb-pill-radius: 0px;
+  --mb-control-radius: 0px;
+  --mb-stroke: 1px;
+  --mb-press-scale: 0.97;
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+/* Warm writing paper by day, soft obsidian by night, with room between things. */
+[data-manaburn-register='quiet-stationery'] {
+  --mb-canvas: light-dark(#FAF7F2, #121210);
+  --mb-surface: light-dark(#F3F0EC, #1B1B19);
+  --mb-surface-inset: light-dark(#ECEAE5, #0C0C0A);
+  --mb-float: light-dark(#FEFCFA, #272725);
+  --mb-ink: light-dark(#262420, #EAE7DF);
+  --mb-muted: light-dark(#5C574D, #B2AEA2);
+  --mb-line: light-dark(#D0CABF, #3D3C38);
+  --mb-line-strong: light-dark(#787265, #908C80);
+  --mb-accent: light-dark(#3C5878, #A9C1DC);
+  --mb-accent-text: light-dark(#3C5878, #A9C1DC);
+  --mb-accent-secondary: light-dark(#8A3F30, #E3A593);
+  --mb-cta-bg: light-dark(#262420, #EAE7DF);
+  --mb-cta-fg: light-dark(#FAF7F2, #121210);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 400;
+  --mb-display-leading: 1.12;
+  --mb-display-tracking: -0.015em;
+  --mb-card-radius: 12px;
+  --mb-drawer-radius: 16px;
+  --mb-pill-radius: 10px;
+  --mb-stroke: 1px;
+  --mb-press-scale: 0.98;
+  --mb-body-leading: 1.65;
+  --mb-card-padding: 24px;
+  --mb-gap-groups: 20px;
+  --mb-gap-sections: 32px;
+  --mb-gap-regions: 56px;
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
   --mb-hairline: var(--mb-stroke) solid var(--mb-line);
   --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
   --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);

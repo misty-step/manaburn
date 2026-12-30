@@ -2,6 +2,19 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.19.0 — 2026-12-30
+
+A brief can now be written with Manaburn alone. Essays with margin notes, pinned stories, labeled bars and an inspector tray need no stylesheet of their own, and every word in them clears its contrast floor in every built-in theme. Start from `guide/brief/` in the package.
+
+- Two registers join the set. **Systems schematic** is pitch black or bright paper with square corners. **Quiet stationery** is warm writing paper and soft obsidian. Choose one with `data-manaburn-register`.
+- Charts and diagrams get their own colors: `--mb-viz-primary`, `-primary-ink`, `-secondary`, `-positive`, `-caution`, `-danger`, `-wire`, `-label-muted`, `-track` and `-hatch`. They follow every register, palette and picked color.
+- `--mb-signal`, `--mb-ok`, `--mb-warn` and `--mb-bad` come as `-bg` and `-fg` pairs that stay readable when hovered and pressed.
+- `viz.mjs` hands those colors to a canvas and tells it when the theme or the motion preference changes.
+- Manaburn’s plain button, link, input and summary styles moved into a cascade layer. A product’s own colors now win, whichever stylesheet loads last.
+- Secondary accents, and small text on a pressed well, were too faint in most registers and palettes. Those colors moved a little in lightness and kept their hue.
+- `manaburn-audit` and `manaburn-check --url` now catch faint words in HTML and SVG, including words faded by a parent, bars with no length and boxes three deep. A page that passed before may have something to fix.
+- `--mb-inset` now names the recessed surface. A length set there still sets the padding of `.mb-container`.
+
 ## 0.18.1 — 2026-12-27
 
 [Components](/components/) and [the original library](/library/) both open the complete catalog. Saved example links, palettes, glyphs, particles, tables, Canvas Viz, specimens, the atlas and the page tuner work on the public site again. The copy button walkthrough is in [Docs](/docs/).

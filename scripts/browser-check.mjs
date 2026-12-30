@@ -493,7 +493,7 @@ if (want('craft')) {
 
     check(name + ': each family opens on the palette page with both sides', await t.ev(`[...document.querySelectorAll('.kin a')].length === 6 &&
       [...document.querySelectorAll('.kin a')].every(a => /^\\/palettes\\/#p=([0-9A-F]{6}-){3}[0-9A-F]{6}~([0-9A-F]{6}-){3}[0-9A-F]{6}$/.test(a.getAttribute('href'))) &&
-      document.querySelector('.kin a').getAttribute('href').startsWith('/palettes/#p=EEF0F3-0C0D10-D23F1E-1F4FD8~0C0D10-F3F4F6-FF6A45-8FB4FF')`))
+      document.querySelector('.kin a').getAttribute('href').startsWith('/palettes/#p=EEF0F3-0C0D10-D23F1E-1846CE~0C0D10-F3F4F6-FF6A45-8FB4FF')`))
     // A site palette repaints the letters, the frame and the table, then lets go again.
     const look = () => t.ev(`(() => { const d = document.querySelector('#frame').contentDocument; return [getComputedStyle(document.querySelector('.cell .face')).backgroundColor, d.defaultView.getComputedStyle(d.documentElement).backgroundColor, document.querySelector('#tokens .color span').textContent, document.querySelector('.cell canvas').toDataURL().length > 2000 && document.querySelector('.cell canvas').toDataURL()].join('|') })()`)
     const plain = await look()

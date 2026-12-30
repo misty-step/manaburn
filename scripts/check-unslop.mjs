@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Calibrated 18-rule headless-Chrome UI Unslop gate for Manaburn.
+// Calibrated 20-rule headless-Chrome UI Unslop gate for Manaburn.
 // Zero dependencies: drives Chrome over DevTools Protocol (CDP) against the local
 // preview server (or a supplied URL) across Desktop (1440x900) and Mobile (390x844)
 // in both Light and Dark themes.

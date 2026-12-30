@@ -1,5 +1,5 @@
 /**
- * Calibrated 18-rule live-DOM, SVG, Surface & UX-Writing UI Unslop probe.
+ * Calibrated 20-rule live-DOM, SVG, Surface & UX-Writing UI Unslop probe.
  *
  * Ported from Misty Step's studio UI Unslop audit (`evals/ui-unslop-linter`),
  * with zero external dependencies and exported deterministic scorers/thresholds
@@ -18,12 +18,14 @@ export const RULE_META = Object.freeze({
   'surface/nested-radius-concentric': { family: 'Surface Engine & Anti-Slop', severity: 'warn', tier: 'advisory', source: '@jaimintf #3' },
   'surface/double-edge-border-plus-shadow': { family: 'Surface Engine & Anti-Slop', severity: 'warn', tier: 'advisory', source: 'Pablo / Serval' },
   'surface/contrast-and-edge-collapse': { family: 'Surface Engine & Anti-Slop', severity: 'error', tier: 'gate', source: 'Pablo / Serval' },
+  'surface/nested-card-soup': { family: 'Surface Engine & Anti-Slop', severity: 'warn', tier: 'advisory', source: 'Cardless layouts' },
   'slop/colored-left-border': { family: 'Surface Engine & Anti-Slop', severity: 'error', tier: 'gate', source: '@gkurttech #1 & ruling' },
   'slop/badge-wall-non-exception': { family: 'Surface Engine & Anti-Slop', severity: 'warn', tier: 'advisory', source: '@gkurttech #6' },
   'slop/newspaper-broadsheet': { family: 'Surface Engine & Anti-Slop', severity: 'error', tier: 'gate', source: 'Phaedrus ruling' },
   'slop/particle-static-icon': { family: 'Surface Engine & Anti-Slop', severity: 'error', tier: 'gate', source: 'Phaedrus ruling' },
   'viz/chart-curve-overshoot': { family: 'Data-Viz & SVG Math', severity: 'error', tier: 'gate', source: '@jaimintf #2' },
   'viz/round-linecap-gap-collapse': { family: 'Data-Viz & SVG Math', severity: 'error', tier: 'gate', source: '@jaimintf #7' },
+  'viz/zero-width-bar': { family: 'Data-Viz & SVG Math', severity: 'error', tier: 'gate', source: 'Stage briefs' },
   'viz/qr-quiet-zone': { family: 'Data-Viz & SVG Math', severity: 'error', tier: 'gate', source: '@jaimintf #9' },
   'ux/vague-or-fluff-copy': { family: 'Live UX-Writing Copy', severity: 'warn', tier: 'advisory', source: '@batukrskl & @gkurttech #2/#4' },
   'ux/terminology-and-casing-drift': { family: 'Live UX-Writing Copy', severity: 'warn', tier: 'advisory', source: '@batukrskl /ux-writing' },
@@ -242,7 +244,7 @@ export function evaluateAuditGate(report, {
  * Returns { metrics, byRule, findings }.
  */
 export function buildBrowserAuditExpression() {
-  function runDomUnslopAudit({ sidebarColumns, evaluateCubicOvershoot, vagueControl, interactiveState }) {
+  function runDomUnslopAudit({ sidebarColumns, evaluateCubicOvershoot, vagueControl, interactiveState, inspectPaint }) {
     const findings = []
     const seenKeys = new Set()
 
@@ -772,40 +774,11 @@ export function buildBrowserAuditExpression() {
     // -------------------------------------------------------------------------
     // 9. surface/contrast-and-edge-collapse (Pablo / Serval)
     // -------------------------------------------------------------------------
-    let contrastViolations = 0
-    const textEls = [...document.querySelectorAll('h1, h2, h3, h4, p, a, button, label, li, td, th, span, small')]
-    for (const el of textEls) {
-      if (contrastViolations >= 12) break
-      if (!isVisible(el)) continue
-      let directText = ''
-      for (const n of el.childNodes) {
-        if (n.nodeType === 3) directText += n.textContent
-      }
-      directText = directText.trim()
-      if (directText.length < 2) continue
-      const cs = getComputedStyle(el)
-      if (parseFloat(cs.opacity) < 0.85) continue
-      // When all layers are clipped to transparent glyphs, the gradient paints
-      // the letters. Compare its tint to the surface behind the element.
-      const clippedTint = cs.backgroundClip.split(',').every(clip => clip.trim() === 'text')
-        && parseRgba(cs.webkitTextFillColor)?.a === 0
-        ? resolveGradientStop(cs.backgroundImage, cs.backgroundSize)
-        : null
-      const fg = clippedTint ?? parseRgba(cs.color)
-      if (!fg) continue
-      const bg = resolveBg(clippedTint ? el.parentElement : el)
-      const effFg = fg.a < 0.995 ? blendOver(fg, bg) : fg
-      const ratio = contrastRatio(effFg, bg)
-      const fontSize = parseFloat(cs.fontSize) || 16
-      const fontWeight = parseInt(cs.fontWeight, 10) || 400
-      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700)
-      const minRatio = isLarge ? 3.0 : 4.5
-      if (ratio < minRatio - 0.05) {
-        contrastViolations++
-        add('surface/contrast-and-edge-collapse', 'error',
-          `Text "${directText.slice(0, 32)}" contrast is ${ratio.toFixed(2)}:1 (needs >= ${minRatio}:1 for ${Math.round(fontSize)}px text).`,
-          { selector: sel(el), ratio: Number(ratio.toFixed(2)), required: minRatio, text: directText.slice(0, 40) })
-      }
+    // Words, bar lengths and nested boxes share one implementation with manaburn-audit.
+    const perRule = {}
+    for (const { el, rule, message } of inspectPaint()) {
+      if ((perRule[rule] = (perRule[rule] ?? 0) + 1) > 12) continue
+      add(rule, rule === 'surface/nested-card-soup' ? 'warn' : 'error', `${message}.`, { selector: sel(el) })
     }
     let vanishedBorders = 0
     for (const el of document.querySelectorAll('article, section, div, input, select, textarea, button, table')) {

@@ -15,7 +15,7 @@ colors:
     line-strong: "#6B6B6B"
     accent: "#0E6E6B"
     accent-text: "#005F5D"
-    accent-secondary: "#3B52A4"
+    accent-secondary: "#3A51A3"
     cta-bg: "#171717"
     cta-fg: "#FFFFFF"
   dark:
@@ -158,6 +158,14 @@ Use `.mb-footer` on a native footer inside the product’s reading measure. A si
 ## Registers
 
 Structure and behaviour are shared by every Misty Step product: the spacing scale, 44 pixel targets, rails, segments, springs, focus, System/Light/Dark parity, particles and the field. Unqualified `:root` provides accessible neutral fallback roles (achromatic light and dark surfaces, IBM Plex Sans display, balanced corners) without locking products into either broadsheet cream or cool-slate monoculture. A register changes only the skin: palette, display lettering, corners, stroke and press depth. Neither built-in register is forced by default (`registers.default: null`): `instrument` is an explicit high-contrast opt-in for instruments and dashboards (near-black ink on cool stone or near-white on carbon, cobalt accent and solid cobalt call to action, IBM Plex Sans 600 display with tight tracking, 2 to 4 pixel corners and a deeper press), and `editorial-ink` is an explicit literary opt-in for archival reading surfaces (warm archival paper and slate, Instrument Serif display, vermilion, round pills). Neutral `:root` and both registers meet 4.5:1 for body, muted and small accent text across all four surfaces and hover/press washes in both themes. A product overrides `--mb-*` roles in its own stylesheet for a product-native look, or opts into `data-register` on `<html>` or an `.mb` wrapper; the library compares the opt-in registers side by side and can wear Neutral, Instrument, or Editorial ink. The Manaburn wordmark keeps its own lettering under any register. Products author further registers in their own stylesheet rather than adding presets here. Automated regression protection runs via `npm run check:unslop` (`scripts/check-unslop.mjs`), enforcing Misty Step’s calibrated 18-rule Chrome UI Unslop gate across 1440×900 and 390×844 in Light and Dark (0 broadsheet triggers, 0 CTA baseline drift, 0 horizontal overflow, and 0 WCAG AA contrast violations on neutral `:root`, alongside verified explicit `editorial-ink` opt-in and `.mb-neutral` isolation).
+
+`systems-schematic` is for diagrams, traces and system maps: pitch black or bright paper, square corners, a large tight headline, sky blue for the signal and copper for caution. `quiet-stationery` is for letters and slow reading: warm paper by day, soft obsidian by night, blue-black ink and wider gaps. Both take `data-manaburn-register`.
+
+## Briefs, charts and diagrams
+
+Order a brief with type, columns, hairlines and space. A margin note belongs beside its sentence, and under it on a phone. A pinned stage lets the page scroll at its own pace. A box marks something that stands alone, and never sits three deep.
+
+Print the name and the number beside the mark, so nobody has to match a legend. Marks clear 3:1 against every surface, wires 2:1 and words 4.5:1, hovered and pressed too. Quiet a label by its ink, never by fading it. Status colors always come with a word. Take both halves of a pair, so a tint never meets an ink it was not solved with.
 
 ## Misty Step footer
 

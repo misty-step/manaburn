@@ -34,5 +34,35 @@
     "rule": "slop/colored-left-border",
     "body": "<article class='card'>Ready for review</article>",
     "css": ".card {border:1px solid gray; border-left:2px solid orange}"
+  },
+  {
+    "name": "dim-paragraph",
+    "rule": "surface/contrast-and-edge-collapse",
+    "body": "<p class='hint'>Saved a moment ago</p>",
+    "css": ".hint { color: rgb(153 153 153); background: white }"
+  },
+  {
+    "name": "clobbered-button",
+    "rule": "surface/contrast-and-edge-collapse",
+    "body": "<button class='go'>Approve change</button>",
+    "css": ".go { color: oklch(0.55 0.15 250); background: oklch(0.45 0.15 250) }"
+  },
+  {
+    "name": "faded-svg-label",
+    "rule": "surface/contrast-and-edge-collapse",
+    "body": "<svg width='300' height='80'><g opacity='.7'><g opacity='.6'><text x='10' y='40' font-size='14'>Tuesday</text></g></g></svg>",
+    "css": "body { background: white } text { fill: rgb(34 34 34) }"
+  },
+  {
+    "name": "inline-bar",
+    "rule": "viz/zero-width-bar",
+    "body": "<div class='track'><span class='bar-fill'></span></div>",
+    "css": ".track { width: 200px; height: 10px } .bar-fill { width: 62%; height: 10px; background: teal }"
+  },
+  {
+    "name": "card-soup",
+    "rule": "surface/nested-card-soup",
+    "body": "<div class='box'><div class='box'><div class='box'>Ready for review</div></div></div>",
+    "css": ".box { border: 1px solid gray; border-radius: 8px; padding: 24px }"
   }
 ]

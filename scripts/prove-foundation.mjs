@@ -2,7 +2,7 @@
 // and both reference renders. Exercise the public executables, not mocks.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -10,7 +10,8 @@ import { test, after } from 'node:test'
 import { promisify } from 'node:util'
 import { createServer } from 'node:http'
 import { audit, chromium, openTarget, viewports } from '../bin/manaburn-audit.mjs'
-import { inspectUI } from '../src/lint-ui.mjs'
+import { auditExpression } from '../src/lint-ui.mjs'
+import { REGISTERS } from '../src/design.mjs'
 
 const temp = await mkdtemp(join(tmpdir(), 'foundation-'))
 after(() => rm(temp, { recursive: true, force: true }))
@@ -28,7 +29,7 @@ async function plant(name, { body, css = '', imports = true }) {
 }
 
 const faults = JSON.parse(await readFile('test/faults.json'))
-assert.equal(faults.length, 6)
+assert.equal(faults.length, 11)
 for (const fault of faults) test('CLI kills ' + fault.name + ' → ' + fault.rule, async () => {
   const file = await plant(fault.name, fault)
   const result = await promisify(execFile)('bin/manaburn-audit.mjs', [file]).catch(e => e)
@@ -68,6 +69,153 @@ test('runtime errors, missing imports, small targets, top stripes and document o
   }
 })
 
+test('honest pages stay clean: readable fades, real zeros, two boxes, pictures and hidden words', async () => {
+  const file = await plant('honest', {
+    css: `body { background: white; color: black } .soft { opacity: .8 } .track { width: 200px; height: 10px } .bar-fill { display: block; width: 0%; height: 10px; background: teal }
+      .box { border: 1px solid gray; border-radius: 8px; padding: 24px } .dark { background: black; color: white; opacity: .95 } .gone { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); color: white }`,
+    body: `<p class="soft">Saved a moment ago</p><div class="track"><span class="bar-fill"></span></div><div class="box"><div class="box">Ready</div></div>
+      <div class="dark">Night shift</div><span class="gone">For screen readers</span>
+      <svg width="300" height="80"><rect width="300" height="80" fill="navy"/><text x="10" y="40" fill="white">On its own ground</text></svg>`,
+  })
+  assert.deepEqual((await audit(file)).findings, [])
+})
+
+// The brief brings no stylesheet, so whatever it shows is Manaburn's own doing.
+const skins = { neutral: '', ...Object.fromEntries(Object.entries(REGISTERS).map(([id, { attribute = 'data-register' }]) => [id, `${attribute}="${id}"`])),
+  ...Object.fromEntries(Object.keys(JSON.parse(await readFile('src/tokens.json')).palettes).map(id => [id, `data-mb-palette="${id}"`])) }
+test('one brief stays legible and in bounds in all 13 themes, two sizes, Light and Dark', { timeout: 120000 }, async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  assert.equal(Object.keys(skins).length, 13)
+  const page = await readFile('guide/brief/index.html', 'utf8')
+  await Promise.all(Object.entries(skins).map(async ([id, attribute]) => {
+    const dir = join(temp, 'brief-' + id)
+    await cp('guide/brief', dir, { recursive: true })
+    await writeFile(join(dir, 'index.html'), page.replace('data-manaburn-register="systems-schematic"', attribute))
+    const report = await audit(dir, { browser, screenshots: proof && join(proof, 'brief-' + id) })
+    assert.deepEqual(report.findings, [], id)
+  }))
+})
+
+const near = (a, b, by = 1.5) => Math.abs(a - b) <= by
+for (const { width, height } of viewports) test(`the brief at ${width}: layout, a failed reading and its recovery, live theme and motion`, async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme: 'light', reducedMotion: 'no-preference', hasTouch: width === 390, isMobile: width === 390 })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const entry = await openTarget('guide/brief')
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  const box = selector => page.locator(selector).first().boundingBox()
+
+  // Bars keep the length of their number, and a share too small to draw still shows.
+  const track = await box('.mb-bar-track')
+  for (const [id, share] of [['valve', 1], ['right', .97], ['left', .62]]) assert.ok(near((await box('#bar-' + id)).width, track.width * share), id)
+  assert.ok(near((await box('#bar-pilot')).width, 2, .6))
+  // Even a stray rule from the page around it cannot make the fill inline.
+  await page.addStyleTag({ content: '.mb .mb-bar-row span { display: inline }' })
+  assert.ok((await box('#bar-left')).width > 40)
+
+  const prose = await box('.mb-grid-marginalia > p:not(.mb-meta)'), note = await box('.mb-margin-note')
+  if (width === 390) assert.ok(note.y >= prose.y + prose.height && near(note.x, prose.x), 'the note follows its paragraph')
+  else assert.ok(note.x >= prose.x + prose.width && near(note.y, prose.y) && note.width <= 260, 'the note sits beside its paragraph')
+
+  // Open, fail, recover, switch, close. Each state keeps its words readable.
+  const tray = page.locator('#tray'), read = page.locator('#read'), reading = page.locator('#tray-reading')
+  const clean = async state => assert.deepEqual(await page.evaluate(auditExpression()), [], state)
+  const settle = () => page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running'))
+  assert.equal(await tray.isVisible(), false)
+  await page.getByRole('button', { name: 'Left burner' }).click()
+  await settle()
+  assert.match(await reading.textContent(), /Last reading 62%/)
+  await clean('open')
+  await read.click(); await settle()
+  assert.match(await reading.textContent(), /did not answer/)
+  await clean('failed')
+  await read.click(); await settle()
+  assert.match(await reading.textContent(), /reads 62% now/)
+  await clean('recovered')
+  // Two quick turns end where the last one asked, never in between.
+  await page.evaluate(() => { const [left, right] = document.querySelectorAll('#parts button'); right.click(); right.click(); left.click() })
+  await settle()
+  assert.equal(await page.locator('#tray-name').textContent(), 'Left burner')
+  assert.equal(await tray.evaluate(el => getComputedStyle(el).opacity), '1')
+  await page.locator('#close').click()
+  await tray.waitFor({ state: 'hidden' })
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Left burner', 'focus goes back to the part')
+
+  // Pressing answers with a small scale, and holds still when asked.
+  await page.getByRole('button', { name: 'Right burner' }).click()
+  await settle()
+  const pressed = async () => {
+    const at = await box('#read')
+    await page.mouse.move(at.x + 20, at.y + 20)
+    await page.mouse.down()
+    await page.waitForTimeout(220)
+    const scale = await read.evaluate(el => getComputedStyle(el).scale)
+    await page.mouse.up()
+    return scale
+  }
+  assert.equal(await pressed(), '0.97')
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  assert.equal(await pressed(), 'none')
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' })
+
+  // The stage stays put while the page scrolls at its own pace.
+  await page.evaluate(() => scrollTo(0, document.querySelector('.mb-scrolly').offsetTop + 200))
+  const stage = await box('.mb-scrolly-stage'), y = await page.evaluate(() => scrollY)
+  await page.evaluate(() => scrollBy(0, 160))
+  assert.equal(await page.evaluate(() => scrollY), y + 160)
+  assert.ok(near((await box('.mb-scrolly-stage')).y, stage.y), 'sticky')
+
+  // The canvas follows the theme, a register and the way back without being told.
+  const tokens = () => page.evaluate(async () => (await import('/manaburn/viz.mjs')).readVizTokens(document.getElementById('curve')))
+  const pixels = () => page.locator('#curve').evaluate(async canvas => {
+    // Settled means the same picture twice, a few frames apart.
+    for (let last = '', now; ; last = now) {
+      await new Promise(done => setTimeout(done, 120))
+      now = canvas.toDataURL()
+      if (now === last) return now
+    }
+  })
+  const day = await tokens(), daylight = await pixels()
+  assert.deepEqual([day.canvas, day.primary], ['rgb(250, 250, 250)', 'rgb(31, 95, 156)'])
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' })
+  const night = await tokens(), dark = await pixels()
+  assert.deepEqual([night.canvas, night.primary, night.caution], ['rgb(6, 6, 6)', 'rgb(154, 199, 248)', 'rgb(227, 154, 88)'])
+  assert.notEqual(dark, daylight)
+  await page.evaluate(() => { document.documentElement.dataset.manaburnRegister = 'quiet-stationery' })
+  assert.notEqual(await pixels(), dark)
+  await page.evaluate(() => { document.documentElement.dataset.manaburnRegister = 'systems-schematic'; document.documentElement.dataset.mbTheme = 'light' })
+  // The other register is set wider, so the page may rest on another step. Compare colors, not the picture.
+  assert.notEqual(await pixels(), dark)
+  assert.deepEqual(await tokens(), day, 'an explicit Light on a dark device matches the day')
+  assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect.getKeyframes().some(k => 'floodColor' in k)).length), 0)
+  assert.deepEqual(errors, [])
+})
+
+test('Manaburn loaded last leaves a product’s own buttons, links and container padding alone', async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const file = join(temp, 'late.html')
+  await writeFile(file, `<!doctype html><html class="mb"><style>button { color: rgb(255, 255, 255); background: rgb(0, 0, 120) } a { color: rgb(0, 0, 200) } summary { cursor: help } input { color: rgb(120, 0, 0) }</style>
+    <link rel="stylesheet" href="/manaburn/manaburn.css"><link rel="stylesheet" href="/manaburn/primitives.css">
+    <body><button>Send</button><a href="#x">Read</a><details><summary>More detail</summary></details><input value="1">
+    <div class="mb-container" id="plain"></div><div data-mb-density="compact"><div class="mb-container" id="compact"></div></div>
+    <div class="mb-container" id="own"></div><div class="mb-container" id="tuned"></div><div data-mb-density="roomy" id="well"></div>
+    <style>#own { --mb-inset: 10px } #tuned { --mb-inset-regular: 28px } #well { background: var(--mb-inset) }</style></body></html>`)
+  const entry = await openTarget(file)
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  const style = (selector, name) => page.locator(selector).evaluate((el, name) => getComputedStyle(el)[name], name)
+  assert.deepEqual([await style('button', 'color'), await style('button', 'backgroundColor'), await style('a', 'color'), await style('summary', 'cursor'), await style('input', 'color')],
+    ['rgb(255, 255, 255)', 'rgb(0, 0, 120)', 'rgb(0, 0, 200)', 'help', 'rgb(120, 0, 0)'])
+  for (const [id, size] of [['plain', '24px'], ['compact', '16px'], ['own', '10px'], ['tuned', '28px']]) assert.deepEqual([await style('#' + id, 'paddingTop'), await style('#' + id, 'rowGap')], [size, size], id)
+  assert.equal(await style('#well', 'backgroundColor'), 'rgb(234, 234, 234)', 'density no longer hides the recessed surface')
+})
+
 async function exercise(browser, dir, name, viewport) {
   const mobile = viewport.width === 390
   const page = await browser.newPage({ viewport, hasTouch: mobile, isMobile: mobile, colorScheme: 'dark' })
@@ -88,7 +236,7 @@ async function exercise(browser, dir, name, viewport) {
   assert.equal(await page.locator('[role=tabpanel]:visible').count(), 1)
   assert.equal(await page.locator('[aria-selected=true]').textContent(), 'Sphere')
   await page.waitForTimeout(700)
-  assert.deepEqual(await page.evaluate(inspectUI), [])
+  assert.deepEqual(await page.evaluate(auditExpression()), [])
   if (proof) await page.screenshot({ path: join(proof, name, viewport.width + '-sphere.png') })
   const grip = page.getByRole('separator')
   const dimension = mobile ? 'height' : 'width'

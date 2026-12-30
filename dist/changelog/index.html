@@ -24,7 +24,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.18.1" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.19.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -36,7 +36,7 @@
     <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.18.1">0.18.1</a><a href="#v0.18.0">0.18.0</a><a href="#v0.17.0">0.17.0</a><a href="#v0.16.0">0.16.0</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.19.0">0.19.0</a><a href="#v0.18.1">0.18.1</a><a href="#v0.18.0">0.18.0</a><a href="#v0.17.0">0.17.0</a></nav></div>
   <div class="layout"><aside id="shelf">
       <nav id="catalog" aria-label="Playground">
         <label class="finder"><span data-rail-icon="search"></span>
@@ -84,7 +84,8 @@
 <a href="/components/#cards" data-entry="cards" data-search="cards .mb-card · .mb-lift A museum card. Choose a layout and open the print. Compare the resting and pressed edges.">Cards</a>
 <a href="/components/#lists" data-entry="lists" data-search="lists .mb-card-divide Follow a print to the atlas. Check how the metadata responds to a long title.">Lists</a>
 <a href="/components/#table" data-entry="table" data-search="table mountTable · table.css A chart shop’s stock. Sort a column, drag a divider, select a range with Shift or Space, and open a row for its note.">Tables</a>
-<a href="/components/#keycaps" data-entry="keycaps" data-search="keycaps .mb-kbd Compare compact modifier symbols with written names.">Keyboard shortcuts</a></section>
+<a href="/components/#keycaps" data-entry="keycaps" data-search="keycaps .mb-kbd Compare compact modifier symbols with written names.">Keyboard shortcuts</a>
+<a href="/components/#bars" data-entry="bars" data-search="bars .mb-rule-list · .mb-bar-row · .mb-bar-fill Each bar carries its own name and number, so it needs no legend. By meaning, a bar turns when the store runs low. A share too small to draw still shows, and zero stays empty.">Labeled bars</a></section>
 <section class="rail-group"><h2>Feedback</h2>
 <a href="/components/#badges" data-entry="badges" data-search="badges .mb-badge Compare four states and a New marker, with or without an icon. The label carries the meaning.">Badges</a>
 <a href="/components/#toast" data-entry="toast" data-search="toast mountToast · controls.css Show a confirmation, pause it with hover or focus, or dismiss it early.">Toasts<span class="mb-badge mb-badge-new">New</span></a>
@@ -94,9 +95,10 @@
 <section class="rail-group"><h2>Overlays</h2>
 <a href="/components/#dialog" data-entry="dialog" data-search="dialog dialog · .mb-dialog Look closer at a print. Try Escape, then check where keyboard focus returns.">Dialog</a>
 <a href="/components/#menu" data-entry="menu" data-search="menu mountPopover · createPopoverGroup Open a menu, then sweep diagonally into a submenu across the rows below it. The panel waits for you, and neighbouring menus open at once.">Menu and submenu</a>
-<a href="/components/#popover" data-entry="popover" data-search="popover mountPopover · .mb-popover · .mb-options Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.">Popover</a></section>
+<a href="/components/#popover" data-entry="popover" data-search="popover mountPopover · .mb-popover · .mb-options Pick a flour for tomorrow’s loaf. The panel grows from the button, reverses if you press again and closes on Escape or a click outside.">Popover</a>
+<a href="/components/#tray" data-entry="tray" data-search="tray .mb-tray · .mb-tray-item · .mb-tray-well Pick an oven to see its last reading. The tray stays on the page beside your choice, and the corners inside it follow its own.">Inspector tray</a></section>
 <section class="rail-group"><h2>Brand</h2>
-<a href="/components/#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Choose Cantrip particles or Teenage engineering to compare the new pair. Apply any register to the whole library.">Token registers</a>
+<a href="/components/#registers" data-entry="registers" data-search="registers [data-register] One structure, neutral fallback on :root, and explicit opt-in skins. Choose one to see it beside its counterpart. Apply any register to the whole library.">Token registers</a>
 <a href="/components/#flipbook" data-entry="flipbook" data-search="flipbook mountFlipbook · flipbook.css Turn through the brand book of a night-train company. Use the chapters, the buttons or the arrow keys, then open the values behind it.">Brand flipbook</a>
 <a href="/components/#identity" data-entry="identity" data-search="identity Mark studies Compare seven marks at three sizes. Try the paired lettering or pick a type treatment to hold steady across the set.">Manaburn identity</a>
 <a href="/components/#marks" data-entry="marks" data-search="marks createProductMark Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.">Product marks</a>
@@ -142,6 +144,11 @@
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header><button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Library<span data-rail-icon="chevron"></span></button><div id="mobile-catalog" hidden></div>
+    <section class="part prose" id="v0.19.0">
+      <div class="part-head"><h2>0.19.0</h2><p><time datetime="2026-12-30">30 December 2026</time></p></div>
+      <p>A brief can now be written with Manaburn alone. Essays with margin notes, pinned stories, labeled bars and an inspector tray need no stylesheet of their own, and every word in them clears its contrast floor in every built-in theme. Start from <code>guide/brief/</code> in the package.</p>
+      <ul><li>Two registers join the set. <strong>Systems schematic</strong> is pitch black or bright paper with square corners. <strong>Quiet stationery</strong> is warm writing paper and soft obsidian. Choose one with <code>data-manaburn-register</code>.</li><li>Charts and diagrams get their own colors: <code>--mb-viz-primary</code>, <code>-primary-ink</code>, <code>-secondary</code>, <code>-positive</code>, <code>-caution</code>, <code>-danger</code>, <code>-wire</code>, <code>-label-muted</code>, <code>-track</code> and <code>-hatch</code>. They follow every register, palette and picked color.</li><li><code>--mb-signal</code>, <code>--mb-ok</code>, <code>--mb-warn</code> and <code>--mb-bad</code> come as <code>-bg</code> and <code>-fg</code> pairs that stay readable when hovered and pressed.</li><li><code>viz.mjs</code> hands those colors to a canvas and tells it when the theme or the motion preference changes.</li><li>Manaburn’s plain button, link, input and summary styles moved into a cascade layer. A product’s own colors now win, whichever stylesheet loads last.</li><li>Secondary accents, and small text on a pressed well, were too faint in most registers and palettes. Those colors moved a little in lightness and kept their hue.</li><li><code>manaburn-audit</code> and <code>manaburn-check --url</code> now catch faint words in HTML and SVG, including words faded by a parent, bars with no length and boxes three deep. A page that passed before may have something to fix.</li><li><code>--mb-inset</code> now names the recessed surface. A length set there still sets the padding of <code>.mb-container</code>.</li></ul>
+    </section>
     <section class="part prose" id="v0.18.1">
       <div class="part-head"><h2>0.18.1</h2><p><time datetime="2026-12-27">27 December 2026</time></p></div>
       <p><a href="/components/">Components</a> and <a href="/library/">the original library</a> both open the complete catalog. Saved example links, palettes, glyphs, particles, tables, Canvas Viz, specimens, the atlas and the page tuner work on the public site again. The copy button walkthrough is in <a href="/docs/">Docs</a>.</p>

@@ -162,8 +162,207 @@ export function createUiRules() {
     }
   }
 
-  return { sidebarColumns, parsePathCubicSegments, evaluateCubicOvershoot, vagueControl, interactiveState }
+  // ---- What the page paints: legible words, bars with a length, few boxes ----
+  const over = (top, under) => {
+    const a = top.a + under.a * (1 - top.a)
+    if (!a) return { r: 0, g: 0, b: 0, a: 0 }
+    const mix = key => (top[key] * top.a + under[key] * under.a * (1 - top.a)) / a
+    return { r: mix('r'), g: mix('g'), b: mix('b'), a }
+  }
+  function contrast(a, b) {
+    const light = c => ['r', 'g', 'b'].map(key => c[key] / 255)
+      .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+    const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x)
+    return (hi + .05) / (lo + .05)
+  }
+  /** Text of this size and weight needs 3:1 when large, 4.5:1 otherwise. */
+  const contrastFloor = (size, weight) => size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5
+
+  /**
+   * Walk outward from some text. Each step is one element: what it paints behind
+   * its content, then its opacity, which fades the words and that paint together.
+   * Returns the words and the ground beside them, as they reach the eye.
+   */
+  function flatten(ink, steps, page) {
+    let words = ink, ground = { r: 0, g: 0, b: 0, a: 0 }
+    for (const { paint, opacity = 1 } of steps) {
+      if (paint) { words = over(words, paint); ground = over(ground, paint) }
+      if (opacity < 1) { words = { ...words, a: words.a * opacity }; ground = { ...ground, a: ground.a * opacity } }
+    }
+    return { words: over(words, page), ground: over(ground, page), shown: words.a }
+  }
+
+  /** How many of an element's ancestors are boxes too. `boxed` says what a box is. */
+  function nestedBoxDepth(el, boxed) {
+    let depth = 0
+    for (let node = el.parentElement; node; node = node.parentElement) if (boxed(node)) depth++
+    return depth
+  }
+
+  // Runs in the page. Returns { el, rule, message } for each problem.
+  function inspectPaint() {
+    const found = [], fail = (el, rule, message) => found.push({ el, rule, message })
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = new Map()
+    // color-mix() and oklch() compute to forms no regular expression should parse.
+    function color(value) {
+      if (known.has(value)) return known.get(value)
+      const plain = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/.exec(value)
+      let out = null
+      if (plain) out = { r: +plain[1], g: +plain[2], b: +plain[3], a: +(plain[4] ?? 1) }
+      else if (CSS.supports('color', value)) {
+        pen.clearRect(0, 0, 1, 1)
+        pen.fillStyle = value
+        pen.fillRect(0, 0, 1, 1)
+        const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data
+        out = { r, g, b, a: a / 255 }
+      }
+      known.set(value, out)
+      return out
+    }
+    // Words over a picture, or a gradient with no color to read, cannot be judged from CSS.
+    const UNKNOWN = Symbol('unknown')
+    function backdrop(css) {
+      const paint = color(css.backgroundColor), image = css.backgroundImage
+      if (image === 'none' || css.backgroundClip.includes('text')) return paint
+      if (/url\(|image-set\(|paint\(/.test(image)) return UNKNOWN
+      // Hairlines and dot screens drawn as gradients leave the ground as it was.
+      if (/repeating-|radial-|conic-/.test(image) || /(?:^|\s)[0-4](?:\.\d+)?px(?:$|\s|,)/.test(css.backgroundSize)) return paint
+      const stops = (image.match(/(?:rgba?|oklch|oklab|color|hsla?|lab|lch)\([^()]*\)/g) ?? []).map(color).filter(stop => stop?.a > .01)
+      if (!stops.length) return paint
+      const strongest = stops.reduce((best, stop) => stop.a >= best.a ? stop : best)
+      return paint ? over(strongest, paint) : strongest
+    }
+    const hiddenBox = (css, rect) => /inset\(\s*50%/.test(css.clipPath) || /rect\(\s*0(?:px)?[\s,]+0(?:px)?[\s,]+0/.test(css.clip) ||
+      (rect.width <= 1.5 && rect.height <= 1.5 && /hidden|clip/.test(css.overflow))
+    const moving = new Set(document.getAnimations({ subtree: true })
+      .filter(run => run.playState === 'running' && run.effect?.getComputedTiming().iterations !== Infinity).map(run => run.effect.target))
+    const scheme = getComputedStyle(document.documentElement).colorScheme
+    const night = /\bdark\b/.test(scheme) && (!/\blight\b/.test(scheme) || matchMedia('(prefers-color-scheme: dark)').matches)
+    const page = night ? { r: 18, g: 18, b: 18, a: 1 } : { r: 255, g: 255, b: 255, a: 1 }
+
+    // Shapes drawn earlier in the same SVG, under the middle of these words.
+    function shapesUnder(text, svg) {
+      const box = text.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2, steps = []
+      for (const shape of svg.querySelectorAll('rect,circle,ellipse,path,polygon')) {
+        if (!(shape.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING) || shape.closest('defs,clipPath,mask,pattern,symbol,marker')) continue
+        const r = shape.getBoundingClientRect()
+        if (x < r.left || x > r.right || y < r.top || y > r.bottom || !shape.checkVisibility({ visibilityProperty: true })) continue
+        const css = getComputedStyle(shape), matrix = shape.getScreenCTM()
+        if (css.fill === 'none' || !matrix || !shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix.inverse()))) continue
+        let paint = color(css.fill)
+        if (!paint) return UNKNOWN
+        let alpha = paint.a * css.fillOpacity
+        for (let node = shape; node && node !== svg; node = node.parentElement) alpha *= getComputedStyle(node).opacity
+        paint = { ...paint, a: alpha }
+        steps.unshift({ paint })
+      }
+      return steps
+    }
+
+    function judge(el, ink, words, size, weight) {
+      const svg = el.ownerSVGElement && el.closest('svg:not(svg svg)'), steps = []
+      let own = 1
+      for (let node = el; node; node = node.parentElement) {
+        if (moving.has(node)) return
+        const css = getComputedStyle(node)
+        if (svg && node !== svg && svg.contains(node)) { own *= css.opacity; continue }
+        if (node === svg) {
+          const under = shapesUnder(el, svg)
+          if (under === UNKNOWN) return
+          steps.push({ opacity: own }, ...under)
+        }
+        const paint = backdrop(css)
+        if (paint === UNKNOWN || hiddenBox(css, node.getBoundingClientRect())) return
+        steps.push({ paint, opacity: +css.opacity })
+      }
+      const { words: seen, ground, shown } = flatten(ink, steps, page)
+      if (shown < .02 && ink.a > .02 && steps.some(step => step.opacity === 0)) return
+      const ratio = contrast(seen, ground), floor = contrastFloor(size, weight)
+      if (ratio < floor - .02) fail(el, 'surface/contrast-and-edge-collapse', 'Text "' + words.slice(0, 32) + '" contrast is ' + ratio.toFixed(2) + ':1 (needs >= ' + floor + ':1 for ' + Math.round(size) + 'px text)')
+    }
+
+    const inactive = ':disabled,[aria-disabled="true"],[inert],fieldset:disabled *'
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.closest('script,style,noscript,template,option') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+      const field = el.matches('input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image],[type=hidden]),textarea')
+      const words = (field ? el.value : [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join(' ')).trim().replace(/\s+/g, ' ')
+      const label = words || (field ? el.placeholder?.trim() : '')
+      if (!/[\p{L}\p{N}]/u.test(label ?? '') || el.closest(inactive)) continue
+      const rect = el.getBoundingClientRect()
+      if (!rect.width || !rect.height) continue
+      const css = getComputedStyle(el, field && !words ? '::placeholder' : null), weight = parseInt(css.fontWeight, 10) || 400
+      let size = parseFloat(css.fontSize) || 16, ink
+      if (el.ownerSVGElement && !el.closest('foreignObject')) {
+        ink = css.fill === 'none' ? null : color(css.fill)
+        if (ink) ink = { ...ink, a: ink.a * css.fillOpacity }
+        const matrix = el.getScreenCTM?.()
+        if (matrix) size *= Math.hypot(matrix.a, matrix.b)
+      } else {
+        // Letters printed with a gradient show its strongest color.
+        const tint = css.backgroundClip.includes('text') && color(css.webkitTextFillColor)?.a === 0
+        ink = tint ? (css.backgroundImage.match(/(?:rgba?|oklch|oklab|color)\([^()]*\)/g) ?? []).map(color).reduce((best, stop) => stop && stop.a >= (best?.a ?? 0) ? stop : best, null) : color(css.color)
+        if (ink && field && !words) ink = { ...ink, a: ink.a * css.opacity }
+      }
+      if (ink) judge(el, ink, label, size, weight)
+    }
+
+    // A width on an inline element is ignored, so the bar has no length however large its number.
+    const barLike = /(?:^|[-_\s])(?:bar|fill|meter|progress|gauge|spark|level)/i
+    for (const el of document.body.querySelectorAll('*:not(svg *)')) {
+      if (!el.parentElement || !el.checkVisibility({ visibilityProperty: true })) continue
+      const css = getComputedStyle(el)
+      if (el.matches('img,svg,canvas,video,iframe,input,button,select,textarea,object,embed,progress,meter,br,wbr')) continue
+      const width = String(el.computedStyleMap().get('width') ?? 'auto')
+      if (width === 'auto' || !/[1-9]/.test(width)) continue
+      const named = barLike.test(el.getAttribute('class') ?? '') || barLike.test(el.parentElement.getAttribute('class') ?? '')
+      const painted = color(css.backgroundColor)?.a > .02 || css.backgroundImage !== 'none'
+      const track = el.parentElement.getBoundingClientRect()
+      if (!painted || !track.width) continue
+      if (css.display === 'inline' && (named || !el.textContent.trim())) {
+        fail(el, 'viz/zero-width-bar', 'width: ' + width + ' is ignored on display: inline, so the bar is ' + Math.round(el.getBoundingClientRect().width) + 'px long. Use display: block or .mb-bar-fill')
+      } else if (named && css.display !== 'contents' && el.offsetWidth === 0 && /%/.test(width)) {
+        fail(el, 'viz/zero-width-bar', 'width: ' + width + ' comes out at 0px. Give its track a width')
+      }
+    }
+
+    // A box closes off a region: an edge on all four sides, or its own ground with round corners or a shadow.
+    const control = 'a,button,input,select,textarea,label,summary,table,table *,pre,code,kbd,img,svg,canvas,video,iframe,[role=button],[role=tab],[role=tablist],[role=toolbar],[role=radiogroup],[role=listbox],[role=menu],[role=slider]'
+    const layer = 'dialog,[popover],[role=dialog],[role=tooltip]', boxes = new Map()
+    function boxed(el) {
+      if (boxes.has(el)) return boxes.get(el)
+      let answer = false
+      if (el !== document.body && el !== document.documentElement && !el.matches(control) && !el.closest('svg')) {
+        const css = getComputedStyle(el), r = el.getBoundingClientRect()
+        const ground = color(css.backgroundColor), sides = ['Top', 'Right', 'Bottom', 'Left']
+        const edged = sides.every(side => parseFloat(css['border' + side + 'Width']) > 0 && color(css['border' + side + 'Color'])?.a > .05)
+        const raised = css.boxShadow !== 'none' && !/^(?:rgba\(0, 0, 0, 0\)|transparent)/.test(css.boxShadow)
+        const filled = ground?.a > .02 && (parseFloat(css.borderTopLeftRadius) >= 2 || raised)
+        answer = r.width >= 100 && r.height >= 40 && css.display !== 'inline' && css.display !== 'contents' && (edged || raised || filled)
+      }
+      // The same rectangle twice is one box to the eye.
+      for (let node = el.parentElement; answer && node; node = node.parentElement) {
+        const a = el.getBoundingClientRect(), b = node.getBoundingClientRect()
+        if (Math.abs(a.width - b.width) > 2 || Math.abs(a.height - b.height) > 2) break
+        if (boxed(node)) answer = false
+      }
+      boxes.set(el, answer)
+      return answer
+    }
+    for (const el of document.body.querySelectorAll('*')) {
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || !boxed(el)) continue
+      const top = el.closest(layer), depth = nestedBoxDepth(el, node => (!top || top.contains(node)) && boxed(node))
+      // Report where the third box starts, once, not everything inside it.
+      if (depth === 2) fail(el, 'surface/nested-card-soup', 'A box inside ' + depth + ' other boxes. Group with space, a hairline or .mb-rule-list instead')
+    }
+    return found
+  }
+
+  return { sidebarColumns, parsePathCubicSegments, evaluateCubicOvershoot, vagueControl, interactiveState, contrast, contrastFloor, flatten, nestedBoxDepth, inspectPaint }
 }
+
+/** The audit as one expression for the page: inspectUI with the shared rules. */
+export const auditExpression = () => `(${inspectUI})((${createUiRules})())`
 
 // Literal markup and declarations only. CSS cascade, mobile breakpoints,
 // accessible names and actual box geometry belong to the browser.
@@ -213,8 +412,9 @@ export function checkStripe(name, value, pixels, selector, index, report) {
 }
 
 // Self-contained so Playwright can run this function in the page without
-// modifying the application or injecting an external script.
-export function inspectUI() {
+// modifying the application or injecting an external script. auditExpression
+// sends it with the shared rules.
+export function inspectUI({ inspectPaint }) {
   const findings = [], actions = new Map()
   const root = document.documentElement
   // On phones a wide child can expand the layout viewport. Measure the device, not the failed layout.
@@ -262,7 +462,8 @@ export function inspectUI() {
       }
       if (el.matches(action)) {
         const parent = el.parentElement.getBoundingClientRect()
-        if (parent.width && rect.width / parent.width >= .75) {
+        // A tray's rows are choices that fill it, like the rows of a menu.
+        if (parent.width && rect.width / parent.width >= .75 && !el.matches('.mb-tray-item')) {
           fail(el, 'layout/full-row-action', (100 * rect.width / parent.width).toFixed(1) + '% of parent')
         }
         const name = semantic(el)
@@ -282,5 +483,6 @@ export function inspectUI() {
       }
     }
   }
+  for (const { el, rule, message } of inspectPaint()) fail(el, rule, message)
   return findings
 }

@@ -174,6 +174,7 @@ const pageRules = new Set([
   'layout/sidebar-column-alignment', 'layout/card-row-baseline-drift',
   'layout/cls-layout-shift', 'viz/chart-curve-overshoot',
   'slop/colored-left-border', 'ux/vague-or-fluff-copy',
+  'surface/contrast-and-edge-collapse', 'surface/nested-card-soup', 'viz/zero-width-bar',
 ])
 
 export function checkPage({ findings }) {

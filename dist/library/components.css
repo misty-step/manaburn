@@ -311,3 +311,7 @@ html:has(.cp-modal:modal) { overflow: hidden; }
 .rg-field { display: grid; gap: var(--mb-space-1); }
 .rg-note { margin: 0; }
 .rg-wrap { display: grid; gap: var(--mb-space-3); inline-size: 100%; justify-items: center; }
+
+.cp-cardless { inline-size: min(100%, 34rem); }
+.cp-tray-ok { background: var(--mb-ok-bg); color: var(--mb-ok-fg); }
+.cp-tray-bad { background: var(--mb-bad-bg); color: var(--mb-bad-fg); }

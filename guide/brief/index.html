@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="mb" data-manaburn-register="systems-schematic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Why kiln three runs cold</title>
+  <script src="/manaburn/theme-init.js"></script>
+  <link rel="icon" href="/manaburn/manaburn.svg">
+  <link rel="stylesheet" href="/manaburn/manaburn.css">
+  <link rel="stylesheet" href="/manaburn/palettes.css">
+  <link rel="stylesheet" href="/manaburn/primitives.css">
+  <script type="module" src="./brief.mjs"></script>
+</head>
+<body class="mb-gutters">
+  <main class="mb-stack" data-gap="regions">
+    <article class="mb-grid-marginalia">
+      <p class="mb-meta">Firing 48, Tuesday</p>
+      <h1 class="mb-text-display">Kiln three runs cold on the left</h1>
+      <p>The bowls on the left shelf came out matte. The controller asked for the right heat and believed it got it. The gas never reached the left burner in full.</p>
+      <p class="mb-margin-note">Forty bowls and one teapot. The teapot stood on the right and is fine.</p>
+      <p>Follow the gas from the valve. It splits once, and the left branch is a hand longer than the right.</p>
+      <figure data-span="wide" id="schematic">
+        <svg viewBox="0 0 640 240" role="img" aria-label="Gas runs from the valve to a tee, then to a left burner at 62 percent and a right burner at 97 percent"></svg>
+        <figcaption class="mb-meta">Measured at full draw. The dotted pipe is the one to replace.</figcaption>
+      </figure>
+      <h2>What reaches each part</h2>
+      <p class="mb-margin-note">Share of the pressure at the valve. Each number was read twice.</p>
+      <ul class="mb-rule-list" id="bars">
+        <li class="mb-bar-row"><span>Valve</span><span class="mb-bar-track"><span class="mb-bar-fill" id="bar-valve"></span></span><b>100%</b></li>
+        <li class="mb-bar-row"><span>Right burner</span><span class="mb-bar-track"><span class="mb-bar-fill" id="bar-right" data-tone="positive"></span></span><b>97%</b></li>
+        <li class="mb-bar-row"><span>Left burner</span><span class="mb-bar-track"><span class="mb-bar-fill" id="bar-left" data-tone="caution"></span></span><b>62%</b></li>
+        <li class="mb-bar-row"><span>Pilot light</span><span class="mb-bar-track"><span class="mb-bar-fill" id="bar-pilot" data-tone="hatch"></span></span><b>0.4%</b></li>
+      </ul>
+      <h2>Check a part</h2>
+      <div class="mb-stack" data-gap="siblings">
+        <p>Pick one to see its last reading.</p>
+        <div class="mb-cluster" id="parts">
+          <button type="button" class="mb-pill mb-pill-secondary" aria-pressed="false" aria-controls="tray" data-part="left">Left burner</button>
+          <button type="button" class="mb-pill mb-pill-secondary" aria-pressed="false" aria-controls="tray" data-part="right">Right burner</button>
+        </div>
+        <aside class="mb-tray" id="tray" aria-label="Part details" hidden>
+          <div class="mb-tray-head"><strong id="tray-name"></strong></div>
+          <p class="mb-tray-well" id="tray-reading" role="status"></p>
+          <button type="button" class="mb-tray-item" id="read"><span>Read the sensor</span></button>
+          <button type="button" class="mb-tray-item" id="close"><span>Close details</span></button>
+        </aside>
+      </div>
+    </article>
+    <section class="mb-scrolly mb-measure-wide" aria-label="One firing, hour by hour">
+      <div class="mb-scrolly-stage"><canvas id="curve" role="img" aria-label="Heat on the left and right shelves over eight hours"></canvas></div>
+      <div class="mb-scrolly-steps">
+        <div class="mb-scrolly-step" data-hour="2"><h2>Two hours in</h2><p>Both shelves climb together. Nothing looks wrong yet.</p></div>
+        <div class="mb-scrolly-step" data-hour="5"><h2>Five hours in</h2><p>The left shelf falls behind by forty degrees.</p></div>
+        <div class="mb-scrolly-step" data-hour="8"><h2>Eight hours in</h2><p>The left shelf never reaches the heat the glaze needs.</p></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

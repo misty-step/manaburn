@@ -1,3 +1,9 @@
+/* Cascade order for everything Manaburn layers. Element resets sit in
+   manaburn.base, so any unlayered rule of a product or an artifact outranks
+   them, whichever stylesheet loads first. Registers, palettes and classed
+   components stay unlayered: a plain * { padding: 0 } must not flatten them. */
+@layer manaburn.tokens, manaburn.base, manaburn.primitives;
+
 @font-face {
   font-family: 'Instrument Serif';
   src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
@@ -133,7 +139,7 @@
   --mb-line-strong: light-dark(#6B6B6B, #8F8F8F);
   --mb-accent: light-dark(#0E6E6B, #4AC7BE);
   --mb-accent-text: light-dark(#005F5D, #5CD6CC);
-  --mb-accent-secondary: light-dark(#3B52A4, #94B0FF);
+  --mb-accent-secondary: light-dark(#3A51A3, #94B0FF);
   --mb-cta-bg: light-dark(#171717, #F2F2F2);
   --mb-cta-fg: light-dark(#FFFFFF, #101010);
   --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
@@ -165,12 +171,12 @@
   --mb-surface-inset: light-dark(#E5E0D5, #080B0F);
   --mb-float: light-dark(#FAF7F1, #23262A);
   --mb-ink: light-dark(#1B1A16, #ECE8DE);
-  --mb-muted: light-dark(#58544A, #A5ADB6);
+  --mb-muted: light-dark(#555147, #A5ADB6);
   --mb-line: light-dark(#C5C0B6, #393B3D);
-  --mb-line-strong: light-dark(#757060, #858C95);
+  --mb-line-strong: light-dark(#706B5B, #858C95);
   --mb-accent: light-dark(#D23F1E, #E85B3A);
-  --mb-accent-text: light-dark(#A62200, #FF8D72);
-  --mb-accent-secondary: light-dark(#2F4FC4, #7EA2FF);
+  --mb-accent-text: light-dark(#9F1F00, #FF8D72);
+  --mb-accent-secondary: light-dark(#2846BB, #89ABFF);
   --mb-cta-bg: light-dark(#1B1A16, #ECE8DE);
   --mb-cta-fg: light-dark(#F3EFE5, #0E1115);
   --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
@@ -198,10 +204,10 @@
   --mb-ink: light-dark(#05080C, #F4F8FF);
   --mb-muted: light-dark(#3A4452, #A9B6C8);
   --mb-line: light-dark(#B0B4B9, #3A3D41);
-  --mb-line-strong: light-dark(#677180, #798AA3);
+  --mb-line-strong: light-dark(#626C7B, #798AA3);
   --mb-accent: light-dark(#0047D6, #4D9BFF);
-  --mb-accent-text: light-dark(#0046D5, #6AACFF);
-  --mb-accent-secondary: light-dark(#BF2D05, #FF8A4C);
+  --mb-accent-text: light-dark(#0042CD, #6AACFF);
+  --mb-accent-secondary: light-dark(#9E2000, #FF8A4C);
   --mb-cta-bg: light-dark(#0047D6, #4D9BFF);
   --mb-cta-fg: light-dark(#FFFFFF, #05080C);
   --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
@@ -237,4 +243,52 @@
   --mb-field: light-dark(#ffe0ed, #351239);
   --mb-figure: light-dark(#59145c, #ffd6f1);
   --mb-spot: light-dark(#eb2064, #ff668b);
+}
+
+@layer manaburn.tokens {
+  :root {
+    /* One authoritative headline size, and the widths a page is built from. */
+    --mb-text-display: clamp(2.5rem, 6vw, 4.5rem);
+    --mb-text-display-leading: 1.02;
+    --mb-text-display-tracking: -0.03em;
+    --mb-measure-prose: 65ch;
+    --mb-measure-wide: 960px;
+    --mb-measure-gutter: 260px;
+  }
+
+  /* Roles worked out from the theme's own colors. They are declared again on
+     every named theme so a nested one never inherits the page's answers. A
+     wrapper with its own --mb-accent joins in by taking a data-register name. */
+  :root, .mb-neutral, [data-register], [data-manaburn-register], [data-mb-palette] {
+    /* The recessed surface. .mb-container still accepts a length here. */
+    --mb-inset: var(--mb-surface-inset);
+
+    /* Charts and diagrams. Marks clear 3:1, wires 2:1 and anything that may
+       set words 4.5:1, on all four surfaces. Dim a label with -label-muted,
+       never with opacity. A status color always comes with a word. */
+    --mb-viz-primary: var(--mb-accent);
+    --mb-viz-primary-ink: var(--mb-accent-text);
+    --mb-viz-secondary: var(--mb-accent-secondary);
+    --mb-viz-positive: light-dark(#005832, #5FD08F);
+    --mb-viz-caution: light-dark(#6F4000, #F0B35A);
+    --mb-viz-danger: light-dark(#9D0104, #FF9B91);
+    --mb-viz-wire: color-mix(in srgb, var(--mb-line-strong) 80%, var(--mb-canvas));
+    --mb-viz-label-muted: var(--mb-muted);
+    --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+    --mb-viz-hatch: color-mix(in srgb, var(--mb-ink) 34%, transparent);
+
+    /* Always use both halves of a pair. Each clears 4.5:1, hovered and pressed too. */
+    --mb-signal-bg: color-mix(in srgb, var(--mb-accent) 14%, var(--mb-surface));
+    --mb-signal-fg: color-mix(in srgb, var(--mb-accent-text) 60%, var(--mb-ink));
+    --mb-ok-bg: color-mix(in srgb, var(--mb-viz-positive) 14%, var(--mb-surface));
+    --mb-ok-fg: color-mix(in srgb, var(--mb-viz-positive) 60%, var(--mb-ink));
+    --mb-warn-bg: color-mix(in srgb, var(--mb-viz-caution) 14%, var(--mb-surface));
+    --mb-warn-fg: color-mix(in srgb, var(--mb-viz-caution) 60%, var(--mb-ink));
+    --mb-bad-bg: color-mix(in srgb, var(--mb-viz-danger) 14%, var(--mb-surface));
+    --mb-bad-fg: color-mix(in srgb, var(--mb-viz-danger) 60%, var(--mb-ink));
+
+    /* Corners that share a centre: the inner one gives up exactly the padding. */
+    --mb-radius-outer: var(--mb-card-radius);
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  }
 }

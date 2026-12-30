@@ -1,4 +1,38 @@
 /* Pair with manaburn.css. Apply .mb to the wrapper, or to <html>. */
+@layer manaburn.tokens, manaburn.base, manaburn.primitives;
+
+/* Plain elements. Layered, so a product's own button, a, input or summary
+   colors win with any selector, even when this file is injected after them. */
+@layer manaburn.base {
+  .mb a { color: inherit; }
+  .mb button, .mb input, .mb select { font: inherit; color: inherit; }
+
+  /* The unclassed floor yields to a product's component styles. */
+  :where(.mb) :where(h1, h2, h3):not(:where([class])) {
+    font-family: var(--mb-display);
+    font-weight: var(--mb-display-weight);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  :where(.mb) :where(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
+  :where(.mb) :where(code, pre, kbd) { font-family: var(--mb-mono); }
+  :where(.mb) :where(button, input:not([type]), input[type=text], select, textarea):not(:where([class])) {
+    min-block-size: var(--mb-tap);
+    max-inline-size: 100%;
+    padding-inline: var(--mb-gap-siblings);
+    color: var(--mb-ink);
+    background: var(--mb-surface);
+    border: var(--mb-hairline);
+    border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
+    font: inherit;
+  }
+  :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
+  :where(.mb) :where(button, select, summary) { cursor: pointer; }
+  /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
+  @media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
+  :where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
+}
+
 .mb {
   background: var(--mb-canvas);
   color: var(--mb-ink);
@@ -7,8 +41,6 @@
   font-variant-numeric: var(--mb-figures);
 }
 .mb *, .mb *::before, .mb *::after { box-sizing: border-box; }
-.mb a { color: inherit; }
-.mb button, .mb input, .mb select { font: inherit; color: inherit; }
 .mb [hidden] { display: none !important; }
 .mb :focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 4px; }
 .mb ::selection { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
@@ -921,7 +953,7 @@
   gap: var(--mb-space-3);
   min-block-size: var(--mb-tap);
   padding: var(--mb-space-2) var(--mb-space-3);
-  border-radius: var(--mb-space-3);
+  border-radius: var(--mb-control-radius, var(--mb-space-3));
   text-align: start;
   cursor: pointer;
 }
@@ -999,7 +1031,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   min-block-size: var(--mb-tap);
   margin-inline: calc(-1 * var(--mb-room));
   padding: var(--mb-space-3) var(--mb-room);
-  border-radius: var(--mb-gap-siblings);
+  border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
   list-style: none;
   font-weight: 500;
   cursor: pointer;
@@ -1041,40 +1073,21 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-action-labels > [aria-hidden=true] { visibility: hidden; opacity: 0; }
 .mb-action-labels > [aria-hidden=true] .mb-pulse i { animation: none; }
 
-/* The unclassed floor yields to a product's component styles. */
-:where(.mb) :where(h1, h2, h3):not(:where([class])) {
-  font-family: var(--mb-display);
-  font-weight: var(--mb-display-weight);
-  line-height: 1.06;
-  text-wrap: balance;
-}
-:where(.mb) :where(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
-:where(.mb) :where(code, pre, kbd) { font-family: var(--mb-mono); }
-:where(.mb) :where(button, input:not([type]), input[type=text], select, textarea):not(:where([class])) {
-  min-block-size: var(--mb-tap);
-  max-inline-size: 100%;
-  padding-inline: var(--mb-gap-siblings);
-  color: var(--mb-ink);
-  background: var(--mb-surface);
-  border: var(--mb-hairline);
-  border-radius: var(--mb-gap-siblings);
-  font: inherit;
-}
-:where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
-:where(.mb) :where(button, select, summary) { cursor: pointer; }
-/* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
-@media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
-:where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
-
+/* --mb-inset names the recessed surface, and earlier releases let a product
+   put a container's padding there. This typed property reads it as a length
+   and falls back to -1px when it holds a color, so both uses keep working. */
+@property --mb-inset-length { syntax: '<length-percentage>'; inherits: false; initial-value: -1px; }
 .mb-container {
+  --mb-inset-length: var(--mb-inset);
+  --mb-container-inset: calc(max(0px, var(--mb-inset-length)) + clamp(0px, var(--mb-inset-length) * -9999, var(--mb-density-inset, var(--mb-inset-regular))));
   display: grid;
   min-inline-size: 0;
-  padding: var(--mb-inset, var(--mb-inset-regular));
-  gap: var(--mb-inset, var(--mb-inset-regular));
+  padding: var(--mb-container-inset);
+  gap: var(--mb-container-inset);
 }
-[data-mb-density="compact"] { --mb-inset: var(--mb-inset-compact); }
-[data-mb-density="regular"] { --mb-inset: var(--mb-inset-regular); }
-[data-mb-density="roomy"] { --mb-inset: var(--mb-inset-roomy); }
+[data-mb-density="compact"] { --mb-density-inset: var(--mb-inset-compact); }
+[data-mb-density="regular"] { --mb-density-inset: var(--mb-inset-regular); }
+[data-mb-density="roomy"] { --mb-density-inset: var(--mb-inset-roomy); }
 .mb-card {
   padding: var(--mb-card-padding);
   --mb-inner-radius: max(0px, calc(var(--mb-card-radius) - var(--mb-card-padding) - var(--mb-stroke)));
@@ -1099,7 +1112,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   transition: background-color var(--mb-tint-time) var(--mb-ease-out);
 }
 :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) { --mb-room: 4px; }
-.mb .mb-lit { border: 0; border-radius: var(--mb-gap-siblings); color: inherit; font: inherit; text-align: start; text-decoration: none; }
+.mb .mb-lit { border: 0; border-radius: var(--mb-control-radius, var(--mb-gap-siblings)); color: inherit; font: inherit; text-align: start; text-decoration: none; }
 .mb .mb-lit:not([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: transparent; }
 .mb .mb-lit:is([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
 .mb .mb-lit-row {
@@ -1230,3 +1243,225 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 
 /* Canvas Viz fills a host whose size is independent of the drawing buffer. */
 .mb-canvas-viz { display: block; width: 100%; height: 100%; }
+
+/* Cardless layouts: hierarchy from type, hairlines and columns, not boxes. */
+
+/* The one large headline. Its size lives in --mb-text-display. */
+.mb-text-display {
+  margin: 0;
+  font: var(--mb-display-weight) var(--mb-text-display)/var(--mb-text-display-leading) var(--mb-display);
+  letter-spacing: var(--mb-text-display-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The page's side margins, for <body> or <main>. */
+.mb-gutters { margin: 0; padding: var(--mb-gap-regions) var(--mb-gutter); }
+.mb-measure-wide { inline-size: 100%; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
+
+/* An essay with notes in its right margin. Write each .mb-margin-note after
+   the paragraph it belongs to: it sits beside it, or below it on a phone.
+   data-span="wide" takes the prose and its margin together. */
+.mb-grid-marginalia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap-groups) var(--mb-gap-regions);
+  inline-size: 100%;
+  max-inline-size: var(--mb-measure-prose);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+.mb-grid-marginalia > * { min-inline-size: 0; margin-block: 0; }
+.mb-margin-note {
+  color: var(--mb-muted);
+  font-size: .875em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 60rem) {
+  .mb-grid-marginalia {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--mb-measure-prose)) minmax(180px, var(--mb-measure-gutter));
+    max-inline-size: calc(var(--mb-measure-prose) + 2 * (var(--mb-measure-gutter) + var(--mb-gap-regions)));
+  }
+  .mb-grid-marginalia > * { grid-column: 2; }
+  .mb-grid-marginalia > [data-span='wide'] { grid-column: 2 / 4; max-inline-size: var(--mb-measure-wide); }
+  /* Two rows deep, so a long note does not push the next paragraph down. */
+  .mb-grid-marginalia > .mb-margin-note { grid-column: 3; grid-row-end: span 2; }
+}
+
+/* A stage that stays in view while its steps scroll past. Sticky position
+   only: the page keeps its own scroll. An ancestor with overflow: hidden
+   unsticks it; use overflow: clip there. */
+.mb-scrolly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-gap-sections);
+  min-inline-size: 0;
+}
+.mb-scrolly > * { min-inline-size: 0; }
+.mb-scrolly-stage {
+  position: sticky;
+  inset-block-start: var(--mb-scrolly-top, 0px);
+  z-index: 1;
+  order: -1;
+  max-block-size: 50svh;
+  padding-block: var(--mb-gap-groups);
+  overflow: clip;
+  background: var(--mb-canvas);
+  border-block-end: var(--mb-hairline);
+}
+.mb-scrolly-step { min-block-size: 45svh; max-inline-size: var(--mb-measure-prose); }
+.mb-scrolly-step > :first-child { margin-block-start: 0; }
+@media (min-width: 60rem) {
+  .mb-scrolly {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--mb-gap-regions);
+  }
+  .mb-scrolly-steps { grid-area: 1 / 1; }
+  .mb-scrolly-stage {
+    grid-area: 1 / 2;
+    align-self: start;
+    inset-block-start: var(--mb-scrolly-top, var(--mb-gap-sections));
+    max-block-size: calc(100svh - var(--mb-scrolly-top, var(--mb-gap-sections)) - var(--mb-gap-sections));
+    border-block-end: 0;
+  }
+  .mb-scrolly-step { min-block-size: 60svh; }
+}
+
+/* Rows on hairlines, for a ul, ol, dl or div. */
+.mb-rule-list {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+  border-block-start: var(--mb-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.mb-rule-list > * {
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--mb-gap-siblings);
+  border-block-end: var(--mb-hairline);
+  overflow-wrap: anywhere;
+}
+
+/* A bar with its name and its number beside it, so it needs no legend or axis:
+   <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
+     <span class="mb-bar-fill"></span></span><b>62%</b></li>
+   Set --mb-bar to a number from 0 to 100, or set the width yourself. */
+.mb-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-gap-label) var(--mb-gap-groups);
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mb-bar-row > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.mb-bar-row > .mb-bar-track { grid-area: 2 / 1 / auto / -1; }
+.mb-bar-track {
+  display: block;
+  inline-size: 100%;
+  background: var(--mb-viz-track);
+}
+/* Width does nothing on an inline span. Hold block against a stray span rule. */
+.mb-bar-fill:not([hidden]) { display: block !important; }
+.mb-bar-fill {
+  block-size: var(--mb-bar-size, 10px);
+  inline-size: calc(var(--mb-bar, 0) * 1%);
+  max-inline-size: 100%;
+  /* A small share still shows. Zero stays zero. */
+  min-inline-size: min(2px, calc(var(--mb-bar, 0) * 100px));
+  background: var(--mb-bar-ink, var(--mb-viz-primary));
+}
+.mb-bar-fill[data-tone='secondary'] { --mb-bar-ink: var(--mb-viz-secondary); }
+.mb-bar-fill[data-tone='positive'] { --mb-bar-ink: var(--mb-viz-positive); }
+.mb-bar-fill[data-tone='caution'] { --mb-bar-ink: var(--mb-viz-caution); }
+.mb-bar-fill[data-tone='danger'] { --mb-bar-ink: var(--mb-viz-danger); }
+/* An estimate or a remainder: hatched, with an edge that marks where it ends. */
+.mb-bar-fill[data-tone='hatch'] {
+  background: repeating-linear-gradient(135deg, var(--mb-viz-hatch) 0 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 1px var(--mb-viz-wire);
+}
+@media (min-width: 40rem) {
+  .mb-bar-row { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6ch; }
+  /* In a list, one set of columns for every row: bars compare only from the same start on the same scale. */
+  .mb-rule-list:has(> .mb-bar-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+    column-gap: var(--mb-gap-groups);
+  }
+  .mb-rule-list:has(> .mb-bar-row) > * { grid-column: 1 / -1; }
+  .mb-rule-list > .mb-bar-row { grid-template-columns: subgrid; }
+  .mb-bar-row > .mb-bar-track { grid-area: auto; }
+  .mb-bar-row > :last-child { text-align: end; }
+}
+@media (forced-colors: active) {
+  .mb-bar-fill { forced-color-adjust: none; background: CanvasText; }
+  .mb-bar-track { box-shadow: inset 0 0 0 1px CanvasText; }
+}
+
+/* The inspector that opens beside what was picked. Toggle `hidden`: it eases in
+   and out, and a second press mid-way turns it around. Its own padding sets the
+   corner of what sits inside. Plain buttons of a product keep their colors. */
+.mb-tray {
+  --mb-pad: var(--mb-tray-pad, var(--mb-space-2));
+  --mb-radius-outer: var(--mb-card-radius);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--mb-gap-label);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--mb-pad);
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-radius-outer);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  transition: opacity min(160ms, var(--mb-press-time)) ease-out, translate min(160ms, var(--mb-press-time)) ease-out, display min(160ms, var(--mb-press-time)) allow-discrete;
+}
+.mb-tray[hidden] { opacity: 0; translate: 0 8px; }
+@starting-style { .mb-tray:not([hidden]) { opacity: 0; translate: 0 8px; } }
+.mb-tray > * { min-inline-size: 0; margin-block: 0; }
+.mb-tray-head, .mb-tray-well { padding: var(--mb-space-2) var(--mb-space-3); }
+.mb-tray-well { background: var(--mb-inset); border-radius: var(--mb-radius-inner); }
+.mb-tray-item { border-radius: var(--mb-radius-inner); }
+
+/* Looks a product may recolor with any rule of its own. */
+@layer manaburn.primitives {
+  .mb-tray-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mb-gap-groups);
+    inline-size: 100%;
+    min-block-size: var(--mb-tap);
+    padding: var(--mb-space-2) var(--mb-space-3);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: scale min(160ms, var(--mb-press-time)) ease-out, background-color var(--mb-tint-time) ease-out;
+  }
+  .mb-tray-item:is([aria-pressed='true'], [aria-current], [aria-selected='true']) { background: var(--mb-signal-bg); color: var(--mb-signal-fg); }
+  @media (hover: hover) { .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):hover { background: var(--mb-wash-hover); } }
+  .mb-tray-item:active { scale: 0.97; }
+  .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):active { background: var(--mb-wash-press); }
+  .mb-tray-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; scale: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .mb-tray-item, .mb-tray-item:active { scale: none; transition: none; }
+  }
+}
+.mb .mb-tray-item:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .mb-tray { transition: none; }
+  .mb-tray[hidden] { translate: none; }
+}
