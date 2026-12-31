@@ -13,6 +13,10 @@ import { audit, chromium, openTarget, viewports } from '../bin/manaburn-audit.mj
 import { auditExpression } from '../src/lint-ui.mjs'
 import { REGISTERS } from '../src/design.mjs'
 
+// Await everything before the first test, so any part of this file can run alone.
+const skins = { neutral: '', ...Object.fromEntries(Object.entries(REGISTERS).map(([id, { attribute = 'data-register' }]) => [id, `${attribute}="${id}"`])),
+  ...Object.fromEntries(Object.keys(JSON.parse(await readFile('src/tokens.json')).palettes).map(id => [id, `data-mb-palette="${id}"`])) }
+
 const temp = await mkdtemp(join(tmpdir(), 'foundation-'))
 after(() => rm(temp, { recursive: true, force: true }))
 const proof = process.env.PROOF_DIR
@@ -81,8 +85,6 @@ test('honest pages stay clean: readable fades, real zeros, two boxes, pictures a
 })
 
 // The brief brings no stylesheet, so whatever it shows is Manaburn's own doing.
-const skins = { neutral: '', ...Object.fromEntries(Object.entries(REGISTERS).map(([id, { attribute = 'data-register' }]) => [id, `${attribute}="${id}"`])),
-  ...Object.fromEntries(Object.keys(JSON.parse(await readFile('src/tokens.json')).palettes).map(id => [id, `data-mb-palette="${id}"`])) }
 test('one brief stays legible and in bounds in all 13 themes, two sizes, Light and Dark', { timeout: 120000 }, async t => {
   const browser = await chromium().launch()
   t.after(() => browser.close())

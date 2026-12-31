@@ -4,14 +4,16 @@ Manaburn is v0 until the owner graduates it: a minor release may change things a
 
 ## 0.20.0 — 2026-12-31
 
-Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or `--mb-*` roles.
+Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or `--mb-*` roles set to other tokens.
 
-- Load `kit-init.js` and `kit.css`, and import every name from `@misty-step/manaburn`. `mountKit()` starts the theme, the palette and a sound that stays silent until someone turns it on.
-- `manaburn-check` and `manaburn-audit` reject parts loaded on their own, incomplete bundles, trimmed or edited copies, and more than four raw colors in one app. A made-up `--mb-` name counts as a raw color.
+- Load `kit-init.js` and `kit.css`, and import every name from `@misty-step/manaburn`. `mountKit()` starts the theme, the palette and a sound that stays silent until someone turns it on. Mark a button `data-mb-press` and it sinks and returns on the house spring.
+- `manaburn-check` and `manaburn-audit` reject parts loaded on their own, incomplete bundles, and trimmed or edited copies, down to one changed module. A preloaded script that never runs doesn’t count as the kit. Apps built with Vite or esbuild pass when they carry all of it.
+- An app may mark two raw colors, on `--mb-brand` or `--mb-accent` only. Alpha hex, `style` attributes and `tokens.css` are checked like everything else.
+- An unclassed button on a dark panel in Light keeps dark words on its light ground. They used to turn white on white.
 - A product’s classed link keeps its own color in the studio footer, drawer, capsule and credit line. Dark buttons with white words could turn dark on dark there.
 - Plain element resets carry no specificity, so one class of yours wins even when a build removes cascade layers.
 
-**If you upgrade:** the old file-by-file imports still work, but the checks now fail on them. Replace them with the three files above.
+**If you upgrade:** the old file-by-file imports still work, but the checks now fail on them. Replace them with the three files above. Raw colors in your own tokens fail too: choose a register, make a palette or use a Manaburn token.
 
 ## 0.19.0 — 2026-12-30
 

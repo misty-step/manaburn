@@ -28,6 +28,9 @@
   initial-value: 0%;
 }
 
+/* mountKit() gives these a spring that owns depth and scale. One press, not two. */
+.mb :is(.mb-pill, .mb-lift, .mb-key)[data-mb-press]:active { transform: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   @media (hover: hover) and (pointer: fine) {
     :where(.mb-feedback) .mb-pill:is(button:enabled, a[href]):not(.mb-pill-ghost, .mb-pill-secondary, [aria-disabled=true], :active):hover {

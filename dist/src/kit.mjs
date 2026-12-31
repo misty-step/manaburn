@@ -3,6 +3,7 @@
  *
  *   const { theme, palette, sound } = mountKit()
  */
+import { mountPress } from './ink.mjs'
 import { createPaletteStore } from './palette.mjs'
 import { createSound } from './sound.mjs'
 import { createTheme } from './theme.mjs'
@@ -41,10 +42,15 @@ export * from './viz.mjs'
 // Two names mean something else inside craft.mjs and stage.mjs. The color ones win.
 export { contrast, mix } from './color.mjs'
 
+// Bundles rename everything else. This is how manaburn-audit knows the kit is running.
+const HANDLE = Symbol.for('manaburn.kit')
+
 /**
  * The page-wide services, once per document: theme, palette and sound, synced
  * between tabs. Sound stays silent until someone turns it on, for instance with
  * mountSoundToggle(button, sound). From then on every button answers with a tap.
+ * A button marked data-mb-press sinks and returns on the house spring, whether it
+ * is on the page now or arrives later.
  */
 export function mountKit({ sound: options, env = window } = {}) {
   const life = new env.AbortController()
@@ -53,8 +59,23 @@ export function mountKit({ sound: options, env = window } = {}) {
   env.document.addEventListener('click', ({ target }) => {
     if (target.closest?.('button, summary, [role=button]')?.matches(':not([data-mb-sound])')) sound.play('tap')
   }, { signal: life.signal })
-  return {
-    theme, palette, sound,
-    destroy() { life.abort(); theme.destroy(); palette.destroy(); sound.destroy() },
+  // Capture, so the spring is listening by the time this same press reaches the button.
+  const presses = new Map()
+  const press = ({ target }) => {
+    const button = target.closest?.('button[data-mb-press]')
+    if (!button || presses.has(button)) return
+    for (const [old, mount] of presses) if (!old.isConnected) { mount.destroy(); presses.delete(old) }
+    presses.set(button, mountPress(button))
   }
+  for (const type of ['pointerdown', 'keydown']) env.document.addEventListener(type, press, { capture: true, signal: life.signal })
+  const kit = {
+    theme, palette, sound,
+    destroy() {
+      life.abort(); theme.destroy(); palette.destroy(); sound.destroy()
+      for (const mount of presses.values()) mount.destroy()
+      presses.clear()
+      if (env.document[HANDLE] === kit) delete env.document[HANDLE]
+    },
+  }
+  return env.document[HANDLE] = kit
 }

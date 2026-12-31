@@ -18,7 +18,9 @@ Manaburn arrives whole. Three files are the entire contract:
 | `@misty-step/manaburn/kit.css` | Tokens, registers, palettes, resets, primitives, navigation, controls, instruments, tables, feedback and flipbook, in the one tested order. |
 | `@misty-step/manaburn` | Every browser module: `mountKit`, controls, tables, springs, particles, activity, icons, sound, theme and the rest. Bundlers drop what you don’t call. |
 
-**Express your product inside it.** Choose a register or palette, or set `--mb-*` roles in your own stylesheet after `kit.css`. `manaburn-check` and `manaburn-audit` [reject the rest](#the-kit-contract): parts loaded on their own, trimmed or edited copies, and more than four raw colors.
+**Express your product inside it.** Choose a register or palette, or point `--mb-*` roles at other tokens in your own stylesheet after `kit.css`. `manaburn-check` and `manaburn-audit` [reject the rest](#the-kit-contract): parts loaded on their own, trimmed or edited copies, and any raw color beyond two marked ones for your brand.
+
+**Mount once.** `mountKit()` starts the theme, the palette and a silent speaker. It also gives every `<button data-mb-press>` the house spring, including buttons you add later.
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
@@ -75,10 +77,11 @@ npx manaburn-audit ./public/index.html --screenshots proof
 A target can be an HTTP(S) URL, an HTML file or a directory containing index.html.
 File mode mounts its directory and package assets at `/manaburn/` in memory, with
 external network requests blocked. Use a live URL for framework routing. The audit
-lints loaded HTML, CSS and scripts, verifies that the whole kit arrived (CSS by content, so
-bundled and renamed stylesheets count; `kit.mjs` as its own file), and checks computed geometry and errors in both themes at 1440×900 and 390×844.
-Use the matching package revision for unbundled modules. Resource fingerprints
-are evidence, not proof of invocation; heavily transformed bundles can be missed.
+lints loaded HTML, CSS and scripts, verifies that the whole kit arrived and is in force, and checks computed geometry and errors in both themes at 1440×900 and 390×844.
+Stylesheets are read by content, so bundled, minified and renamed ones count. `kit.mjs` must
+have run, not just been preloaded, with every module it imports byte for byte from the matching
+package revision. A JS bundle keeps no such bytes, so there the audit asks the page whether
+`mountKit()` is running. It cannot see edits inside a bundled module; run `manaburn-check` on the source.
 Run the source checker separately for JSX and files not served by the app.
 Exit 0 means clean, 1 findings, 2 a runner error. Inspect JSON for rule, phase,
 viewport, selector or source location. From this checkout, `PROOF_DIR=/tmp/proof npm run test:foundation`
@@ -292,13 +295,15 @@ app.css:5:10 raw-color: Replace #abc with a color token.
 - <a id="the-kit-contract"></a>**The kit contract:**
   - `foundation/fragment-import`: a stylesheet, script or module loads one part of Manaburn, in CSS, HTML, JS, TS or JSX.
   - `foundation/partial-kit`: a vendored copy, or the CSS and JS that reached a page, lacks part of the kit.
-  - `foundation/vendored-drift`: a vendored file differs from the package. Run the checker from the revision you vendored.
-  - `raw-color-budget`: an app allows itself more than four raw hex values. That is one brand and one accent color, each in Light and Dark, counted across all its files.
-- **Raw colors:** Use a token such as `var(--mb-ink)` instead of three- or six-digit hex in CSS declaration values, including gradients and fallbacks. Selectors, comments, strings, URLs, alpha hex, SVG and JSON aren’t checked. Define tokens in `tokens.css`, `manaburn.css`, `tokens.json` or `--mb-*` roles that Manaburn defines; a made-up `--mb-` name is still a raw color. For one of your four exceptions, add the comment on the **same line** as the color:
+  - `foundation/vendored-drift`: a vendored file, or a module that `kit.mjs` imports, differs from the package. Run the checker from the revision you vendored. Contents decide, so your own `styles/kit.css` is yours.
+  - `raw-color-budget`: an app marks more than two raw hex values, counted across all its files. Two is one color in Light and Dark, or a brand and an accent.
+- **Raw colors:** Use a token such as `var(--mb-ink)` instead of hex (three, four, six or eight digits) in CSS declaration values, including gradients, fallbacks, custom properties and `style` attributes. Every stylesheet counts, `tokens.css` too. Selectors, comments, strings, URLs, SVG files and JSON aren’t checked. The two exceptions work only on `--mb-brand` and `--mb-accent`, with the comment on the **same line** as the color:
 
 ```css
-.partner-mark { fill: #0765cb; } /* manaburn-allow-hex */
+:root { --mb-accent: light-dark(#0765cb, #7bb8ff); } /* manaburn-allow-hex */
 ```
+
+A bundler strips that comment. In a stylesheet that carries the kit, the audit skips Manaburn’s own colors and counts yours on those two roles without it.
 
 The same file scan checks these UI patterns without starting a browser.
 

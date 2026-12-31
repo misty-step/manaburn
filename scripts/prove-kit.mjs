@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { test, after, before } from 'node:test'
 import { audit, chromium, openTarget } from '../bin/manaburn-audit.mjs'
 import { createUiRules } from '../src/lint-ui.mjs'
-import { KIT_SHEETS } from '../src/lint-kit.mjs'
+import { KIT_MODULES, KIT_SHEETS } from '../src/lint-kit.mjs'
 
 const { contrast } = createUiRules()
 const temp = await mkdtemp(join(tmpdir(), 'kit-'))
@@ -84,7 +84,7 @@ for (const [name, head] of Object.entries(deliveries)) test(`a .cta keeps its ow
   }
 })
 
-test('unclassed controls look the way they did', async () => {
+test('unclassed controls bring their own ink and ground', async () => {
   const dir = await plant('plain', { 'index.html': `${HEAD}${KIT}</head><body><main style="color: rgb(1, 2, 3)"><button>Send note</button><input><select></select><textarea></textarea><a href="#x">Read</a></main></body></html>` })
   const entry = await openTarget(dir), page = await browser.newPage({ colorScheme: 'light' })
   await page.route('**/*', entry.route)
@@ -95,9 +95,60 @@ test('unclassed controls look the way they did', async () => {
   }))
   const box = ['rgb(255, 255, 255)', '44px', '"IBM Plex Sans"'], own = 'rgb(1, 2, 3)'
   assert.deepEqual(look, [
-    ['button', own, ...box], ['input', own, ...box], ['select', own, ...box], ['textarea', 'rgb(23, 23, 23)', ...box],
+    ...['button', 'input', 'select', 'textarea'].map(name => [name, 'rgb(23, 23, 23)', ...box]),
     ['a', own, 'rgba(0, 0, 0, 0)', '0px', box[2]],
   ])
+  await page.close()
+})
+
+test('words stay readable on a dark panel in Light, and focus rings survive a product reset', async () => {
+  const dir = await plant('panel', { 'index.html': `${HEAD}<style>* { outline: 0 } .panel { background: #111; color: #fff }</style>${KIT}</head>
+    <body><section class="panel"><textarea class="note">Bring a coat</textarea><button>Send note</button><input value="Ada"><select><option>Port</select><textarea>Plain</textarea></section></body></html>` })
+  const entry = await openTarget(dir)
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await browser.newPage({ colorScheme })
+    await page.route('**/*', entry.route)
+    await page.goto(entry.url)
+    const read = () => page.locator('.panel > *').evaluateAll(all => all.map(el => { const css = getComputedStyle(el); return [el.className || el.localName, css.color, css.backgroundColor] }))
+    for (const [name, ink, ground] of await read()) assert.ok(contrast(rgb(ink), rgb(ground)) >= 7, [colorScheme, name, ink, ground].join(' '))
+    assert.equal((await read())[1][1], colorScheme === 'light' ? 'rgb(23, 23, 23)' : await page.evaluate(() => getComputedStyle(document.body).color), '--mb-ink')
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.localName + ' ' + getComputedStyle(document.activeElement).outlineStyle), 'button solid')
+    await page.close()
+  }
+})
+
+test('mountKit springs every marked button, now or later, and lets go on destroy', async () => {
+  const dir = await plant('press', { 'index.html': `${HEAD}${KIT}</head><body><button class="mb-pill" data-mb-press>Save note</button><button class="mb-pill" id="plain">Plain</button></body></html>` })
+  const entry = await openTarget(dir), page = await browser.newPage({ reducedMotion: 'no-preference' })
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  await page.evaluate(async () => {
+    window.kit = (await import('/manaburn/kit.mjs')).mountKit()
+    document.body.append(Object.assign(document.createElement('button'), { className: 'mb-key', id: 'late', textContent: 'Later' }))
+    document.querySelector('#late').dataset.mbPress = ''
+  })
+  const scale = selector => page.locator(selector).evaluate(el => { const css = getComputedStyle(el); return { scale: css.scale === 'none' ? 1 : Number(css.scale), transform: css.transform } })
+  const press = async selector => { await page.locator(selector).hover(); await page.mouse.down() }
+  for (const selector of ['[data-mb-press].mb-pill', '#late']) {
+    await press(selector)
+    await page.waitForFunction(s => parseFloat(getComputedStyle(document.querySelector(s)).scale) < .98, selector)
+    assert.equal((await scale(selector)).transform, 'none', 'one press, not two')
+    await page.mouse.up()
+    await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === 'none', selector)
+  }
+  // The keyboard gets the same spring, and an unmarked button keeps its CSS press.
+  await page.locator('#late').focus(); await page.keyboard.down('Space')
+  await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('#late')).scale) < .98)
+  await page.keyboard.up('Space')
+  await press('#plain')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#plain')).transform !== 'none')
+  await page.mouse.up()
+  await page.evaluate(() => kit.destroy())
+  await press('[data-mb-press].mb-pill')
+  await page.waitForTimeout(120)
+  assert.equal((await scale('[data-mb-press].mb-pill')).scale, 1)
+  assert.equal(await page.evaluate(() => Symbol.for('manaburn.kit') in document), false)
   await page.close()
 })
 
@@ -140,20 +191,42 @@ test('the audit passes a page on the whole kit, linked or bundled', async () => 
   const results = await Promise.all([
     auditPage('whole', KIT + JS),
     auditPage('bundled', `<link rel="stylesheet" href="app.4be1.css">${JS}`, { 'app.4be1.css': bundle }),
+    auditPage('preloaded', `<link rel="modulepreload" href="/manaburn/theme.mjs">${KIT}${JS}`),
+    // What a bundler leaves: no comment, no filename and no byte-for-byte module of ours.
+    auditPage('all-bundled', '<style>' + bundle + '</style><script type="module" src="app.mjs"></script>', {
+      ...Object.fromEntries(await Promise.all(['kit.mjs', ...KIT_MODULES].map(async name => ['x-' + name.replace('/', '-'), (await source(name)).replace(/\/\*\*[\s\S]*?\*\//g, '')
+        .replace(/from '\.\.?\/([^']+)'/g, (_, path) => `from './x-${path.replace('/', '-')}'`) + '\n;']))),
+      'app.mjs': "import { mountKit } from './x-kit.mjs'\nmountKit()",
+    }),
   ])
-  assert.deepEqual(results, [[], []])
+  assert.deepEqual(results, [[], [], [], []])
 })
 
 test('the audit rejects fragments, partial bundles, edited copies and spent color budgets', async () => {
   const two = (await source('manaburn.css') + await source('primitives.css')).replaceAll("url('./fonts/", "url('/manaburn/fonts/")
-  const ink = '.a { fill: light-dark(#111111, #eeeeee) } /* manaburn-allow-hex */\n'
+  const ink = '.a { --mb-brand: light-dark(#111111, #eeeeee) } /* manaburn-allow-hex */\n'
   const results = await Promise.all([
     auditPage('picked', '<link rel="stylesheet" href="/manaburn/manaburn.css"><link rel="stylesheet" href="/manaburn/primitives.css"><script type="module" src="/manaburn/icons.mjs"></script>'),
     auditPage('picked-in-js', `${KIT}<script type="module" src="app.mjs"></script>`, { 'app.mjs': "import { pop } from '/manaburn/tactile.mjs'\npop" }),
     auditPage('half-bundled', `<link rel="stylesheet" href="app.77aa.css">${JS}`, { 'app.77aa.css': two }),
-    auditPage('spent', `${KIT}<link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css">${JS}`, { 'a.css': ink.repeat(2), 'b.css': ink }),
+    auditPage('spent', `${KIT}<link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css">${JS}`, { 'a.css': ink, 'b.css': ink }),
   ])
   assert.deepEqual(results, [[PARTIAL, PICKED], [PARTIAL, PICKED], [PARTIAL], ['static raw-color-budget']])
+
+  assert.deepEqual(await Promise.all([
+    auditPage('downloaded', `${KIT}<link rel="modulepreload" href="/manaburn/kit.mjs">`),
+    auditPage('unmounted', `${KIT}<script type="module">document[Symbol.for('manaburn.kit')] = {}</script>`),
+    auditPage('print-only', `<link rel="stylesheet" media="print" href="/manaburn/kit.css">${JS}`),
+    auditPage('hexes', `${KIT}<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="styles.css">${JS}`, { 'tokens.css': ':root { --mb-line-strong: #789 }', 'styles.css': 'p { outline-color: #fedcba99 }' }),
+    auditPage('own-kit', `${KIT}<link rel="stylesheet" href="kit.css">${JS}`, { 'kit.css': 'h1 { letter-spacing: 0 }' }),
+  ]), [['live foundation/missing-import'], ['live foundation/missing-import'], ['live foundation/missing-import'], ['static raw-color'], []])
+
+  // A copy under another name, with one edited module behind a genuine entry.
+  const renamed = await plant('renamed', { 'index.html': `${HEAD}${KIT}${JS}</head>${BODY}`.replaceAll('/manaburn/', '/mb/') })
+  await cp(new URL('../src/', import.meta.url), join(renamed, 'mb'), { recursive: true })
+  assert.deepEqual((await audit(renamed, { browser })).findings, [])
+  await writeFile(join(renamed, 'mb/springs.mjs'), await source('springs.mjs') + '\n// softer')
+  assert.deepEqual([...new Set((await audit(renamed, { browser })).findings.map(f => f.rule))], ['foundation/vendored-drift'])
 
   // A vendored folder stands on its own, so an edit inside it shows.
   const dir = await plant('edited', { 'index.html': `${HEAD}${KIT}${JS}</head>${BODY}` })

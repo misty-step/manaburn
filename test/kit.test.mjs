@@ -9,7 +9,8 @@ import vm from 'node:vm'
 import * as kit from '@misty-step/manaburn'
 import { check } from '@misty-step/manaburn/lint'
 import { kitCSS } from '../scripts/build.mjs'
-import { HEX_BUDGET, KIT_SHEETS, missingSheets } from '../src/lint-kit.mjs'
+import { HEX_BUDGET, KIT_MODULES, KIT_SHEETS, missingSheets } from '../src/lint-kit.mjs'
+import { inspectKit } from '../bin/manaburn-audit.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = path => readFileSync(join(root, path), 'utf8')
@@ -66,10 +67,10 @@ test('plain-element resets weigh nothing', () => {
   }
 })
 
-test('an app on the whole kit passes, with a register, its own roles and two allowed colors', t => {
+test('an app on the whole kit passes, with a register, a preloaded part and two marked colors', t => {
   const dir = app(t, {
     'index.html': '<html class="mb" data-manaburn-register="cantrip-particles"><script src="/manaburn/kit-init.js"></script><link rel="modulepreload" href="/manaburn/theme.mjs"><link rel="stylesheet" href="/manaburn/kit.css"><script type="module">import { mountKit } from "/manaburn/kit.mjs"; mountKit()</script></html>',
-    'app.css': '@import "@misty-step/manaburn/kit.css";\n:root { --mb-accent: light-dark(#4A6A26, #9CBF6A) }\n.brand { fill: light-dark(#123456, #abcdef) } /* manaburn-allow-hex */\n.accent { fill: light-dark(#654321, #fedcba) } /* manaburn-allow-hex */',
+    'app.css': '@import "@misty-step/manaburn/kit.css";\n:root { --mb-accent: light-dark(#4A6A26, #9CBF6Aff) } /* manaburn-allow-hex */\n.ticket { color: var(--mb-accent-text) }',
     'app.ts': `import { mountTable } from '@misty-step/manaburn'\nimport tokens from "@misty-step/manaburn/tokens.json"\n// import { x } from '@misty-step/manaburn/table.mjs'\nconst sample = "import { x } from '@misty-step/manaburn/table.mjs'"\nimport feedback from './manaburn-notes/feedback.mjs'`,
     'worker.mjs': "import { edgeMedia } from '@misty-step/manaburn/cf-edge-media.mjs'",
   })
@@ -78,7 +79,7 @@ test('an app on the whole kit passes, with a register, its own roles and two all
 
 test('fragment picking fails in every way a file can load one', () => {
   const picks = {
-    'app.css': ['@import "@misty-step/manaburn/primitives.css";', '@import url(/assets/manaburn/manaburn.css) layer(x);'],
+    'app.css': ['@import "@misty-step/manaburn/primitives.css";', '@import"@misty-step/manaburn/primitives.css";', '@import url(/assets/manaburn/manaburn.css) layer(x);'],
     'app.html': [
       '<link rel="stylesheet" href="/manaburn/primitives.css">', "<link href=/manaburn/table.css?v=2 rel=stylesheet>",
       '<script src="../manaburn/theme-init.js"></script>', '<script type="module">import { pop } from "/manaburn/tactile.mjs"</script>',
@@ -86,7 +87,7 @@ test('fragment picking fails in every way a file can load one', () => {
     ],
     'app.mjs': [
       "import { pop } from '@misty-step/manaburn/tactile.mjs'", 'import "@misty-step/manaburn/manaburn.css"',
-      "const m = await import('@misty-step/manaburn/particles.mjs')", 'const { mountOptimisticActions } = require("@misty-step/manaburn/optimistic-action.mjs")',
+      "const m = await import('@misty-step/manaburn/particles.mjs')", 'const m = await import(`/manaburn/particles.mjs`)', 'const { mountOptimisticActions } = require("@misty-step/manaburn/optimistic-action.mjs")',
       "import {\n  mountTable,\n} from '../vendor/manaburn/src/table.mjs'", "export * from '@misty-step/manaburn/springs.mjs'",
     ],
     'app.tsx': ["import { createIcon } from '@misty-step/manaburn/icons.mjs'"],
@@ -98,18 +99,16 @@ test('fragment picking fails in every way a file can load one', () => {
 })
 
 test('allowed colors come from one small budget that a second file cannot refill', t => {
-  const line = '.a { color: light-dark(#111111, #eeeeee) } /* manaburn-allow-hex */\n'
-  assert.equal(HEX_BUDGET, 4)
-  assert.deepEqual(check('app.css', line.repeat(2)), [])
-  const over = check('app.css', line.repeat(3))
-  assert.deepEqual(over.map(f => [f.rule, f.line]), [['raw-color-budget', 3], ['raw-color-budget', 3]])
+  const line = '.a { --mb-brand: light-dark(#111111, #eeeeee) } /* manaburn-allow-hex */\n'
+  assert.equal(HEX_BUDGET, 2)
+  assert.deepEqual(check('app.css', line), [])
+  const over = check('app.css', line.repeat(2))
+  assert.deepEqual(over.map(f => [f.rule, f.line]), [['raw-color-budget', 2], ['raw-color-budget', 2]])
 
-  const split = run(app(t, { 'a.css': line, 'b.css': line, 'c.html': `<style>${line}</style>` }))
+  const split = run(app(t, { 'a.css': line, 'c.html': `<style>${line}</style>` }))
   assert.deepEqual([split.status, split.rules], [1, ['raw-color-budget', 'raw-color-budget']])
   // Each app in a workspace has its own.
-  assert.equal(run(app(t, { 'one/package.json': '{}', 'one/a.css': line.repeat(2), 'two/package.json': '{}', 'two/a.css': line.repeat(2) })).status, 0)
-  // A made-up role is a raw color with a prefix.
-  assert.deepEqual(rules(check('app.css', ':root { --mb-sidebar-blue: #123456; --mb-accent: #123456 }')), ['raw-color'])
+  assert.equal(run(app(t, { 'one/package.json': '{}', 'one/a.css': line, 'two/package.json': '{}', 'two/a.css': line })).status, 0)
 })
 
 test('a vendored copy is whole and unedited, under any folder name', t => {
@@ -137,6 +136,55 @@ test('a bundle is judged by what it holds, not by what its file is called', () =
   assert.deepEqual(missingSheets(minified), [])
   assert.deepEqual(missingSheets(read('src/manaburn.css') + read('src/primitives.css')), KIT_SHEETS.filter(name => !['manaburn.css', 'primitives.css'].includes(name)))
   assert.deepEqual(missingSheets(all.replaceAll('.mb-toast', '.toast')), ['controls.css'])
-  // Bundled package styles spend none of the app's colors.
-  assert.deepEqual(check('app.9f3c.css', minified), [])
+  // Bundled package styles spend none of the app's colors, however a minifier writes them.
+  const squeezed = minified.replaceAll('transparent', '#0000').replace(/rgb\(0 0 0 \/ 0?\.2\)/g, '#0003').replace(/#([\da-f])\1([\da-f])\2([\da-f])\3\b/gi, '#$1$2$3')
+  for (const css of [minified, squeezed]) assert.deepEqual(check('app.9f3c.css', css), [])
+  // The marker is gone by then, so the role alone spends the budget. Nothing else slips through.
+  const brand = ':root{--mb-accent:light-dark(#176688,#7bf)}'
+  assert.deepEqual(check('app.9f3c.css', squeezed + brand), [])
+  assert.deepEqual(rules(check('app.9f3c.css', squeezed + brand + ':root{--mb-brand:#fed}')), ['raw-color-budget'])
+  assert.deepEqual(rules(check('app.9f3c.css', squeezed + '.a{color:#176688}:root{--mb-ink:#171717}')), ['raw-color', 'raw-color'])
+  assert.deepEqual(rules(check('app.9f3c.css', squeezed + '.a{-webkit-text-fill-color:#123456;color:#abcdef00}')), ['raw-color', 'raw-color'])
+})
+
+test('a filename proves nothing: an app may own styles/kit.css, and an edited copy is still a copy', t => {
+  const own = app(t, { 'styles/kit.css': '.ticket { color: var(--mb-ink) }', 'styles/theme.mjs': 'export const theme = 1', 'public/kit-init.js': read('src/kit-init.js') })
+  assert.deepEqual(run(own), { status: 0, stderr: '', rules: [] })
+
+  const edited = app(t, { 'public/kit-init.js': read('src/kit-init.js'), 'public/theme.mjs': 'export const theme = 1',
+    'styles/kit.css': read('src/kit.css').replace('--mb-tap: 44px', '--mb-tap: 30px') })
+  const drift = run(edited)
+  assert.deepEqual(drift.rules, ['foundation/vendored-drift'])
+  assert.match(drift.stderr, /styles\/kit\.css/)
+
+  // A stray part is a finding. The app's own file beside it is not.
+  const beside = run(app(t, { 'styles/primitives.css': read('src/primitives.css'), 'styles/kit.css': '.ticket { color: var(--mb-ink) }' }))
+  assert.deepEqual(beside.rules, ['foundation/partial-kit'])
+
+  // Bringing our package.json along does not turn a copy into the original.
+  const whole = app(t, { 'vendor/manaburn/package.json': read('package.json') })
+  cpSync(join(root, 'src'), join(whole, 'vendor/manaburn/src'), { recursive: true })
+  assert.equal(run(whole).status, 0)
+  writeFileSync(join(whole, 'vendor/manaburn/src/springs.mjs'), read('src/springs.mjs') + '\nexport const fork = 1')
+  assert.deepEqual(run(whole).rules, ['foundation/vendored-drift'])
+})
+
+test('the audit wants a kit that ran, with every module beside it untouched', () => {
+  const at = name => 'https://app.test/assets/' + name
+  const file = (name, source = read('src/' + name)) => ({ url: at(name), asked: [at(name)], type: name.endsWith('.css') ? 'stylesheet' : 'script', source })
+  const files = ['kit.css', 'kit.mjs', ...KIT_MODULES].map(name => file(name))
+  const page = { files, executed: files.slice(1).map(f => f.url), sheets: [at('kit.css')], inline: [], applied: true, mounted: false }
+  const found = change => rules(inspectKit({ ...page, ...change }))
+  assert.deepEqual(found({}), [])
+  const swap = (name, source) => files.map(f => f.url === at(name) ? file(name, source) : f)
+  for (const name of ['springs.mjs', 'color.mjs', 'primitives/optimistic-action.mjs']) {
+    assert.deepEqual(found({ files: swap(name, read('src/' + name) + '\n// fork') }), ['foundation/vendored-drift'], name)
+  }
+  assert.deepEqual(found({ files: files.filter(f => f.url !== at('springs.mjs')) }), ['foundation/vendored-drift'])
+  // Downloaded is not run, and a part that ran is not the kit.
+  assert.deepEqual(found({ executed: [] }), ['foundation/missing-import'])
+  assert.deepEqual(found({ executed: [at('icons.mjs')] }), ['foundation/partial-kit'])
+  assert.deepEqual(found({ sheets: [] }), ['foundation/missing-import'])
+  // Bundled: one renamed script that ran mountKit(), one style element.
+  assert.deepEqual(found({ files: [], executed: [], sheets: [], inline: [read('src/kit.css')], mounted: true }), [])
 })

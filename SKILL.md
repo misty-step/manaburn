@@ -15,12 +15,12 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
    `/manaburn/`, fonts and licenses intact. Never import the playground (`kit/`).
 2. Copy [the runnable starter](guide/starter/index.html), [CSS](guide/starter/phase.css)
    and [module](guide/starter/phase.mjs). Serve same-origin. **All or nothing:** `kit-init.js` in
-   the head, then `kit.css`, then one `mountKit()` for theme, palette and sound. Import
+   the head, then `kit.css`, then one `mountKit()` for theme, palette, sound and `<button data-mb-press>` springs. Import
    every name from the root: `import { mountKit, mountViewTabs } from '@misty-step/manaburn'`.
    Never load a part such as `primitives.css` or `table.mjs`; the audit rejects it.
 3. Pick the task and longest real labels. Keep `<html class="mb">` and
-   express the product inside the kit: a register, a palette or `--mb-*` roles. At most
-   four raw hex values carry `/* manaburn-allow-hex */`. Choose:
+   express the product inside the kit: a register, a palette or `--mb-*` roles set to tokens. At most
+   two raw hex values, on `--mb-brand` or `--mb-accent` only, carry `/* manaburn-allow-hex */`. Choose:
    - `data-manaburn-register="cantrip-particles"`: `mountParticles(canvas, 'wave')`,
      then `.set({shape:'sphere'})`. Keep the field off text and navigation.
    - `data-manaburn-register="teenage-engineering"`: `.mb-well`, `.mb-readout`,

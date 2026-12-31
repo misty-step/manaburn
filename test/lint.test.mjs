@@ -46,21 +46,20 @@ test('reports individual raw colors in declaration values, including multiline f
   ])
 })
 
-test('ignore token definitions, brand assets, selectors, text, URL fragments and longer hashes', () => {
-  for (const file of ['src/manaburn.css', 'styles/tokens.css', 'tokens.json', 'brand/logo.svg']) {
-    assert.deepEqual(check(file, '.a { fill: #abc }'), [])
-  }
+test('ignore brand assets, selectors, text, URL fragments and hashes that are no color', () => {
+  assert.deepEqual(check('tokens.json', '.a { fill: #abc }'), [])
+  assert.deepEqual(check('brand/logo.svg', '<svg style="fill:#abc"><path style="fill: #123456"/></svg>'), [])
   assert.deepEqual(check('app.css', `
     /* color: #fed; */
-    #fff, a:is(#abc) { --mb-accent: #09A; color: var(--mb-accent); }
+    #fff, a:is(#abc) { --mb-accent: var(--mb-brand); color: var(--mb-accent); }
     .icon { mask: url(#abc); background: url("art.svg#fff"); content: '#fff'; }
-    .alpha { color: #abcd; background: #12345678; }
+    .hash { content: #12345; margin: #123456789; }
   `), [])
 })
 
 test('opt-in is a real CSS comment on the color line only', () => {
   const css = `.a {
-    background: #abc; /* manaburn-allow-hex */
+    --mb-brand: #abc; /* manaburn-allow-hex */
     color: #123;
     content: "/* manaburn-allow-hex */"; border-color: #222;
   }`
@@ -202,4 +201,25 @@ test('CLI catches markup in a directory and rejects invalid page arguments befor
   assert.equal(result.status, 1)
   assert.match(result.stderr, /app\.tsx:1:1 ux\/vague-or-fluff-copy/)
   assert.equal(run(cwd, '--url', 'file:///example').status, 2)
+})
+
+test('no filename, role, alpha channel or marker exempts an app color', () => {
+  const css = `body { --mb-ink: #123; color: #abc; } /* manaburn-allow-hex */
+    .card { --mb-accent: #0123; background: #fedcba99; --mb-made-up: #123456 }`
+  for (const file of ['src/manaburn.css', 'styles/tokens.css', 'app.css']) {
+    assert.deepEqual(check(file, css).map(f => [f.rule, f.line]), [1, 1, 2, 2, 2].map(line => ['raw-color', line]), file)
+  }
+  assert.match(check('app.css', css)[0].message, /works only on --mb-brand or --mb-accent/)
+})
+
+test('colors written on an element count, in HTML and JSX', () => {
+  const html = `<p title="a > b" style="color:#fff">Ferry</p>
+<textarea style='background: #12345678'>style="color:#abc"</textarea>
+<i style=color:#fed></i>
+<main style="--mb-brand: #abc /* manaburn-allow-hex */">Night</main>
+<!-- <p style="color:#fff"> --><p data-style="color:#fff" style="color:var(--mb-ink)">Day</p>`
+  assert.deepEqual(check('app.html', html).map(f => [f.rule, f.line, f.column]), [['raw-color', 1, 31], ['raw-color', 2, 30], ['raw-color', 3, 16]])
+  const jsx = "const a = <p style={{ color: '#fff', background: 'var(--mb-surface)' }}>Ferry</p>\n// <p style={{ color: '#fff' }}>\nconst b = <a href=\"#fff\">Day</a>"
+  assert.deepEqual(check('app.tsx', jsx).map(f => [f.rule, f.line, f.column]), [['raw-color', 1, 31]])
+  assert.equal(check('app.tsx', "<p style={{ ...base, color: '#123456', padding: `${pick({ a: { b } })}px` }}>Ferry</p>").length, 1)
 })

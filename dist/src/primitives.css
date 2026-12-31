@@ -7,6 +7,10 @@
    merges them into a product's own, still can't outrank a single class. */
 @layer manaburn.base {
   :where(.mb a) { color: inherit; }
+  /* Before the floor: at equal weight, order decides. A plain control brings its own
+     ground, so it takes its own ink. Classed textareas are left out because the
+     browser gives them a ground, and a dark panel's white words would vanish on it. */
+  :where(.mb :is(button, input, select)) { font: inherit; color: inherit; }
 
   /* The unclassed floor yields to a product's component styles. */
   :where(.mb) :where(h1, h2, h3):not(:where([class])) {
@@ -27,8 +31,6 @@
     border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
     font: inherit;
   }
-  /* After the floor on purpose: at equal weight, order decides. */
-  :where(.mb :is(button, input, select)) { font: inherit; color: inherit; }
   :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
   :where(.mb) :where(button, select, summary) { cursor: pointer; }
   /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */

@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module'
-import { readFile, realpath, stat, mkdir, lstat } from 'node:fs/promises'
+import { realpath, stat, mkdir, lstat } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { check } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
-import { missingSheets, vendoredName } from '../src/lint-kit.mjs'
+import { KIT_MODULES, canonicalName, driftMessage, isCanonical, missingSheets, vendoredName } from '../src/lint-kit.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
-const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
-const modules = new Set(Object.values(manifest.exports).map(path => basename(path)))
 const origin = 'http://manaburn.test'
 const types = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' }
@@ -54,35 +52,86 @@ export async function openTarget(target) {
   }
 }
 
-// Match module contents even when the asset filename is fingerprinted.
-// Marker strings in comments, inert literals or stub functions prove nothing.
-const scripts = new Map(await Promise.all(Object.values(manifest.exports).filter(name => name.endsWith('.mjs'))
-  .map(async path => [(await readFile(new URL('../' + path, import.meta.url), 'utf8')).trim(), basename(path)])))
+// Read what arrived by its bytes, so a renamed or fingerprinted file still counts
+// and a file that only borrows a Manaburn name doesn't.
+const extensions = { document: ['.html', /\.html?$/i], stylesheet: ['.css', /\.css$/i], script: ['.js', /\.[cm]?[jt]sx?$/i] }
 
-async function inspectSource(response, budget) {
-  const type = response.request().resourceType()
-  if (!['document', 'stylesheet', 'script'].includes(type) || !response.ok()) return
-  const url = new URL(response.url())
-  const file = url.pathname
-  const source = await response.text()
-  const name = basename(file)
-  const js = type === 'script' && scripts.get(source.trim())
-  const canonical = js || type === 'stylesheet' && modules.has(name) && name.endsWith('.css') &&
-    source.trim() === (await readFile(join(src, name), 'utf8')).trim()
-  const css = type === 'stylesheet' && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
-    .every(token => source.includes(token))
-  const extension = type === 'document' ? '.html' : type === 'stylesheet' ? '.css' : ''
-  const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source, { budget, vendored: vendoredName(file) })
-  // Styles can also sit in the page itself, for instance after critical CSS is inlined.
-  const styles = type === 'stylesheet' ? source : type === 'document' ? [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(m => m[1]).join('\n') : ''
-  return { css, js, styles, findings }
+/**
+ * Hold everything a page loaded to the whole kit.
+ *  files     { url, asked, type, source }[], `asked` being each URL on the way there
+ *  executed  URLs of scripts that ran; a preload is only a download
+ *  sheets    URLs of stylesheets in force, imports included
+ *  inline    text of every <style> in force
+ *  applied   whether Manaburn's tokens reach the body
+ *  mounted   whether a bundle ran mountKit()
+ */
+export function inspectKit({ files, executed, sheets, inline, applied, mounted }) {
+  const findings = [], budget = { used: 0 }, drift = new Set()
+  const fail = (rule, message) => findings.push({ rule, message })
+  for (const { url, type, source } of files) {
+    const path = new URL(url).pathname, [extension, pattern] = extensions[type]
+    if (canonicalName(source) && !vendoredName(path)) continue
+    for (const issue of check(pattern.test(path) ? path : path + extension, source, { budget })) {
+      if (issue.rule === 'foundation/vendored-drift') drift.add(url)
+      findings.push({ ...issue, phase: 'static' })
+    }
+  }
+  const at = new Map(files.flatMap(file => file.asked.map(url => [url, file])))
+  const loaded = new Map() // package module → where it ran
+  for (const url of executed) {
+    const file = at.get(url), name = file && canonicalName(file.source)
+    if (name?.endsWith('.mjs')) loaded.set(name, file.url)
+  }
+  // A genuine entry can't vouch for an edited module beside it.
+  const entry = loaded.get('kit.mjs')
+  if (entry) for (const name of KIT_MODULES) {
+    const url = new URL(name, entry).href, file = at.get(url)
+    if (drift.has(url) || file && isCanonical(name, file.source)) continue
+    fail('foundation/vendored-drift', file ? url + ': ' + driftMessage(name) : url + ' never arrived. Vendor src/ whole.')
+  }
+  const css = [...sheets].map(url => at.get(url)?.source ?? '').concat(inline).join('\n')
+  const styled = applied && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking'].every(token => css.includes(token))
+  const missing = [!styled && 'css', !loaded.size && !mounted && 'js'].filter(Boolean)
+  if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources. Link kit.css and run mountKit() from the package root')
+  // All of Manaburn or none of it, however the stylesheets were renamed, merged or minified.
+  const parts = styled ? missingSheets(css) : []
+  if (parts.length) fail('foundation/partial-kit', 'Loaded without all of ' + parts.join(', ') + '. Link kit.css and keep it whole')
+  if (loaded.size && !entry) fail('foundation/partial-kit', 'Loaded ' + [...loaded.keys()].join(', ') + ' without kit.mjs. Import every name from the kit')
+  return findings
+}
+
+// Runs in the page. A disabled sheet, or one for another medium, styles nothing.
+function inForce() {
+  const sheets = new Set(), inline = []
+  function visit(sheet) {
+    if (!sheet || sheet.disabled || sheets.has(sheet.href) || !matchMedia(sheet.media.mediaText).matches) return
+    if (sheet.href) sheets.add(sheet.href.replace(/#.*/, ''))
+    else if (sheet.ownerNode) inline.push(sheet.ownerNode.textContent)
+    // Another origin keeps its rules to itself.
+    try { for (const rule of sheet.cssRules) if (rule instanceof CSSImportRule) visit(rule.styleSheet) } catch {}
+  }
+  for (const sheet of document.styleSheets) visit(sheet)
+  const style = getComputedStyle(document.body)
+  const { theme, palette, sound } = document[Symbol.for('manaburn.kit')] ?? {}
+  return {
+    sheets: [...sheets], inline,
+    applied: ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking'].every(token => style.getPropertyValue(token).trim()),
+    mounted: ['light', 'dark'].includes(theme?.resolved) && typeof palette?.set === 'function' && typeof sound?.play === 'function',
+  }
+}
+
+/** Every URL a response answered for, redirects included. */
+function asked(response) {
+  const urls = [response.url()]
+  for (let request = response.request(); (request = request.redirectedFrom());) urls.push(request.url())
+  return urls
 }
 
 export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
 async function runPage(browser, target, viewport, colorScheme, screenshots) {
   const key = viewport.width + 'x' + viewport.height + '-' + colorScheme
   const page = await browser.newPage({ viewport, colorScheme, hasTouch: viewport.width === 390, isMobile: viewport.width === 390, serviceWorkers: 'block' })
-  const findings = [], sources = [], budget = { used: 0 }
+  const findings = [], sources = []
   const fail = (rule, message) => findings.push({ rule, message })
   try {
     if (target.route) await page.route('**/*', target.route)
@@ -91,8 +140,12 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     page.on('requestfailed', req => fail('runtime/request-failed', req.url()))
     page.on('response', response => {
       if (response.status() >= 400) fail('runtime/http-error', response.status() + ' ' + response.url())
-      sources.push(inspectSource(response, budget).catch(e => fail('runtime/source-error', e.message)))
+      const type = response.request().resourceType()
+      if (!Object.hasOwn(extensions, type) || !response.ok()) return
+      sources.push(response.text().then(source => ({ url: response.url(), asked: asked(response), type, source }))
+        .catch(e => fail('runtime/source-error', e.message)))
     })
+    await page.coverage.startJSCoverage()
     await page.goto(target.url, { timeout: 20000 })
     await page.evaluate(async () => {
       await document.fonts.ready
@@ -101,22 +154,8 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     findings.push(...await page.evaluate(auditExpression()))
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
-    for (const file of files) for (const issue of file.findings) findings.push({ ...issue, phase: 'static' })
-    const applied = await page.evaluate(() => {
-      const style = getComputedStyle(document.body)
-      return ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
-        .every(token => style.getPropertyValue(token).trim())
-    })
-    const missing = []
-    if (!applied || !files.some(file => file.css)) missing.push('css')
-    if (!files.some(file => file.js)) missing.push('js')
-    if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources')
-    // All of Manaburn or none of it. What arrived is read by content, so renamed,
-    // merged and minified stylesheets are held to the same contract.
-    const parts = applied && files.some(file => file.css) ? missingSheets(files.map(file => file.styles).join('\n')) : []
-    if (parts.length) fail('foundation/partial-kit', 'Loaded without all of ' + parts.join(', ') + '. Link kit.css and keep it whole')
-    const loaded = new Set(files.map(file => file.js).filter(Boolean))
-    if (loaded.size && !loaded.has('kit.mjs')) fail('foundation/partial-kit', 'Loaded ' + [...loaded].join(', ') + ' without kit.mjs. Import every name from the kit')
+    const executed = (await page.coverage.stopJSCoverage()).filter(script => script.functions.some(fn => fn.ranges[0].count)).map(script => script.url)
+    findings.push(...inspectKit({ files, executed, ...await page.evaluate(inForce) }))
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }

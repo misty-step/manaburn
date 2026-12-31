@@ -1,7 +1,7 @@
 // CI companion to Oxlint. Inspect text only; never load the app or its tests.
 
 import { createUiRules, checkFoundation, checkIcon, checkDimensions, checkStripe } from './lint-ui.mjs'
-import { HEX_BUDGET, checkImport, driftMessage, isCanonical, isRole, vendoredName } from './lint-kit.mjs'
+import { HEX_BUDGET, HEX_ROLES, canonicalName, checkImport, driftMessage, isCanonical, kitColors, vendoredName } from './lint-kit.mjs'
 
 const { evaluateCubicOvershoot, interactiveState, vagueControl } = createUiRules()
 
@@ -24,24 +24,26 @@ function tests(source, report) {
   }
 }
 
-// A specifier is a string right after from, import or require. Comments,
-// templates and code samples inside other strings never count.
+// A specifier is a string right after from, import or require. Comments and
+// code samples inside other strings never count.
 function imports(source, report) {
   const code = source.replace(jsLiteral, blank)
   for (const { 0: literal, index } of source.matchAll(jsLiteral)) {
-    if (!/^['"]/.test(literal)) continue
+    const call = literal[0] === '`' // a template can only name a module inside import() or require()
+    if (!/^['"`]/.test(literal) || call && !/\(\s*$/.test(code.slice(Math.max(0, index - 80), index))) continue
     if (/(?:(?<![\w$.])(?:from|import)\s*\(?|(?<![\w$.])require\s*\()\s*$/.test(code.slice(Math.max(0, index - 80), index))) {
       checkImport(literal.slice(1, -1), index, report)
     }
   }
 }
 
-const cssImport = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)/gi
+const cssImport = /@import\s*(?:url\(\s*)?["']?([^"')\s;]+)/gi
 const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi
-const hex = /(?<!\\)#(?:[\da-f]{6}|[\da-f]{3})(?![\w\\-]|[^\x00-\x7f])/gi
+const hex = /(?<!\\)#(?:[\da-f]{6}(?:[\da-f]{2})?|[\da-f]{3,4})(?![\w\\-]|[^\x00-\x7f])/gi
 
 function styles(source, report, budget) {
   for (const match of source.replace(/\/\*[\s\S]*?\*\//g, blank).matchAll(cssImport)) checkImport(match[1], match.index, report)
+  const kit = budget.upstream ? undefined : kitColors(source)
   const allowed = new Set() // offset of the newline preceding each opt-in
   const css = source.replace(cssLiteral, (text, index) => {
     if (/^\/\*[ \t]*manaburn-allow-hex[ \t]*\*\/$/.test(text)) allowed.add(source.lastIndexOf('\n', index))
@@ -65,7 +67,23 @@ function styles(source, report, budget) {
     const scope = states.at(-1) ?? {}
     if (end === '}') states.pop()
     const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
-    if (!declaration || declaration[1].startsWith('--mb-') && (budget.upstream || isRole(declaration[1]))) continue
+    if (!declaration) continue
+    const role = declaration[1].startsWith('--mb-')
+    for (const color of part[0].matchAll(hex)) {
+      const index = part.index + color.index
+      const marked = allowed.has(source.lastIndexOf('\n', index))
+      if (budget.upstream) {
+        // Manaburn defines the tokens and draws its own artwork, alpha inks included.
+        if (marked || role || [5, 9].includes(color[0].length)) continue
+      } else if (kit?.(declaration[1], color[0])) continue
+      // A build strips comments, so inside a bundle the role alone spends the budget.
+      else if ((marked || kit) && HEX_ROLES.includes(declaration[1])) {
+        if (++budget.used > HEX_BUDGET) report(index, 'raw-color-budget', `${color[0]} is raw color ${budget.used}. An app may mark ${HEX_BUDGET}, on ${HEX_ROLES.join(' or ')}. Use a register, a palette or a token.`)
+        continue
+      }
+      report(index, 'raw-color', `Replace ${color[0]} with a color token.${marked ? ` manaburn-allow-hex works only on ${HEX_ROLES.join(' or ')}.` : ''}`)
+    }
+    if (role) continue
     const name = declaration[1].toLowerCase()
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
@@ -76,14 +94,6 @@ function styles(source, report, budget) {
         (/^border(?:-top|-right|-bottom|-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
       report(offset, 'layout/cls-layout-shift', 'Keep text weight and border width steady across interactive states.')
     }
-    for (const color of part[0].matchAll(hex)) {
-      const index = part.index + color.index
-      if (!allowed.has(source.lastIndexOf('\n', index))) {
-        report(index, 'raw-color', `Replace ${color[0]} with a color token.`)
-      } else if (!budget.upstream && ++budget.used > HEX_BUDGET) {
-        report(index, 'raw-color-budget', `${color[0]} is raw color ${budget.used}. An app may allow ${HEX_BUDGET}: a brand and an accent, Light and Dark. Set --mb-* roles instead.`)
-      }
-    }
   }
 }
 
@@ -92,15 +102,45 @@ function styles(source, report, budget) {
 const ignoredMarkup = /<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
 const tag = /<(button|\/button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
 
+const element = /<[a-z][\w:-]*((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
+const attribute = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/dg
+
+/** Colors written straight onto an element: style="…" in HTML, style={{ … }} in JSX. */
+function inline(source, report, budget, jsx) {
+  if (jsx) {
+    const code = source.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, blank)
+    for (const { 0: open, index } of code.matchAll(/\sstyle\s*=\s*\{\s*\{/g)) {
+      const start = index + open.length
+      let end = start
+      for (let depth = 1; depth && end < code.length; end++) depth += { '{': 1, '}': -1 }[code[end]] ?? 0
+      for (const color of code.slice(start, end).matchAll(hex)) report(start + color.index, 'raw-color', `Replace ${color[0]} with a color token.`)
+    }
+    return
+  }
+  // Keep the opening tag of a pre or textarea; only its contents are inert.
+  const text = source.replace(ignoredMarkup, all => {
+    const open = all.startsWith('<!--') ? 0 : all.search(/(?<=^(?:[^>"']|"[^"]*"|'[^']*')*)>/) + 1
+    return all.slice(0, open) + blank(all.slice(open))
+  })
+  for (const tag of text.matchAll(element)) for (const part of tag[1].matchAll(attribute)) {
+    const group = [2, 3, 4].find(i => part[i] !== undefined)
+    if (part[1].toLowerCase() !== 'style' || !group) continue
+    const start = tag.index + tag[0].length - 1 - tag[1].length + part.indices[group][0]
+    styles(part[group], (offset, ...args) => report(start + offset, ...args), budget)
+  }
+}
+
 const reference = /<(link|script)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
 
-function markup(source, report, budget, jsx) {
+function markup(source, report, budget, { jsx, art } = {}) {
   let text = source.replace(ignoredMarkup, blank)
   if (jsx) text = text.replace(jsLiteral, (literal, i) => {
     // Preserve quoted attributes while masking examples inside JS strings.
     if (/^["'][^<>]*$/.test(literal) && /\s(?:d|value|type|width|height)\s*=\s*$/i.test(text.slice(Math.max(0, i - 40), i))) return literal
     return blank(literal)
   }).replace(/=>/g, '  ')
+  // Exported artwork keeps its own inks.
+  if (!art) inline(source, report, budget, jsx)
   if (!jsx) {
     checkFoundation(source, report)
     // Preloading a part the kit is about to load is fine. Applying one is not.
@@ -166,10 +206,11 @@ function markup(source, report, budget, jsx) {
 function checker(file) {
   const path = file.replaceAll('\\', '/')
   if (testFile.test(path)) return tests
-  if (/\.(?:html?|svg)$/i.test(file)) return markup
-  if (/\.[jt]sx$/i.test(file)) return (source, report, budget) => { imports(source, report); markup(source, report, budget, true) }
+  if (/\.html?$/i.test(file)) return markup
+  if (/\.svg$/i.test(file)) return (source, report, budget) => markup(source, report, budget, { art: true })
+  if (/\.[jt]sx$/i.test(file)) return (source, report, budget) => { imports(source, report); markup(source, report, budget, { jsx: true }) }
   if (/\.[cm]?[jt]s$/i.test(file)) return imports
-  if (/\.css$/i.test(file) && !/^(?:manaburn|tokens)\.css$/i.test(path.split('/').pop())) return styles
+  if (/\.css$/i.test(file)) return styles
 }
 
 export function supports(file) {
@@ -185,7 +226,7 @@ export function check(file, source, { budget = { used: 0 }, vendored = vendoredN
   const issues = []
   if (vendored) {
     if (!isCanonical(vendored, source)) issues.push({ index: 0, rule: 'foundation/vendored-drift', message: driftMessage(vendored) })
-  } else checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }), budget)
+  } else if (budget.upstream || !canonicalName(source)) checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }), budget)
   // Independent passes report in source order. Count each newline just once.
   let line = 1
   let start = 0

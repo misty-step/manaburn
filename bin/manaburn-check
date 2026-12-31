@@ -23,10 +23,13 @@ function scan(file, app = appOf(resolve(file)), copy) {
   if (stat.isDirectory()) {
     const entries = readdirSync(file)
     if (entries.includes('package.json')) app = appOf(resolve(file))
-    if (!app.upstream && !copy) {
-      copy = vendoredFolder(resolve(file))
-      if (copy?.missing.length) {
-        report(file, 'foundation/partial-kit', `This copy of Manaburn lacks ${copy.missing.length} files: ${copy.missing.slice(0, 5).join(', ')}${copy.missing.length > 5 ? ' and more' : ''}. Vendor src/ whole or install the package.`)
+    if (!app.upstream) {
+      // Of a whole checkout, an app loads src/ alone. The playground around it is ours.
+      if (app.copy && entries.includes('package.json')) return scan(join(file, 'src'), app)
+      const found = vendoredFolder(resolve(file))
+      copy = found ?? copy
+      if (found?.missing.length) {
+        report(file, 'foundation/partial-kit', `This copy of Manaburn lacks ${found.missing.length} files: ${found.missing.slice(0, 5).join(', ')}${found.missing.length > 5 ? ' and more' : ''}. Vendor src/ whole or install the package.`)
       }
     }
     for (const entry of entries) {
