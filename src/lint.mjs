@@ -1,6 +1,7 @@
 // CI companion to Oxlint. Inspect text only; never load the app or its tests.
 
 import { createUiRules, checkFoundation, checkIcon, checkDimensions, checkStripe } from './lint-ui.mjs'
+import { HEX_BUDGET, checkImport, driftMessage, isCanonical, isRole, vendoredName } from './lint-kit.mjs'
 
 const { evaluateCubicOvershoot, interactiveState, vagueControl } = createUiRules()
 
@@ -23,10 +24,24 @@ function tests(source, report) {
   }
 }
 
+// A specifier is a string right after from, import or require. Comments,
+// templates and code samples inside other strings never count.
+function imports(source, report) {
+  const code = source.replace(jsLiteral, blank)
+  for (const { 0: literal, index } of source.matchAll(jsLiteral)) {
+    if (!/^['"]/.test(literal)) continue
+    if (/(?:(?<![\w$.])(?:from|import)\s*\(?|(?<![\w$.])require\s*\()\s*$/.test(code.slice(Math.max(0, index - 80), index))) {
+      checkImport(literal.slice(1, -1), index, report)
+    }
+  }
+}
+
+const cssImport = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)/gi
 const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi
 const hex = /(?<!\\)#(?:[\da-f]{6}|[\da-f]{3})(?![\w\\-]|[^\x00-\x7f])/gi
 
-function styles(source, report) {
+function styles(source, report, budget) {
+  for (const match of source.replace(/\/\*[\s\S]*?\*\//g, blank).matchAll(cssImport)) checkImport(match[1], match.index, report)
   const allowed = new Set() // offset of the newline preceding each opt-in
   const css = source.replace(cssLiteral, (text, index) => {
     if (/^\/\*[ \t]*manaburn-allow-hex[ \t]*\*\/$/.test(text)) allowed.add(source.lastIndexOf('\n', index))
@@ -50,7 +65,7 @@ function styles(source, report) {
     const scope = states.at(-1) ?? {}
     if (end === '}') states.pop()
     const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
-    if (!declaration || declaration[1].startsWith('--mb-')) continue
+    if (!declaration || declaration[1].startsWith('--mb-') && (budget.upstream || isRole(declaration[1]))) continue
     const name = declaration[1].toLowerCase()
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
@@ -65,6 +80,8 @@ function styles(source, report) {
       const index = part.index + color.index
       if (!allowed.has(source.lastIndexOf('\n', index))) {
         report(index, 'raw-color', `Replace ${color[0]} with a color token.`)
+      } else if (!budget.upstream && ++budget.used > HEX_BUDGET) {
+        report(index, 'raw-color-budget', `${color[0]} is raw color ${budget.used}. An app may allow ${HEX_BUDGET}: a brand and an accent, Light and Dark. Set --mb-* roles instead.`)
       }
     }
   }
@@ -75,7 +92,9 @@ function styles(source, report) {
 const ignoredMarkup = /<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
 const tag = /<(button|\/button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
 
-function markup(source, report, jsx) {
+const reference = /<(link|script)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
+
+function markup(source, report, budget, jsx) {
   let text = source.replace(ignoredMarkup, blank)
   if (jsx) text = text.replace(jsLiteral, (literal, i) => {
     // Preserve quoted attributes while masking examples inside JS strings.
@@ -84,11 +103,18 @@ function markup(source, report, jsx) {
   }).replace(/=>/g, '  ')
   if (!jsx) {
     checkFoundation(source, report)
+    // Preloading a part the kit is about to load is fine. Applying one is not.
+    for (const { 1: name, 2: attrs, index } of source.replace(/<!--[\s\S]*?-->/g, blank).matchAll(reference)) {
+      if (name.toLowerCase() === 'link' && !/\srel\s*=\s*["']?[^"'>]*\bstylesheet\b/i.test(attrs)) continue
+      const url = /\s(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attrs)
+      if (url) checkImport(url[1] ?? url[2] ?? url[3], index, report)
+    }
     for (const match of source.matchAll(ignoredMarkup)) {
-      if (match[1]?.toLowerCase() !== 'style') continue
+      const inside = { style: styles, script: imports }[match[1]?.toLowerCase()]
+      if (!inside) continue
       const start = match.index + match[0].indexOf('>') + 1
       const end = match.index + match[0].lastIndexOf('<')
-      styles(source.slice(start, end), (offset, ...args) => report(start + offset, ...args))
+      inside(source.slice(start, end), (offset, ...args) => report(start + offset, ...args), budget)
     }
   }
   let button = false
@@ -141,18 +167,25 @@ function checker(file) {
   const path = file.replaceAll('\\', '/')
   if (testFile.test(path)) return tests
   if (/\.(?:html?|svg)$/i.test(file)) return markup
-  if (/\.[jt]sx$/i.test(file)) return (source, report) => markup(source, report, true)
+  if (/\.[jt]sx$/i.test(file)) return (source, report, budget) => { imports(source, report); markup(source, report, budget, true) }
+  if (/\.[cm]?[jt]s$/i.test(file)) return imports
   if (/\.css$/i.test(file) && !/^(?:manaburn|tokens)\.css$/i.test(path.split('/').pop())) return styles
 }
 
 export function supports(file) {
-  return Boolean(checker(file))
+  return Boolean(vendoredName(file) || checker(file))
 }
 
-export function check(file, source) {
+/**
+ * `budget` is shared by every file of one app, `{ used: 0 }` to start. Without it
+ * each file gets its own. `vendored` names the package file this one is a copy of.
+ */
+export function check(file, source, { budget = { used: 0 }, vendored = vendoredName(file) } = {}) {
   const findings = []
   const issues = []
-  checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }))
+  if (vendored) {
+    if (!isCanonical(vendored, source)) issues.push({ index: 0, rule: 'foundation/vendored-drift', message: driftMessage(vendored) })
+  } else checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }), budget)
   // Independent passes report in source order. Count each newline just once.
   let line = 1
   let start = 0

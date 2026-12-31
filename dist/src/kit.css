@@ -1,0 +1,3626 @@
+/* All of Manaburn, built from the parts beside it by npm run build. Link this one
+   file before your own stylesheet and choose a register or palette inside it. */
+
+/* ==== manaburn.css ==== */
+/* Cascade order for everything Manaburn layers. Element resets sit in
+   manaburn.base, so any unlayered rule of a product or an artifact outranks
+   them, whichever stylesheet loads first. Registers, palettes and classed
+   components stay unlayered: a plain * { padding: 0 } must not flatten them. */
+@layer manaburn.tokens, manaburn.base, manaburn.primitives;
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* These roles follow the system before JS runs, except for a head-bootstrapped
+   explicit preference. There is deliberately no palette transition on the root. */
+:root {
+  color-scheme: light dark;
+  /* The fold for .mb-page: content above a page footer fills at least this much. */
+  --mb-page-fold: 100dvh;
+
+  --mb-sans: 'IBM Plex Sans', sans-serif;
+  --mb-mono: 'IBM Plex Mono', monospace;
+  --mb-body-weight: 400;
+  --mb-body-leading: 1.55;
+  --mb-mono-weight: 400;
+  --mb-mono-leading: 1.45;
+  --mb-figures: tabular-nums;
+  --mb-type-scale: 1;
+  /* Per-role size and tracking on top of the overall scale. */
+  --mb-display-scale: 1;
+  --mb-body-scale: 1;
+  --mb-meta-scale: 1;
+  --mb-body-tracking: 0em;
+  --mb-meta-tracking: 0em;
+
+  --mb-gap-fact: 2px;
+  --mb-gap-label: 4px;
+  --mb-gap-siblings: 8px;
+  --mb-gap-groups: 16px;
+  /* Space a highlight leaves beside its words. Pad by it and pull the margin back by it: the words stay in line. */
+  --mb-room: 8px;
+  --mb-gap-sections: 24px;
+  --mb-gap-regions: 40px;
+  --mb-card-padding: 16px;
+  --mb-quiet-inset: 16px;
+  --mb-optical-shift: .06em;
+  --mb-inset-compact: 16px;
+  --mb-inset-regular: 24px;
+  --mb-inset-roomy: 32px;
+  --mb-space-1: 4px;
+  --mb-space-2: 8px;
+  --mb-space-3: 12px;
+  --mb-space-4: 16px;
+  --mb-space-5: 20px;
+  --mb-space-6: 24px;
+  --mb-space-8: 32px;
+  --mb-space-12: 48px;
+  --mb-gutter: clamp(var(--mb-space-5), 3.4vw, var(--mb-space-12));
+  --mb-measure: 68ch;
+  --mb-pad: 20px;
+  --mb-row: 44px;
+  --mb-tap: 44px;
+  --mb-field-intensity: 0.8;
+  --mb-field-cell: 12px;
+  --mb-field-dot: 0.7;
+
+  --mb-tint-time: 120ms;
+  --mb-press-time: 160ms;
+  --mb-lift-time: 220ms;
+  --mb-drawer-time: 280ms;
+  --mb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --mb-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Accessible neutral fallback roles on unqualified :root.
+   Use .mb-neutral to restore the same roles inside a styled ancestor.
+   Products own their visual register: override these --mb-* roles in your
+   product stylesheet, or opt into a built-in register via data-register
+   ("instrument" for high-contrast studios, or explicit literary opt-in
+   "editorial-ink" for archival reading surfaces). */
+.mb-neutral,
+:root {
+  --mb-canvas: light-dark(#F5F5F5, #101010);
+  --mb-surface: light-dark(#FFFFFF, #161616);
+  --mb-surface-inset: light-dark(#EAEAEA, #090909);
+  --mb-float: light-dark(#FFFFFF, #222222);
+  --mb-ink: light-dark(#171717, #F2F2F2);
+  --mb-muted: light-dark(#525252, #ADADAD);
+  --mb-line: light-dark(#C4C4C4, #3C3C3C);
+  --mb-line-strong: light-dark(#6B6B6B, #8F8F8F);
+  --mb-accent: light-dark(#0E6E6B, #4AC7BE);
+  --mb-accent-text: light-dark(#005F5D, #5CD6CC);
+  --mb-accent-secondary: light-dark(#3A51A3, #94B0FF);
+  --mb-cta-bg: light-dark(#171717, #F2F2F2);
+  --mb-cta-fg: light-dark(#FFFFFF, #101010);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 500;
+  --mb-display-leading: 1.08;
+  --mb-display-tracking: -0.02em;
+  --mb-card-radius: 10px;
+  --mb-drawer-radius: 14px;
+  --mb-pill-radius: 8px;
+  --mb-stroke: 1px;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-press-scale: 0.97;
+}
+
+/* Registers. Structure, spacing, motion and the field stay universal in :root.
+   A register is an explicit stylistic skin: palette, display lettering, corners,
+   stroke and press. None is forced on unqualified :root. Set data-register on
+   the root or an .mb wrapper to opt in, or author your own product-native roles
+   by overriding --mb-* in your stylesheet or under [data-register='your-name']. */
+
+/* Explicit literary opt-in for archival reading and editorial surfaces. */
+[data-register='editorial-ink'] {
+  --mb-canvas: light-dark(#ECE7DB, #0E1115);
+  --mb-surface: light-dark(#F3EFE5, #13171C);
+  --mb-surface-inset: light-dark(#E5E0D5, #080B0F);
+  --mb-float: light-dark(#FAF7F1, #23262A);
+  --mb-ink: light-dark(#1B1A16, #ECE8DE);
+  --mb-muted: light-dark(#555147, #A5ADB6);
+  --mb-line: light-dark(#C5C0B6, #393B3D);
+  --mb-line-strong: light-dark(#706B5B, #858C95);
+  --mb-accent: light-dark(#D23F1E, #E85B3A);
+  --mb-accent-text: light-dark(#9F1F00, #FF8D72);
+  --mb-accent-secondary: light-dark(#2846BB, #89ABFF);
+  --mb-cta-bg: light-dark(#1B1A16, #ECE8DE);
+  --mb-cta-fg: light-dark(#F3EFE5, #0E1115);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-display: 'Instrument Serif', serif;
+  --mb-display-weight: 400;
+  --mb-display-leading: 0.96;
+  --mb-display-tracking: -0.015em;
+  --mb-card-radius: 16px;
+  --mb-drawer-radius: 20px;
+  --mb-pill-radius: 9999px;
+  --mb-stroke: 1px;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-press-scale: 0.97;
+}
+
+/* A vivid, high-contrast studio register for instruments and dashboards. */
+[data-register='instrument'] {
+  --mb-canvas: light-dark(#E6EAEF, #06080C);
+  --mb-surface: light-dark(#F7F9FB, #0E131B);
+  --mb-surface-inset: light-dark(#E0E3E8, #030407);
+  --mb-float: light-dark(#FFFFFF, #1D2127);
+  --mb-ink: light-dark(#05080C, #F4F8FF);
+  --mb-muted: light-dark(#3A4452, #A9B6C8);
+  --mb-line: light-dark(#B0B4B9, #3A3D41);
+  --mb-line-strong: light-dark(#626C7B, #798AA3);
+  --mb-accent: light-dark(#0047D6, #4D9BFF);
+  --mb-accent-text: light-dark(#0042CD, #6AACFF);
+  --mb-accent-secondary: light-dark(#9E2000, #FF8A4C);
+  --mb-cta-bg: light-dark(#0047D6, #4D9BFF);
+  --mb-cta-fg: light-dark(#FFFFFF, #05080C);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 600;
+  --mb-display-leading: 1.02;
+  --mb-display-tracking: -0.025em;
+  --mb-card-radius: 3px;
+  --mb-drawer-radius: 4px;
+  --mb-pill-radius: 2px;
+  --mb-stroke: 1px;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-press-scale: 0.94;
+}
+:root[data-mb-theme='light'] { color-scheme: light; }
+:root[data-mb-theme='dark'] { color-scheme: dark; }
+
+/* Figure, field and spot inks stay paired across both exposures. */
+[data-mb-pair="alpine"] {
+  --mb-field: light-dark(#dce9ff, #0b1c42);
+  --mb-figure: light-dark(#102e79, #d6e8ff);
+  --mb-spot: light-dark(#ff5324, #ff8555);
+}
+[data-mb-pair="grove"] {
+  --mb-field: light-dark(#e1f3ce, #092f29);
+  --mb-figure: light-dark(#004a3d, #d5f8bf);
+  --mb-spot: light-dark(#ff9714, #ffd364);
+}
+[data-mb-pair="orchid"] {
+  --mb-field: light-dark(#ffe0ed, #351239);
+  --mb-figure: light-dark(#59145c, #ffd6f1);
+  --mb-spot: light-dark(#eb2064, #ff668b);
+}
+
+@layer manaburn.tokens {
+  :root {
+    /* One authoritative headline size, and the widths a page is built from. */
+    --mb-text-display: clamp(2.5rem, 6vw, 4.5rem);
+    --mb-text-display-leading: 1.02;
+    --mb-text-display-tracking: -0.03em;
+    --mb-measure-prose: 65ch;
+    --mb-measure-wide: 960px;
+    --mb-measure-gutter: 260px;
+  }
+
+  /* Roles worked out from the theme's own colors. They are declared again on
+     every named theme so a nested one never inherits the page's answers. A
+     wrapper with its own --mb-accent joins in by taking a data-register name. */
+  :root, .mb-neutral, [data-register], [data-manaburn-register], [data-mb-palette] {
+    /* The recessed surface. .mb-container still accepts a length here. */
+    --mb-inset: var(--mb-surface-inset);
+
+    /* Charts and diagrams. Marks clear 3:1, wires 2:1 and anything that may
+       set words 4.5:1, on all four surfaces. Dim a label with -label-muted,
+       never with opacity. A status color always comes with a word. */
+    --mb-viz-primary: var(--mb-accent);
+    --mb-viz-primary-ink: var(--mb-accent-text);
+    --mb-viz-secondary: var(--mb-accent-secondary);
+    --mb-viz-positive: light-dark(#005832, #5FD08F);
+    --mb-viz-caution: light-dark(#6F4000, #F0B35A);
+    --mb-viz-danger: light-dark(#9D0104, #FF9B91);
+    --mb-viz-wire: color-mix(in srgb, var(--mb-line-strong) 80%, var(--mb-canvas));
+    --mb-viz-label-muted: var(--mb-muted);
+    --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+    --mb-viz-hatch: color-mix(in srgb, var(--mb-ink) 34%, transparent);
+
+    /* Always use both halves of a pair. Each clears 4.5:1, hovered and pressed too. */
+    --mb-signal-bg: color-mix(in srgb, var(--mb-accent) 14%, var(--mb-surface));
+    --mb-signal-fg: color-mix(in srgb, var(--mb-accent-text) 60%, var(--mb-ink));
+    --mb-ok-bg: color-mix(in srgb, var(--mb-viz-positive) 14%, var(--mb-surface));
+    --mb-ok-fg: color-mix(in srgb, var(--mb-viz-positive) 60%, var(--mb-ink));
+    --mb-warn-bg: color-mix(in srgb, var(--mb-viz-caution) 14%, var(--mb-surface));
+    --mb-warn-fg: color-mix(in srgb, var(--mb-viz-caution) 60%, var(--mb-ink));
+    --mb-bad-bg: color-mix(in srgb, var(--mb-viz-danger) 14%, var(--mb-surface));
+    --mb-bad-fg: color-mix(in srgb, var(--mb-viz-danger) 60%, var(--mb-ink));
+
+    /* Corners that share a centre: the inner one gives up exactly the padding. */
+    --mb-radius-outer: var(--mb-card-radius);
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  }
+}
+
+/* ==== palettes.css ==== */
+/* Expressive palettes. Load after manaburn.css, then set data-mb-palette on
+   <html> or on any .mb wrapper. Each family fills the same 4-surface and
+   wash-safe roles in Light and Dark and follows the system live, exactly
+   like the default paper and slate. Text pairs and --mb-accent-secondary
+   meet 4.5:1 (ink 7:1) and --mb-line-strong meets 3:1 on all four surfaces, at
+   rest, hovered and pressed. --mb-accent meets 3:1 and --mb-line 1.35:1 at rest.
+   test/craft.test.mjs holds these values to tokens.json and to those ratios. */
+
+/* Cool paper and vermilion. The neutral one. */
+[data-mb-palette='slate'] {
+  --mb-canvas: light-dark(#EEF0F3, #0C0D10);
+  --mb-surface: light-dark(#FFFFFF, #181A1F);
+  --mb-surface-inset: light-dark(#E8E9EC, #07070A);
+  --mb-float: light-dark(#FFFFFF, #242529);
+  --mb-ink: light-dark(#0C0D10, #F3F4F6);
+  --mb-muted: light-dark(#4D525B, #A9AEB8);
+  --mb-line: light-dark(#BFC5CE, #3A3F48);
+  --mb-line-strong: light-dark(#69707C, #868D9A);
+  --mb-accent: light-dark(#D23F1E, #FF6A45);
+  --mb-accent-text: light-dark(#A42300, #FF8F71);
+  --mb-accent-secondary: light-dark(#1846CE, #8FB4FF);
+  --mb-cta-bg: light-dark(#0C0D10, #F3F4F6);
+  --mb-cta-fg: light-dark(#FFFFFF, #0C0D10);
+}
+
+/* Electric yellow and violet. Loud and fast. */
+[data-mb-palette='volt'] {
+  --mb-canvas: light-dark(#DCFF00, #0A0A0C);
+  --mb-surface: light-dark(#FFFFFF, #19191E);
+  --mb-surface-inset: light-dark(#D7F734, #050507);
+  --mb-float: light-dark(#FFFFFF, #242428);
+  --mb-ink: light-dark(#0A0A0A, #F8F9EC);
+  --mb-muted: light-dark(#3B4200, #B9BCA4);
+  --mb-line: light-dark(#0A0A0A, #DCFF00);
+  --mb-line-strong: light-dark(#0A0A0A, #DCFF00);
+  --mb-accent: light-dark(#5B12F0, #DCFF00);
+  --mb-accent-text: light-dark(#4B0BD6, #DCFF00);
+  --mb-accent-secondary: light-dark(#A9004B, #B79FFF);
+  --mb-cta-bg: light-dark(#5B12F0, #DCFF00);
+  --mb-cta-fg: light-dark(#FFFFFF, #0A0A0A);
+}
+
+/* White, oxblood and wine. Formal and exact. */
+[data-mb-palette='claret'] {
+  --mb-canvas: light-dark(#FFFFFF, #160A0E);
+  --mb-surface: light-dark(#F5F6F8, #241318);
+  --mb-surface-inset: light-dark(#F2F2F2, #100508);
+  --mb-float: light-dark(#FFFFFF, #2D2023);
+  --mb-ink: light-dark(#12151C, #F7EEEE);
+  --mb-muted: light-dark(#555B67, #BBA6AA);
+  --mb-line: light-dark(#C6CBD3, #4E3139);
+  --mb-line-strong: light-dark(#707784, #A68089);
+  --mb-accent: light-dark(#8C1D2B, #F0A3AA);
+  --mb-accent-text: light-dark(#8C1D2B, #F0A3AA);
+  --mb-accent-secondary: light-dark(#735700, #E8C66A);
+  --mb-cta-bg: light-dark(#8C1D2B, #F0A3AA);
+  --mb-cta-fg: light-dark(#FFFFFF, #1B0A0D);
+}
+
+/* Sage and forest. Quiet and patient. */
+[data-mb-palette='moss'] {
+  --mb-canvas: light-dark(#D8DDD5, #0D110E);
+  --mb-surface: light-dark(#E7EBE4, #161C17);
+  --mb-surface-inset: light-dark(#D2D6CF, #070B08);
+  --mb-float: light-dark(#F0F2EE, #222723);
+  --mb-ink: light-dark(#1B211B, #DEE5DA);
+  --mb-muted: light-dark(#454E44, #A4AFA2);
+  --mb-line: light-dark(#B0B9AD, #343E35);
+  --mb-line-strong: light-dark(#5E685D, #818F81);
+  --mb-accent: light-dark(#3A5C34, #A9CA98);
+  --mb-accent-text: light-dark(#335230, #A9CA98);
+  --mb-accent-secondary: light-dark(#773C00, #E3B27A);
+  --mb-cta-bg: light-dark(#3A5C34, #A9CA98);
+  --mb-cta-fg: light-dark(#F3F6F0, #0E140D);
+}
+
+/* Instrument grey and safety orange. Precise. */
+[data-mb-palette='signal'] {
+  --mb-canvas: light-dark(#DADEE1, #111214);
+  --mb-surface: light-dark(#F1F3F4, #1E2024);
+  --mb-surface-inset: light-dark(#D4D7DA, #0B0C0E);
+  --mb-float: light-dark(#FAFBFC, #2A2C2F);
+  --mb-ink: light-dark(#14161A, #ECEDEF);
+  --mb-muted: light-dark(#464C54, #AFB5BD);
+  --mb-line: light-dark(#A4AAB1, #41464D);
+  --mb-line-strong: light-dark(#5F666E, #8D939C);
+  --mb-accent: light-dark(#D94100, #FF5A14);
+  --mb-accent-text: light-dark(#902300, #FF9C71);
+  --mb-accent-secondary: light-dark(#14161A, #C9CDD2);
+  --mb-cta-bg: light-dark(#FF4D00, #FF5A14);
+  --mb-cta-fg: light-dark(#14161A, #111214);
+}
+
+/* Ice blue and plotter ink. Always moving. */
+[data-mb-palette='cobalt'] {
+  --mb-canvas: light-dark(#EFF4FF, #0A1036);
+  --mb-surface: light-dark(#FFFFFF, #131B4E);
+  --mb-surface-inset: light-dark(#E2E7F1, #050830);
+  --mb-float: light-dark(#FFFFFF, #222B4E);
+  --mb-ink: light-dark(#1A25C4, #E9EEFF);
+  --mb-muted: light-dark(#434DB0, #A9B5F0);
+  --mb-line: light-dark(#A9B6F2, #3E4BA8);
+  --mb-line-strong: light-dark(#5E6BC7, #7D8CF0);
+  --mb-accent: light-dark(#E8482A, #FFE04A);
+  --mb-accent-text: light-dark(#A82300, #FFE04A);
+  --mb-accent-secondary: light-dark(#1A25C4, #FF9B83);
+  --mb-cta-bg: light-dark(#1A25C4, #FFE04A);
+  --mb-cta-fg: light-dark(#FFFFFF, #0A1036);
+}
+
+/* A palette can start anywhere, so it brings its own paper, rules and focus color. */
+[data-mb-palette] { --mb-hairline: var(--mb-stroke) solid var(--mb-line); }
+:where([data-mb-palette]) { background-color: var(--mb-canvas); color: var(--mb-ink); }
+[data-mb-palette] :focus-visible { outline-color: var(--mb-accent-text); }
+
+[data-manaburn-register='cantrip-particles'] {
+  --mb-canvas: light-dark(#f2f6ff, #070d20);
+  --mb-surface: light-dark(#ffffff, #0f1931);
+  --mb-surface-inset: light-dark(#e6edfc, #060c1c);
+  --mb-float: light-dark(#fafcff, #16223d);
+  --mb-ink: light-dark(#101c42, #eef7ff);
+  --mb-muted: light-dark(#465675, #a9bdde);
+  --mb-line: light-dark(#b4c3dc, #344664);
+  --mb-line-strong: light-dark(#617594, #869dbe);
+  --mb-accent: light-dark(#1757e8, #60defd);
+  --mb-accent-text: light-dark(#194ac4, #88eaff);
+  --mb-accent-secondary: light-dark(#633bc1, #c2abff);
+  --mb-cta-bg: light-dark(#173ab3, #93eafa);
+  --mb-cta-fg: light-dark(#ffffff, #08132a);
+  --mb-particle-ink: light-dark(#123fd4, #b6ffff);
+  --mb-particle-accent: light-dark(#007fbd, #56baff);
+  --mb-particle-second: light-dark(#733ae5, #a584ff);
+  --mb-card-radius: 24px;
+  --mb-pill-radius: 24px;
+  --mb-grain-tempo: 0.82;
+  --mb-grain-shape: round;
+  --mb-grain-size: 1;
+  --mb-grain-density: 1;
+  --mb-press-time: 160ms;
+  --mb-view-time: 260ms;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+[data-manaburn-register='hardware-instrument'],
+[data-manaburn-register='teenage-engineering'] {
+  --mb-canvas: light-dark(#f1f2f2, #101113);
+  --mb-surface: light-dark(#fafafa, #1e1f21);
+  --mb-surface-inset: light-dark(#e1e3e4, #08090b);
+  --mb-float: light-dark(#ffffff, #28292c);
+  --mb-ink: light-dark(#121315, #f1f2f2);
+  --mb-muted: light-dark(#505356, #b3b7bd);
+  --mb-line: light-dark(#b1b4b6, #484b4e);
+  --mb-line-strong: light-dark(#696c70, #92969c);
+  --mb-accent: light-dark(#e1560d, #e1560d);
+  --mb-accent-text: light-dark(#121315, #f1f2f2);
+  --mb-accent-secondary: light-dark(#383a3c, #d5d6d7);
+  --mb-cta-bg: light-dark(#191a1c, #f1f2f2);
+  --mb-cta-fg: light-dark(#ffffff, #101113);
+  --mb-particle-ink: light-dark(#131416, #f1f2f2);
+  --mb-particle-accent: light-dark(#e1560d, #e1560d);
+  --mb-particle-second: light-dark(#515459, #aeafb1);
+  --mb-card-radius: 8px;
+  --mb-pill-radius: 5px;
+  --mb-grain-tempo: 0.64;
+  --mb-grain-shape: square;
+  --mb-grain-size: 0.95;
+  --mb-grain-density: 0.85;
+  --mb-press-time: 90ms;
+  --mb-view-time: 190ms;
+  --mb-viz-primary: light-dark(#de5306, #e1560d);
+  --mb-oled: #101113;
+  --mb-signal: #e1560d;
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+/* Pitch black or bright paper, square corners, large lettering. For diagrams, traces and system maps. */
+[data-manaburn-register='systems-schematic'] {
+  --mb-canvas: light-dark(#FAFAFA, #060606);
+  --mb-surface: light-dark(#F3F3F3, #151515);
+  --mb-surface-inset: light-dark(#EDEDED, #030303);
+  --mb-float: light-dark(#FFFFFF, #202020);
+  --mb-ink: light-dark(#060606, #F7F7F7);
+  --mb-muted: light-dark(#4F4F4F, #ABABAB);
+  --mb-line: light-dark(#C2C2C2, #373737);
+  --mb-line-strong: light-dark(#6A6A6A, #8A8A8A);
+  --mb-accent: light-dark(#1F5F9C, #9AC7F8);
+  --mb-accent-text: light-dark(#185996, #9AC7F8);
+  --mb-accent-secondary: light-dark(#854705, #E39A58);
+  --mb-cta-bg: light-dark(#060606, #F7F7F7);
+  --mb-cta-fg: light-dark(#FAFAFA, #060606);
+  --mb-viz-secondary: light-dark(#5B4796, #C5B2F2);
+  --mb-viz-caution: light-dark(#854705, #E39A58);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 600;
+  --mb-display-leading: 1.02;
+  --mb-display-tracking: -0.035em;
+  --mb-card-radius: 0px;
+  --mb-drawer-radius: 0px;
+  --mb-pill-radius: 0px;
+  --mb-control-radius: 0px;
+  --mb-stroke: 1px;
+  --mb-press-scale: 0.97;
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+/* Warm writing paper by day, soft obsidian by night, with room between things. */
+[data-manaburn-register='quiet-stationery'] {
+  --mb-canvas: light-dark(#FAF7F2, #121210);
+  --mb-surface: light-dark(#F3F0EC, #1B1B19);
+  --mb-surface-inset: light-dark(#ECEAE5, #0C0C0A);
+  --mb-float: light-dark(#FEFCFA, #272725);
+  --mb-ink: light-dark(#262420, #EAE7DF);
+  --mb-muted: light-dark(#5C574D, #B2AEA2);
+  --mb-line: light-dark(#D0CABF, #3D3C38);
+  --mb-line-strong: light-dark(#787265, #908C80);
+  --mb-accent: light-dark(#3C5878, #A9C1DC);
+  --mb-accent-text: light-dark(#3C5878, #A9C1DC);
+  --mb-accent-secondary: light-dark(#8A3F30, #E3A593);
+  --mb-cta-bg: light-dark(#262420, #EAE7DF);
+  --mb-cta-fg: light-dark(#FAF7F2, #121210);
+  --mb-display: 'IBM Plex Sans', sans-serif;
+  --mb-display-weight: 400;
+  --mb-display-leading: 1.12;
+  --mb-display-tracking: -0.015em;
+  --mb-card-radius: 12px;
+  --mb-drawer-radius: 16px;
+  --mb-pill-radius: 10px;
+  --mb-stroke: 1px;
+  --mb-press-scale: 0.98;
+  --mb-body-leading: 1.65;
+  --mb-card-padding: 24px;
+  --mb-gap-groups: 20px;
+  --mb-gap-sections: 32px;
+  --mb-gap-regions: 56px;
+  --mb-shadow: none;
+  --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+}
+
+/* ==== primitives.css ==== */
+/* Pair with manaburn.css. Apply .mb to the wrapper, or to <html>. */
+@layer manaburn.tokens, manaburn.base, manaburn.primitives;
+
+/* Plain elements. Layered, so a product's own button, a, input or summary
+   colors win with any selector, even when this file is injected after them.
+   Every selector here also weighs nothing. A build that drops the layers, or
+   merges them into a product's own, still can't outrank a single class. */
+@layer manaburn.base {
+  :where(.mb a) { color: inherit; }
+
+  /* The unclassed floor yields to a product's component styles. */
+  :where(.mb) :where(h1, h2, h3):not(:where([class])) {
+    font-family: var(--mb-display);
+    font-weight: var(--mb-display-weight);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  :where(.mb) :where(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
+  :where(.mb) :where(code, pre, kbd) { font-family: var(--mb-mono); }
+  :where(.mb) :where(button, input:not([type]), input[type=text], select, textarea):not(:where([class])) {
+    min-block-size: var(--mb-tap);
+    max-inline-size: 100%;
+    padding-inline: var(--mb-gap-siblings);
+    color: var(--mb-ink);
+    background: var(--mb-surface);
+    border: var(--mb-hairline);
+    border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
+    font: inherit;
+  }
+  /* After the floor on purpose: at equal weight, order decides. */
+  :where(.mb :is(button, input, select)) { font: inherit; color: inherit; }
+  :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
+  :where(.mb) :where(button, select, summary) { cursor: pointer; }
+  /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
+  @media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
+  :where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
+}
+
+.mb {
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  font: var(--mb-body-weight) calc(1rem * var(--mb-type-scale) * var(--mb-body-scale))/var(--mb-body-leading) var(--mb-sans);
+  letter-spacing: var(--mb-body-tracking);
+  font-variant-numeric: var(--mb-figures);
+}
+:where(.mb) *, :where(.mb) *::before, :where(.mb) *::after { box-sizing: border-box; }
+.mb [hidden] { display: none !important; }
+.mb :focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 4px; }
+.mb ::selection { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
+
+.mb-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mb-meta {
+  color: var(--mb-muted);
+  font: var(--mb-mono-weight) calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/var(--mb-mono-leading) var(--mb-mono);
+  letter-spacing: var(--mb-meta-tracking);
+  font-variant-numeric: var(--mb-figures);
+}
+.mb-display {
+  margin: 0;
+  color: var(--mb-ink);
+  font: var(--mb-display-weight) calc(clamp(3rem, 6.7vw, 6.25rem) * var(--mb-type-scale) * var(--mb-display-scale))/var(--mb-display-leading) var(--mb-display);
+  letter-spacing: var(--mb-display-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.mb-display em { color: var(--mb-accent); }
+
+/* Keep product links together. The optional credit yields space first. */
+.mb-footer {
+  container: mb-footer / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--mb-space-6);
+  margin-block-start: var(--mb-space-12);
+  padding-block: var(--mb-space-3);
+  border-block-start: var(--mb-hairline);
+  font-size: .875em;
+  overflow-wrap: anywhere;
+}
+.mb-footer > *, .mb-footer nav > * { min-inline-size: 0; max-inline-size: 100%; }
+.mb-footer nav, .mb-footer .mb-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--mb-space-4);
+}
+.mb-footer .mb-credit {
+  margin-inline-start: auto;
+  --mb-room: 4px;
+  column-gap: .3em;
+  color: var(--mb-muted);
+  font-size: calc(.8125rem * var(--mb-type-scale) * var(--mb-body-scale));
+}
+:is(.mb-footer, .mb-footer-illustrated) a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: max(44px, var(--mb-tap));
+  min-inline-size: calc(44px + 2 * var(--mb-room));
+  max-inline-size: calc(100% + 2 * var(--mb-room));
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
+  border-radius: 4px;
+  text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .24em;
+}
+:is(.mb-footer, .mb-footer-illustrated) a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.mb-footer .mb-credit a:not(:where([class])):is(:hover, :focus-visible) { color: var(--mb-ink); }
+@container mb-footer (max-width: 28rem) {
+  .mb-footer > .mb-meta { flex-basis: 100%; }
+}
+
+/* Page shell. Everything above the footer fills at least one viewport
+   (--mb-page-fold, 100dvh by default), so a footer never shows above the fold,
+   even on a short page. Wrap the header and main content in .mb-page-main. */
+.mb-page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+.mb-page > .mb-page-main {
+  flex: 1 0 auto;
+  min-block-size: var(--mb-page-fold, 100dvh);
+}
+.mb-page > :is(footer, .mb-studio-footer) { flex: none; }
+
+/* The classic Misty Step footer: the studio imprint and a site row on a rule,
+   over a quiet halftone. Inline the mark so it follows the theme without a request. */
+.mb-studio-footer {
+  container: mb-studio-footer / inline-size;
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(48px, 6vw, 88px) clamp(72px, 8vw, 110px);
+  padding-inline: var(--mb-gutter);
+  color: var(--mb-ink);
+  font: 500 calc(.9375rem * var(--mb-type-scale) * var(--mb-body-scale))/1.3 var(--mb-sans);
+  overflow-wrap: anywhere;
+}
+.mb-studio-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(var(--mb-muted) .75px, transparent 1.1px) 0 0 / 6px 6px;
+  opacity: .32;
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.2) 30%, black 95%);
+}
+.mb-studio-footer > .mb-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mb-space-3) var(--mb-space-5);
+  max-inline-size: var(--mb-studio-wrap, 1200px);
+  margin-inline: auto;
+  padding-block-start: var(--mb-space-6);
+  border-block-start: var(--mb-stroke) solid color-mix(in srgb, var(--mb-ink) 34%, transparent);
+  text-shadow: 0 0 4px var(--mb-canvas), 0 0 7px var(--mb-canvas);
+}
+.mb-studio-imprint, .mb-studio-footer nav { display: flex; flex-wrap: wrap; align-items: center; }
+.mb-studio-imprint { gap: 0 var(--mb-space-4); }
+.mb-studio-footer nav { gap: 0 clamp(16px, 2.4vw, 35px); }
+.mb-studio-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: max(44px, var(--mb-tap));
+  min-inline-size: calc(44px + 2 * var(--mb-room));
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
+  text-decoration: none;
+  border-radius: 4px;
+}
+/* Ink without its ground must not reach a product's own classed button. */
+.mb-studio-footer a:where(:not([class]), .mb-studio-credit) { color: inherit; }
+.mb-studio-footer a:where(:not([class]), .mb-studio-credit):is(:hover, :focus-visible, [aria-current]) { color: var(--mb-accent-text); }
+.mb-studio-footer a[aria-current] { text-decoration: underline 1px; text-underline-offset: 4px; }
+/* The studio mark keeps its own three inks in every register. */
+.mb-studio-footer .mb-studio-credit {
+  --mb-studio-1: light-dark(#171717, #F5F5F4);
+  --mb-studio-2: light-dark(#44403C, #A8A29E);
+  --mb-studio-3: light-dark(#0562EF, #4D8DFF);
+  gap: 9px;
+  white-space: nowrap;
+}
+.mb-studio-footer .mb-studio-credit svg { inline-size: 30px; block-size: 30px; flex: none; }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(1) { fill: var(--mb-studio-1); }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(2) { fill: var(--mb-studio-2); }
+.mb-studio-footer .mb-studio-credit polygon:nth-child(3) { fill: var(--mb-studio-3); }
+.mb-studio-footer .mb-studio-printed {
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
+}
+.mb-studio-footer nav svg { inline-size: 16px; block-size: 16px; flex: none; }
+@container mb-studio-footer (max-width: 37.5rem) {
+  .mb-studio-footer > .mb-studio-row { flex-direction: column; }
+  .mb-studio-imprint { inline-size: 100%; justify-content: space-between; }
+  .mb-studio-footer nav { display: grid; inline-size: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+}
+
+/* The product supplies the print. Keep navigation on solid ground. */
+.mb-footer-illustrated {
+  container: ending / inline-size;
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  overflow-wrap: anywhere;
+}
+.mb-footer-illustrated > :is(header, .mb-footer) {
+  margin-inline: max(var(--mb-gutter), 6cqi);
+}
+.mb-footer-illustrated > header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--mb-space-4);
+  padding-block-start: clamp(32px, 5cqi, 88px);
+}
+.mb-footer-illustrated > header nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--mb-space-6);
+}
+.mb-footer-illustrated > .mb-footer { margin-block-start: clamp(20px, 3cqi, 48px); }
+.mb-footer-art {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(22rem, 42cqi, 59svh);
+  object-fit: cover;
+  object-position: var(--mb-footer-focus, 50% 50%);
+  mask-image: linear-gradient(transparent, black var(--mb-footer-blend, 24%));
+}
+
+.mb-title {
+  margin: 0;
+  font: var(--mb-display-weight) calc(clamp(1.875rem, 3vw, 2.5rem) * var(--mb-type-scale) * var(--mb-display-scale))/1.05 var(--mb-display);
+  letter-spacing: var(--mb-display-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.mb-field {
+  position: fixed;
+  inset: 0 0 auto;
+  block-size: 100lvh;
+  contain: strict;
+  pointer-events: none;
+  background-color: var(--mb-canvas);
+}
+/* The static layer is the halftone fallback without WebGL2, and the texture
+   for the dots and hatch alternatives. data-mb-texture="off" leaves paper. */
+.mb-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--mb-field-intensity);
+  background-image: radial-gradient(var(--mb-line) .75px, transparent .85px);
+  background-size: var(--mb-field-cell) var(--mb-field-cell);
+}
+.mb-field:has(canvas.ready):not([data-mb-texture])::before,
+.mb-field:is([data-mb-texture='halftone'], [data-mb-texture='still']):has(canvas.ready)::before,
+.mb-field[data-mb-texture='off']::before { visibility: hidden; }
+.mb-field[data-mb-texture='dots']::before {
+  opacity: calc(.3 * var(--mb-field-intensity));
+  background-image: radial-gradient(var(--mb-ink) calc(var(--mb-field-cell) * .096 * var(--mb-field-dot)), transparent calc(var(--mb-field-cell) * .096 * var(--mb-field-dot) + .35px));
+  background-size: calc(var(--mb-field-cell) * 1.25) calc(var(--mb-field-cell) * 1.25);
+}
+.mb-field[data-mb-texture='hatch']::before {
+  opacity: calc(.16 * var(--mb-field-intensity));
+  background-image: repeating-linear-gradient(135deg, var(--mb-ink) 0 calc(var(--mb-field-cell) / 12 * var(--mb-field-dot)), transparent calc(var(--mb-field-cell) / 12 * var(--mb-field-dot)) calc(var(--mb-field-cell) * .75));
+  background-size: auto;
+}
+.mb-field canvas {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.mb-field canvas.mb-downsample { image-rendering: auto; }
+.mb-field canvas.ready { opacity: var(--mb-field-intensity); }
+.mb-field:is([data-mb-texture='dots'], [data-mb-texture='hatch'], [data-mb-texture='off']) canvas { visibility: hidden; }
+
+/* Quiet surface for copy over any field texture, WebGL or not: canvas paper
+   that feathers out inside the element's own box, so it never reaches past it
+   to cover neighbouring copy or widen the page. Pad the element by at least
+   --mb-calm-feather (the design's Quiet area) to keep its text on solid paper. */
+:where(.mb-calm) { position: relative; isolation: isolate; }
+.mb-calm::before {
+  --mb-feather: var(--mb-calm-feather, 16px);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--mb-canvas);
+  mask: linear-gradient(90deg, transparent, black var(--mb-feather) calc(100% - var(--mb-feather)), transparent),
+    linear-gradient(transparent, black var(--mb-feather) calc(100% - var(--mb-feather)), transparent);
+  mask-composite: intersect;
+}
+
+/* Package-owned pointer lens and poke ripple for the CSS textures (dots / hatch). */
+.mb-field-lens, .mb-field-ripple {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.mb-field-lens {
+  inline-size: var(--mb-lens-size, 320px);
+  block-size: var(--mb-lens-size, 320px);
+  margin: calc(var(--mb-lens-size, 320px) / -2) 0 0 calc(var(--mb-lens-size, 320px) / -2);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mb-accent) 22%, transparent), transparent);
+  opacity: 0;
+  transition: opacity var(--mb-lift-time) var(--mb-ease-out);
+}
+.mb-field-lens.on { opacity: calc(var(--mb-field-intensity) * var(--mb-lens-opacity, 1)); }
+.mb-field:not([data-mb-texture='dots'], [data-mb-texture='hatch']) .mb-field-lens { display: none; }
+.mb-field-ripple {
+  inline-size: var(--mb-ripple-size, 360px);
+  block-size: var(--mb-ripple-size, 360px);
+  margin: calc(var(--mb-ripple-size, 360px) / -2) 0 0 calc(var(--mb-ripple-size, 360px) / -2);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mb-accent) calc(60% * var(--mb-ripple-opacity, 1)), transparent);
+  opacity: 0;
+}
+
+.mb-chrome {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-block-size: 72px;
+  gap: var(--mb-space-2);
+  padding-inline: var(--mb-gutter);
+}
+.mb-chrome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mb-surface);
+  border-block-end: var(--mb-hairline);
+  opacity: 0;
+  transition: opacity var(--mb-lift-time) var(--mb-ease-out);
+}
+.mb-chrome[data-scrolled]::before { opacity: 1; }
+.mb-chrome > :first-child { justify-self: start; }
+.mb-chrome > :last-child { justify-self: end; }
+
+.mb .mb-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: var(--mb-tap);
+  max-inline-size: 100%;
+  padding: 6px var(--mb-space-4);
+  border: 0;
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  font: 500 calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.15 var(--mb-sans);
+  letter-spacing: -.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--mb-press-time) var(--mb-ease-out),
+    box-shadow var(--mb-tint-time) var(--mb-ease-out),
+    background-color var(--mb-tint-time) var(--mb-ease-out),
+    color var(--mb-tint-time) var(--mb-ease-out);
+}
+/* Press feedback is a scale and a tint, so it still reads with motion off. */
+.mb .mb-pill:active {
+  transform: scale(var(--mb-press-scale));
+  background-color: color-mix(in srgb, var(--mb-cta-bg) 82%, var(--mb-canvas));
+}
+.mb .mb-pill:disabled, .mb .mb-pill[aria-disabled='true'] {
+  cursor: not-allowed;
+  transform: none;
+  background-color: color-mix(in srgb, var(--mb-ink) 10%, var(--mb-surface));
+  color: var(--mb-muted);
+  box-shadow: inset 0 0 0 1px var(--mb-line);
+}
+.mb .mb-pill-secondary {
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  box-shadow: inset 0 0 0 1px var(--mb-line);
+}
+.mb .mb-pill-secondary:active { background-color: color-mix(in srgb, var(--mb-ink) 9%, var(--mb-surface)); }
+.mb .mb-pill-ghost {
+  background: transparent;
+  color: var(--mb-ink);
+  box-shadow: none;
+}
+.mb .mb-pill-ghost:active { background-color: var(--mb-wash-press); }
+.mb .mb-pill-accent {
+  background: var(--mb-accent-text);
+  color: var(--mb-surface);
+}
+.mb .mb-pill-accent:active { background-color: color-mix(in srgb, var(--mb-accent-text) 84%, var(--mb-ink)); }
+.mb .mb-icon { inline-size: var(--mb-tap); padding: 0; flex: none; }
+.mb-pill svg { inline-size: 16px; block-size: 16px; flex: none; }
+.mb-pill .mb-mark-image { inline-size: 22px; block-size: 22px; flex: none; }
+
+/* Segment: choices size to their own label and icons, never below
+   --mb-seg-width, and wrap to a second line before anything is clipped.
+   The ink layer lays out the same copies with the same rules. */
+.mb-segment {
+  --mb-seg-width: 90px;
+  --mb-seg-inner-radius: max(0px, calc(var(--mb-pill-radius) - var(--mb-space-1)));
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  max-inline-size: 100%;
+  padding: var(--mb-space-1);
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+/* A wrapped bar keeps pill choices inside a softer rectangle. */
+.mb-segment[data-wrapped] { border-radius: min(var(--mb-pill-radius), calc(var(--mb-tap) / 2 + var(--mb-space-1))); }
+.mb-segment[data-wrapped] > .mb-segment-ink { border-radius: 0; }
+.mb .mb-segment > button, .mb-segment-ink > span {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-block-size: var(--mb-tap);
+  min-inline-size: var(--mb-seg-width);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--mb-seg-inner-radius);
+  font: 500 calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.1 var(--mb-sans);
+  white-space: nowrap;
+}
+.mb-segment :is(button, .mb-segment-ink > span) > svg { inline-size: 16px; block-size: 16px; flex: none; }
+.mb .mb-segment > button {
+  position: relative;
+  color: var(--mb-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
+}
+.mb .mb-segment > button:active { transform: scale(var(--mb-press-scale)); }
+.mb .mb-segment > button:focus-visible { outline-offset: -2px; }
+.mb .mb-segment > button[aria-selected='true'] {
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  transition: transform var(--mb-press-time) var(--mb-ease-out);
+}
+/* The spring overlay is decorative. On keyboard focus the real buttons paint
+   both the selection and the focus ring, with no second label covering either. */
+.mb .mb-segment:has(> .mb-segment-ink):not(:has(> button:focus-visible)) > button[aria-selected='true'] {
+  background: transparent;
+  color: var(--mb-ink);
+}
+.mb-segment:has(> button:focus-visible) > .mb-segment-ink { visibility: hidden; }
+.mb-segment-ink {
+  position: absolute;
+  inset: var(--mb-space-1);
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  border-radius: var(--mb-seg-inner-radius);
+  pointer-events: none;
+  clip-path: inset(0 var(--mb-seg-width) 0 0 round var(--mb-seg-inner-radius));
+}
+/* Once mounted, every copy sits exactly over its measured button. */
+.mb-segment-ink[data-measured] > span { position: absolute; left: 0; top: 0; min-inline-size: 0; min-block-size: 0; }
+.mb-segment:has(> button:nth-child(2)[aria-selected='true']) .mb-segment-ink {
+  clip-path: inset(0 0 0 var(--mb-seg-width) round var(--mb-seg-inner-radius));
+}
+
+/* Single-row horizontal scroll wrapper for multi-item segmented strips on narrow viewports. */
+.mb-segment-scroll {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+.mb-segment-scroll::-webkit-scrollbar { display: none; }
+.mb-segment-scroll > .mb-segment {
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-inline-size: none;
+  background: transparent;
+  box-shadow: none;
+}
+.mb-segment-scroll > .mb-segment > button,
+.mb-segment-scroll > .mb-segment .mb-segment-ink > span {
+  flex: 0 0 auto;
+}
+.mb-segment-scroll > .mb-segment > button { scroll-margin-inline: var(--mb-space-3); }
+@media (max-width: 520px) {
+  .mb .mb-segment-scroll > .mb-segment > button,
+  .mb-segment-scroll > .mb-segment .mb-segment-ink > span {
+    padding: 0 10px;
+    gap: 5px;
+  }
+}
+
+/* Underlined horizontal tabs with optional spring bar (.mb-tabs-bar). */
+.mb-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mb-space-5);
+  border-block-end: var(--mb-hairline);
+}
+.mb-tabs a, .mb-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--mb-tap);
+  min-inline-size: calc(var(--mb-tap) + 2 * var(--mb-room));
+  max-inline-size: calc(100% + 2 * var(--mb-room));
+  margin-inline: calc(-1 * var(--mb-room));
+  padding: 0 var(--mb-room);
+  border: 0;
+  background: transparent;
+  color: var(--mb-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-tabs a[aria-current='page'], .mb-tabs button[aria-selected='true'] {
+  color: var(--mb-ink);
+  background: linear-gradient(var(--mb-accent), var(--mb-accent)) 50% 100% / calc(100% - 2 * var(--mb-room)) 2px no-repeat;
+}
+.mb-tabs-live a[aria-current='page'], .mb-tabs-live button[aria-selected='true'] {
+  background: none;
+}
+.mb-tabs-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  block-size: 2px;
+  background: var(--mb-accent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.mb-card {
+  min-inline-size: 0;
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  box-shadow: var(--mb-shadow);
+}
+.mb-card-divide + .mb-card-divide { border-block-start: var(--mb-hairline); }
+.mb .mb-lift {
+  transition: transform var(--mb-lift-time) var(--mb-ease-out),
+    border-color var(--mb-tint-time) var(--mb-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mb .mb-lift:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--mb-ink) 26%, transparent);
+  }
+  .mb .mb-pill-secondary:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-ink) 36%, transparent); }
+  .mb .mb-pill-ghost:hover { background-color: var(--mb-wash-hover); }
+  .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
+  .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
+}
+.mb .mb-lift:active { transform: translateY(-1px) scale(var(--mb-press-scale)); }
+
+/* Semantic badges, inline notices, empty states and keyboard caps. */
+.mb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: var(--mb-pill-radius);
+  background: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  color: var(--mb-ink);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
+  letter-spacing: var(--mb-meta-tracking);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mb-badge svg { inline-size: 12px; block-size: 12px; flex: none; }
+.mb-badge-ok { background: color-mix(in srgb, var(--mb-ink) 12%, transparent); }
+.mb-badge-warn { background: var(--mb-surface); box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-accent); color: var(--mb-accent-text); }
+.mb-badge-bad { background: var(--mb-accent-text); color: var(--mb-surface); }
+/* New: one quiet word marking something recently added. It never wraps,
+   shrinks or splits, so it can ride inside a moving rail label or a list row. */
+.mb-badge-new {
+  flex: none;
+  padding: 1px 7px;
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-accent) 32%, transparent);
+  color: var(--mb-accent-text);
+  font-size: calc(.6875rem * var(--mb-type-scale) * var(--mb-meta-scale));
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.mb-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mb-space-2) var(--mb-space-3);
+  margin: 0;
+  padding: var(--mb-space-3) var(--mb-space-4);
+  border-radius: calc(var(--mb-card-radius) * .75);
+  background: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface));
+  color: var(--mb-ink);
+  overflow-wrap: anywhere;
+}
+.mb-notice svg { inline-size: 16px; block-size: 16px; flex: none; margin-block-start: .2em; }
+.mb-notice-bad {
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-accent);
+  color: var(--mb-accent-text);
+}
+
+.mb-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--mb-space-3);
+  max-inline-size: 100%;
+  padding: var(--mb-space-6) 0 var(--mb-space-2);
+}
+.mb-empty > * { min-inline-size: 0; max-inline-size: 100%; }
+.mb-empty p {
+  margin: 0;
+  font: var(--mb-display-weight) calc(1.75rem * var(--mb-type-scale) * var(--mb-display-scale))/1.15 var(--mb-display);
+  overflow-wrap: anywhere;
+}
+.mb-empty q { color: var(--mb-accent-text); overflow-wrap: anywhere; }
+
+/* 3-bar halftone cadence wait mark echoing the canonical 3-slash mark. */
+.mb-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  inline-size: 16px;
+  block-size: 14px;
+  flex: none;
+}
+.mb-pulse i {
+  display: block;
+  inline-size: 3px;
+  block-size: 12px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: skewX(-16deg) scaleY(.45);
+  opacity: .35;
+  animation: mb-cadence 900ms var(--mb-ease-out) infinite;
+}
+.mb-pulse i:nth-child(2) { animation-delay: 140ms; }
+.mb-pulse i:nth-child(3) { animation-delay: 280ms; background: var(--mb-accent); }
+.mb-pill:not(.mb-pill-secondary, .mb-pill-ghost) .mb-pulse i:nth-child(3) { background: currentColor; }
+@keyframes mb-cadence {
+  0%, 100% { transform: skewX(-16deg) scaleY(.42); opacity: .35; }
+  45% { transform: skewX(-16deg) scaleY(1); opacity: 1; }
+}
+
+/* Decorative ticks follow the value. The native input owns the stops. */
+.mb-range {
+  --mb-grip: 24px;
+  display: grid;
+  align-items: center;
+}
+.mb-range > input {
+  grid-area: 1 / 1;
+  margin: 0;
+  min-block-size: var(--mb-tap);
+  min-inline-size: 0;
+  inline-size: 100%;
+  cursor: pointer;
+}
+.mb-range > input:disabled { cursor: not-allowed; }
+.mb-range-rail { display: none; }
+@media (forced-colors: none) {
+  .mb-range > input[data-mb-range] { appearance: none; background: transparent; }
+  .mb-range > input[data-mb-range]::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--mb-grip);
+    block-size: var(--mb-grip);
+  }
+  .mb-range > input[data-mb-range]::-moz-range-thumb {
+    inline-size: var(--mb-grip);
+    block-size: var(--mb-grip);
+    background: transparent;
+    border: 0;
+  }
+  /* The ends of a native range are inset by half its thumb width. */
+  .mb-range > input[data-mb-range] + .mb-range-rail {
+    display: block;
+    grid-area: 1 / 1;
+    margin-inline: calc(var(--mb-grip) / 2);
+    position: relative;
+    block-size: 10px;
+    pointer-events: none;
+    --mb-range-pattern: repeating-linear-gradient(106deg, transparent 0 2px, currentColor 2px 4px, transparent 4px 7px);
+  }
+  .mb-range-rail::before, .mb-range-fill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--mb-range-pattern);
+  }
+  .mb-range-rail::before { opacity: .25; }
+  .mb-range-fill { display: block; position: relative; block-size: 100%; }
+  .mb-range-thumb {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    inset-inline-end: -8px;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 2px var(--mb-range-paper, var(--mb-surface));
+  }
+  .mb-range[data-track=plain] .mb-range-rail { block-size: 2px; --mb-range-pattern: linear-gradient(currentColor, currentColor); }
+  .mb-range > input:enabled:is(:hover,:focus-visible,:active) + .mb-range-rail .mb-range-thumb { color: var(--mb-accent-text); }
+}
+
+/* Compositor-friendly progress bar with stepped halftone leading edge. */
+.mb-progress {
+  position: relative;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--mb-pill-radius);
+  background: color-mix(in srgb, var(--mb-ink) 12%, transparent);
+}
+.mb-progress > span {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--mb-accent);
+  transform-origin: left center;
+  transition: transform var(--mb-lift-time) var(--mb-ease-out);
+}
+.mb-progress[data-indeterminate] > span {
+  transform: scaleX(.35);
+  animation: mb-sweep 1100ms var(--mb-ease-in-out) infinite;
+}
+@keyframes mb-sweep {
+  0% { transform: translateX(-100%) scaleX(.35); }
+  50% { transform: translateX(65%) scaleX(.55); }
+  100% { transform: translateX(260%) scaleX(.35); }
+}
+
+.mb-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.6em;
+  padding: 2px 6px;
+  border: var(--mb-hairline);
+  border-radius: max(2px, calc(var(--mb-card-radius) * .35));
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.2 var(--mb-mono);
+}
+
+.mb-skeleton {
+  display: block;
+  block-size: 14px;
+  border-radius: max(2px, calc(var(--mb-card-radius) * .3));
+  background: color-mix(in srgb, var(--mb-ink) 10%, transparent);
+  animation: mb-breathe 1400ms ease-in-out infinite;
+}
+@keyframes mb-breathe {
+  0%, 100% { opacity: .45; }
+  50% { opacity: .9; }
+}
+
+/* Form primitives in the package. */
+.mb-field-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mb-space-2); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.mb-input, .mb-select {
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding: 0 var(--mb-space-3);
+  border: 0;
+  border-radius: calc(var(--mb-card-radius) * .6);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line-strong);
+  font: inherit;
+  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 38px;
+  background-image: linear-gradient(45deg, transparent 49%, currentColor 51%),
+                    linear-gradient(135deg, currentColor 49%, transparent 51%);
+  background-size: 5px 5px;
+  background-position: right 19px center, right 14px center;
+  background-repeat: no-repeat;
+}
+.mb-select:enabled { cursor: pointer; }
+.mb-select:not([multiple]):not([size]):dir(rtl) { background-position: left 14px center, left 19px center; }
+@media (forced-colors: active) {
+  .mb-select:not([multiple]):not([size]) { appearance:auto; background-image:none; }
+}
+/* A hint is quiet text, and it stays readable in any palette. */
+:where(.mb) ::placeholder { color: var(--mb-muted); opacity: 1; }
+.mb-input:focus-visible, .mb-select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--mb-accent); }
+/* Manaburn select (select.mjs): a field that opens a listbox from its edge.
+   The native select stays in the form, hidden. Tokens carry every register. */
+.mb-select-native[hidden] { display: none; }
+.mb-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mb-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--mb-tap);
+  margin: 0;
+  padding: 0 var(--mb-space-3);
+  border: 0;
+  border-radius: calc(var(--mb-card-radius) * .6);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line-strong);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-select-value { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-select-placeholder .mb-select-value { color: var(--mb-muted); }
+.mb-select-chevron { flex: none; inline-size: 16px; block-size: 16px; color: var(--mb-muted); }
+.mb-select-open .mb-select-chevron { rotate: 180deg; }
+.mb-select-trigger:enabled:is(:hover, .mb-select-open) { box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-muted); }
+.mb-select-trigger:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--mb-accent); }
+.mb-select-trigger[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--mb-accent-text); }
+.mb-select-trigger:disabled { color: var(--mb-muted); background-color: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface)); cursor: not-allowed; }
+
+/* Floating layers (popover.mjs) are placed and animated from script. */
+.mb-floating { position: fixed; inset: auto; margin: 0; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; }
+.mb-listbox, .mb-menu {
+  max-inline-size: min(28rem, calc(100vw - 16px));
+  padding: var(--mb-space-1);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  box-shadow: var(--mb-shadow-float);
+  font: inherit;
+}
+.mb-listbox { max-block-size: min(20rem, calc(100dvh - 16px)); }
+.mb-menu { min-inline-size: 13rem; }
+.mb-listbox-option, .mb-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-3);
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  margin: 0;
+  padding: 0 var(--mb-space-3);
+  border: 0;
+  border-radius: max(2px, calc(var(--mb-card-radius) - var(--mb-space-1)));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+.mb-listbox-option > span, .mb-menu-item > span { flex: 1; min-inline-size: 0; }
+.mb-listbox-option[data-active], .mb-menu-item:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--mb-wash-hover);
+  outline: none;
+}
+.mb-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--mb-accent); }
+.mb-listbox-option[aria-selected='true'] { color: var(--mb-accent-text); }
+.mb-listbox-check { flex: none; inline-size: 16px; block-size: 16px; color: var(--mb-accent-text); visibility: hidden; }
+.mb-listbox-option[aria-selected='true'] .mb-listbox-check { visibility: visible; }
+.mb-listbox-option[aria-disabled='true'], .mb-menu-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; }
+.mb-listbox-label {
+  padding: var(--mb-space-3) var(--mb-space-3) var(--mb-space-1);
+  color: var(--mb-muted);
+  font: 500 calc(.6875rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.2 var(--mb-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.mb-menu-item > svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--mb-muted); }
+.mb-menu-item[aria-haspopup] > svg:last-child { rotate: -90deg; }
+.mb-menu-item[aria-haspopup]:dir(rtl) > svg:last-child { rotate: 90deg; }
+.mb-menu-sep { block-size: 0; margin: var(--mb-space-1) var(--mb-space-2); border: 0; border-block-start: var(--mb-hairline); }
+@media (prefers-reduced-motion: no-preference) {
+  .mb-select-chevron { transition: rotate var(--mb-press-time) var(--mb-ease-out); }
+}
+@media (forced-colors: active) {
+  .mb-listbox-option[data-active], .mb-menu-item:is(:hover, :focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .mb-select-trigger { border: 1px solid ButtonText; }
+}
+
+.mb-input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--mb-accent-text); }
+.mb-input:disabled, .mb-select:disabled { color: var(--mb-muted); background-color: color-mix(in srgb, var(--mb-ink) 6%, var(--mb-surface)); cursor: not-allowed; }
+.mb-switch { position: relative; display: inline-flex; align-items: center; gap: var(--mb-space-3); min-block-size: var(--mb-tap); cursor: pointer; }
+.mb-switch input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mb-switch-track {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: var(--mb-pill-radius);
+  background: var(--mb-line-strong);
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-switch-track::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  inline-size: 20px;
+  border-radius: max(1px, calc(var(--mb-pill-radius) - 3px));
+  background: var(--mb-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  transition: transform var(--mb-press-time) var(--mb-ease-out);
+}
+.mb-switch input:checked + .mb-switch-track { background: var(--mb-cta-bg); }
+.mb-switch input:checked + .mb-switch-track::after { transform: translateX(18px); }
+.mb-switch input:focus-visible + .mb-switch-track { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+
+.mb-brand-mark, .mb-field-glyph { display: block; flex: none; }
+
+.mb-popover {
+  margin: 0;
+  padding: var(--mb-space-1);
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  box-shadow: var(--mb-shadow-float);
+}
+.mb-options { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
+.mb-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-3);
+  min-block-size: var(--mb-tap);
+  padding: var(--mb-space-2) var(--mb-space-3);
+  border-radius: var(--mb-control-radius, var(--mb-space-3));
+  text-align: start;
+  cursor: pointer;
+}
+.mb-option:has(:checked), .mb-option:hover {
+  background: var(--mb-wash-hover);
+}
+.mb-option:has(:focus-visible) { outline: 2px solid var(--mb-accent); outline-offset: -2px; }
+.mb-option input { margin: 0; accent-color: var(--mb-cta-bg); }
+
+.mb-dialog {
+  --mb-drawer-offset: translateX(calc(100% + 24px));
+  position: fixed;
+  inset: 10px 10px 10px auto;
+  inline-size: min(460px, calc(100% - 20px));
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--mb-hairline);
+  border-radius: var(--mb-drawer-radius);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+}
+.mb-dialog:open { animation: mb-drawer-in var(--mb-drawer-time) var(--mb-ease-drawer) both; }
+.mb-dialog::backdrop { background: rgb(6 7 9 / 0.46); }
+@keyframes mb-drawer-in {
+  from { transform: var(--mb-drawer-offset); }
+  to { transform: none; }
+}
+html:has(.mb-dialog:modal) { overflow: hidden; }
+.mb-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-6) var(--mb-space-6) 0;
+}
+.mb-dialog-body { padding: var(--mb-space-3) var(--mb-space-6) var(--mb-space-6); }
+
+@media (max-width: 640px) {
+  .mb-chrome { min-block-size: 68px; }
+  .mb-segment { --mb-seg-width: 72px; }
+  .mb-dialog {
+    --mb-drawer-offset: translateY(100%);
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-block-size: calc(100svh - 24px);
+    border-radius: var(--mb-drawer-radius) var(--mb-drawer-radius) 0 0;
+    border-block-end: 0;
+  }
+  .mb-dialog-body { padding-block-end: calc(var(--mb-space-6) + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-field-lens { transition: none; }
+  .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
+  .mb .mb-segment > button { transition: none; }
+  .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active { transform: none; }
+  .mb-dialog:open { animation: none; }
+  .mb-pulse i { animation: none; transform: skewX(-16deg) scaleY(.72); opacity: .75; }
+  .mb-pulse i:nth-child(2) { transform: skewX(-16deg) scaleY(.92); opacity: .95; }
+  .mb-progress[data-indeterminate] > span { animation: none; transform: scaleX(.5); opacity: .75; }
+  .mb-skeleton { animation: none; opacity: .65; }
+}
+
+/* Opt in on a group of native details. Shared names make opening exclusive. */
+.mb-accordion { inline-size: 100%; border-block-start: var(--mb-hairline); }
+.mb-accordion > details { border-block-end: var(--mb-hairline); }
+.mb-accordion > details > summary {
+  display: flex;
+  gap: var(--mb-space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--mb-tap);
+  margin-inline: calc(-1 * var(--mb-room));
+  padding: var(--mb-space-3) var(--mb-room);
+  border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
+  list-style: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mb-accordion > details > summary::-webkit-details-marker { display: none; }
+.mb-accordion > details > summary::after {
+  content: '';
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline: 4px;
+  border-inline-end: 1.5px solid;
+  border-block-end: 1.5px solid;
+  transform: translateY(-2px) rotate(45deg);
+}
+.mb-accordion > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+/* The final gap belongs inside the measured answer. A collapsing bottom
+   margin otherwise appears only when the height transition ends. */
+.mb-accordion > details > :last-child:not(summary) { margin-block: 0 var(--mb-space-4); }
+.mb-accordion > details > p:last-child { margin-block-end: 0; padding-block-end: var(--mb-space-4); }
+.mb-accordion > details > summary:is(:hover, :focus-visible)::after { color: var(--mb-accent-text); }
+@media (prefers-reduced-motion: no-preference) {
+  :where(.mb-feedback) .mb-accordion > details > summary::after {
+    transition: transform var(--mb-feedback-lift) var(--mb-feedback-ease), color var(--mb-feedback-tint);
+  }
+}
+
+/* The widest label sets the footprint. Keep the active label in the same
+   grid cell as the alternatives so wrapped copy reserves its height too. */
+.mb-action-labels { display: grid; min-inline-size: 0; white-space: normal; }
+.mb-action-labels > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mb-space-2);
+  min-inline-size: 0;
+}
+.mb-action-labels > [aria-hidden=true] { visibility: hidden; opacity: 0; }
+.mb-action-labels > [aria-hidden=true] .mb-pulse i { animation: none; }
+
+/* --mb-inset names the recessed surface, and earlier releases let a product
+   put a container's padding there. This typed property reads it as a length
+   and falls back to -1px when it holds a color, so both uses keep working. */
+@property --mb-inset-length { syntax: '<length-percentage>'; inherits: false; initial-value: -1px; }
+.mb-container {
+  --mb-inset-length: var(--mb-inset);
+  --mb-container-inset: calc(max(0px, var(--mb-inset-length)) + clamp(0px, var(--mb-inset-length) * -9999, var(--mb-density-inset, var(--mb-inset-regular))));
+  display: grid;
+  min-inline-size: 0;
+  padding: var(--mb-container-inset);
+  gap: var(--mb-container-inset);
+}
+[data-mb-density="compact"] { --mb-density-inset: var(--mb-inset-compact); }
+[data-mb-density="regular"] { --mb-density-inset: var(--mb-inset-regular); }
+[data-mb-density="roomy"] { --mb-density-inset: var(--mb-inset-roomy); }
+.mb-card {
+  padding: var(--mb-card-padding);
+  --mb-inner-radius: max(0px, calc(var(--mb-card-radius) - var(--mb-card-padding) - var(--mb-stroke)));
+}
+.mb-card .mb-card {
+  border: 0;
+  box-shadow: none;
+  background: var(--mb-surface-inset);
+  border-radius: var(--mb-inner-radius);
+}
+
+/* Anything that lights up: a link, a button, a whole row. The highlight reaches
+   --mb-room past the words on both sides and the words stay in line with what
+   is above and below. .mb-lit-row spans its column. In running text a plain
+   link does this by itself, with half the room so it never covers a neighbour. */
+.mb-lit, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) {
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+:where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) { --mb-room: 4px; }
+.mb .mb-lit { border: 0; border-radius: var(--mb-control-radius, var(--mb-gap-siblings)); color: inherit; font: inherit; text-align: start; text-decoration: none; }
+.mb .mb-lit:not([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: transparent; }
+.mb .mb-lit:is([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
+.mb .mb-lit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-gap-groups);
+  box-sizing: border-box;
+  inline-size: calc(100% + 2 * var(--mb-room));
+  max-inline-size: none;
+  min-block-size: var(--mb-tap);
+  padding-block: var(--mb-gap-siblings);
+}
+/* With the room built in, the ring hugs the highlight and stays off the neighbours. */
+.mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
+.mb .mb-lit-row:focus-visible { outline-offset: -2px; }
+/* Between words there is only a space to spare, so the ring stays inside the highlight. */
+.mb :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])):focus-visible, .mb .mb-footer .mb-credit a:focus-visible { outline-offset: -2px; }
+@media (hover: hover) {
+  .mb .mb-lit:not(:disabled, [aria-disabled='true']):hover, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):hover) { background-color: var(--mb-wash-hover); }
+}
+.mb .mb-lit:not(:disabled, [aria-disabled='true']):active, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class]):active) { background-color: var(--mb-wash-press); }
+
+/* Ambient dot field (ambient.mjs). A canvas that fills its positioned
+   container behind the content and never takes the pointer. Its colour is
+   the resting ink and its outline colour is the glow; mountAmbient reads both. */
+.mb-ambient {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--mb-ambient-ink, var(--mb-ink));
+  outline: 0 none var(--mb-ambient-glow, var(--mb-accent));
+}
+
+/* Tactile press (tactile.mjs pairs with it): squash fast on press, spring
+   back with a small overshoot on release. Uses `scale`, so it composes with
+   transforms; on .mb-pill it replaces the pill's own press. */
+.mb .mb-squish {
+  --mb-squish: .92;
+  transition: scale 420ms linear(0, .5 14%, .9 28%, 1.06 44%, 1.02 62%, .995 80%, 1), transform 0s;
+}
+.mb .mb-squish:active { scale: var(--mb-squish); transform: none; transition-duration: 90ms; transition-timing-function: var(--mb-ease-out); }
+.mb-spark-host { position: relative; }
+.mb-sparks { position: absolute; inset: 0; display: grid; place-items: center; overflow: visible; pointer-events: none; z-index: 1; }
+.mb-spark {
+  grid-area: 1 / 1;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--mb-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mb-accent) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb .mb-squish, .mb .mb-squish:active { scale: none; transition: none; }
+}
+
+/* Relationships, not a free-form spacing dial. Reset block margins so the
+   actual measured space between items is exactly the chosen relationship. */
+.mb-stack, .mb-cluster {
+  display: flex;
+  gap: var(--mb-gap-groups);
+  min-inline-size: 0;
+}
+.mb-stack { flex-direction: column; }
+.mb-cluster { align-items: center; flex-wrap: wrap; gap: var(--mb-gap-siblings); }
+:where(.mb-stack, .mb-cluster) > * { margin-block: 0; min-inline-size: 0; }
+:is(.mb-stack, .mb-cluster)[data-gap=fact] { gap: var(--mb-gap-fact); }
+:is(.mb-stack, .mb-cluster)[data-gap=label] { gap: var(--mb-gap-label); }
+:is(.mb-stack, .mb-cluster)[data-gap=siblings] { gap: var(--mb-gap-siblings); }
+:is(.mb-stack, .mb-cluster)[data-gap=groups] { gap: var(--mb-gap-groups); }
+:is(.mb-stack, .mb-cluster)[data-gap=sections] { gap: var(--mb-gap-sections); }
+:is(.mb-stack, .mb-cluster)[data-gap=regions] { gap: var(--mb-gap-regions); }
+.mb .mb-figures, :where(.mb) :where(td, output, time) { font-variant-numeric: var(--mb-figures); }
+.mb-stack > :is(h1,h2,h3) { text-wrap: balance; }
+.mb-stack > p { max-inline-size: var(--mb-measure); text-wrap: pretty; }
+.mb-optical { translate: var(--mb-optical-shift) 0; }
+.mb-optical:dir(rtl) { translate: calc(-1 * var(--mb-optical-shift)) 0; }
+/* A hard clear zone for all textures; unlike a gradient it needs no
+   coordination between padding, feathering and content length. */
+.mb-quiet {
+  position: relative;
+  isolation: isolate;
+  background: var(--mb-canvas);
+  padding: var(--mb-quiet-inset);
+}
+
+/* Living glyphs (glyphs.mjs). The three inks are ordinary colors, so a palette or a parent can dye them. */
+.mb-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--mb-ink);
+  outline-color: var(--mb-accent);
+  text-decoration-color: var(--mb-accent-secondary);
+  touch-action: pan-y;
+}
+
+/* Particle forms (particles.mjs). A product brings its own inks, grain and tempo by setting these on the
+   canvas or anything around it: --mb-particle-ink, -accent and -second, --mb-grain-shape (round, square
+   or dash), --mb-grain-size, --mb-grain-density and --mb-grain-tempo. */
+.mb-particles {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  color: var(--mb-particle-ink, var(--mb-ink));
+  outline: 0 none var(--mb-particle-accent, var(--mb-accent));
+  text-decoration-color: var(--mb-particle-second, var(--mb-accent-secondary));
+}
+/* A finger along the picture picks a value; up and down still scrolls the page. */
+.mb-particles-pick { cursor: ew-resize; touch-action: pan-y; }
+/* Words in the middle of a ring. */
+.mb-particle-ring { display: grid; min-inline-size: 0; }
+.mb-particle-ring > * { grid-area: 1 / 1; min-inline-size: 0; }
+.mb-particle-ring > :not(canvas) { place-self: center; text-align: center; }
+/* Confluence: sources down one side, one row each, so every label meets its lane. */
+.mb-particle-lanes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; min-inline-size: 0; }
+.mb-particle-lanes > :first-child { display: grid; grid-auto-rows: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.mb-particle-lanes > :first-child > * { align-self: center; }
+.mb-particle-lanes > :last-child { align-self: center; }
+/* Fracture: names under their stops, the first and last flush with the ends. */
+.mb-particle-stops { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mb-particle-stops > * { flex: 1 1 0; min-inline-size: 0; text-align: center; }
+.mb-particle-stops > :first-child { flex-grow: .5; text-align: start; }
+.mb-particle-stops > :last-child { flex-grow: .5; text-align: end; }
+
+/* Canvas Viz fills a host whose size is independent of the drawing buffer. */
+.mb-canvas-viz { display: block; width: 100%; height: 100%; }
+
+/* Cardless layouts: hierarchy from type, hairlines and columns, not boxes. */
+
+/* The one large headline. Its size lives in --mb-text-display. */
+.mb-text-display {
+  margin: 0;
+  font: var(--mb-display-weight) var(--mb-text-display)/var(--mb-text-display-leading) var(--mb-display);
+  letter-spacing: var(--mb-text-display-tracking);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The page's side margins, for <body> or <main>. */
+.mb-gutters { margin: 0; padding: var(--mb-gap-regions) var(--mb-gutter); }
+.mb-measure-wide { inline-size: 100%; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
+
+/* An essay with notes in its right margin. Write each .mb-margin-note after
+   the paragraph it belongs to: it sits beside it, or below it on a phone.
+   data-span="wide" takes the prose and its margin together. */
+.mb-grid-marginalia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap-groups) var(--mb-gap-regions);
+  inline-size: 100%;
+  max-inline-size: var(--mb-measure-prose);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+.mb-grid-marginalia > * { min-inline-size: 0; margin-block: 0; }
+.mb-margin-note {
+  color: var(--mb-muted);
+  font-size: .875em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 60rem) {
+  .mb-grid-marginalia {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--mb-measure-prose)) minmax(180px, var(--mb-measure-gutter));
+    max-inline-size: calc(var(--mb-measure-prose) + 2 * (var(--mb-measure-gutter) + var(--mb-gap-regions)));
+  }
+  .mb-grid-marginalia > * { grid-column: 2; }
+  .mb-grid-marginalia > [data-span='wide'] { grid-column: 2 / 4; max-inline-size: var(--mb-measure-wide); }
+  /* Two rows deep, so a long note does not push the next paragraph down. */
+  .mb-grid-marginalia > .mb-margin-note { grid-column: 3; grid-row-end: span 2; }
+}
+
+/* A stage that stays in view while its steps scroll past. Sticky position
+   only: the page keeps its own scroll. An ancestor with overflow: hidden
+   unsticks it; use overflow: clip there. */
+.mb-scrolly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-gap-sections);
+  min-inline-size: 0;
+}
+.mb-scrolly > * { min-inline-size: 0; }
+.mb-scrolly-stage {
+  position: sticky;
+  inset-block-start: var(--mb-scrolly-top, 0px);
+  z-index: 1;
+  order: -1;
+  max-block-size: 50svh;
+  padding-block: var(--mb-gap-groups);
+  overflow: clip;
+  background: var(--mb-canvas);
+  border-block-end: var(--mb-hairline);
+}
+.mb-scrolly-step { min-block-size: 45svh; max-inline-size: var(--mb-measure-prose); }
+.mb-scrolly-step > :first-child { margin-block-start: 0; }
+@media (min-width: 60rem) {
+  .mb-scrolly {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--mb-gap-regions);
+  }
+  .mb-scrolly-steps { grid-area: 1 / 1; }
+  .mb-scrolly-stage {
+    grid-area: 1 / 2;
+    align-self: start;
+    inset-block-start: var(--mb-scrolly-top, var(--mb-gap-sections));
+    max-block-size: calc(100svh - var(--mb-scrolly-top, var(--mb-gap-sections)) - var(--mb-gap-sections));
+    border-block-end: 0;
+  }
+  .mb-scrolly-step { min-block-size: 60svh; }
+}
+
+/* Rows on hairlines, for a ul, ol, dl or div. */
+.mb-rule-list {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+  border-block-start: var(--mb-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.mb-rule-list > * {
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--mb-gap-siblings);
+  border-block-end: var(--mb-hairline);
+  overflow-wrap: anywhere;
+}
+
+/* A bar with its name and its number beside it, so it needs no legend or axis:
+   <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
+     <span class="mb-bar-fill"></span></span><b>62%</b></li>
+   Set --mb-bar to a number from 0 to 100, or set the width yourself. */
+.mb-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-gap-label) var(--mb-gap-groups);
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mb-bar-row > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.mb-bar-row > .mb-bar-track { grid-area: 2 / 1 / auto / -1; }
+.mb-bar-track {
+  display: block;
+  inline-size: 100%;
+  background: var(--mb-viz-track);
+}
+/* Width does nothing on an inline span. Hold block against a stray span rule. */
+.mb-bar-fill:not([hidden]) { display: block !important; }
+.mb-bar-fill {
+  block-size: var(--mb-bar-size, 10px);
+  inline-size: calc(var(--mb-bar, 0) * 1%);
+  max-inline-size: 100%;
+  /* A small share still shows. Zero stays zero. */
+  min-inline-size: min(2px, calc(var(--mb-bar, 0) * 100px));
+  background: var(--mb-bar-ink, var(--mb-viz-primary));
+}
+.mb-bar-fill[data-tone='secondary'] { --mb-bar-ink: var(--mb-viz-secondary); }
+.mb-bar-fill[data-tone='positive'] { --mb-bar-ink: var(--mb-viz-positive); }
+.mb-bar-fill[data-tone='caution'] { --mb-bar-ink: var(--mb-viz-caution); }
+.mb-bar-fill[data-tone='danger'] { --mb-bar-ink: var(--mb-viz-danger); }
+/* An estimate or a remainder: hatched, with an edge that marks where it ends. */
+.mb-bar-fill[data-tone='hatch'] {
+  background: repeating-linear-gradient(135deg, var(--mb-viz-hatch) 0 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 1px var(--mb-viz-wire);
+}
+@media (min-width: 40rem) {
+  .mb-bar-row { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6ch; }
+  /* In a list, one set of columns for every row: bars compare only from the same start on the same scale. */
+  .mb-rule-list:has(> .mb-bar-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+    column-gap: var(--mb-gap-groups);
+  }
+  .mb-rule-list:has(> .mb-bar-row) > * { grid-column: 1 / -1; }
+  .mb-rule-list > .mb-bar-row { grid-template-columns: subgrid; }
+  .mb-bar-row > .mb-bar-track { grid-area: auto; }
+  .mb-bar-row > :last-child { text-align: end; }
+}
+@media (forced-colors: active) {
+  .mb-bar-fill { forced-color-adjust: none; background: CanvasText; }
+  .mb-bar-track { box-shadow: inset 0 0 0 1px CanvasText; }
+}
+
+/* The inspector that opens beside what was picked. Toggle `hidden`: it eases in
+   and out, and a second press mid-way turns it around. Its own padding sets the
+   corner of what sits inside. Plain buttons of a product keep their colors. */
+.mb-tray {
+  --mb-pad: var(--mb-tray-pad, var(--mb-space-2));
+  --mb-radius-outer: var(--mb-card-radius);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--mb-gap-label);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--mb-pad);
+  background: var(--mb-float);
+  color: var(--mb-ink);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-radius-outer);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  transition: opacity min(160ms, var(--mb-press-time)) ease-out, translate min(160ms, var(--mb-press-time)) ease-out, display min(160ms, var(--mb-press-time)) allow-discrete;
+}
+.mb-tray[hidden] { opacity: 0; translate: 0 8px; }
+@starting-style { .mb-tray:not([hidden]) { opacity: 0; translate: 0 8px; } }
+.mb-tray > * { min-inline-size: 0; margin-block: 0; }
+.mb-tray-head, .mb-tray-well { padding: var(--mb-space-2) var(--mb-space-3); }
+.mb-tray-well { background: var(--mb-inset); border-radius: var(--mb-radius-inner); }
+.mb-tray-item { border-radius: var(--mb-radius-inner); }
+
+/* Looks a product may recolor with any rule of its own. */
+@layer manaburn.primitives {
+  .mb-tray-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mb-gap-groups);
+    inline-size: 100%;
+    min-block-size: var(--mb-tap);
+    padding: var(--mb-space-2) var(--mb-space-3);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: scale min(160ms, var(--mb-press-time)) ease-out, background-color var(--mb-tint-time) ease-out;
+  }
+  .mb-tray-item:is([aria-pressed='true'], [aria-current], [aria-selected='true']) { background: var(--mb-signal-bg); color: var(--mb-signal-fg); }
+  @media (hover: hover) { .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):hover { background: var(--mb-wash-hover); } }
+  .mb-tray-item:active { scale: 0.97; }
+  .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):active { background: var(--mb-wash-press); }
+  .mb-tray-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; scale: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .mb-tray-item, .mb-tray-item:active { scale: none; transition: none; }
+  }
+}
+.mb .mb-tray-item:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .mb-tray { transition: none; }
+  .mb-tray[hidden] { translate: none; }
+}
+
+/* ==== navigation.css ==== */
+/* Pair with primitives.css and navigation.mjs. Keep anchors native. */
+.mb-capsule, .mb-drawer {
+  padding: var(--mb-inset-regular);
+  color: var(--mb-ink);
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.mb-capsule {
+  position: fixed;
+  margin: auto 1rem 1rem auto;
+  inline-size: min(20rem, 100% - 2rem);
+  border-radius: 32px;
+  background: var(--mb-float);
+  transform-origin: bottom right;
+  box-shadow: var(--mb-shadow-float);
+}
+.mb-drawer {
+  margin: 0 0 0 auto;
+  inline-size: min(32rem, 100%);
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  max-inline-size: 100%;
+  padding-block: var(--mb-inset-roomy);
+}
+.mb-drawer::backdrop { background: rgb(12 14 17 / .48); }
+html:has(.mb-drawer[open]) { overflow: hidden; }
+:is(.mb-drawer, .mb-capsule) a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mb-tap);
+  margin-inline: calc(-1 * var(--mb-room));
+  padding: var(--mb-gap-siblings) var(--mb-room);
+  border-block-end: var(--mb-hairline);
+  text-decoration: none;
+}
+.mb-drawer a { font: 400 clamp(2rem, 7vw, 3.5rem)/1.1 var(--mb-display); }
+.mb :is(.mb-drawer, .mb-capsule) a:not(:where([class])):is(:hover, :focus-visible) { color: var(--mb-accent-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mb-capsule:popover-open { animation: mb-expand 280ms var(--mb-ease-out); }
+  .mb-drawer[open] { animation: mb-layer 300ms var(--mb-ease-drawer); }
+  .mb-drawer[open] a { animation: mb-layer 360ms var(--mb-ease-out) both; }
+  .mb-drawer a:nth-of-type(2) { animation-delay: 36ms; }
+  .mb-drawer a:nth-of-type(3) { animation-delay: 72ms; }
+  .mb-drawer a:nth-of-type(4) { animation-delay: 108ms; }
+  .mb-drawer a:nth-of-type(5) { animation-delay: 144ms; }
+  .mb-drawer a:nth-of-type(6) { animation-delay: 180ms; }
+  .mb-drawer a:nth-of-type(n+7) { animation-delay: 216ms; }
+  .mb-drawer a:focus-visible { animation: none; }
+
+  .mb-route { view-transition-name: mb-page; }
+  /* Leave the page live: a root snapshot spans the scrollbar gutter and overflows. */
+  :root:has(.mb-route) { view-transition-name: none; }
+  :root:has(.mb-route)::view-transition { pointer-events: none; }
+  :root:has(.mb-route) { --mb-travel: 32px; }
+  :root:has(.mb-route-back) { --mb-travel: -32px; }
+  /* Stagger, never cross-fade: the old page is gone before the new one shows,
+     so two transparent layers of text never stack over a field. */
+  ::view-transition-old(mb-page) { animation: mb-depart 140ms ease-in both; }
+  ::view-transition-new(mb-page) { animation: mb-arrive 300ms 140ms linear(0, .55 22%, .91 45%, 1.025 72%, 1) both; }
+  ::view-transition-group(mb-page) { animation-duration: 440ms; }
+}
+@keyframes mb-expand { from { opacity: .4; clip-path: inset(calc(100% - 44px) 0 0 calc(100% - 104px) round 24px); }
+  to { opacity: 1; clip-path: inset(0 round 32px); } }
+@keyframes mb-layer { from { opacity: 0; translate: 40px; } }
+@keyframes mb-arrive { from { opacity: 0; translate: var(--mb-travel); } }
+@keyframes mb-depart { to { opacity: 0; translate: calc(-1 * var(--mb-travel)); } }
+
+/* Collapsible rail (mountRail). Icons hold their position; the rail's width
+   moves and everything wider than an icon stays laid out at its open size.
+   While data-rail-moving is set the rail clips its own edge, so labels and
+   wide controls slide under it and fade in step instead of wrapping,
+   squeezing or ellipsizing mid-flight. Collapsed labels stay in the
+   accessibility tree and appear as a chip beside the icon on hover or
+   keyboard focus once the rail has settled. */
+.mb-rail {
+  --mb-rail-width: 15rem;
+  --mb-rail-collapsed: calc(var(--mb-tap) + 2 * var(--mb-rail-pad));
+  --mb-rail-pad: 10px;
+  --mb-rail-icon: 20px;
+  --mb-rail-time: 340ms;
+  --mb-rail-ease: linear(0, .32 10%, .62 22%, .86 38%, .98 55%, 1.012 70%, 1.004 85%, 1);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+  inline-size: var(--mb-rail-width);
+  padding: var(--mb-rail-pad);
+  color: var(--mb-ink);
+}
+.mb-rail[data-collapsed='true'] { inline-size: var(--mb-rail-collapsed); }
+.mb-rail[data-rail-moving] { overflow-x: clip; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding: 0 calc((var(--mb-tap) - var(--mb-rail-icon)) / 2);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 500 .9375rem/1.2 var(--mb-sans);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  /* clip, not hidden: a row must never scroll, or find-in-page or a
+     scrolled-into-view label would slide its icon out of the rail. */
+  overflow: clip;
+  cursor: pointer;
+}
+.mb-rail [hidden] { display: none; }
+/* The toggle has one home, open or closed: the rail's last row, in the
+   leading icon column. It never moves when the rail collapses and never
+   lands under the logo. Anything else that lives at the foot (a theme
+   switch, an account) goes in .mb-rail-foot above it; the foot stacks as a
+   column in both states, so nothing refolds around the toggle. */
+.mb-rail > :is(.mb-rail-foot, .mb-rail-toggle) { margin-block-start: auto; }
+.mb-rail > .mb-rail-foot ~ .mb-rail-toggle { margin-block-start: 0; }
+.mb-rail-foot { display: flex; flex-direction: column; gap: 2px; }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle) > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
+@media (hover: hover) and (pointer: fine) { :where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: var(--mb-wash-hover); } }
+.mb-rail-item:is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+  background: var(--mb-surface);
+  color: var(--mb-accent-text);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle):focus-visible { outline-offset: -2px; }
+/* One active cue: the tile and its coloured icon. Collapsed and settled, the
+   row is the icon's own square with the icon dead centre; trailing markers
+   (dots, counts, badges) belong to the open rail and leave with the label. */
+.mb-rail[data-collapsed='true'] .mb-rail-item::after { content: none; }
+/* The icon never moves (its row padding centres a --mb-rail-icon square in
+   --mb-tap); once settled the row is exactly that square, even when a rail
+   border trims the content box, so the active tile sits square on the icon. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item { inline-size: var(--mb-tap); }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item > :not(:first-child, .mb-rail-label) { display: none; }
+.mb-rail-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mid-flight the row edge cuts the label cleanly; no ellipsis creeping in. */
+.mb-rail[data-rail-moving] .mb-rail-label { text-overflow: clip; }
+/* A wide control keeps its open width while the rail moves, so it is clipped, never squeezed. */
+.mb-rail[data-rail-moving] .mb-rail-wide:not(.mb-rail-label *) {
+  flex: none;
+  min-inline-size: calc(var(--mb-rail-width) - 2 * var(--mb-rail-pad));
+  white-space: nowrap;
+}
+.mb-rail[data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) { opacity: 0; translate: -4px 0; }
+.mb-rail-toggle > svg { transition: rotate var(--mb-rail-time) var(--mb-rail-ease); }
+.mb-rail-toggle[aria-expanded='false'] > svg { rotate: 180deg; }
+/* Swap wide and narrow forms only at the ends of the motion: the wide form
+   rides the whole collapse out, the narrow form leaves as expansion starts. */
+.mb-rail:not([data-collapsed='true']) .mb-rail-narrow,
+.mb-rail[data-collapsed='true'][data-rail-moving] .mb-rail-narrow,
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-wide { display: none; }
+/* Only a settled rail positions labels beside the icons. Rows clip them until revealed. */
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item .mb-rail-label {
+  position: absolute;
+  inset-inline-start: calc(100% + 8px);
+  inset-block-start: 50%;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  font: 500 .8125rem/1.2 var(--mb-sans);
+  pointer-events: none;
+  overflow: visible;
+}
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) .mb-rail-label { opacity: 1; translate: 0 -50%; }
+@media (hover: hover) and (pointer: fine) {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
+}
+/* Touch focus can outlast the tap and cover the newly opened content. */
+@media (pointer: coarse) {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-within { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-within) .mb-rail-label {
+    opacity: 1;
+    translate: 0 -50%;
+    box-shadow: var(--mb-shadow-float);
+  }
+  /* Keep the accessible name and focus. Only the painted chip expires,
+     with no motion, after release. Keyboard focus and a held press persist. */
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus:not(:focus-visible):not(:active) .mb-rail-label {
+    animation: mb-rail-end-tap 0s 1.8s forwards;
+  }
+  @keyframes mb-rail-end-tap { to { opacity: 0; } }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }
+  /* Opening: labels arrive once the rail has room for them. Closing: they leave first. */
+  .mb-rail[data-rail-live] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3),
+      translate calc(var(--mb-rail-time) * .6) var(--mb-ease-out) calc(var(--mb-rail-time) * .3);
+  }
+  .mb-rail[data-rail-live][data-collapsed='true'] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
+    transition: opacity calc(var(--mb-rail-time) * .4) var(--mb-ease-out), translate calc(var(--mb-rail-time) * .4) var(--mb-ease-out);
+  }
+  .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { transition: opacity 160ms var(--mb-ease-out); }
+  @starting-style {
+    .mb-rail[data-rail-live] .mb-rail-wide:not(.mb-rail-label *) { opacity: 0; translate: -4px 0; }
+    .mb-rail[data-rail-live] .mb-rail-narrow:not(.mb-rail-label *) { opacity: 0; }
+  }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }
+}
+
+.mb-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mb-gap-siblings);
+}
+.mb .mb-view-tabs > button {
+  border: 0;
+  min-block-size: var(--mb-tap);
+  min-inline-size: var(--mb-tap);
+  border-radius: var(--mb-pill-radius);
+  padding-inline: var(--mb-gap-groups);
+  cursor: pointer;
+  background: transparent;
+  color: var(--mb-muted);
+  font-weight: 500;
+}
+.mb .mb-view-tabs > button:hover { background: var(--mb-wash-hover); }
+.mb .mb-view-tabs > button[aria-selected=true] {
+  color: var(--mb-cta-fg);
+  background: var(--mb-cta-bg);
+}
+.mb-views { overflow: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  .mb-view-tabs > button:active { transform: scale(var(--mb-press-scale)); }
+  :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
+  :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }
+  :root:has(.mb-views.mb-route)::view-transition-group(mb-page) {
+    animation-duration: var(--mb-view-time, 240ms);
+    overflow: clip;
+  }
+  :root:has(.mb-views.mb-route)::view-transition-old(mb-page) { animation-duration: 60ms; }
+  :root:has(.mb-views.mb-route)::view-transition-new(mb-page) {
+    animation-delay: 60ms;
+    animation-duration: calc(var(--mb-view-time, 240ms) - 60ms);
+  }
+}
+
+/* Stage split: parent supplies available height. A 44px hit area surrounds
+   the grip, which changes axis with the layout. */
+.mb-split {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.mb-split > * { min-inline-size: 0; min-block-size: 0; }
+.mb-split > :first-child { flex: 1; overflow: auto; }
+.mb-split > [data-stage] { flex: 0 0 calc((100% - var(--mb-tap)) * var(--mb-share, .6)); overflow: auto; }
+.mb-split > [role=separator] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--mb-tap);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.mb-split > [role=separator]::after {
+  content: '';
+  inline-size: 4px;
+  block-size: 44px;
+  border-radius: 3px;
+  background: var(--mb-line);
+}
+.mb-split > [role=separator]:is(:focus-visible, :hover, :active)::after { background: var(--mb-accent); }
+@media (max-width: 700px) {
+  .mb-split { flex-direction: column; }
+  .mb-split > [role=separator] { inline-size: auto; block-size: var(--mb-tap); cursor: row-resize; }
+  .mb-split > [role=separator]::after { inline-size: 44px; block-size: 4px; }
+}
+.mb-split > [role=separator][hidden], .mb-split > [data-stage][hidden] { display: none; }
+.mb-split > [data-stage-full] {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background-color: var(--mb-canvas);
+}
+html:has([data-stage-full]) { overflow: hidden; }
+
+/* ==== controls.css ==== */
+/* Pair with primitives.css and navigation.css. Keep the whole rail track,
+   even when only icons are visible. The adjacent page never moves. */
+.mb-rail-layout {
+  --mb-rail-width: 15rem;
+  display: grid;
+  grid-template-columns: min(var(--mb-rail-width), 50%) minmax(0, 1fr);
+  gap: var(--mb-gap-groups);
+}
+.mb-rail-layout > .mb-rail {
+  --mb-rail-width: inherit;
+  --mb-rail-pad: var(--mb-gap-siblings);
+  max-inline-size: 100%;
+}
+.mb-rail-layout > .mb-rail > .mb-rail-item { gap: var(--mb-gap-siblings); }
+.mb-listbox-option > span { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Locking document scroll must not move any of the page's columns. */
+html:has(:is(.mb-drawer, .mb-modal)) { scrollbar-gutter: stable; }
+html:has(.mb-modal:modal) { overflow: hidden; }
+.mb-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(var(--mb-modal-width, 32rem), 100% - 2 * var(--mb-gap-groups));
+  block-size: min(var(--mb-modal-height, 26rem), 100dvh - 2 * var(--mb-gap-groups));
+  max-inline-size: none;
+  max-block-size: none;
+  padding: var(--mb-gap-groups);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-drawer-radius);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mb-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-gap-groups);
+}
+.mb-modal::backdrop { background: rgb(6 7 9 / .48); }
+.mb-modal > :not(.mb-modal-body) { flex: none; }
+.mb-modal-body {
+  flex: 1;
+  min-block-size: min(5rem, 25dvh);
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+}
+.mb-modal-body:focus-visible { outline-offset: -2px; }
+
+.mb-toast {
+  position: fixed;
+  z-index: 100;
+  inset-block-end: calc(var(--mb-gap-groups) + env(safe-area-inset-bottom));
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--mb-gap-groups));
+  display: flex;
+  align-items: center;
+  gap: var(--mb-gap-siblings);
+  background: var(--mb-ink);
+  color: var(--mb-canvas);
+  border-radius: var(--mb-card-radius);
+  overflow-wrap: anywhere;
+}
+/* Stay in the accessibility tree between announcements. */
+.mb-toast:not([data-visible]) { pointer-events: none; opacity: 0; }
+.mb-toast[data-visible] { padding: var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-label) var(--mb-gap-groups); }
+/* Action errors use the top layer without the browser's centered popover frame. */
+.mb-toast[popover][data-visible] {
+  inset-block-start: auto;
+  margin-block: 0;
+  border: 0;
+  padding: var(--mb-gap-siblings) var(--mb-gap-groups);
+  font-family: var(--mb-sans);
+}
+.mb-toast > button.mb-icon {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--mb-tap);
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--mb-pill-radius);
+}
+.mb-toast > button.mb-icon:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.mb-toast > button.mb-icon:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mb-toast[data-visible], .mb-modal[open] { animation: mb-control-arrive var(--mb-lift-time) var(--mb-ease-out); }
+  @keyframes mb-control-arrive { from { opacity: 0; translate: 0 var(--mb-gap-siblings); } }
+  .mb-badge { transition: color var(--mb-tint-time), background-color var(--mb-tint-time); }
+}
+
+/* ==== instruments.css ==== */
+.mb-plate, .mb-signature {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--mb-figure, var(--mb-ink));
+  background-color: var(--mb-field, var(--mb-surface));
+}
+.mb-plate > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.mb-flow, .mb-scrub {
+  background: var(--mb-surface);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  container-type: inline-size;
+  overflow: clip;
+  color: var(--mb-ink);
+}
+.mb-map {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(20px,4cqi,56px);
+  gap: 48px;
+  background: radial-gradient(circle, var(--mb-line) .85px, transparent 1px) center / 14px 14px;
+}
+.mb-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--mb-muted);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+.mb-map .wire.active { stroke: currentColor; stroke-width: 3; }
+.mb-map .pulse {
+  stroke: var(--mb-accent);
+  stroke-dasharray: 4 46;
+  stroke-width: 5;
+  animation: mb-flow-pulse 1.35s linear infinite;
+}
+.mb-map .pulse:not(.active) { display: none; }
+@keyframes mb-flow-pulse { to { stroke-dashoffset: -50; } }
+.mb-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 0 1 152px;
+  min-inline-size: 0;
+}
+.mb .mb-node {
+  display: grid;
+  padding: 14px 8px;
+  justify-items: center;
+  gap: 4px;
+  position: relative;
+  font: 500 .94rem/1.3 var(--mb-sans);
+  overflow-wrap: anywhere;
+  color: var(--mb-ink);
+  background: var(--mb-surface);
+  border-radius: 12% 8px 13% 10px / 8px 12% 10px 12%;
+  border: 1.6px solid;
+  box-shadow: 1px 3px 0 currentColor;
+  transition: transform 140ms var(--mb-ease-out);
+  cursor: pointer;
+}
+.mb-node small { color: var(--mb-muted); font: .71rem var(--mb-mono); text-transform: uppercase; letter-spacing: .07em; }
+.mb-node svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 4px;
+}
+.mb .mb-node[aria-pressed=true] {
+  background: var(--mb-ink);
+  border-color: var(--mb-ink);
+  color: var(--mb-surface);
+  box-shadow: 2px 4px 0 var(--mb-accent);
+}
+.mb-node[aria-pressed=true] small { color: inherit; }
+.mb-node:hover { transform: translateY(-2px); }
+.mb-node:active { transform: translateY(1px); }
+.mb-inspection, .mb-transport {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: var(--mb-hairline);
+  padding: 16px 24px;
+  font-size: .94rem;
+}
+.mb-inspection strong { flex: none; font-weight: 600; }
+.mb-inspection span { color: var(--mb-muted); }
+.mb-transport .mb-range { flex: 1; min-inline-size: var(--mb-tap); }
+.mb-transport input { accent-color: var(--mb-accent); cursor: ew-resize; }
+.mb-transport output { max-inline-size: 40%; overflow-wrap: anywhere; font: .9rem var(--mb-mono); }
+.mb-transport .mb-pill { min-width: 88px; }
+.mb-transport.mb-steppable { gap: 4px; padding-inline: 0; }
+.mb-steppable .mb-pill { min-width: 64px; padding-inline: 10px; }
+.mb-steppable .mb-pill.mb-icon { min-width: var(--mb-tap); padding-inline: 0; }
+.mb-steppable [aria-disabled=true] { opacity: .38; cursor: default; transform: none; }
+.mb-steppable output { margin-inline-start: 4px; }
+@media (min-width: 701px) {
+  .mb-transport.mb-steppable { gap: 8px; }
+}
+@container (width < 700px) {
+  .mb-map { flex-direction: column; padding: 16px; gap: 36px; }
+  .mb-stage { flex: auto; flex-direction: row; width: 100%; justify-content: center; gap: 12px; }
+  .mb .mb-node { flex: 0 1 158px; min-width: 0; padding: 10px 4px; font-size: .87rem; }
+  .mb-node svg { width: 23px; height: 23px; margin: 0; }
+  .mb-stage:has(> :only-child) .mb-node {
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+    flex-basis: 182px;
+    justify-items: start;
+    text-align: left;
+    padding: 8px 14px;
+  }
+  .mb-stage:has(> :only-child) .mb-node svg { grid-row: span 2; align-self: center; }
+  .mb-inspection { align-items: start; flex-direction: column; gap: 4px; min-height: 110px; }
+  .mb-inspection, .mb-transport { padding: 12px 16px; }
+}
+.mb-scrub { padding: clamp(16px,3vw,32px); }
+.mb-scrub output, .mb-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: .86rem var(--mb-mono);
+  flex-wrap: wrap;
+}
+.mb-scrub strong { font: 400 clamp(1.7rem,5cqi,2.7rem)/1.1 var(--mb-display); }
+.mb-axis { font-size: .76rem; color: var(--mb-muted); }
+.mb-plot { position: relative; margin: 24px 8px 12px; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+.mb-plot svg { width: 100%; height: 170px; overflow: visible; display: block; fill: var(--mb-accent-text); }
+.mb-plot rect { opacity: .08; }
+.mb-plot circle:not(.active) { fill: var(--mb-muted); opacity: .45; }
+.mb-plot path { stroke: var(--mb-accent-text); stroke-width: 2; stroke-linejoin: round; }
+.mb-plot input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; pointer-events: none; }
+.mb-plot:has(input:first-of-type:focus-visible) path:first-of-type,
+.mb-plot:has(input:last-of-type:focus-visible) path:last-of-type { stroke: var(--mb-ink); stroke-width: 5; }
+
+.mb-signature { padding: clamp(20px,4vw,56px); border-block-start: 4px solid; container-type: inline-size; }
+.mb-signature > strong { display: block; font: 400 clamp(3rem,15cqi,12rem)/1 var(--mb-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.mb-signature nav { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 24px; border-top: 1px solid; padding-top: 8px; }
+.mb-signature nav a {
+  display: inline-flex;
+  min-height: var(--mb-tap);
+  min-width: calc(var(--mb-tap) + 2 * var(--mb-room));
+  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-room);
+  align-items: center;
+  position: relative;
+  text-decoration: none;
+  font-weight: 500;
+}
+.mb-signature a::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--mb-room, 0px) 4px;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 150ms var(--mb-ease-out);
+}
+.mb-signature a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.mb-signature::before {
+  content: '';
+  display: block;
+  width: 34%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  z-index: -1;
+  background: repeating-radial-gradient(ellipse at 100% 100%, currentColor 0 2px, transparent 2px 8px);
+  clip-path: polygon(0 0,100% 0,100% 100%,88% 100%,88% 88%,76% 88%,76% 76%,64% 76%,64% 64%,52% 64%,52% 52%,40% 52%,40% 40%,28% 40%,28% 28%,16% 28%,16% 16%,0 16%);
+}
+.mb-signature :is(nav,strong) { width: 72%; }
+@container (width < 600px) {
+  .mb-signature nav { column-gap: 16px; font-size: .875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mb-map .pulse { animation: none; }
+  .mb .mb-node { transition: none; transform: none; }
+  .mb-signature a::after { transition: none; }
+}
+
+/* The caller sizes the overlay to the graphic beneath it. */
+button.mb-viewport {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--mb-accent-text);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.mb-viewport svg { display: block; overflow: hidden; pointer-events: none; }
+.mb-viewport rect {
+  fill: var(--mb-accent);
+  fill-opacity: .16;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.mb-viewport:active { cursor: grabbing; }
+.mb-viewport:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (forced-colors: active) {
+  .mb-viewport rect { stroke: Highlight; fill: Highlight; }
+}
+
+.mb-image-frame { position: relative; display: block; overflow: hidden; }
+.mb-image-frame > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.mb-filmstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-2, 8px);
+  padding: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.mb-filmstrip > button {
+  flex: none;
+  position: relative;
+  min-width: var(--mb-tap, 44px);
+  min-height: var(--mb-tap, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--mb-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.mb-filmstrip > button > img {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.mb-filmstrip > button[aria-current="step"] {
+  outline: 2px solid var(--mb-accent-text);
+  outline-offset: 1px;
+}
+.mb-filmstrip > button:focus-visible {
+  outline: 2px solid var(--mb-ink);
+  outline-offset: 3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .mb-filmstrip > button:not([aria-current]):hover { background: var(--mb-surface); }
+}
+@media (forced-colors:active) {
+  .mb-filmstrip > button[aria-current="step"] { outline-color: Highlight; }
+}
+
+.mb-stacked-area, .mb-histogram {
+  position:relative;
+  direction:ltr;
+  height:var(--mb-histogram-height,52px);
+  min-height:var(--mb-tap,44px);
+  color:var(--mb-accent-secondary);
+  cursor:crosshair;
+  user-select:none;
+  touch-action:pan-y pinch-zoom;
+  border-bottom:var(--mb-hairline);
+}
+.mb-stacked-area > svg, .mb-histogram > svg { display:block; width:100%; height:100%; }
+.mb-stacked-area > input, .mb-histogram > input {
+  position:absolute;
+  inset:0;
+  margin:0;
+  opacity:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+:is(.mb-histogram,.mb-stacked-area):has(input:focus-visible) { outline:2px solid var(--mb-ink); outline-offset:3px; }
+.mb-bin { fill:currentColor; }
+.mb-bin[data-preview] { fill:var(--mb-ink); }
+.mb-bin-marker { fill:var(--mb-accent-text); opacity:.17; }
+.mb-bin[data-selected] { fill:var(--mb-accent-text); }
+@media (prefers-reduced-motion:no-preference) {
+  .mb-histogram:not([data-drag]) .mb-bin-marker { transition:x 180ms var(--mb-ease-out); }
+  .mb-bin { transition:fill 120ms linear; }
+}
+@media (forced-colors:active) {
+  .mb-histogram { color:CanvasText; }
+  .mb-bin-marker, .mb-bin[data-selected] { fill:Highlight; }
+}
+
+.mb-stacked-area {
+  height:var(--mb-area-height,180px);
+}
+.mb-stacked-area [data-muted] { opacity:.18 }
+.mb-area-mark, .mb-area-preview { stroke:var(--mb-ink); stroke-width:2; }
+.mb-area-preview { stroke-width:1.25; stroke-dasharray:3 3; }
+@media (prefers-reduced-motion:no-preference) {
+  .mb-stacked-area [data-series] { transition:opacity 170ms var(--mb-ease-out); }
+}
+@media (forced-colors:active) {
+  .mb-stacked-area [data-series] { fill:Canvas; stroke:CanvasText; stroke-width:1; vector-effect:non-scaling-stroke; }
+  .mb-area-mark { stroke:Highlight }
+}
+
+/* Readout, key and ruler share geometry in both registers. */
+.mb-well {
+  background: var(--mb-surface-inset);
+  border-radius: var(--mb-card-radius);
+  color: var(--mb-ink);
+  border: var(--mb-hairline);
+}
+.mb .mb-key {
+  min-inline-size: var(--mb-tap);
+  min-block-size: var(--mb-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--mb-pill-radius);
+  border: var(--mb-hairline);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  cursor: pointer;
+  padding-inline: 12px;
+}
+.mb .mb-key:where(:hover, :focus-visible) { background: var(--mb-float); }
+.mb .mb-key[aria-pressed=true] { color: var(--mb-cta-fg); background: var(--mb-cta-bg); }
+.mb-ruler {
+  display: flex;
+  justify-content: space-between;
+  grid-area: 1/1;
+  align-self: end;
+  margin-inline: calc(var(--mb-grip) / 2);
+  color: var(--mb-line-strong);
+  pointer-events: none;
+}
+.mb-ruler > span { width: 1px; height: 5px; align-self: end; background: currentColor; }
+.mb-ruler > :is(:nth-child(5n + 1), :last-child) { height: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mb-key { transition: transform var(--mb-press-time) var(--mb-ease-out), box-shadow var(--mb-press-time); }
+  .mb-key:active { transform: translateY(1px) scale(var(--mb-press-scale)); }
+}
+[data-manaburn-register=cantrip-particles] .mb-well {
+  background: radial-gradient(ellipse at 48% 52%, color-mix(in srgb, var(--mb-accent) 12%, var(--mb-surface)), var(--mb-surface-inset) 72%);
+}
+:is([data-manaburn-register=teenage-engineering], [data-manaburn-register=hardware-instrument]) {
+  & .mb-well {
+    color-scheme: dark;
+    color: var(--mb-ink);
+    background-color: var(--mb-oled);
+    box-shadow: inset 0 3px 8px rgb(0 0 0 / .85), 0 1px 1px rgb(255 255 255 / .45);
+  }
+  & .mb-key, & .mb-view-tabs > button {
+    background: linear-gradient(var(--mb-float), var(--mb-surface-inset));
+    border: var(--mb-hairline);
+    box-shadow: 0 2px var(--mb-line), 0 4px 5px rgb(0 0 0 / .12);
+    color: var(--mb-ink);
+    font: 500 .875rem var(--mb-mono);
+  }
+  & :is(.mb-key, .mb-view-tabs > button):is([aria-selected=true], [aria-pressed=true], :active) {
+    color: var(--mb-ink);
+    background: var(--mb-surface-inset);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / .24);
+  }
+  & :is(.mb-key[aria-pressed], .mb-view-tabs > button)::before {
+    display: inline-block;
+    content: '';
+    inline-size: 7px;
+    block-size: 7px;
+    margin-inline-end: 8px;
+    border-radius: 50%;
+    background: var(--mb-line-strong);
+  }
+  & :is(.mb-key[aria-pressed=true], .mb-view-tabs > button[aria-selected=true])::before { background: var(--mb-signal); }
+  & .mb-readout {
+    background: var(--mb-oled);
+    color: var(--mb-ink);
+    color-scheme: dark;
+    padding: 4px 10px;
+    min-inline-size: 8ch;
+    text-align: end;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 4px black, 0 1px 0 var(--mb-line);
+  }
+  & .mb-well .mb-particles {
+    --mb-particle-accent: var(--mb-muted);
+    background: radial-gradient(circle, rgb(255 255 255 / .22) .8px, transparent 1px) center / 24px 24px;
+  }
+  & .mb-range-thumb {
+    inline-size: 20px;
+    block-size: 28px;
+    inset-inline-end: -10px;
+    border-radius: 4px;
+    background: linear-gradient(var(--mb-ink) 46%, var(--mb-signal) 46% 54%, var(--mb-ink) 54%);
+    box-shadow: 0 2px 4px rgb(0 0 0 / .3);
+  }
+}
+
+.mb-range[data-track=plain]:has(> .mb-ruler) > input + .mb-range-rail {
+  block-size: 2px;
+  --mb-range-pattern: linear-gradient(currentColor, currentColor);
+}
+
+/* ==== table.css ==== */
+/* Pair with manaburn.css and primitives.css.
+   Zero-dependency table behaviors styling: gliding sort headers, bounded
+   column resize handles with full-height live guide, shift-range selection,
+   gliding focus ring, and zero-jump row expansion. Full Light & Dark and
+   register parity via --mb-* tokens. */
+
+html:has(.mb-table-wrap) {
+  scrollbar-gutter: stable;
+}
+
+.mb-table-wrap {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-surface);
+  color: var(--mb-ink);
+  overflow: hidden;
+}
+
+.mb-table-wrap[data-resizing='true'] {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.mb-table-scroll {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mb-muted) 45%, transparent) transparent;
+}
+
+/* Edge affordance when horizontally scrollable on narrow viewports. */
+.mb-table-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  inline-size: 20px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--mb-ink) 9%, transparent), transparent);
+  transition: opacity var(--mb-tint-time) var(--mb-ease-out);
+}
+.mb-table-wrap[data-scrolled-end]::after { opacity: 1; }
+
+.mb-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  text-align: start;
+  font: var(--mb-body-weight) calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.4 var(--mb-sans);
+  font-variant-numeric: var(--mb-figures, tabular-nums);
+  color: var(--mb-ink);
+}
+
+.mb-table[data-mb-columns-locked='true'] {
+  table-layout: fixed;
+}
+
+/* Sticky opaque header with scroll-activated bottom rule/shadow. */
+.mb-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  padding: 0;
+  background: color-mix(in srgb, var(--mb-ink) 3.5%, var(--mb-surface));
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.3 var(--mb-mono);
+  letter-spacing: .02em;
+  text-align: start;
+  white-space: nowrap;
+  border-block-end: var(--mb-hairline);
+  vertical-align: middle;
+}
+
+.mb-table thead th:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-end: 0;
+  inline-size: var(--mb-stroke);
+  background: color-mix(in srgb, var(--mb-ink) 10%, transparent);
+  pointer-events: none;
+}
+
+.mb-table-wrap[data-scrolled-y] .mb-table thead th {
+  box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--mb-ink) 26%, transparent);
+}
+
+.mb-table tbody tr.mb-table-row > :is(th, td)[data-align='end'],
+.mb-table tfoot td[data-align='end'] {
+  text-align: end;
+}
+
+.mb-table .mb-badge {
+  white-space: nowrap;
+}
+
+.mb-table thead th[data-align='end'] {
+  text-align: end;
+}
+
+.mb-table thead th[data-resizing-col='true'],
+.mb-table thead th:has(.mb-table-resizer:hover),
+.mb-table thead th:has(.mb-table-resizer:focus-visible) {
+  z-index: 5;
+}
+
+.mb-table thead th[data-resizing-col='true'] {
+  color: var(--mb-ink);
+  background: color-mix(in srgb, var(--mb-accent) 7%, var(--mb-surface));
+}
+
+/* Plain non-sortable header label padding. */
+.mb-table thead th > .mb-table-head-label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mb-tap);
+  padding: 0 var(--mb-space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sortable header button with rotating chevron indicator. */
+.mb .mb-table-sort,
+.mb-table-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-gap-siblings);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--mb-tap);
+  padding: 0 18px 0 var(--mb-space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table thead th[data-align='end'] .mb-table-sort {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+.mb-table-sort-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-table-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  opacity: .38;
+  transform: rotate(0deg);
+  transition: transform var(--mb-lift-time) var(--mb-ease-out), opacity var(--mb-tint-time) var(--mb-ease-out), color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-sort-icon svg {
+  inline-size: 14px;
+  block-size: 14px;
+  display: block;
+}
+
+.mb-table thead th[aria-sort='ascending'] .mb-table-sort,
+.mb-table thead th[aria-sort='descending'] .mb-table-sort {
+  color: var(--mb-ink);
+}
+
+.mb-table thead th[aria-sort='ascending'] .mb-table-sort-icon {
+  opacity: 1;
+  color: var(--mb-accent-text);
+  transform: rotate(180deg);
+}
+
+.mb-table thead th[aria-sort='descending'] .mb-table-sort-icon {
+  opacity: 1;
+  color: var(--mb-accent-text);
+  transform: rotate(0deg);
+}
+
+.mb .mb-table-sort:focus-visible,
+.mb-table-sort:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -3px;
+}
+
+/* Column resize handle (10px hit area tucked inside the trailing edge so
+   sibling sticky headers never occlude its pointer target). */
+.mb .mb-table-resizer,
+.mb-table-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 10px;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.mb-table-resizer::after {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-end: 1px;
+  inline-size: 2px;
+  border-radius: 9999px;
+  background: transparent;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out), inset-block var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-resizer:hover::after,
+.mb-table-resizer:focus-visible::after,
+.mb-table thead th[data-resizing-col='true'] .mb-table-resizer::after {
+  inset-block: 4px;
+  background: var(--mb-accent);
+}
+
+.mb .mb-table-resizer:focus-visible,
+.mb-table-resizer:focus-visible {
+  outline: none;
+}
+
+/* Full-height live vertical guide line during column resize. */
+.mb-table-guide {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  z-index: 6;
+  pointer-events: none;
+  background: var(--mb-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mb-accent) 24%, transparent);
+}
+
+.mb-table-guide[data-clamped] {
+  inline-size: 3px;
+  background: var(--mb-accent-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mb-accent) 34%, transparent);
+}
+
+/* Data rows and cells. */
+.mb-table tbody tr.mb-table-row {
+  position: relative;
+  background: var(--mb-surface);
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table tbody tr.mb-table-row > :is(th, td) {
+  padding: 10px var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+  font-weight: inherit;
+  text-align: start;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-table[data-density='compact'] tbody tr.mb-table-row > :is(th, td) {
+  padding-block: 6px;
+}
+
+.mb-table tbody tr.mb-table-row[data-selected] {
+  background: color-mix(in srgb, var(--mb-accent) 9%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row[data-expanded='true'] {
+  background: color-mix(in srgb, var(--mb-ink) 3%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row[data-selected][data-expanded='true'] {
+  background: color-mix(in srgb, var(--mb-accent) 11%, var(--mb-surface));
+}
+
+.mb-table tbody tr.mb-table-row:focus {
+  outline: none;
+}
+
+/* Native fallback outline when the gliding spring ring is not active. */
+.mb-table-wrap:not([data-focus-ring-active]) .mb-table tbody tr.mb-table-row:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -2px;
+}
+
+/* Let the moving ring replace (not duplicate) the browser outline. */
+@media (forced-colors: none) {
+  .mb-table-wrap[data-focus-ring-active] tr.mb-table-row > :is(td, th):focus-visible {
+    outline: none;
+  }
+}
+
+.mb-table-sparkline {
+  inline-size: 84px;
+  max-inline-size: 100%;
+  block-size: 24px;
+  vertical-align: middle;
+  color: var(--mb-accent-text);
+  fill: currentColor;
+}
+
+.mb-table-sparkline polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Gliding spring focus ring tracking row or cell navigation. */
+.mb-table-focus-ring {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--mb-accent), inset 0 0 0 3px color-mix(in srgb, var(--mb-surface) 75%, transparent);
+}
+
+.mb-table-focus-ring[data-visible] {
+  opacity: 1;
+}
+
+/* Utility columns: selection checkbox and expand toggle with 44px touch targets. */
+.mb-table .mb-table-col-check,
+.mb-table .mb-table-col-expand,
+.mb-table tbody tr.mb-table-row > td.mb-table-cell-check,
+.mb-table tbody tr.mb-table-row > td.mb-table-cell-expand {
+  padding: 0;
+  text-align: center;
+  overflow: visible;
+}
+
+.mb-table-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--mb-tap);
+  block-size: var(--mb-tap);
+  cursor: pointer;
+}
+
+.mb-table input[type='checkbox'].mb-table-check,
+.mb-table input[type='checkbox'].mb-table-check-all {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  border: var(--mb-stroke) solid var(--mb-line-strong);
+  border-radius: max(2px, calc(var(--mb-card-radius) * .25));
+  background: var(--mb-surface);
+  color: var(--mb-cta-fg);
+  cursor: pointer;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out), border-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table input[type='checkbox'].mb-table-check::after,
+.mb-table input[type='checkbox'].mb-table-check-all::after {
+  content: '';
+  inline-size: 9px;
+  block-size: 9px;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table input[type='checkbox'].mb-table-check:checked,
+.mb-table input[type='checkbox'].mb-table-check-all:checked,
+.mb-table input[type='checkbox'].mb-table-check-all:indeterminate {
+  border-color: var(--mb-accent);
+  background: var(--mb-accent);
+  color: var(--mb-surface);
+}
+
+.mb-table input[type='checkbox'].mb-table-check:checked::after,
+.mb-table input[type='checkbox'].mb-table-check-all:checked::after {
+  clip-path: polygon(14% 52%, 41% 78%, 88% 24%, 78% 14%, 41% 58%, 24% 42%);
+  transform: scale(1);
+}
+
+.mb-table input[type='checkbox'].mb-table-check-all:indeterminate::after {
+  clip-path: inset(40% 10% 40% 10%);
+  transform: scale(1);
+}
+
+.mb .mb-table-expand,
+.mb-table-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--mb-tap);
+  block-size: var(--mb-tap);
+  padding: 0;
+  border: 0;
+  border-radius: max(2px, calc(var(--mb-card-radius) * .4));
+  background: transparent;
+  color: var(--mb-muted);
+  cursor: pointer;
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+
+.mb-table-expand svg {
+  inline-size: 16px;
+  block-size: 16px;
+  transform: rotate(-90deg);
+  transition: transform var(--mb-lift-time) var(--mb-ease-out);
+}
+
+.mb-table-expand[aria-expanded='true'] {
+  color: var(--mb-ink);
+}
+
+.mb-table-expand[aria-expanded='true'] svg {
+  transform: rotate(0deg);
+}
+
+.mb .mb-table-expand:focus-visible,
+.mb-table-expand:focus-visible {
+  outline: 2px solid var(--mb-accent);
+  outline-offset: -4px;
+}
+
+/* Zero-jump expandable detail rows (CSS Grid 0fr -> 1fr inside fixed-track table). */
+.mb-table tr.mb-table-detail-row > td.mb-table-detail-cell {
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--mb-ink) 2.5%, var(--mb-canvas));
+}
+
+.mb-table-detail-clip {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--mb-lift-time) var(--mb-ease-out), opacity 180ms var(--mb-ease-out);
+}
+
+.mb-table tr.mb-table-detail-row[data-expanded='true'] .mb-table-detail-clip {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.mb-table-detail-inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.mb-table-detail-body {
+  padding: var(--mb-space-4) var(--mb-space-5);
+  border-block-end: var(--mb-hairline);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Footer totals row. */
+.mb-table tfoot td {
+  padding: 10px var(--mb-space-3);
+  background: color-mix(in srgb, var(--mb-ink) 2.5%, var(--mb-surface));
+  color: var(--mb-muted);
+  font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
+  border-block-start: var(--mb-hairline);
+  white-space: nowrap;
+}
+
+.mb-table-mono {
+  font-family: var(--mb-mono);
+  font-size: calc(.8125rem * var(--mb-type-scale) * var(--mb-meta-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mb-table-sort:hover {
+    color: var(--mb-ink);
+    background: color-mix(in srgb, var(--mb-ink) 4%, transparent);
+  }
+  .mb-table tbody tr.mb-table-row:hover {
+    background: color-mix(in srgb, var(--mb-ink) 3.5%, var(--mb-surface));
+  }
+  .mb-table tbody tr.mb-table-row[data-selected]:hover {
+    background: color-mix(in srgb, var(--mb-accent) 13%, var(--mb-surface));
+  }
+  .mb-table-expand:hover {
+    color: var(--mb-ink);
+    background: color-mix(in srgb, var(--mb-ink) 7%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-table-wrap::after,
+  .mb-table-sort,
+  .mb-table-sort-icon,
+  .mb-table-resizer::after,
+  .mb-table tbody tr.mb-table-row,
+  .mb-table input[type='checkbox'].mb-table-check,
+  .mb-table input[type='checkbox'].mb-table-check-all,
+  .mb-table input[type='checkbox'].mb-table-check::after,
+  .mb-table input[type='checkbox'].mb-table-check-all::after,
+  .mb-table-expand,
+  .mb-table-expand svg,
+  .mb-table-detail-clip {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .mb-table-focus-ring { display: none; }
+  .mb-table tbody tr.mb-table-row:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .mb-table input[type='checkbox'].mb-table-check,
+  .mb-table input[type='checkbox'].mb-table-check-all { appearance: auto; }
+}
+
+/* ==== feedback.css ==== */
+/* Opt in per region. Inherit the active kit's timing, including pre-rename
+   Umber Gable tokens. Native elements still own focus and open state. */
+:where(.mb-feedback) {
+  --mb-feedback-tint: var(--mb-tint-time, var(--ug-tint-time, 120ms));
+  --mb-feedback-press: var(--mb-press-time, var(--ug-press-time, 160ms));
+  --mb-feedback-lift: var(--mb-lift-time, var(--ug-lift-time, 220ms));
+  --mb-feedback-ease: var(--mb-ease-out, var(--ug-ease-out, ease-out));
+}
+
+/* Avoid duplicate focus rings when an option container paints :focus-visible. */
+:is(.mb, .ug):where(.mb-feedback) :is(.mb-option, .ug-option):has(:focus-visible) input:focus-visible,
+:is(.mb, .ug) :where(.mb-feedback) :is(.mb-option, .ug-option):has(:focus-visible) input:focus-visible,
+:where(.mb-feedback) :is(.mb, .ug) :is(.mb-option, .ug-option):has(:focus-visible) input:focus-visible {
+  outline: none;
+}
+
+/* Local to the disclosure pseudo-element. Two offset screens grow from
+   tiny flecks to overlapping dots, leaving selectable text underneath. */
+@property --mb-reveal-dot {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --mb-reveal-edge {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mb-feedback) .mb-pill:is(button:enabled, a[href]):not(.mb-pill-ghost, .mb-pill-secondary, [aria-disabled=true], :active):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 color-mix(in srgb, currentColor 15%, var(--mb-cta-bg) 22%);
+    }
+  }
+  :where(.mb-feedback) .mb-action-labels > * {
+    transition: opacity var(--mb-feedback-tint), visibility var(--mb-feedback-tint),
+      translate var(--mb-feedback-press) var(--mb-feedback-ease);
+  }
+  :where(.mb-feedback) .mb-action-labels > [aria-hidden=true] { translate: 0 3px; }
+
+  :where(.mb-feedback) :where(a, button, summary, label, [role="button"]) {
+    transition: color var(--mb-feedback-tint), background-color var(--mb-feedback-tint),
+      border-color var(--mb-feedback-tint), box-shadow var(--mb-feedback-tint),
+      scale var(--mb-feedback-press) var(--mb-feedback-ease);
+  }
+  :where(.mb-feedback) :where(button:enabled:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [role="tab"]), [role="button"]:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [aria-disabled="true"])):active {
+    scale: .97;
+  }
+  :where(.mb-feedback) :where(dialog:not(.mb-dialog, .ug-dialog), [popover]:not(.mb-floating)) {
+    transition: opacity var(--mb-feedback-press), translate var(--mb-feedback-lift) var(--mb-feedback-ease);
+    transition-behavior: allow-discrete;
+  }
+  :where(.mb-feedback) :where(dialog)::backdrop {
+    transition: opacity var(--mb-feedback-press);
+  }
+  @supports (transition-behavior: allow-discrete) {
+    :where(.mb-feedback) :where(dialog:not(.mb-dialog, .ug-dialog), [popover]:not(.mb-floating)),
+    :where(.mb-feedback) :where(dialog)::backdrop {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    :where(.mb-feedback) :where(dialog:not(.mb-dialog, .ug-dialog, [open]), [popover]:not(:popover-open, .mb-floating)) {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    :where(.mb-feedback) :where(dialog:not([open]))::backdrop { opacity: 0; }
+    @starting-style {
+      :where(.mb-feedback) :where(dialog[open]:not(.mb-dialog, .ug-dialog), [popover]:popover-open:not(.mb-floating)) {
+        opacity: 0;
+        translate: 0 6px;
+      }
+      :where(.mb-feedback) :where(dialog[open])::backdrop { opacity: 0; }
+    }
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    :where(.mb-feedback) details::details-content {
+      interpolate-size: allow-keywords;
+      display: flow-root;
+      overflow: clip;
+      block-size: 0;
+      opacity: 0;
+      transition: block-size var(--mb-feedback-lift) var(--mb-feedback-ease),
+        opacity var(--mb-feedback-press), content-visibility var(--mb-feedback-lift) allow-discrete,
+        --mb-reveal-dot var(--_mb-settle, var(--mb-feedback-lift)) cubic-bezier(.2,.28,.72,.84);
+    }
+    :where(.mb-feedback) details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      overflow-clip-margin: 6px;
+    }
+    @media (forced-colors: none) {
+      /* The details element stays rendered while its contents are hidden.
+         Transition here so even the first open can reverse mid-stroke. */
+      :where(.mb-feedback) .mb-accordion[data-reveal=reading] > details {
+        --mb-reveal-edge: 0%;
+        transition: --mb-reveal-edge var(--mb-feedback-lift) linear;
+      }
+      :where(.mb-feedback) .mb-accordion[data-reveal=reading] > details[open] {
+        --mb-reveal-edge: calc(100% + 10rem);
+        transition-duration: var(--mb-reveal-time, 420ms);
+      }
+      /* A single inline span lets the browser slice one continuous strip of
+         ink at its real line breaks. The solid edge catches up to the dots. */
+      :where(.mb-feedback) .mb-accordion[data-reveal=reading] > details .mb-reading {
+        box-decoration-break: slice;
+        mask-image:
+          linear-gradient(to right, black calc(var(--mb-reveal-edge) - 10rem), transparent calc(var(--mb-reveal-edge) - 4rem)),
+          radial-gradient(circle, black 1px, transparent 1.6px),
+          linear-gradient(to right, black calc(var(--mb-reveal-edge) - 4rem), transparent var(--mb-reveal-edge));
+        mask-composite: add, intersect;
+        mask-size: 100% 100%, 4px 4px, 100% 100%;
+      }
+      :where(.mb-feedback) .mb-accordion[data-reveal=reading] > details .mb-reading:focus-within { mask-image: none; }
+      :where(.mb-feedback) .mb-accordion[data-reveal=dither] > details::details-content {
+        mask-image: radial-gradient(circle, black var(--mb-reveal-dot), transparent calc(var(--mb-reveal-dot) + .55px)),
+          radial-gradient(circle, black calc(var(--mb-reveal-dot) * .7), transparent calc(var(--mb-reveal-dot) * .7 + .6px));
+        mask-size: 4px 4px, 7px 9px;
+        mask-position: 0 0, 2px 1px;
+      }
+      :where(.mb-feedback) .mb-accordion[data-reveal=dither] > details[open]::details-content {
+        /* Only the opening screen lingers. Layout and closing keep their own pace. */
+        --_mb-settle: var(--mb-reveal-time, 420ms);
+        --mb-reveal-dot: 3.1px;
+      }
+    }
+  }
+}
+
+/* ==== flipbook.css ==== */
+/* Flipbook (mountFlipbook) and brand plates. Pair with primitives.css and
+   navigation.css. Spreads run edge to edge; chrome stays on the surface. */
+.mb-flipbook {
+  --mb-spread-height: clamp(380px, 58vh, 640px);
+  container: mb-flipbook / inline-size;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-inline-size: 0;
+  inline-size: 100%;
+  overflow: clip;
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-surface);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+.mb-flipbook-bar { display: flex; justify-content: center; padding: var(--mb-space-3) var(--mb-space-3) 0; }
+.mb-flipbook-chapters { --mb-seg-width: 0px; background: var(--mb-canvas); }
+.mb-flipbook-stage { touch-action: pan-y pinch-zoom; position: relative; display: grid; min-block-size: var(--mb-spread-height); min-inline-size: 0; overflow: hidden; }
+.mb-flipbook-stage:focus-visible { outline-offset: -3px; }
+.mb-flipbook-stage > * { grid-area: 1 / 1; min-inline-size: 0; }
+.mb-flipbook-turns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mb-space-2) var(--mb-space-3);
+  padding: var(--mb-space-2) var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+}
+.mb .mb-flipbook-turn {
+  display: grid;
+  place-items: center;
+  inline-size: var(--mb-tap);
+  block-size: var(--mb-tap);
+  padding: 0;
+  border: var(--mb-hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mb-ink);
+  cursor: pointer;
+  transition: transform var(--mb-press-time) var(--mb-ease-out), background-color var(--mb-tint-time);
+}
+.mb .mb-flipbook-turn:hover { background-color: var(--mb-canvas); }
+.mb .mb-flipbook-turn:active { transform: scale(var(--mb-press-scale)); }
+.mb-flipbook-turn + .mb-flipbook-folio + .mb-flipbook-turn > svg { rotate: 180deg; }
+.mb-flipbook-folio { flex: 1 1 auto; margin: 0; font: 500 .75rem/1.3 var(--mb-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mb-muted); white-space: pre; text-align: center; }
+.mb-flipbook-source-toggle { margin-inline-start: auto; }
+@container mb-flipbook (inline-size >= 34rem) {
+  .mb-flipbook-folio { flex: 0 1 auto; text-align: start; }
+}
+.mb-flipbook-source { inline-size: min(46rem, 100%); }
+.mb-flipbook-source header { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-3); margin-block-end: var(--mb-space-4); }
+.mb-flipbook-source-title { margin: 0; font: 400 2rem/1.1 var(--mb-display); }
+.mb-flipbook-source-text { margin: 0; font: 400 .8125rem/1.6 var(--mb-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mb-ink); }
+
+/* Spreads: full-bleed pages. A pair shows a fold between two pages. */
+.mb-spread {
+  display: grid;
+  align-content: center;
+  gap: var(--mb-space-6);
+  min-block-size: var(--mb-spread-height, 420px);
+  padding: clamp(24px, 6cqi, 64px);
+  box-sizing: border-box;
+}
+.mb-spread-pair { display: grid; grid-template-columns: 1fr; min-block-size: var(--mb-spread-height, 420px); }
+@container mb-flipbook (inline-size < 34rem) {
+  .mb-spread-pair > * { min-block-size: calc(var(--mb-spread-height, 420px) / 2); }
+}
+@container mb-flipbook (inline-size >= 34rem) {
+  .mb-spread-pair { grid-template-columns: 1fr 1fr; }
+  .mb-spread-pair > :first-child { box-shadow: inset -18px 0 24px -22px rgb(0 0 0 / 0.4); }
+}
+.mb-spread-title { margin: 0; font: 400 clamp(2.25rem, 1.125rem + 5.625cqi, 4.5rem)/.95 var(--mb-display); letter-spacing: -.02em; text-wrap: balance; }
+.mb-spread-meta { margin: 0; font: 500 .75rem/1.3 var(--mb-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mb-accent-text); }
+
+/* Plates hold their own paper whatever the page theme. */
+.mb-plate-paper, .mb-plate-slate { color-scheme: light; background: var(--mb-canvas); color: var(--mb-ink); }
+.mb-plate-slate { color-scheme: dark; }
+.mb-plate-mark { display: grid; place-items: center; gap: var(--mb-space-4); text-align: center; }
+.mb-plate-mark img, .mb-plate-mark svg { inline-size: clamp(72px, 16cqi, 148px); block-size: auto; aspect-ratio: 1; }
+.mb-plate-mark figcaption { font: 500 .75rem/1.3 var(--mb-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mb-muted); }
+
+.mb-plate-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); gap: var(--mb-space-4) var(--mb-space-3); margin: 0; }
+.mb-swatch { display: grid; gap: var(--mb-space-2); margin: 0; min-inline-size: 0; }
+.mb-swatch-chip { display: block; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--mb-canvas); box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line); }
+.mb-swatch figcaption { display: grid; gap: 2px; }
+.mb-swatch-name { font: 500 .9375rem/1.25 var(--mb-sans); }
+.mb-swatch-value, .mb-swatch-note { font: 400 .75rem/1.4 var(--mb-mono); color: var(--mb-muted); overflow-wrap: anywhere; }
+
+.mb-plate-type { display: grid; gap: var(--mb-space-5); }
+.mb-plate-face { display: grid; gap: var(--mb-space-1); padding-block-start: var(--mb-space-4); border-block-start: var(--mb-hairline); }
+.mb-plate-face > :first-child { margin: 0; font-size: clamp(1.5rem, 0.75rem + 3.75cqi, 3rem); line-height: 1.05; overflow-wrap: anywhere; }
+.mb-plate-face > :last-child { margin: 0; font: 400 .75rem/1.4 var(--mb-mono); color: var(--mb-muted); }
+
+.mb-plate-texture { margin: 0; display: grid; min-block-size: 0; overflow: hidden; }
+.mb-plate-texture img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 220px; object-fit: cover; }
+
+.mb-plate-voice blockquote { margin: 0; font: 400 clamp(1.75rem, 1rem + 3.75cqi, 3.25rem)/1.08 var(--mb-display); letter-spacing: -.01em; text-wrap: balance; }
+.mb-plate-voice ul { display: grid; gap: var(--mb-space-2); margin: 0; padding: 0; list-style: none; }
+.mb-plate-voice li { padding-block-start: var(--mb-space-2); border-block-start: var(--mb-hairline); font: 400 1rem/1.5 var(--mb-sans); }

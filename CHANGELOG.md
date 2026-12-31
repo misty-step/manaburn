@@ -2,6 +2,17 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.20.0 — 2026-12-31
+
+Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or `--mb-*` roles.
+
+- Load `kit-init.js` and `kit.css`, and import every name from `@misty-step/manaburn`. `mountKit()` starts the theme, the palette and a sound that stays silent until someone turns it on.
+- `manaburn-check` and `manaburn-audit` reject parts loaded on their own, incomplete bundles, trimmed or edited copies, and more than four raw colors in one app. A made-up `--mb-` name counts as a raw color.
+- A product’s classed link keeps its own color in the studio footer, drawer, capsule and credit line. Dark buttons with white words could turn dark on dark there.
+- Plain element resets carry no specificity, so one class of yours wins even when a build removes cascade layers.
+
+**If you upgrade:** the old file-by-file imports still work, but the checks now fail on them. Replace them with the three files above.
+
 ## 0.19.0 — 2026-12-30
 
 A brief can now be written with Manaburn alone. Essays with margin notes, pinned stories, labeled bars and an inspector tray need no stylesheet of their own, and every word in them clears its contrast floor in every built-in theme. Start from `guide/brief/` in the package.

@@ -61,29 +61,27 @@
     </section>
 
     <section id="use" class="part" aria-labelledby="use-title">
-      <div class="part-head"><h2 id="use-title">Use it</h2><p>Three stylesheets and three modules in one package, with no dependencies. Take only the ones you need.</p></div>
+      <div class="part-head"><h2 id="use-title">Use it</h2><p>One stylesheet and one module, with no dependencies. Take the whole kit, then choose a look inside it.</p></div>
       <div class="codes">
-        <figure class="mount install"><figcaption><b>Install</b> Once, from GitHub. Then import what you need.</figcaption><pre tabindex="0">npm install github:misty-step/manaburn</pre><button type="button" class="plain">Copy</button></figure>
-        <figure class="mount"><figcaption><b>Color</b> Load the palettes, then name one.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;manaburn.css"&gt;
-&lt;link rel="stylesheet" href=&quot;primitives.css"&gt;
-&lt;link rel="stylesheet" href=&quot;palettes.css"&gt;
+        <figure class="mount install"><figcaption><b>Install</b> Once, from GitHub.</figcaption><pre tabindex="0">npm install github:misty-step/manaburn</pre><button type="button" class="plain">Copy</button></figure>
+        <figure class="mount"><figcaption><b>Color</b> Load the kit, then name a palette.</figcaption><pre tabindex="0">&lt;link rel="stylesheet" href=&quot;kit.css"&gt;
 
 &lt;html class="mb" data-mb-palette="cobalt"&gt;</pre><button type="button" class="plain">Copy</button></figure>
         <figure class="mount"><figcaption><b>Motion</b> Ink that gathers, buttons that sink.</figcaption><pre tabindex="0">import { mountInk, mountPress }
-  from '@misty-step/manaburn/ink.mjs'
+  from '@misty-step/manaburn'
 
 const ink = mountInk(canvas, {
   paint: g =&gt; g.fillText('1969', 40, 300),
 })
 mountPress(button, () =&gt; ink.motion)</pre><button type="button" class="plain">Copy</button></figure>
         <figure class="mount"><figcaption><b>Sound</b> On for a game. Silent for an app, or with reduced motion.</figcaption><pre tabindex="0">import { createSound, mountSoundToggle }
-  from '@misty-step/manaburn/sound.mjs'
+  from '@misty-step/manaburn'
 
 const sound = createSound({ kind: 'app' })
 mountSoundToggle(iconButton, sound)
 sound.play('confirm')</pre><button type="button" class="plain">Copy</button></figure>
         <figure class="mount"><figcaption><b>Checks</b> The same six, on your own page.</figcaption><pre tabindex="0">import { checkCraft }
-  from '@misty-step/manaburn/craft.mjs'
+  from '@misty-step/manaburn'
 
 const results = await checkCraft()
 console.table(results)</pre><button type="button" class="plain">Copy</button></figure>
@@ -103,8 +101,8 @@ console.table(results)</pre><button type="button" class="plain">Copy</button></f
           <div><dt>Versions stay at v0</dt><dd>until the owner graduates it: a minor release may change things, a patch only fixes.</dd></div>
         </dl>
         <div class="release">
-          <h3 class="panel-title">Version 0.19.0</h3>
-          <p>Released <time datetime="2026-12-30">30 December 2026</time>. Compare the two new registers and try <a href="/components/#bars">labeled bars</a>.</p>
+          <h3 class="panel-title">Version 0.20.0</h3>
+          <p>Released <time datetime="2026-12-31">31 December 2026</time>. Manaburn now arrives whole. See <a href="/docs/">how to start a page</a>.</p>
           <p><a class="plain" href="/changelog/">See every release</a></p>
         </div>
       </div>

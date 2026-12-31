@@ -15,7 +15,7 @@ Start with what you have to say. Each form answers one question about real data.
 Two names occur twice on purpose. A **glyph** (`glyphs.mjs`) is a symbol with an energy and no number, for a mood such as listening. A **particle form** (`particles.mjs`) needs data. If you have a value, take the form.
 
 ```js
-import { mountParticles } from '@misty-step/manaburn/particles.mjs'
+import { mountParticles } from '@misty-step/manaburn'
 const picture = mountParticles(canvas, 'quorum', { noun: 'decisions', items }, { output })
 picture.set({ items: next })
 picture.destroy()
@@ -44,8 +44,8 @@ Never feed it invented values to make it move. Put `data-mb-motion="still"` on a
 For the state of a single task, use [Ember, Current or Orbit](https://manaburn.mistystep.io/motion/). [Compare all sizes and states](https://manaburn.mistystep.io/particles/#activity). The three shapes express the same states. None reports a percentage or an elapsed time. Keep real durations and status text in HTML next to the canvas.
 
 ```js
-import '@misty-step/manaburn/manaburn.css'
-import { mountActivity } from '@misty-step/manaburn/activity.mjs'
+import '@misty-step/manaburn/kit.css'
+import { mountActivity } from '@misty-step/manaburn'
 
 const turn = mountActivity(canvas, {
   variant: 'current',

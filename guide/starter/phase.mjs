@@ -1,12 +1,7 @@
-import { createTheme } from '/manaburn/theme.mjs'
-import { mountViewTabs } from '/manaburn/navigation.mjs'
-import { mountStageSplit } from '/manaburn/stage.mjs'
-import { createIcon } from '/manaburn/icons.mjs'
-import { mountParticles } from '/manaburn/particles.mjs'
-import { mountRuler } from '/manaburn/instruments.mjs'
+import { createIcon, mountKit, mountParticles, mountRuler, mountStageSplit, mountViewTabs } from '/manaburn/kit.mjs'
 
 const find = selector => document.querySelector(selector)
-const theme = createTheme()
+const { theme } = mountKit()
 const toggle = find('#theme')
 function appearance() {
   const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'

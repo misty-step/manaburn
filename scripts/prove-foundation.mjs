@@ -1,4 +1,4 @@
-// npm run test:foundation. Optional PROOF_DIR keeps the JSON-RPC exchange
+// npm run test:foundation, with prove-kit.mjs beside it. Optional PROOF_DIR keeps the JSON-RPC exchange
 // and both reference renders. Exercise the public executables, not mocks.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
@@ -22,7 +22,7 @@ async function plant(name, { body, css = '', imports = true }) {
   const file = join(temp, name + '.html')
   await writeFile(file, `<!doctype html><html class="mb" data-manaburn-register="cantrip-particles">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    ${imports ? '<link rel="stylesheet" href="/manaburn/manaburn.css"><script type="module" src="/manaburn/icons.mjs"></script>' : ''}
+    ${imports ? '<link rel="stylesheet" href="/manaburn/kit.css"><script type="module" src="/manaburn/kit.mjs"></script>' : ''}
     <style>button{box-sizing:border-box; min-width:44px; min-height:44px} ${css}</style>
     <body>${body}</body></html>`)
   return file
@@ -170,7 +170,7 @@ for (const { width, height } of viewports) test(`the brief at ${width}: layout, 
   assert.ok(near((await box('.mb-scrolly-stage')).y, stage.y), 'sticky')
 
   // The canvas follows the theme, a register and the way back without being told.
-  const tokens = () => page.evaluate(async () => (await import('/manaburn/viz.mjs')).readVizTokens(document.getElementById('curve')))
+  const tokens = () => page.evaluate(async () => (await import('/manaburn/kit.mjs')).readVizTokens(document.getElementById('curve')))
   const pixels = () => page.locator('#curve').evaluate(async canvas => {
     // Settled means the same picture twice, a few frames apart.
     for (let last = '', now; ; last = now) {

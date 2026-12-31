@@ -12,21 +12,21 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
 1. Install `npm i github:misty-step/manaburn#master`. Verify the lock revision
    against `git ls-remote https://github.com/misty-step/manaburn.git refs/heads/master`;
    pin the returned SHA if stale. Or vendor the complete fresh `src/` as
-   `/manaburn/`, fonts and licenses intact. Never import `kit/`.
+   `/manaburn/`, fonts and licenses intact. Never import the playground (`kit/`).
 2. Copy [the runnable starter](guide/starter/index.html), [CSS](guide/starter/phase.css)
-   and [module](guide/starter/phase.mjs). Serve same-origin. Load `theme-init.js`
-   before CSS; keep one `createTheme()`, including System. For bundlers:
-   `import { mountViewTabs } from '@misty-step/manaburn/navigation.mjs'`.
-3. Pick the task and longest real labels. On `<html class="mb">`, after
-   `manaburn.css`, load `palettes.css`, `primitives.css`, `navigation.css` and
-   `instruments.css`. Choose:
+   and [module](guide/starter/phase.mjs). Serve same-origin. **All or nothing:** `kit-init.js` in
+   the head, then `kit.css`, then one `mountKit()` for theme, palette and sound. Import
+   every name from the root: `import { mountKit, mountViewTabs } from '@misty-step/manaburn'`.
+   Never load a part such as `primitives.css` or `table.mjs`; the audit rejects it.
+3. Pick the task and longest real labels. Keep `<html class="mb">` and
+   express the product inside the kit: a register, a palette or `--mb-*` roles. At most
+   four raw hex values carry `/* manaburn-allow-hex */`. Choose:
    - `data-manaburn-register="cantrip-particles"`: `mountParticles(canvas, 'wave')`,
      then `.set({shape:'sphere'})`. Keep the field off text and navigation.
    - `data-manaburn-register="teenage-engineering"`: `.mb-well`, `.mb-readout`,
      `.mb-key`, `mountRuler`. Orange signals state only.
    - Neutral by default; `data-register="instrument"` or `"editorial-ink"` remain available.
-4. Wire `mountViewTabs` (navigation), `mountStageSplit` (stage) and
-   `createIcon('paperclip')` (icons). No hand-drawn control SVGs. For gaps,
+4. Wire `mountViewTabs`, `mountStageSplit` and `createIcon('paperclip')`. No hand-drawn control SVGs. For gaps,
    import Lucide and retain `data-lucide` on the SVG. Reserve `data-brand-mark` for logos.
    Use [the component guide](guide/start.md) for other tasks.
 5. Install Playwright in the consumer (`npm i -D playwright && npx playwright install chromium`).

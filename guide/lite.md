@@ -1,15 +1,14 @@
 # The working floor
 
-Load the package files under a same-origin URL. Keep the bootstrap synchronous, before CSS. Serve WOFF2 files next to their notices under src/fonts. Use a module for behavior and a stylesheet for product choices.
+Serve the package’s src/ as /manaburn/ on your own origin and load the whole kit. Keep the bootstrap synchronous, before CSS. Serve WOFF2 files next to their notices under src/fonts. Use a module for behavior and a stylesheet for product choices.
 
 ```html
 <html class="mb" lang="en">
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <script src="/src/theme-init.js"></script>
-  <link rel="stylesheet" href="/src/manaburn.css">
-  <link rel="stylesheet" href="/src/primitives.css">
+  <script src="/manaburn/kit-init.js"></script>
+  <link rel="stylesheet" href="/manaburn/kit.css">
   <title>Print queue</title>
 </head>
 <body>

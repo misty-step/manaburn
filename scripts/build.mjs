@@ -7,6 +7,7 @@ import { HOUSE } from '../kit/shell/colors.mjs'
 import { createPalette, paletteCSS } from '../src/palette.mjs'
 import { playground } from './playground.mjs'
 import { studies } from '../kit/atlas/studies.mjs'
+import { KIT_SHEETS } from '../src/lint-kit.mjs'
 
 export const CSP = "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
 // Also served as plain text, for agents and scripts.
@@ -117,6 +118,14 @@ for (const { id, plates } of studies) for (const subject of Object.keys(plates))
   atlas.add(subject === 'motion' ? `motion/${id}.mjs` : `art/${file}`)
 }
 
+/** One stylesheet, one request. The parts stay the source; edit those and build. */
+export async function kitCSS() {
+  const parts = await Promise.all(KIT_SHEETS.map(name => readFile(join(root, 'src', name), 'utf8')))
+  return `/* All of Manaburn, built from the parts beside it by npm run build. Link this one
+   file before your own stylesheet and choose a register or palette inside it. */
+${parts.map((css, i) => `\n/* ==== ${KIT_SHEETS[i]} ==== */\n${css.trim()}\n`).join('')}`
+}
+
 export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   const examplesDir = join(root, 'examples'), hasExamples = await stat(examplesDir).then((s) => s.isDirectory(), () => false)
   await requireFrame([[kit, ''], ...hasExamples ? [[examplesDir, 'examples/']] : []])
@@ -129,7 +138,8 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
   // Both entry points load the same catalog. A redirect would break cached
   // /library/ → /components/ redirects and links with saved variations.
   await cp(join(out, 'library/index.html'), join(out, 'components/index.html'))
-  await cp(join(root, 'src'), join(out, 'src'), { recursive: true })
+  // The linter reads the package from disk. It runs in CI, never on a page.
+  await cp(join(root, 'src'), join(out, 'src'), { recursive: true, filter: path => !/^lint/.test(relative(join(root, 'src'), path)) })
   for (const file of ['brand.json', 'BRAND.md']) {
     await cp(join(root, 'brand', file), join(out, 'brand', file))
   }
@@ -165,5 +175,6 @@ export async function build(out = join(root, 'dist'), kit = join(root, 'kit')) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await writeFile(join(root, 'src/kit.css'), await kitCSS())
   try { console.log(`Built ${relative(root, await build()) || '.'}/`) } catch (error) { console.error(error.message); process.exitCode = 1 }
 }

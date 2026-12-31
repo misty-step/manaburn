@@ -189,7 +189,7 @@ Preserve the ink at the center of each dot when a canvas cell is larger than its
 
 ## Native controls
 
-Opt in with `mb-feedback` on a region and load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` tokens. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
+The kit turns native feedback on for the whole page with `mb-feedback` on the root. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
 
 ## Select and popovers
 

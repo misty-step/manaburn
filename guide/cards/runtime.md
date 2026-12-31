@@ -15,7 +15,7 @@ Keep the real endpoint, CSRF fields and server validation. The same form works b
 In the app's client module, mount once on the smallest region that owns the actions. New forms inside it work automatically.
 
 ```js
-import { mountOptimisticActions } from '@misty-step/manaburn/optimistic-action.mjs'
+import { mountOptimisticActions } from '@misty-step/manaburn'
 
 const unmount = mountOptimisticActions(document.querySelector('#votes'))
 // Call unmount() when disposing the region.
@@ -40,7 +40,7 @@ The submitter flips `aria-pressed` immediately. For a one-way action, omit that 
 Export a self-contained script once at build time. It mounts on the whole document. Mark navigation POSTs such as sign-in with `data-native`.
 
 ```sh
-node --input-type=module -e 'import { optimisticActionScript } from "@misty-step/manaburn/optimistic-action.mjs"; process.stdout.write(optimisticActionScript)' > actions.js
+node --input-type=module -e 'import { optimisticActionScript } from "@misty-step/manaburn"; process.stdout.write(optimisticActionScript)' > actions.js
 ```
 
 Serve it as `<script defer src="/actions.js"></script>`. For a template with a CSP nonce, the same bytes can go inside the nonce-bearing script element. Keep user data out of the script.

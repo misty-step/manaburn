@@ -8,11 +8,25 @@ Misty Step’s shared design system (`@misty-step/manaburn`) for **Scry**, **Spe
 
 `@misty-step/manaburn` is the upstream source of truth for shared Misty Step visual, motion, field, and component craft. **Any shared visual, motion, or component refinement must land directly in `misty-step/manaburn` first** and be consumed downstream by Scry, Spellbook, MistyStep, Overmind, and Cantrip rather than patched ad hoc inside consuming apps. Product-specific variation stays in CSS custom property overrides (`--mb-*`) and package control presets.
 
+## All or nothing
+
+Manaburn arrives whole. Three files are the entire contract:
+
+| Load | What it carries |
+| --- | --- |
+| `@misty-step/manaburn/kit-init.js` | Classic head script. Turns the kit on and restores the saved theme and palette before the first frame. |
+| `@misty-step/manaburn/kit.css` | Tokens, registers, palettes, resets, primitives, navigation, controls, instruments, tables, feedback and flipbook, in the one tested order. |
+| `@misty-step/manaburn` | Every browser module: `mountKit`, controls, tables, springs, particles, activity, icons, sound, theme and the rest. Bundlers drop what you don’t call. |
+
+**Express your product inside it.** Choose a register or palette, or set `--mb-*` roles in your own stylesheet after `kit.css`. `manaburn-check` and `manaburn-audit` [reject the rest](#the-kit-contract): parts loaded on their own, trimmed or edited copies, and more than four raw colors.
+
+The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
+
 ## Build and verify a first-class register
 
 Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and
 [stylesheet](guide/starter/phase.css). Serve the three files together, with the package
-`src/` mounted as `/manaburn/`. Load `palettes.css` after `manaburn.css`. Choose
+`src/` mounted as `/manaburn/`. Choose
 `data-manaburn-register="cantrip-particles"` or `data-manaburn-register="teenage-engineering"`
 (alias `hardware-instrument`) on the root or an `.mb` wrapper. Both follow the same theme
 controller. See `tokens.json → registers` for palette, surface and motion overrides.
@@ -29,7 +43,7 @@ controller. See `tokens.json → registers` for palette, surface and motion over
   direct child buttons via `aria-controls` to panels in a stable host. It uses
   `mountRouteShell`, not link interception or a travelling navbar decoration.
   Set `--mb-view-time` in milliseconds. Keep app routes as native links.
-- **Split:** with `navigation.css`, give a sized container two children: a workspace
+- **Split:** give a sized container two children: a workspace
   with an empty `button[data-stage-toggle]`, and a `[data-stage]` containing
   `button[data-stage-screen]`. Call `mountStageSplit(container, { share: .6, mobileShare: .5 })`
   from `stage.mjs`. Drag or arrow the separator; Home/End select 30/70%. Below
@@ -61,36 +75,42 @@ npx manaburn-audit ./public/index.html --screenshots proof
 A target can be an HTTP(S) URL, an HTML file or a directory containing index.html.
 File mode mounts its directory and package assets at `/manaburn/` in memory, with
 external network requests blocked. Use a live URL for framework routing. The audit
-lints loaded HTML/CSS, verifies package sources (or recognizable bundled CSS/JS),
-and checks computed geometry and errors in both themes at 1440×900 and 390×844.
+lints loaded HTML, CSS and scripts, verifies that the whole kit arrived (CSS by content, so
+bundled and renamed stylesheets count; `kit.mjs` as its own file), and checks computed geometry and errors in both themes at 1440×900 and 390×844.
 Use the matching package revision for unbundled modules. Resource fingerprints
 are evidence, not proof of invocation; heavily transformed bundles can be missed.
 Run the source checker separately for JSX and files not served by the app.
 Exit 0 means clean, 1 findings, 2 a runner error. Inspect JSON for rule, phase,
 viewport, selector or source location. From this checkout, `PROOF_DIR=/tmp/proof npm run test:foundation`
-replays the six planted faults, MCP exchange and both starters.
+replays the planted faults, the kit contract, the MCP exchange and both starters.
 
 ## Use it
 
 Install from GitHub with `npm install github:misty-step/manaburn`, or vendor `src/` intact. Once the [first public npm release](#npm-releases) is available, you can also use `npm install @misty-step/manaburn`. The CSS resolves its font files relative to itself. The playground stays out of your runtime. For the optional [CI checks](#check-source-files-and-rendered-pages-in-ci), install the package rather than copying the assets.
 
-Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheets, without `async`, `defer` or `type="module"`. Apply `.mb` to the root or to a wrapper for the primitive surface and typography:
+Serve the package assets under your own origin. To prevent a flash of the wrong theme, load the classic bootstrap **before** the stylesheet, without `async`, `defer` or `type="module"`:
 
 ```html
 <html lang="en" class="mb">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <script src="/assets/manaburn/theme-init.js"></script>
-  <link rel="stylesheet" href="/assets/manaburn/manaburn.css">
-  <link rel="stylesheet" href="/assets/manaburn/primitives.css">
+  <script src="/assets/manaburn/kit-init.js"></script>
+  <link rel="stylesheet" href="/assets/manaburn/kit.css">
+  <link rel="stylesheet" href="/app.css">
 </head>
 ```
 
-CSS alone follows the OS. In your external module, use `createTheme()` from `@misty-step/manaburn/theme.mjs` to wire one appearance control to `theme.set('system' | 'light' | 'dark')`. Read `theme.preference` (the choice) or `theme.resolved` (the actual palette); `theme.subscribe(({ preference, resolved }) => …)` returns an unsubscribe function. Use one controller per document and call `destroy()` on teardown. The explicit choice is stored per origin under `manaburn.theme`; System removes it.
+```js
+import { mountKit, mountSoundToggle } from '@misty-step/manaburn'
+const { theme, palette, sound } = mountKit() // once per document
+mountSoundToggle(soundButton, sound)         // silent until someone asks
+```
+
+CSS alone follows the OS. In your external module, use the `theme` that `mountKit()` returns to wire one appearance control to `theme.set('system' | 'light' | 'dark')`. Read `theme.preference` (the choice) or `theme.resolved` (the actual palette); `theme.subscribe(({ preference, resolved }) => …)` returns an unsubscribe function. Call `mountKit()` once per document and its `destroy()` on teardown. The explicit choice is stored per origin under `manaburn.theme`; System removes it.
 
 - **Tokens:** `@misty-step/manaburn/tokens.json` and the matching `--mb-*` CSS properties, including per-role size and tracking (`--mb-display-scale`, `--mb-body-scale`, `--mb-meta-scale`, `--mb-body-tracking`, `--mb-meta-tracking`), `--mb-measure`, `--mb-pad`, `--mb-row`, `--mb-stroke` (which `--mb-hairline` uses) and `--mb-shadow`. The palettes use standard CSS `color-scheme` and `light-dark()`. Use `--mb-accent` for marks, rules, focus and display type, and `--mb-accent-text` for small accent text (4.5:1).
-- **Vary your product’s look without forking:** override roles after `manaburn.css`, for the whole document or a wrapper. The [playground](#see-and-verify) exports exactly this block:
+- **Vary your product’s look without forking:** override roles after `kit.css`, for the whole document or a wrapper. The [playground](#see-and-verify) exports exactly this block:
 
   ```css
   :root {
@@ -119,7 +139,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
   <html lang="en" class="mb" data-register="editorial-ink">
   ```
 
-  Four more take `data-manaburn-register` and need `palettes.css`: `cantrip-particles`, `teenage-engineering`, `systems-schematic` (pitch black or bright paper, square corners, for diagrams and system maps) and `quiet-stationery` (warm paper and soft obsidian, wider spacing).
+  Four more take `data-manaburn-register`: `cantrip-particles`, `teenage-engineering`, `systems-schematic` (pitch black or bright paper, square corners, for diagrams and system maps) and `quiet-stationery` (warm paper and soft obsidian, wider spacing).
 
 - **Briefs without a stylesheet:** `guide/brief/` is a whole page made only of these parts. Read [the card](guide/cards/brief.md).
   - `.mb-gutters`, `.mb-measure-wide` and `.mb-text-display` set the page’s margins, its width and its one large headline.
@@ -130,26 +150,26 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Chart colors (`viz.mjs`):** in CSS and SVG, use `--mb-viz-*`. Marks clear 3:1, wires 2:1, and every color that may set words 4.5:1. Quiet a label with `--mb-viz-label-muted`, never with opacity. For a canvas:
 
   ```js
-  import { isReducedMotion, onThemeChange, readVizTokens } from '@misty-step/manaburn/viz.mjs'
+  import { isReducedMotion, onThemeChange, readVizTokens } from '@misty-step/manaburn'
   const draw = () => paint(readVizTokens(canvas), { still: isReducedMotion(canvas) })
   const stop = onThemeChange(draw, canvas) // call stop() when the drawing leaves
   draw()
   ```
 - **Paired colors:** use `--mb-signal-bg` with `--mb-signal-fg`, and the same for `ok`, `warn` and `bad`. A wrapper that sets its own `--mb-accent` needs a `data-register` name for these and the chart colors to follow it.
-- **Cascade:** plain `button`, `a`, `input` and `summary` styles sit in `@layer manaburn.base`, so any unlayered rule of yours wins. Registers, palettes and classed components are unlayered.
+- **Cascade:** plain `button`, `a`, `input` and `summary` styles sit in `@layer manaburn.base`, so any unlayered rule of yours wins. Their selectors are wrapped in `:where()`, so one class of yours wins even if a build drops the layers. If your own CSS uses layers, load `kit.css` first: later layers win. Registers, palettes and classed components are unlayered.
 
 - **Your own palette (`palette.mjs`):** give four colors, get every role for Light and Dark. Contrast is solved, not hoped for: a color that already reads is left alone, one that doesn't moves in lightness and keeps its hue. [Mix one live](https://manaburn.mistystep.io/palettes/).
 
   ```js
-  import { createPalette, createPaletteStore, paletteCSS } from '@misty-step/manaburn/palette.mjs'
+  import { createPalette, createPaletteStore, paletteCSS } from '@misty-step/manaburn'
   const palette = createPalette({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })
   paletteCSS(palette)                       // a stylesheet to ship
   createPaletteStore().set(palette.seeds)   // or live, remembered and shared between tabs
   ```
 
-  `palette.moved` lists what changed and why, `auditPalette(palette)` returns each ratio, and `dark: { paper, ink, accent, second }` sets the night side by hand. For a remembered palette on the first frame, load `palette-init.js` right after `theme-init.js`. The root carries `data-mb-dye` while a palette is on, so a canvas knows to repaint.
+  `palette.moved` lists what changed and why, `auditPalette(palette)` returns each ratio, and `dark: { paper, ink, accent, second }` sets the night side by hand. `kit-init.js` restores a remembered palette on the first frame. The root carries `data-mb-dye` while a palette is on, so a canvas knows to repaint.
 - **Living glyphs (`glyphs.mjs`):** `mountGlyph(canvas, { form, energy, sound, label })` draws one of twelve symbols in a few hundred grains of ink. `set({ form })` pours one into another, `set({ energy })` runs from rest to full voice, `poke(x, y)` rings it. Reduced motion shows a composed still. [Stroke them](https://manaburn.mistystep.io/glyphs/).
-- **Particle activity** draws Ember, Current or Orbit with `mountActivity(canvas, { variant, state, size, palette })` from `@misty-step/manaburn/activity.mjs`. [Interrupt a task and copy the example](https://manaburn.mistystep.io/motion/) or read the [API guide](guide/cards/particles.md#activity).
+- **Particle activity** draws Ember, Current or Orbit with `mountActivity(canvas, { variant, state, size, palette })` from `@misty-step/manaburn`. [Interrupt a task and copy the example](https://manaburn.mistystep.io/motion/) or read the [API guide](guide/cards/particles.md#activity).
 - **Particle forms (`particles.mjs`):** `mountParticles(canvas, form, data, { output })` draws real values and states in grains, one form for each question. [Choose one](https://manaburn.mistystep.io/particles/) or read `guide/cards/particles.md`. Without data nothing moves and the sentence says so. Colors, `--mb-grain-shape`, `--mb-grain-size`, `--mb-grain-density` and `--mb-grain-tempo` come from the product’s stylesheet.
 - **The stage (`stage.mjs`):** `mountStage(canvas, { paint, resize })` is the one engine under glyphs, particle forms, prints, the ambient field and ink: a single clock, sleep at rest, off screen and in a hidden tab, theme and size changes, grains written straight to pixels, and fewer of them on a device that cannot keep up. `data-mb-motion="still"` on any element stops what is inside it. The WebGL field (`field.mjs`) keeps its own loop.
 - **Primitives:** `mb-chrome`, `mb-segment`, `mb-tabs`, `mb-card`, `mb-card-divide`, `mb-lift`, `mb-pill`, `mb-pill-secondary`, `mb-pill-ghost`, `mb-pill-accent`, `mb-icon`, `mb-badge` (plus `mb-badge-ok`, `-warn`, `-bad` and `-new`, a single non-wrapping word for recent additions), `mb-notice`, `mb-empty`, `mb-pulse`, `mb-progress`, `mb-kbd`, `mb-skeleton`, `mb-input`, `mb-select` (with `mb-select-trigger` and `mb-listbox` from `mountSelect`), `mb-switch`, `mb-meta`, `mb-display`, `mb-title`, `mb-popover`, `mb-menu` and `mb-menu-item` (with `mountPopover`), `mb-options` and native `dialog.mb-dialog` (wire it with `showModal()` / `close()`). Pills and segments press with a scale (`--mb-press-scale`) and a tint, rely on plain action labels without decorative arrows, and scale cleanly from sharp (`0px`) through pill (`9999px`). See [the playground markup](kit/index.html) and [isolated consumer proofs](examples/folio.html) for accessible composition.
@@ -159,21 +179,21 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 - **Table behaviors (`table.mjs` & `table.css`):** `mountTable(table, options)` enhances any semantic `<table class="mb-table">` with gliding sort (`aria-sort`, rotating chevron, interruptible spring-calibrated row FLIP transitions), bounded column resizing with a full-height live guide line (strict-CSP constructed stylesheets, min/max clamping, keyboard resizing on dividers, double-click reset), shift-range row selection (`Click`, `Shift+Click`, `Cmd/Ctrl+Click`, `Space`, `Shift+Arrow`, indeterminate select-all), a 240 Hz spring gliding focus ring without scroll jumps, and zero-jump row expansion (fixed column tracks so headers stay stationary while details open or close). Honors `prefers-reduced-motion: reduce` live and works in both Light and Dark themes and registers. [Try the workbench](https://manaburn.mistystep.io/table-behaviors/) or [library specimen](https://manaburn.mistystep.io/library/#table).
 
   ```js
-  import { mountTable } from '@misty-step/manaburn/table.mjs'
+  import { mountTable } from '@misty-step/manaburn'
   const ctrl = mountTable(document.querySelector('#runs-table'), { triStateSort: true })
   ```
 
 - **Select (`select.mjs`, styles in `primitives.css`):** `mountSelect(select)` replaces the browser’s dropdown chrome on a labelled `<select class="mb-select">` with a Manaburn field and listbox, while the native select keeps the value, the form, the label and your `change` handler. Keys follow the select-only combobox: arrows, Home, End and Page keys move, Enter or Space chooses, Escape leaves the value unchanged and typing jumps to a matching label. The chosen option carries a check. Groups and disabled options carry over. Call `sync()` after setting `select.value` in script. [Try it](https://manaburn.mistystep.io/library/#select).
 
   ```js
-  import { mountSelect } from '@misty-step/manaburn/select.mjs'
+  import { mountSelect } from '@misty-step/manaburn'
   const field = mountSelect(document.querySelector('#model'))
   ```
 
 - **Forgiving popovers (`popover.mjs`, styles in `primitives.css`):** `mountPopover(trigger, panel, { placement, hover, group })` opens a panel from its trigger: it grows from `scale(0.95)` at the edge facing the trigger in 180 ms and reverses from where it is on a second press. With `hover: true`, a safe triangle from the pointer to the panel keeps a submenu open while the pointer travels diagonally across the rows beneath it. Siblings created with `createPopoverGroup()` share one open slot, so once a menu is open the next opens with no delay. Escape closes one layer and returns focus. Reduced motion opens and closes at once. Give menus `class="mb-menu" role="menu"` and rows `class="mb-menu-item" role="menuitem"`. [Try the menus](https://manaburn.mistystep.io/library/#menu?corridor=Shown).
 
   ```js
-  import { createPopoverGroup, mountPopover } from '@misty-step/manaburn/popover.mjs'
+  import { createPopoverGroup, mountPopover } from '@misty-step/manaburn'
   const menus = createPopoverGroup()
   mountPopover(fileButton, fileMenu, { group: menus })
   mountPopover(exportRow, exportMenu, { placement: 'right-start', hover: true })
@@ -193,7 +213,7 @@ CSS alone follows the OS. In your external module, use `createTheme()` from `@mi
 Pass trusted local drawing functions. Treat message content as data. The example uses an existing local Three.js installation and an application-owned scene and perspective camera. Omit `webgl2` for a 2D-only card.
 
 ```js
-import { mountCanvasViz } from '@misty-step/manaburn/canvas-viz.mjs'
+import { mountCanvasViz } from '@misty-step/manaburn'
 import { WebGLRenderer } from 'three'
 
 function showSignal(host, scene, camera) {
@@ -269,7 +289,12 @@ app.css:5:10 raw-color: Replace #abc with a color token.
 ```
 
 - **Focused tests:** Remove `.only` from calls like `test.only()`, `test.only.each()`, `it.only()`, `describe.only()` and `test.describe.only()`, or change `fit()` / `fdescribe()` to `it()` / `describe()`. Checks JS and TS (including JSX, TSX, CJS and ESM) named `*.test.*` or `*.spec.*` or under `test/`, `tests/` or `__tests__/`. This is a spelling check, not name resolution: it recognizes test chains rooted at `test`, `it`, `describe`, `suite`, `context`, `specify`, `bench` or `t`, not arbitrary aliases, unrelated methods like `Children.only()`, or intentional `.skip()` calls.
-- **Raw colors:** Use a token such as `var(--mb-ink)` instead of three- or six-digit hex in CSS declaration values, including gradients and fallbacks. Selectors, comments, strings, URLs, alpha hex, SVG and JSON aren’t checked. Define tokens in `tokens.css`, `manaburn.css`, `tokens.json` or `--mb-*` declarations. For a deliberate exception, add the comment on the **same line** as the color:
+- <a id="the-kit-contract"></a>**The kit contract:**
+  - `foundation/fragment-import`: a stylesheet, script or module loads one part of Manaburn, in CSS, HTML, JS, TS or JSX.
+  - `foundation/partial-kit`: a vendored copy, or the CSS and JS that reached a page, lacks part of the kit.
+  - `foundation/vendored-drift`: a vendored file differs from the package. Run the checker from the revision you vendored.
+  - `raw-color-budget`: an app allows itself more than four raw hex values. That is one brand and one accent color, each in Light and Dark, counted across all its files.
+- **Raw colors:** Use a token such as `var(--mb-ink)` instead of three- or six-digit hex in CSS declaration values, including gradients and fallbacks. Selectors, comments, strings, URLs, alpha hex, SVG and JSON aren’t checked. Define tokens in `tokens.css`, `manaburn.css`, `tokens.json` or `--mb-*` roles that Manaburn defines; a made-up `--mb-` name is still a raw color. For one of your four exceptions, add the comment on the **same line** as the color:
 
 ```css
 .partner-mark { fill: #0765cb; } /* manaburn-allow-hex */
@@ -284,7 +309,7 @@ The same file scan checks these UI patterns without starting a browser.
 | `viz/chart-curve-overshoot` | Open SVG lines with at least two forward-moving cubic or quadratic segments. A curve that goes more than 1.5 units beyond its endpoints can suggest a false peak. Closed paths need `data-chart-curve` to opt in. |
 | `ux/vague-or-fluff-copy` | Literal labels on buttons, links, summaries and submit or button inputs in HTML, JSX and TSX. Replace “Submit” with “Send request” or “Continue” with “Continue to billing”. |
 
-For editor integrations, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. The scanner skips dynamic labels and never executes source files.
+For editor integrations in Node, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. The scanner skips dynamic labels and never executes source files.
 
 ### Check a running app
 
@@ -298,7 +323,7 @@ This separate run checks just that URL at 1440×900 and 390×844 in Light and Da
 
 ## Design laws and composable controls
 
-[Compare the four product examples and try the controls](https://manaburn.mistystep.io/laws/). Load `manaburn.css`, `primitives.css`, `navigation.css` and `controls.css` in order. All mounts below are named exports of `@misty-step/manaburn/controls.mjs`; see [markup](kit/laws/index.html) and [wiring](kit/laws/book.mjs).
+[Compare the four product examples and try the controls](https://manaburn.mistystep.io/laws/). All mounts below are named exports of `@misty-step/manaburn`; see [markup](kit/laws/index.html) and [wiring](kit/laws/book.mjs).
 
 - Use `.mb-stack` (vertical) or `.mb-cluster` (inline) with `data-gap` set to fact, label, siblings, groups, sections or regions (2, 4, 8, 16, 24 or 40 px). Cards include 16 px padding; remove duplicate wrapper padding when upgrading. Use `.mb-figures`, `.mb-optical` for a forward-pointing triangle, and `.mb-quiet[data-calm]` for a solid, padded reading area above a field.
 - Pass a labeled native select to `mountSelect`, or a multiple select to `mountMultiSelect`. Type to locate, use Space or Enter to toggle multiple choices, then Escape to leave. Values remain on the native field and submit as repeated entries. The optional onChange callback receives the selected values and toggled index.
@@ -319,7 +344,7 @@ This separate run checks just that URL at 1440×900 and 390×844 in Light and Da
 
 ## Interactive specimens
 
-[Explore the seven live examples](https://manaburn.mistystep.io/specimens/). Keep the existing theme bootstrap, tokens and primitives above. Load `@misty-step/manaburn/instruments.css` for the new layouts. No framework, image service or playground imports are needed.
+[Explore the seven live examples](https://manaburn.mistystep.io/specimens/). They use the same three files as above. No framework, image service or playground imports are needed.
 
 - **Surface & palette.** Give a `.mb-plate` wrapper `data-mb-pair="alpine"`, `"grove"` or `"orchid"`. The paired inks are `--mb-field` (background), `--mb-figure` (reading ink) and `--mb-spot` (marks, not type). A direct canvas child fills the plate behind the text. Leave the text area quiet. The specimen’s mountain artwork belongs to the gallery, not the package.
 - **Fluid table.** With `table.css` and `table.mjs`, add `cellFocus: true` to `mountTable` for four-way navigation. Click a cell, Shift-click another row or use Shift+↑/↓. Space toggles a row, Enter opens its details. Append `createSparkline(samples, { label })` from the same module to a cell. It accepts finite numbers and defaults to their exact values for screen readers. Omit the option for the original row focus and arrow behavior.
@@ -336,7 +361,7 @@ This separate run checks just that URL at 1440×900 and 390×844 in Light and Da
 - **Signature footer.** Use the markup below on a full-width plane, after the content. Link text stays stationary. Supply your own destinations and always spell out **Terms of Service**.
 
 ```js
-import { mountWorkflow, mountPlayback, mountSystemGraph, mountScrubber } from '@misty-step/manaburn/instruments.mjs'
+import { mountWorkflow, mountPlayback, mountSystemGraph, mountScrubber } from '@misty-step/manaburn'
 
 const nodes = [
   { id: 1, kind: 'code', label: 'Measure', detail: 'Three sensors reported.' },
@@ -385,7 +410,7 @@ In the [Identity kit](https://manaburn.mistystep.io/library/#identity-kit), ente
 
 Try [a slower accordion reveal](https://manaburn.mistystep.io/library/#accordions?settle=660&start=Closed). Compare Reading order, Dither and Plain. **Ink settling time** runs from 160 to 900 ms independently of the panel height. Use `--mb-reveal-time` in a product stylesheet to change the 420 ms default.
 
-On the [range slider](https://manaburn.mistystep.io/library/#range), drag or press an arrow key to fill the slanted ticks beneath a round thumb. The ticks show progress independently of the native step. Use `data-track="plain"` on the wrapper for a continuous line. To reuse it, wrap a labelled native range input in `<span class="mb-range">`, load the tokens and primitives, then import `mountRange` from `@misty-step/manaburn/range.mjs`. Keep the input’s own value, events and focus. Call `const range = mountRange(input)` once, `range.sync()` after programmatic value changes, and `range.destroy()` to remove the enhancement. Match `--mb-range-paper` to the surrounding surface. Forced colors use the native slider.
+On the [range slider](https://manaburn.mistystep.io/library/#range), drag or press an arrow key to fill the slanted ticks beneath a round thumb. The ticks show progress independently of the native step. Use `data-track="plain"` on the wrapper for a continuous line. To reuse it, wrap a labelled native range input in `<span class="mb-range">`, then import `mountRange` from `@misty-step/manaburn`. Keep the input’s own value, events and focus. Call `const range = mountRange(input)` once, `range.sync()` after programmatic value changes, and `range.destroy()` to remove the enhancement. Match `--mb-range-paper` to the surrounding surface. Forced colors use the native slider.
 
 The [panel transition](https://manaburn.mistystep.io/library/#motion-swap?pace=Slow) never paints two panels at once, so translucent text never stacks over the field. Use `const panels = createSwapper(container)`, decode the next image, then call `panels.reveal(next, { direction: 1, duration: 320 })`. The outgoing panel leaves the container first and the incoming one settles in with opacity and a 12 px shift. Direction −1 enters from the left and 0 rises. Another call interrupts the settle. Reduced motion switches immediately. The existing `play()` entrance remains available for a single panel.
 
@@ -438,7 +463,7 @@ The [studies](kit/atlas/studies.mjs) are reference specimens, not product artwor
 
 For an illustrated ending, start with a wide, original image generated for the product. The studio default is Nano Banana 3 or its current successor. Keep the subject legible in a phone crop. Apply a dither treatment using the product palette, proof the still in light and dark, then layer motion or interaction over it if useful. Keep navigation live in HTML and respect reduced motion. Export the finished print locally so the page needs no image service at runtime.
 
-Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content or at the end of an article. Use the existing `manaburn.css` and `primitives.css` imports. Give the navigation a distinct label and keep the next useful product action first. The Spellbook field guide at `/#kit/guide` uses this markup.
+Place `.mb-footer` inside the product’s `.mb` wrapper, after the main content or at the end of an article. Give the navigation a distinct label and keep the next useful product action first. The Spellbook field guide at `/#kit/guide` uses this markup.
 
 ```html
 <footer class="mb-footer">
@@ -499,7 +524,7 @@ Supply real destinations, a return target and a local image with its intrinsic d
 
 ### Native interaction feedback
 
-Load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` and before product styles. Add `mb-feedback` to a container to enable press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.
+`kit-init.js` puts `mb-feedback` on the root, which enables press and tint transitions, deduplicated option focus rings, and native dialog, popover, and disclosure motion. Controls stay native. Motion follows the system preference without JavaScript. Compatible with Manaburn (`--mb-*`) and pre-rename Umber Gable (`--ug-*`) timing tokens.
 
 ## Build from the brand kit
 

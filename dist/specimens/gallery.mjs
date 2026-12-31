@@ -162,7 +162,7 @@ mountPrint(canvas, {
   tone: (x,y) => Math.max(0, 1 - 2 * Math.hypot(x-.5,y-.5)),
   process: '${$('#print [aria-pressed=true]').dataset.process}', paused: true
 })`,
-  footer: () => `<!-- @misty-step/manaburn/instruments.css -->
+  footer: () => `<!-- @misty-step/manaburn/kit.css -->
 <footer class="mb-signature" data-mb-pair="alpine">
   <strong>Thistle &amp; Rye</strong>
   <nav aria-label="Thistle &amp; Rye">

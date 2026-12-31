@@ -1,5 +1,5 @@
 // A brief with no stylesheet of its own. Everything visible comes from Manaburn.
-import { isReducedMotion, onThemeChange, readVizTokens } from '/manaburn/viz.mjs'
+import { isReducedMotion, onThemeChange, readVizTokens } from '/manaburn/kit.mjs'
 
 const $ = id => document.getElementById(id)
 

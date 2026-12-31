@@ -216,7 +216,7 @@ test('the published package ships no showcase illustrations or photography', () 
   for (const file of files.filter((f) => ['.css', '.mjs', '.js', '.json', '.md'].includes(extname(f)))) {
     assert.doesNotMatch(read(file), /atlas\/art|rider-(day|night)|folio(-night)?\.webp|instrument\.webp|press\/plates|\.webp\b/, file)
   }
-  for (const target of Object.values(pkg.exports)) assert.doesNotMatch(target, /kit|atlas|press|examples|library|dist/, target)
+  for (const target of Object.values(pkg.exports)) assert.doesNotMatch(target, /\/(?:kit|atlas|press|examples|library|dist)\//, target)
 })
 
 test('each illustrated plate pairs reading ink with its own high-contrast field in both themes', () => {

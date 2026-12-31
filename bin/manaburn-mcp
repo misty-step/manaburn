@@ -20,7 +20,7 @@ const names = [...Object.keys(REGISTERS), REGISTERS['teenage-engineering'].alias
 const register = { type: 'string', enum: names }
 const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false })
 const tools = [
-  { name: 'manaburn_catalog', description: 'List shipped modules, registers, transitions, components, particles and icons.', inputSchema: schema({}) },
+  { name: 'manaburn_catalog', description: 'List the kit’s three entry files, registers, transitions, components, particles and icons.', inputSchema: schema({}) },
   { name: 'manaburn_register', description: 'Get a register’s tokens and exact HTML, CSS and ESM imports.', inputSchema: schema({ name: register }, ['name']) },
   { name: 'manaburn_starter', description: 'Return three runnable files. Defaults to cantrip-particles. No files are written.', inputSchema: schema({ register }) },
   { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources and four Playwright renders.', inputSchema: schema({ target: { type: 'string', minLength: 1 } }, ['target']) },
@@ -29,7 +29,7 @@ const tools = [
 function catalog() {
   const mounts = api => Object.keys(api).filter(name => name.startsWith('mount'))
   return {
-    package: pkg.name, version: pkg.version, modules: Object.keys(pkg.exports).map(path => path.slice(2)),
+    package: pkg.name, version: pkg.version, entry: { js: pkg.name, css: pkg.name + '/kit.css', head: pkg.name + '/kit-init.js' },
     registers: names, transitions: [...mounts(navigation), ...mounts(motion), 'createSwapper'],
     icons: ICON_NAMES, particles: [...COMPOSITIONS, ...Object.keys(PARTICLES)],
     components: { controls: mounts(controls), instruments: mounts(instruments), stage: mounts(stage) },
@@ -41,12 +41,11 @@ function usage(name) {
   const palette = Object.hasOwn(tokens.palettes, name)
   const attribute = palette ? 'data-mb-palette' : REGISTERS[canonical]?.attribute ?? tokens.registers.attribute
   const attr = name === 'neutral' ? '' : ' ' + attribute + '="' + name + '"'
-  const styles = ['manaburn', 'palettes', 'primitives', 'navigation', 'instruments']
   return {
     name, selector: attr ? '[' + attr.trim() + ']' : ':root', html: '<html lang="en" class="mb"' + attr + '>',
-    css: styles.map(file => "import '@misty-step/manaburn/" + file + ".css'").join('\n'),
+    css: "import '@misty-step/manaburn/kit.css'",
     // These selectors and IDs refer to the exact markup returned by manaburn_starter.
-    js: starterModule.replaceAll("from '/manaburn/", "from '@misty-step/manaburn/"),
+    js: starterModule.replaceAll("from '/manaburn/kit.mjs'", "from '@misty-step/manaburn'"),
     tokens: name === 'neutral' ? tokens.colors : palette ? tokens.palettes[name] : tokens.registers[canonical],
     motion: tokens.motion,
   }

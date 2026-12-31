@@ -1,0 +1,60 @@
+/**
+ * All of Manaburn's browser modules, as the package root. Import every name here.
+ *
+ *   const { theme, palette, sound } = mountKit()
+ */
+import { createPaletteStore } from './palette.mjs'
+import { createSound } from './sound.mjs'
+import { createTheme } from './theme.mjs'
+
+export * from './activity.mjs'
+export * from './ambient.mjs'
+export * from './brand.mjs'
+export * from './canvas-viz.mjs'
+export * from './color.mjs'
+export * from './controls.mjs'
+export * from './craft.mjs'
+export * from './design.mjs'
+export * from './field.mjs'
+export * from './flipbook.mjs'
+export * from './glyphs.mjs'
+export * from './icons.mjs'
+export * from './ink.mjs'
+export * from './instruments.mjs'
+export * from './motion.mjs'
+export * from './navigation.mjs'
+export * from './palette.mjs'
+export * from './particles.mjs'
+export * from './popover.mjs'
+export * from './primitives/optimistic-action.mjs'
+export * from './print.mjs'
+export * from './range.mjs'
+export * from './select.mjs'
+export * from './sound.mjs'
+export * from './springs.mjs'
+export * from './stage.mjs'
+export * from './surfaces.mjs'
+export * from './table.mjs'
+export * from './tactile.mjs'
+export * from './theme.mjs'
+export * from './viz.mjs'
+// Two names mean something else inside craft.mjs and stage.mjs. The color ones win.
+export { contrast, mix } from './color.mjs'
+
+/**
+ * The page-wide services, once per document: theme, palette and sound, synced
+ * between tabs. Sound stays silent until someone turns it on, for instance with
+ * mountSoundToggle(button, sound). From then on every button answers with a tap.
+ */
+export function mountKit({ sound: options, env = window } = {}) {
+  const life = new env.AbortController()
+  const theme = createTheme(env), palette = createPaletteStore(env), sound = createSound(options, env)
+  env.document.documentElement.classList.add('mb', 'mb-feedback')
+  env.document.addEventListener('click', ({ target }) => {
+    if (target.closest?.('button, summary, [role=button]')?.matches(':not([data-mb-sound])')) sound.play('tap')
+  }, { signal: life.signal })
+  return {
+    theme, palette, sound,
+    destroy() { life.abort(); theme.destroy(); palette.destroy(); sound.destroy() },
+  }
+}

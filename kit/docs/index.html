@@ -30,13 +30,12 @@
     </div>
     <section id="start">
       <h2>Start a page</h2>
-      <p>Serve the package’s <code>src/</code> at the same path on your domain. Load the theme script before the stylesheets to apply saved preferences before paint.</p>
+      <p>Serve the package’s <code>src/</code> at the same path on your domain. The head script applies saved preferences before paint. The stylesheet is the whole kit: choose a register or palette inside it, never one part of it.</p>
       <div class="snippet"><pre><code id="code">&lt;html lang="en" class="mb"&gt;
 &lt;head&gt;
   &lt;meta name="color-scheme" content="light dark"&gt;
-  &lt;script src="/src/theme-init.js"&gt;&lt;/script&gt;
-  &lt;link rel="stylesheet" href="/src/manaburn.css"&gt;
-  &lt;link rel="stylesheet" href="/src/primitives.css"&gt;
+  &lt;script src="/src/kit-init.js"&gt;&lt;/script&gt;
+  &lt;link rel="stylesheet" href="/src/kit.css"&gt;
 &lt;/head&gt;
 &lt;body&gt;
   &lt;button class="mb-pill"&gt;Save&lt;/button&gt;

@@ -91,7 +91,7 @@ test('element resets are layered and classed components are not', () => {
   const order = '@layer manaburn.tokens, manaburn.base, manaburn.primitives;'
   for (const sheet of [css, primitives].map(text => text.replace(/\/\*[\s\S]*?\*\//g, ''))) assert.ok(sheet.includes(order) && !/[{}]/.test(sheet.slice(0, sheet.indexOf(order))), 'the order is set before the first rule')
   const start = primitives.indexOf('@layer manaburn.base {'), base = primitives.slice(start, primitives.indexOf('\n}\n', start))
-  for (const rule of ['.mb a { color: inherit; }', '.mb button, .mb input, .mb select { font: inherit; color: inherit; }', ':where(button, select, summary) { cursor: pointer; }']) {
+  for (const rule of [':where(.mb a) { color: inherit; }', ':where(.mb :is(button, input, select)) { font: inherit; color: inherit; }', ':where(button, select, summary) { cursor: pointer; }']) {
     assert.ok(base.includes(rule), rule)
     assert.equal(primitives.split(rule).length, 2, rule + ' appears once')
   }

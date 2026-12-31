@@ -5,6 +5,7 @@ import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { check } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
+import { missingSheets, vendoredName } from '../src/lint-kit.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
@@ -55,31 +56,33 @@ export async function openTarget(target) {
 
 // Match module contents even when the asset filename is fingerprinted.
 // Marker strings in comments, inert literals or stub functions prove nothing.
-const scripts = new Set(await Promise.all(Object.values(manifest.exports).filter(name => name.endsWith('.mjs'))
-  .map(async path => (await readFile(new URL('../' + path, import.meta.url), 'utf8')).trim())))
+const scripts = new Map(await Promise.all(Object.values(manifest.exports).filter(name => name.endsWith('.mjs'))
+  .map(async path => [(await readFile(new URL('../' + path, import.meta.url), 'utf8')).trim(), basename(path)])))
 
-async function inspectSource(response) {
+async function inspectSource(response, budget) {
   const type = response.request().resourceType()
   if (!['document', 'stylesheet', 'script'].includes(type) || !response.ok()) return
   const url = new URL(response.url())
   const file = url.pathname
   const source = await response.text()
   const name = basename(file)
-  const js = type === 'script' && scripts.has(source.trim())
+  const js = type === 'script' && scripts.get(source.trim())
   const canonical = js || type === 'stylesheet' && modules.has(name) && name.endsWith('.css') &&
     source.trim() === (await readFile(join(src, name), 'utf8')).trim()
   const css = type === 'stylesheet' && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
     .every(token => source.includes(token))
   const extension = type === 'document' ? '.html' : type === 'stylesheet' ? '.css' : ''
-  const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source)
-  return { css, js, findings }
+  const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source, { budget, vendored: vendoredName(file) })
+  // Styles can also sit in the page itself, for instance after critical CSS is inlined.
+  const styles = type === 'stylesheet' ? source : type === 'document' ? [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(m => m[1]).join('\n') : ''
+  return { css, js, styles, findings }
 }
 
 export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
 async function runPage(browser, target, viewport, colorScheme, screenshots) {
   const key = viewport.width + 'x' + viewport.height + '-' + colorScheme
   const page = await browser.newPage({ viewport, colorScheme, hasTouch: viewport.width === 390, isMobile: viewport.width === 390, serviceWorkers: 'block' })
-  const findings = [], sources = []
+  const findings = [], sources = [], budget = { used: 0 }
   const fail = (rule, message) => findings.push({ rule, message })
   try {
     if (target.route) await page.route('**/*', target.route)
@@ -88,7 +91,7 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     page.on('requestfailed', req => fail('runtime/request-failed', req.url()))
     page.on('response', response => {
       if (response.status() >= 400) fail('runtime/http-error', response.status() + ' ' + response.url())
-      sources.push(inspectSource(response).catch(e => fail('runtime/source-error', e.message)))
+      sources.push(inspectSource(response, budget).catch(e => fail('runtime/source-error', e.message)))
     })
     await page.goto(target.url, { timeout: 20000 })
     await page.evaluate(async () => {
@@ -108,6 +111,12 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     if (!applied || !files.some(file => file.css)) missing.push('css')
     if (!files.some(file => file.js)) missing.push('js')
     if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources')
+    // All of Manaburn or none of it. What arrived is read by content, so renamed,
+    // merged and minified stylesheets are held to the same contract.
+    const parts = applied && files.some(file => file.css) ? missingSheets(files.map(file => file.styles).join('\n')) : []
+    if (parts.length) fail('foundation/partial-kit', 'Loaded without all of ' + parts.join(', ') + '. Link kit.css and keep it whole')
+    const loaded = new Set(files.map(file => file.js).filter(Boolean))
+    if (loaded.size && !loaded.has('kit.mjs')) fail('foundation/partial-kit', 'Loaded ' + [...loaded].join(', ') + ' without kit.mjs. Import every name from the kit')
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }

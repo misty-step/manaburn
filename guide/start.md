@@ -21,7 +21,7 @@ Start with a real task and the longest plausible content. Open [lite](lite.md) f
 | Theme tokens and setup | [Docs](https://manaburn.mistystep.io/docs/) |
 | Living fields behind a page | [Field](cards/field.md) |
 
-The package owns shared craft. The product supplies the subject, assets, names, copy, routes and state. Check its brand/brand.json and BRAND.md before borrowing a color or a mark. Keep the package free of app code. Never import the playground into a product.
+The package owns shared craft. The product supplies the subject, assets, names, copy, routes and state. Check its brand/brand.json and BRAND.md before borrowing a color or a mark. Keep the package free of app code. Load the whole kit, never one part of it, and never import the playground into a product.
 
 ## A critic can veto the screen
 

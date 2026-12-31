@@ -1,20 +1,44 @@
 #!/usr/bin/env node
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { check, checkPage, supports } from '../src/lint.mjs'
+import { appOf, vendoredFolder } from '../src/lint-kit.mjs'
 
 const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
 
-function scan(file) {
+// One color budget per app, so splitting a stylesheet doesn't buy more colors.
+const budgets = new Map()
+function budgetFor(app) {
+  if (!budgets.has(app.dir)) budgets.set(app.dir, { used: 0, upstream: app.upstream })
+  return budgets.get(app.dir)
+}
+
+function report(where, rule, message) {
+  console.error(`${where} ${rule}: ${message}`)
+  process.exitCode = 1
+}
+
+function scan(file, app = appOf(resolve(file)), copy) {
   const stat = lstatSync(file)
   if (stat.isDirectory()) {
-    for (const entry of readdirSync(file)) {
-      if (!excluded.has(entry)) scan(join(file, entry))
+    const entries = readdirSync(file)
+    if (entries.includes('package.json')) app = appOf(resolve(file))
+    if (!app.upstream && !copy) {
+      copy = vendoredFolder(resolve(file))
+      if (copy?.missing.length) {
+        report(file, 'foundation/partial-kit', `This copy of Manaburn lacks ${copy.missing.length} files: ${copy.missing.slice(0, 5).join(', ')}${copy.missing.length > 5 ? ' and more' : ''}. Vendor src/ whole or install the package.`)
+      }
     }
-  } else if (stat.isFile() && supports(file)) {
-    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'))) {
-      console.error(`${file}:${line}:${column} ${rule}: ${message}`)
-      process.exitCode = 1
+    for (const entry of entries) {
+      if (!excluded.has(entry)) scan(join(file, entry), app, copy)
+    }
+    return
+  }
+  // Undefined when no copy surrounds the file: then its own path decides.
+  const vendored = copy?.own(resolve(file))
+  if (stat.isFile() && (vendored || supports(file))) {
+    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'), { budget: budgetFor(app), vendored })) {
+      report(`${file}:${line}:${column}`, rule, message)
     }
   }
 }

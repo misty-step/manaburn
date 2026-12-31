@@ -1,0 +1,165 @@
+// npm run test:foundation runs this beside prove-foundation.mjs. Chromium's own
+// computed styles and the public audit decide, never a reading of the source.
+import assert from 'node:assert/strict'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test, after, before } from 'node:test'
+import { audit, chromium, openTarget } from '../bin/manaburn-audit.mjs'
+import { createUiRules } from '../src/lint-ui.mjs'
+import { KIT_SHEETS } from '../src/lint-kit.mjs'
+
+const { contrast } = createUiRules()
+const temp = await mkdtemp(join(tmpdir(), 'kit-'))
+const source = name => readFile(new URL('../src/' + name, import.meta.url), 'utf8')
+let browser
+before(async () => { browser = await chromium().launch() })
+after(async () => { await browser?.close(); await rm(temp, { recursive: true, force: true }) })
+
+async function plant(name, files) {
+  const dir = join(temp, name)
+  await mkdir(dir)
+  for (const [file, text] of Object.entries(files)) await writeFile(join(dir, file), text)
+  return dir
+}
+const HEAD = '<!doctype html><html lang="en" class="mb"><head><meta name="viewport" content="width=device-width, initial-scale=1">'
+const KIT = '<script src="/manaburn/kit-init.js"></script><link rel="stylesheet" href="/manaburn/kit.css">'
+const JS = '<script type="module" src="/manaburn/kit.mjs"></script>'
+
+// One class, two declarations, set before Manaburn arrives. Every place the kit
+// styles links or buttons of its own gets one of each.
+const CTA = '.cta { background: #111; color: #fff }'
+const pair = '<button class="cta">Book a seat</button> <a class="cta" href="#seat">See the seats</a>'
+const places = ['<main>_</main>', '<p>_</p>', '<div class="mb-card">_</div>', '<div class="mb-stack">_</div>', '<footer class="mb-footer"><nav>_</nav><span class="mb-credit">_</span></footer>',
+  '<footer class="mb-footer-illustrated"><header><nav>_</nav></header></footer>', '<footer class="mb-studio-footer"><nav>_</nav></footer>',
+  '<dialog class="mb-drawer" open>_</dialog>', '<nav class="mb-capsule">_</nav>', '<section class="mb-signature"><nav>_</nav></section>', '<div class="mb-toast" data-visible>_</div>',
+  '<div class="mb-tray">_</div>', '<div class="mb-well">_</div>', '<div class="mb-table-wrap"><table class="mb-table"><tbody><tr class="mb-table-row"><td>_</td></tr></tbody></table></div>']
+const stage = places.map(place => place.replaceAll('_', pair)).join('\n')
+
+const rgb = value => { const [r, g, b, a = 1] = value.match(/[\d.]+/g).map(Number); return { r, g, b, a } }
+/** Contrast of every .cta at rest, focused and hovered, each named by where it sits. */
+async function measure(page) {
+  const paint = () => page.locator('.cta').evaluateAll(all => all.map(el => {
+    const css = getComputedStyle(el)
+    return { where: el.localName + ' in ' + (el.closest('[class^=mb-]')?.className ?? el.parentElement.localName), ink: css.color, ground: css.backgroundColor }
+  }))
+  // Reading a state means forcing it through the protocol: some of these places cover each other.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
+  const { root } = await cdp.send('DOM.getDocument'), { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.cta' })
+  const readings = []
+  for (const state of [[], ['hover'], ['focus', 'focus-visible']]) {
+    for (const nodeId of nodeIds) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: state })
+    for (const { where, ink, ground } of await paint()) readings.push({ where: where + ' ' + (state[0] ?? 'rest'), ratio: contrast(rgb(ink), rgb(ground)) })
+  }
+  return readings
+}
+
+// How the kit reaches a page: as shipped, through a build that drops cascade
+// layers, and pulled into the same layer as the product's own styles.
+const flat = css => css.replace(/@layer [\w., ]+;/g, '').replace(/@layer [\w.]+ \{/g, '@media all {')
+const deliveries = {
+  'as shipped': `<style>${CTA}</style>${KIT}`,
+  'without layers': `<style>${CTA}</style><link rel="stylesheet" href="flat.css">`,
+  'in the product’s layer': `<style>@import url(flat.css) layer(app); @layer app { ${CTA} }</style>`,
+}
+for (const [name, head] of Object.entries(deliveries)) test(`a .cta keeps its own contrast everywhere on an .mb page, ${name}`, async () => {
+  const sheet = flat((await Promise.all(KIT_SHEETS.map(source))).join('\n'))
+  assert.doesNotMatch(sheet, /@layer/)
+  const dir = await plant('cta-' + name.replace(/\W/g, ''), { 'flat.css': sheet, 'index.html': `${HEAD}${head}</head><body>${stage}</body></html>` })
+  const entry = await openTarget(dir)
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await browser.newPage({ colorScheme, reducedMotion: 'reduce' })
+    await page.route('**/*', entry.route)
+    await page.goto(entry.url)
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--mb-tap').trim()), '44px', 'the kit is on')
+    const readings = await measure(page)
+    assert.equal(readings.length, (places.length + 1) * 2 * 3)
+    assert.deepEqual(readings.filter(r => r.ratio < 18.8), [], colorScheme)
+
+    // The control: the reset this replaces does collapse the same buttons to nothing.
+    await page.addStyleTag({ content: '.mb a, .mb button { color: inherit } body { color: #111 }' })
+    assert.ok((await measure(page)).some(r => r.where === 'button in main rest' && r.ratio < 1.01), 'the old reset would have failed')
+    await page.close()
+  }
+})
+
+test('unclassed controls look the way they did', async () => {
+  const dir = await plant('plain', { 'index.html': `${HEAD}${KIT}</head><body><main style="color: rgb(1, 2, 3)"><button>Send note</button><input><select></select><textarea></textarea><a href="#x">Read</a></main></body></html>` })
+  const entry = await openTarget(dir), page = await browser.newPage({ colorScheme: 'light' })
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  const look = await page.locator('main > *').evaluateAll(all => all.map(el => {
+    const { color, backgroundColor, minBlockSize, fontFamily } = getComputedStyle(el)
+    return [el.localName, color, backgroundColor, minBlockSize, fontFamily.split(',')[0]]
+  }))
+  const box = ['rgb(255, 255, 255)', '44px', '"IBM Plex Sans"'], own = 'rgb(1, 2, 3)'
+  assert.deepEqual(look, [
+    ['button', own, ...box], ['input', own, ...box], ['select', own, ...box], ['textarea', 'rgb(23, 23, 23)', ...box],
+    ['a', own, 'rgba(0, 0, 0, 0)', '0px', box[2]],
+  ])
+  await page.close()
+})
+
+test('mountKit keeps theme, palette and sound in step from the first frame', async () => {
+  const dir = await plant('mount', { 'index.html': `${HEAD.replace(' class="mb"', '')}${KIT}</head><body><button id="go">Send note</button></body></html>` })
+  const entry = await openTarget(dir), page = await browser.newPage({ colorScheme: 'light' })
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  const state = () => page.evaluate(() => ({ classes: document.documentElement.className, theme: document.documentElement.dataset.mbTheme, dye: Boolean(document.documentElement.dataset.mbDye), canvas: getComputedStyle(document.documentElement).backgroundColor }))
+  assert.deepEqual(await state(), { classes: 'mb mb-feedback', theme: undefined, dye: false, canvas: 'rgb(245, 245, 245)' })
+  assert.deepEqual(await page.evaluate(async () => {
+    const { mountKit } = await import('/manaburn/kit.mjs')
+    const kit = window.kit = mountKit(), played = []
+    kit.sound.play = name => played.push([name, kit.sound.on])
+    const quiet = kit.sound.on
+    kit.theme.set('dark')
+    kit.palette.set({ paper: '#F6E7C8', ink: '#2B1A3D', accent: '#E0457B', second: '#1F7A6B' })
+    kit.sound.set(true)
+    document.querySelector('#go').click()
+    return { quiet, played }
+  }), { quiet: false, played: [['tap', true]] })
+  const chosen = await state()
+  assert.deepEqual([chosen.theme, chosen.dye], ['dark', true])
+  // A reload with no module at all: the head script alone brings back the same page.
+  await page.reload()
+  assert.deepEqual(await state(), chosen)
+  await page.close()
+})
+
+const BODY = '<body><main><h1>Night ferry</h1><p>Boards at nine.</p></main></body></html>'
+async function auditPage(name, head, files = {}) {
+  const report = await audit(await plant(name, { ...files, 'index.html': `${HEAD}${head}</head>${BODY}` }), { browser })
+  assert.equal(report.pass, !report.findings.length)
+  return [...new Set(report.findings.map(f => f.phase + ' ' + f.rule))].sort()
+}
+const PARTIAL = 'live foundation/partial-kit', PICKED = 'static foundation/fragment-import'
+
+test('the audit passes a page on the whole kit, linked or bundled', async () => {
+  const bundle = (await Promise.all(KIT_SHEETS.map(source))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replaceAll("url('./fonts/", "url('/manaburn/fonts/")
+  const results = await Promise.all([
+    auditPage('whole', KIT + JS),
+    auditPage('bundled', `<link rel="stylesheet" href="app.4be1.css">${JS}`, { 'app.4be1.css': bundle }),
+  ])
+  assert.deepEqual(results, [[], []])
+})
+
+test('the audit rejects fragments, partial bundles, edited copies and spent color budgets', async () => {
+  const two = (await source('manaburn.css') + await source('primitives.css')).replaceAll("url('./fonts/", "url('/manaburn/fonts/")
+  const ink = '.a { fill: light-dark(#111111, #eeeeee) } /* manaburn-allow-hex */\n'
+  const results = await Promise.all([
+    auditPage('picked', '<link rel="stylesheet" href="/manaburn/manaburn.css"><link rel="stylesheet" href="/manaburn/primitives.css"><script type="module" src="/manaburn/icons.mjs"></script>'),
+    auditPage('picked-in-js', `${KIT}<script type="module" src="app.mjs"></script>`, { 'app.mjs': "import { pop } from '/manaburn/tactile.mjs'\npop" }),
+    auditPage('half-bundled', `<link rel="stylesheet" href="app.77aa.css">${JS}`, { 'app.77aa.css': two }),
+    auditPage('spent', `${KIT}<link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css">${JS}`, { 'a.css': ink.repeat(2), 'b.css': ink }),
+  ])
+  assert.deepEqual(results, [[PARTIAL, PICKED], [PARTIAL, PICKED], [PARTIAL], ['static raw-color-budget']])
+
+  // A vendored folder stands on its own, so an edit inside it shows.
+  const dir = await plant('edited', { 'index.html': `${HEAD}${KIT}${JS}</head>${BODY}` })
+  await cp(new URL('../src/', import.meta.url), join(dir, 'manaburn'), { recursive: true })
+  assert.equal((await audit(dir, { browser })).pass, true)
+  await writeFile(join(dir, 'manaburn/kit.css'), (await source('kit.css')).replace('border-radius: 32px', 'border-radius: 8px'))
+  const { findings } = await audit(dir, { browser })
+  assert.deepEqual([...new Set(findings.map(f => f.rule))], ['foundation/vendored-drift'])
+})
