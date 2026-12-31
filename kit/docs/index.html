@@ -30,16 +30,16 @@
     </div>
     <section id="start">
       <h2>Start a page</h2>
-      <p>Serve the package’s <code>src/</code> at the same path on your domain. Load the theme script before the stylesheets to apply saved preferences before paint.</p>
+      <p>Serve <code>src/</code> intact. Load the theme before CSS. In <a href="/docs/app.mjs">app.mjs</a>, import <code>mountManaburn</code> from <code>/src/index.mjs</code> and call it once.</p>
       <div class="snippet"><pre><code id="code">&lt;html lang="en" class="mb"&gt;
 &lt;head&gt;
   &lt;meta name="color-scheme" content="light dark"&gt;
   &lt;script src="/src/theme-init.js"&gt;&lt;/script&gt;
-  &lt;link rel="stylesheet" href="/src/manaburn.css"&gt;
-  &lt;link rel="stylesheet" href="/src/primitives.css"&gt;
+  &lt;link rel="stylesheet" href="/src/all.css"&gt;
+  &lt;script type="module" src="/docs/app.mjs"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;button class="mb-pill"&gt;Save&lt;/button&gt;
+  &lt;button class="mb-pill" data-mb-press&gt;Save&lt;/button&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre><button type="button" data-copy="code" aria-label="Copy code"><span class="icon" aria-hidden="true"></span><span role="status"></span></button></div>
     </section>

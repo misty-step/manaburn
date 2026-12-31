@@ -7,18 +7,15 @@
   <title>Phase · Particle synthesizer</title>
   <script src="/manaburn/theme-init.js"></script>
   <link rel="icon" href="/manaburn/manaburn.svg">
-  <link rel="stylesheet" href="/manaburn/manaburn.css">
-  <link rel="stylesheet" href="/manaburn/palettes.css">
-  <link rel="stylesheet" href="/manaburn/primitives.css">
-  <link rel="stylesheet" href="/manaburn/navigation.css">
-  <link rel="stylesheet" href="/manaburn/instruments.css">
+  <link rel="stylesheet" href="/manaburn/all.css">
   <link rel="stylesheet" href="./phase.css">
   <script type="module" src="./phase.mjs"></script>
 </head>
 <body>
   <header>
     <strong>Phase</strong><small>Particle synthesizer</small>
-    <button id="theme" class="mb-pill mb-pill-ghost mb-icon" aria-label="Switch theme"></button>
+    <button data-mb-sound class="mb-pill mb-pill-ghost mb-icon" aria-label="Sound"></button>
+    <button id="theme" data-mb-press class="mb-pill mb-pill-ghost mb-icon" aria-label="Switch theme"></button>
   </header>
   <main>
     <section class="desk" aria-label="Controls">
@@ -47,7 +44,7 @@
       <canvas></canvas>
       <div class="row">
         <small id="mode"></small>
-        <button id="play" class="mb-key"></button>
+        <button id="play" data-mb-press class="mb-key"></button>
       </div>
     </section>
   </main>

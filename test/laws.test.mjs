@@ -23,7 +23,7 @@ test('each semantic relationship is available directly on inline and vertical gr
 test('whatever lights up gets one shared allowance, and gives it back so the words stay in line', () => {
   const css = Object.fromEntries(['manaburn', 'primitives', 'navigation', 'controls', 'instruments'].map(name => [name, read(`src/${name}.css`)]))
   assert.match(css.manaburn, new RegExp(`--mb-room: ${ROOM.fill}px;`))
-  assert.match(css.primitives, new RegExp(`:focus-visible \\{[^}]*outline-offset: ${ROOM.ring}px`))
+  assert.match(css.primitives, new RegExp(`:where\\(\\.mb :focus-visible\\) \\{[^}]*outline-offset: ${ROOM.ring}px`))
   for (const [file, rule] of [['primitives', '.mb-lit,'], ['primitives', '.mb-tabs a, .mb-tabs button {'], ['primitives', '.mb-accordion > details > summary {'], ['primitives', ':is(.mb-footer, .mb-footer-illustrated) a {'], ['primitives', '.mb-studio-footer a {'], ['navigation', ':is(.mb-drawer, .mb-capsule) a {'], ['controls', '.mb-modal-body {'], ['instruments', '.mb-signature nav a {']]) {
     const block = css[file].split(rule)[1]?.split('}')[0] ?? ''
     assert.match(block, /margin-inline: calc\(-1 \* var\(--mb-room\)\)/, rule)

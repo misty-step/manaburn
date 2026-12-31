@@ -162,7 +162,7 @@
     <section id="usage">
       <h2>Mount a canvas</h2>
       <p>Give the host a height and serve the package at <code>/src/</code>. Pass your renderers or use <a href="/surfaces/field.mjs" download>the particle example</a>. If WebGL2 is unavailable or loses context, Canvas 2D takes over.</p>
-      <div class="snippet"><pre><code id="code">import { mountCanvasViz } from '@misty-step/manaburn/canvas-viz.mjs'
+      <div class="snippet"><pre><code id="code">import { mountCanvasViz } from '@misty-step/manaburn'
 import { webgl2, fallback } from './field.mjs'
 
 const scene = mountCanvasViz(host, {

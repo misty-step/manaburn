@@ -372,8 +372,8 @@ export function checkFoundation(source, report) {
   if (!claim) return
   // An external entry may import both the JS and CSS. Audit its loaded
   // resources as a group rather than accusing a partial template.
-  if (!/<script\b[^>]*\ssrc\s*=/i.test(html) && !/\bimport\s*(?:[^;]*?from\s*)?['"][^'"]*manaburn\//.test(html)) {
-    report(claim.index, 'foundation/missing-import', 'Load Manaburn CSS and import real JS primitives.')
+  if (!/<script\b[^>]*\ssrc\s*=/i.test(html) && !/\bimport\s*(?:[^;]*?from\s*)?['"][^'"]*manaburn(?:\/|['"])/.test(html)) {
+    report(claim.index, 'foundation/missing-import', 'Load @misty-step/manaburn/all.css and import the @misty-step/manaburn root.')
   }
 }
 

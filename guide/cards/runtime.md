@@ -15,7 +15,7 @@ Keep the real endpoint, CSRF fields and server validation. The same form works b
 In the app's client module, mount once on the smallest region that owns the actions. New forms inside it work automatically.
 
 ```js
-import { mountOptimisticActions } from '@misty-step/manaburn/optimistic-action.mjs'
+import { mountOptimisticActions } from '@misty-step/manaburn'
 
 const unmount = mountOptimisticActions(document.querySelector('#votes'))
 // Call unmount() when disposing the region.
@@ -32,7 +32,7 @@ The submitter flips `aria-pressed` immediately. For a one-way action, omit that 
 
 - Same-origin POSTs send the form fields, including the clicked submitter. For a script-only POST with no fields, use `<button type="button" data-action="/sync">Sync</button>`. GET, other browsing targets, plain-text forms and `data-native` stay native.
 - Repeated submissions on the same form are ignored while it is busy. Other forms stay independent. The helper leaves focus, history and scrolling alone.
-- Return 204 on success for the lightest response. Existing 303 redirects follow in the background. Return a failing HTTP status for errors, including sign-in expiry. A final 2xx commits the state. Failures restore it and announce a five-second alert beside the control in the DOM. Load `manaburn.css` and `controls.css` for the bottom toast.
+- Return 204 on success for the lightest response. Existing 303 redirects follow in the background. Return a failing HTTP status for errors, including sign-in expiry. A final 2xx commits the state. Failures restore it and announce a five-second alert beside the control in the DOM. The kit includes toast styling.
 - Pass a fetch-compatible function as the second argument to attach app-specific headers.
 
 ### Blood and plain HTML
@@ -40,7 +40,7 @@ The submitter flips `aria-pressed` immediately. For a one-way action, omit that 
 Export a self-contained script once at build time. It mounts on the whole document. Mark navigation POSTs such as sign-in with `data-native`.
 
 ```sh
-node --input-type=module -e 'import { optimisticActionScript } from "@misty-step/manaburn/optimistic-action.mjs"; process.stdout.write(optimisticActionScript)' > actions.js
+node --input-type=module -e 'import { optimisticActionScript } from "@misty-step/manaburn"; process.stdout.write(optimisticActionScript)' > actions.js
 ```
 
 Serve it as `<script defer src="/actions.js"></script>`. For a template with a CSP nonce, the same bytes can go inside the nonce-bearing script element. Keep user data out of the script.

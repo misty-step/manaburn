@@ -9,7 +9,7 @@ body {
 header, .row, label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 header { border-bottom: var(--mb-hairline); }
 header strong { font: 600 24px var(--mb-sans); letter-spacing: -.06em; }
-header button { margin-inline-start: auto; }
+header [data-mb-sound] { margin-inline-start: auto; }
 small { font: 500 12px var(--mb-mono); text-transform: uppercase; letter-spacing: .09em; }
 main { padding-block: var(--mb-gutter); }
 .desk { padding: 4px 8px 12px; display: flex; flex-direction: column; justify-content: safe center; }
@@ -25,7 +25,7 @@ output { font: 500 14px var(--mb-mono); color: var(--mb-accent-text); }
 [data-stage] canvas { min-inline-size: 0; }
 #mode::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mb-accent); margin-right: 8px; }
 @media (max-width: 700px) {
-  header small { font-size: 10px; }
+  header small { display: none; }
   main { padding-block: 8px 16px; }
   .desk { padding-block: 0; }
   #tabs { margin-block: 4px 12px; }

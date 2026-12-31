@@ -23,13 +23,37 @@ function tests(source, report) {
   }
 }
 
-const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi
-const hex = /(?<!\\)#(?:[\da-f]{6}|[\da-f]{3})(?![\w\\-]|[^\x00-\x7f])/gi
+// Look only at resource references, not example strings, selectors or comments.
+// Standalone pre-paint scripts and non-UI exports are not fragments.
+function fragment(path, index, report) {
+  const part = /(?:^|\/)manaburn\/(?:src\/)?([^?#]+)/i.exec(path)?.[1]
+  if (!part || !/\.(?:css|m?js)$/i.test(part) ||
+      /^(?:all\.css|index\.mjs|(?:theme|palette)-init\.js|cf-edge-media\.mjs|guide\/.*)$/.test(part)) return
+  report(index, 'foundation/partial-import', `Replace ${path} with @misty-step/manaburn/all.css and the @misty-step/manaburn root.`)
+}
 
-function styles(source, report) {
+function scripts(source, report) {
+  if (!source.includes('manaburn/')) return
+  // Mask comments first so import /* ... */ 'path' still counts.
+  const text = source.replace(jsLiteral, literal => /^\/[*\/]/.test(literal) ? blank(literal) : literal)
+  for (const match of text.matchAll(jsLiteral)) {
+    if (!/^['"`]/.test(match[0]) || !match[0].includes('manaburn/')) continue
+    if (/(?:\b(?:import|from)|\b(?:import|require)\s*\()\s*$/.test(text.slice(0, match.index))) {
+      fragment(match[0].slice(1, -1), match.index + 1, report)
+    }
+  }
+}
+
+const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi
+const hex = /(?<!\\)#(?:[\da-f]{6}(?:[\da-f]{2})?|[\da-f]{3,4})(?![\w\\-]|[^\x00-\x7f])/gi
+
+function styles(source, report, policy) {
   const allowed = new Set() // offset of the newline preceding each opt-in
   const css = source.replace(cssLiteral, (text, index) => {
     if (/^\/\*[ \t]*manaburn-allow-hex[ \t]*\*\/$/.test(text)) allowed.add(source.lastIndexOf('\n', index))
+    if (text.includes('manaburn/') && !text.startsWith('/*') && /@import\s*(?:url\(\s*)?$/i.test(source.slice(0, index))) {
+      fragment(text.replace(/^url\(\s*|\s*\)$/gi, '').replace(/^['"]|['"]$/g, ''), index, report)
+    }
     // Keep literal aria-selected values for state matching.
     return /^["']true["']$/i.test(text) ? text : blank(text)
   })
@@ -50,22 +74,30 @@ function styles(source, report) {
     const scope = states.at(-1) ?? {}
     if (end === '}') states.pop()
     const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
-    if (!declaration || declaration[1].startsWith('--mb-')) continue
+    if (!declaration) continue
     const name = declaration[1].toLowerCase()
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
     const pixels = /(?:^|\s)(\d+(?:\.\d+)?)px\b/i.exec(value)?.[1]
+    for (const color of part[0].matchAll(hex)) {
+      const index = part.index + color.index
+      const marked = allowed.has(source.lastIndexOf('\n', index))
+      if (policy.authoring) {
+        // Manaburn defines the tokens and illustrates them in the playground.
+        if (marked || name.startsWith('--mb-') || [5, 9].includes(color[0].length)) continue
+      } else if (marked && ['--mb-brand', '--mb-accent'].includes(declaration[1]) && policy.remaining > 0) {
+        policy.remaining--
+        continue
+      }
+      const reason = marked ? ' manaburn-allow-hex is limited to two literals on --mb-brand or --mb-accent.' : ''
+      report(index, 'raw-color', `Replace ${color[0]} with a color token.${reason}`)
+    }
+    if (name.startsWith('--mb-')) continue
     checkDimensions(name, value, scope, offset, report)
     checkStripe(name, value, pixels, scope.selector, offset, report)
     if (scope.active && ((name === 'font-weight' && !/^inherit$/i.test(value)) ||
         (/^border(?:-top|-right|-bottom|-left|-inline-start)?(?:-width)?$/.test(name) && pixels >= 2 && !/\bnone\b/i.test(value)))) {
       report(offset, 'layout/cls-layout-shift', 'Keep text weight and border width steady across interactive states.')
-    }
-    for (const color of part[0].matchAll(hex)) {
-      const index = part.index + color.index
-      if (!allowed.has(source.lastIndexOf('\n', index))) {
-        report(index, 'raw-color', `Replace ${color[0]} with a color token.`)
-      }
     }
   }
 }
@@ -75,7 +107,7 @@ function styles(source, report) {
 const ignoredMarkup = /<!--[\s\S]*?-->|<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi
 const tag = /<(button|\/button|a|summary|input|path|svg|\/svg)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
 
-function markup(source, report, jsx) {
+function markup(source, report, policy, jsx) {
   let text = source.replace(ignoredMarkup, blank)
   if (jsx) text = text.replace(jsLiteral, (literal, i) => {
     // Preserve quoted attributes while masking examples inside JS strings.
@@ -84,11 +116,26 @@ function markup(source, report, jsx) {
   }).replace(/=>/g, '  ')
   if (!jsx) {
     checkFoundation(source, report)
+    for (const match of text.matchAll(/<link\b[^>]*?\s(?:href|src)\s*=\s*["']?([^\s"'>]+)/gi)) {
+      fragment(match[1], match.index, report)
+    }
+    for (const match of text.matchAll(/<[^<>]+?\sstyle\s*=\s*(["'])(.*?)\1/gis)) {
+      const start = match.index + match[0].length - match[2].length - 1
+      styles(match[2], (offset, ...args) => report(start + offset, ...args), policy)
+    }
     for (const match of source.matchAll(ignoredMarkup)) {
-      if (match[1]?.toLowerCase() !== 'style') continue
+      const tag = match[1]?.toLowerCase()
+      if (tag !== 'style' && tag !== 'script') continue
       const start = match.index + match[0].indexOf('>') + 1
       const end = match.index + match[0].lastIndexOf('<')
-      styles(source.slice(start, end), (offset, ...args) => report(start + offset, ...args))
+      const at = (offset, ...args) => report(start + offset, ...args)
+      if (tag === 'style') styles(source.slice(start, end), at, policy)
+      else {
+        const opening = source.slice(match.index, start)
+        const src = /\ssrc\s*=\s*["']?([^\s"'>]+)/i.exec(opening)
+        if (src) fragment(src[1], match.index, report)
+        else scripts(source.slice(start, end), at)
+      }
     }
   }
   let button = false
@@ -141,18 +188,25 @@ function checker(file) {
   const path = file.replaceAll('\\', '/')
   if (testFile.test(path)) return tests
   if (/\.(?:html?|svg)$/i.test(file)) return markup
-  if (/\.[jt]sx$/i.test(file)) return (source, report) => markup(source, report, true)
-  if (/\.css$/i.test(file) && !/^(?:manaburn|tokens)\.css$/i.test(path.split('/').pop())) return styles
+  if (/\.[jt]sx$/i.test(file)) return (source, report, policy) => {
+    scripts(source, report)
+    markup(source, report, policy, true)
+  }
+  if (/\.[cm]?[jt]s$/i.test(file)) return scripts
+  if (/\.css$/i.test(file)) return styles
 }
 
 export function supports(file) {
   return Boolean(checker(file))
 }
 
-export function check(file, source) {
+// Share a budget across all stylesheets and inline blocks of one product.
+export const colorBudget = () => ({ remaining: 2 })
+
+export function check(file, source, policy = colorBudget()) {
   const findings = []
   const issues = []
-  checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }))
+  checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }), policy)
   // Independent passes report in source order. Count each newline just once.
   let line = 1
   let start = 0

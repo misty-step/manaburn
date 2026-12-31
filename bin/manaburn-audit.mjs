@@ -3,12 +3,11 @@ import { createRequire } from 'node:module'
 import { readFile, realpath, stat, mkdir, lstat } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { check } from '../src/lint.mjs'
+import { check, colorBudget } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
-const modules = new Set(Object.values(manifest.exports).map(path => basename(path)))
 const origin = 'http://manaburn.test'
 const types = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' }
@@ -53,26 +52,57 @@ export async function openTarget(target) {
   }
 }
 
-// Match module contents even when the asset filename is fingerprinted.
-// Marker strings in comments, inert literals or stub functions prove nothing.
-const scripts = new Set(await Promise.all(Object.values(manifest.exports).filter(name => name.endsWith('.mjs'))
-  .map(async path => (await readFile(new URL('../' + path, import.meta.url), 'utf8')).trim())))
+// The two native entry points are also the manifest. Trust bytes, not a few
+// token names or matching filenames. Every relative import must be present at
+// the URL that the entry actually names, from this same package revision.
+const assets = new Map()
+for (const path of Object.values(manifest.exports)) {
+  if (path.startsWith('./src/') && /\.(?:css|m?js)$/.test(path)) {
+    const name = path.slice('./src/'.length)
+    assets.set(name, await readFile(join(src, name), 'utf8'))
+  }
+}
+const names = new Map([...assets].map(([name, text]) => [text, name]))
+const entries = [manifest.exports['./all.css'], manifest.exports['.']].map(path => basename(path))
+const dependencies = new Map(entries.map(name => [
+  name, new Set(Array.from(assets.get(name).matchAll(/(?:@import|\bfrom)\s+['"]\.\/([^'"]+)['"]/g), m => m[1])),
+]))
 
-async function inspectSource(response) {
-  const type = response.request().resourceType()
-  if (!['document', 'stylesheet', 'script'].includes(type) || !response.ok()) return
-  const url = new URL(response.url())
-  const file = url.pathname
-  const source = await response.text()
-  const name = basename(file)
-  const js = type === 'script' && scripts.has(source.trim())
-  const canonical = js || type === 'stylesheet' && modules.has(name) && name.endsWith('.css') &&
-    source.trim() === (await readFile(join(src, name), 'utf8')).trim()
-  const css = type === 'stylesheet' && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
-    .every(token => source.includes(token))
-  const extension = type === 'document' ? '.html' : type === 'stylesheet' ? '.css' : ''
-  const findings = canonical ? [] : check(file.endsWith(extension) ? file : file + extension, source)
-  return { css, js, findings }
+export function inspectSources(files, active) {
+  const findings = []
+  const budget = colorBudget()
+  const byURL = new Map(files.map(file => [file.url, file]))
+  const missing = [], drift = new Set()
+  let partial = false
+  for (const [entry, imports] of dependencies) {
+    const css = entry.endsWith('.css')
+    const root = files.find(file => active.has(file.url) && file.source === assets.get(entry) && file.type === (css ? 'stylesheet' : 'script'))
+    if (!root) {
+      missing.push(css ? 'css' : 'js')
+      if (files.some(file => imports.has(names.get(file.source)))) partial = true
+      continue
+    }
+    for (const name of imports) {
+      const url = new URL(name, root.url).href
+      if (byURL.get(url)?.source !== assets.get(name)) drift.add(url)
+    }
+  }
+  for (const { url, type, source } of files) {
+    const path = new URL(url).pathname
+    const vendor = /\/manaburn\/(?:src\/)?(.+)$/.exec(path)?.[1]
+    if (assets.has(vendor) && assets.get(vendor) !== source) drift.add(url)
+    if (names.has(source)) continue
+    const ext = { document: '.html', stylesheet: '.css', script: '.js' }[type]
+    for (const issue of check(path + ext, source, budget)) {
+      findings.push({ ...issue, file: path, phase: 'static' })
+    }
+  }
+  for (const url of drift) findings.push({ rule: 'foundation/vendor-drift', message: `Missing or modified ${url}. Refresh the complete Manaburn package.` })
+  if (missing.length) findings.push({
+    rule: partial ? 'foundation/partial-import' : 'foundation/missing-import',
+    message: 'Missing Manaburn ' + missing.join(' + ') + '. Load @misty-step/manaburn/all.css and @misty-step/manaburn.',
+  })
+  return findings
 }
 
 export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
@@ -88,8 +118,14 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     page.on('requestfailed', req => fail('runtime/request-failed', req.url()))
     page.on('response', response => {
       if (response.status() >= 400) fail('runtime/http-error', response.status() + ' ' + response.url())
-      sources.push(inspectSource(response).catch(e => fail('runtime/source-error', e.message)))
+      const type = response.request().resourceType()
+      if (['document', 'stylesheet', 'script'].includes(type) && response.ok() && response.frame() === page.mainFrame()) {
+        sources.push(response.text().then(source => ({ url: response.url(), type, source }))
+          .catch(e => fail('runtime/source-error', e.message)))
+      }
     })
+    // A preload is a network response too. Count executed JS, not downloads.
+    await page.coverage.startJSCoverage()
     await page.goto(target.url, { timeout: 20000 })
     await page.evaluate(async () => {
       await document.fonts.ready
@@ -98,16 +134,26 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     findings.push(...await page.evaluate(auditExpression()))
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
-    for (const file of files) for (const issue of file.findings) findings.push({ ...issue, phase: 'static' })
-    const applied = await page.evaluate(() => {
+    const active = new Set(await page.evaluate(() => {
       const style = getComputedStyle(document.body)
-      return ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
-        .every(token => style.getPropertyValue(token).trim())
-    })
-    const missing = []
-    if (!applied || !files.some(file => file.css)) missing.push('css')
-    if (!files.some(file => file.js)) missing.push('js')
-    if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources')
+      const tokens = ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking']
+      if (!tokens.every(token => style.getPropertyValue(token).trim())) return []
+      const sheets = new Set()
+      function visit(sheet) {
+        if (!sheet || sheet.disabled || sheets.has(sheet.href) || !matchMedia(sheet.media.mediaText).matches) return
+        if (sheet.href) sheets.add(sheet.href)
+        // Follow same-origin @imports as well as direct links.
+        try {
+          for (const rule of sheet.cssRules) if (rule instanceof CSSImportRule) visit(rule.styleSheet)
+        } catch { /* Cross-origin rules are opaque. */ }
+      }
+      for (const sheet of document.styleSheets) visit(sheet)
+      return [...sheets]
+    }))
+    for (const script of await page.coverage.stopJSCoverage()) {
+      if (script.functions.some(fn => fn.ranges[0].count > 0)) active.add(script.url)
+    }
+    findings.push(...inspectSources(files, active))
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }

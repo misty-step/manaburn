@@ -1,0 +1,13 @@
+/* One cascade, including the register and palette choices. URLs stay local. */
+@import './manaburn.css';
+@import './palettes.css';
+@import './primitives.css';
+@import './navigation.css';
+@import './controls.css';
+@import './table.css';
+@import './instruments.css';
+@import './flipbook.css';
+@import './feedback.css';
+
+/* A live spring drives scale and depth instead of a second CSS press. */
+.mb :is(.mb-pill, .mb-key)[data-mb-press]:active { transform: none; }

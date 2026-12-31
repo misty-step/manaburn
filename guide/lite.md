@@ -7,9 +7,9 @@ Load the package files under a same-origin URL. Keep the bootstrap synchronous, 
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <script src="/src/theme-init.js"></script>
-  <link rel="stylesheet" href="/src/manaburn.css">
-  <link rel="stylesheet" href="/src/primitives.css">
+  <script src="/manaburn/theme-init.js"></script>
+  <link rel="stylesheet" href="/manaburn/all.css">
+  <script type="module" src="/app.mjs"></script>
   <title>Print queue</title>
 </head>
 <body>
@@ -51,6 +51,6 @@ By default on :root, IBM Plex Sans carries display (500) and work (400), and IBM
 
 ## State
 
-Create one createTheme() from theme.mjs. Offer system, light and dark. Subscribe canvas repaint to changes. Keep actions in place through waiting, failure, retry and success. Reserve width for the longest label. Never let a late response replace a newer choice.
+In app.mjs, use `import { mountManaburn } from '/manaburn/index.mjs'` and `const { theme } = mountManaburn()`. Import all UI mounts from this same entry. Offer system, light and dark. Subscribe canvas repaint to changes. Keep actions in place through waiting, failure, retry and success. Reserve width for the longest label. Never let a late response replace a newer choice.
 
-Use navigation.css with navigation.mjs for layers. Keep one owner for selection. Let native history report a changed URL before animating the new panel. Destroy mounts on removal. Use external CSS or Web Animations under strict CSP. Honor the live motion preference and leave a legible first frame. See [start](start.md) for the final visual checks.
+Keep one owner for selection. Let native history report a changed URL before animating the new panel. Destroy mounts on removal. Use external CSS or Web Animations under strict CSP. Honor the live motion preference and leave a legible first frame. See [start](start.md) for the final visual checks.

@@ -120,15 +120,14 @@ moth.onload = () => {
   print = mountPrint(canvas, { tone, process, pitch: process === 'am' ? 5 : 2, paused: true })
 }
 
-const exampleImport = (names, file = 'instruments') =>
-  `import { ${names} } from ${JSON.stringify('@misty-step/manaburn/' + file + '.mjs')}`
+const exampleImport = names => `import { ${names} } from ${JSON.stringify('@misty-step/manaburn')}`
 const usage = {
   surface: () => '<div class="mb-plate" data-mb-pair="'+cover.dataset.mbPair+'">\n  <canvas aria-hidden="true"></canvas>\n  <h2>Signal Ridge</h2>\n</div>\n/* Supply your own artwork. Choose alpine, grove or orchid. Use --mb-figure for text and --mb-spot for marks. */',
-  table: () => `${exampleImport('mountTable, createSparkline', 'table')}
+  table: () => `${exampleImport('mountTable, createSparkline')}
 
 cell.append(createSparkline([3, 5, 4, 8]))
 mountTable(table, { cellFocus: true, renderDetail: id => notes[id] })`,
-  workflow: () => `${exampleImport('mountWorkflow', 'instruments')}
+  workflow: () => `${exampleImport('mountWorkflow')}
 
 mountWorkflow(root, {
   nodes: [
@@ -138,14 +137,14 @@ mountWorkflow(root, {
   ],
   edges: [[1,2], [1,3]]
 })`,
-  scrubber: () => `${exampleImport('mountScrubber', 'instruments')}
+  scrubber: () => `${exampleImport('mountScrubber')}
 
 mountScrubber(root, {
   events: [{ time: 3 }, { time: 9 }, { time: 16 }],
   max: 24, start: 4, end: 12,
   onChange: selected => console.log(selected)
 })`,
-  graph: () => `${exampleImport('mountSystemGraph', 'instruments')}
+  graph: () => `${exampleImport('mountSystemGraph')}
 
 mountSystemGraph(root, {
   nodes: [
@@ -156,13 +155,13 @@ mountSystemGraph(root, {
   edges: [[1,2], [2,3]],
   frames: [{id:1,time:'14:00'}, {id:2,time:'14:01'}, {id:3,time:'14:02'}]
 })`,
-  print: () => `${exampleImport('mountPrint', 'print')}
+  print: () => `${exampleImport('mountPrint')}
 
 mountPrint(canvas, {
   tone: (x,y) => Math.max(0, 1 - 2 * Math.hypot(x-.5,y-.5)),
   process: '${$('#print [aria-pressed=true]').dataset.process}', paused: true
 })`,
-  footer: () => `<!-- @misty-step/manaburn/instruments.css -->
+  footer: () => `<!-- @misty-step/manaburn/all.css -->
 <footer class="mb-signature" data-mb-pair="alpine">
   <strong>Thistle &amp; Rye</strong>
   <nav aria-label="Thistle &amp; Rye">
@@ -180,8 +179,7 @@ for (const section of all('.part')) {
   button.setAttribute('aria-label', 'Code for '+section.querySelector('h2').textContent)
   button.onclick = () => {
     $('#usage').textContent = section.querySelector('h2').textContent
-    const sheet = section.id === 'table' ? 'table' : 'instruments'
-    const prefix = section.id === 'footer' ? '' : `/* @misty-step/manaburn/${sheet}.css */\n`
+    const prefix = section.id === 'footer' ? '' : `/* @misty-step/manaburn/all.css */\n`
     $('pre').textContent = prefix + usage[section.id]()
     $('#copy').textContent = 'Copy code'
     $('dialog').showModal()

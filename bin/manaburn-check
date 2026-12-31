@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { check, checkPage, supports } from '../src/lint.mjs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { check, checkPage, colorBudget, supports } from '../src/lint.mjs'
 
 const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
+
+const budget = colorBudget()
+const upstream = fileURLToPath(new URL('../', import.meta.url))
 
 function scan(file) {
   const stat = lstatSync(file)
@@ -12,7 +16,21 @@ function scan(file) {
       if (!excluded.has(entry)) scan(join(file, entry))
     }
   } else if (stat.isFile() && supports(file)) {
-    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'))) {
+    const source = readFileSync(file, 'utf8')
+    // Only the package itself authors tokens and artwork. For a consumer
+    // vendoring src/, trust the installed bytes, never the directory name.
+    const path = resolve(file)
+    const vendor = /\/manaburn\/(?:src\/)?(.+)$/.exec(path.replaceAll('\\', '/'))?.[1]
+    if (vendor && !path.startsWith(upstream)) {
+      const original = join(upstream, 'src', vendor)
+      if (lstatSync(original, { throwIfNoEntry: false })?.isFile()) {
+        if (readFileSync(original, 'utf8') === source) return
+        console.error(`${file}:1:1 foundation/vendor-drift: Refresh the complete Manaburn package.`)
+        process.exitCode = 1
+      }
+    }
+    const policy = path.startsWith(upstream) && resolve('.') === resolve(upstream) ? { authoring: true } : budget
+    for (const { line, column, rule, message } of check(file, source, policy)) {
       console.error(`${file}:${line}:${column} ${rule}: ${message}`)
       process.exitCode = 1
     }

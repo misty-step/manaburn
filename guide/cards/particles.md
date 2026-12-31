@@ -15,7 +15,7 @@ Start with what you have to say. Each form answers one question about real data.
 Two names occur twice on purpose. A **glyph** (`glyphs.mjs`) is a symbol with an energy and no number, for a mood such as listening. A **particle form** (`particles.mjs`) needs data. If you have a value, take the form.
 
 ```js
-import { mountParticles } from '@misty-step/manaburn/particles.mjs'
+import { mountParticles } from '@misty-step/manaburn'
 const picture = mountParticles(canvas, 'quorum', { noun: 'decisions', items }, { output })
 picture.set({ items: next })
 picture.destroy()
@@ -37,15 +37,15 @@ Give the canvas a size in CSS. Labels and controls stay in your HTML: `.mb-parti
 
 Dress it in your stylesheet, never in script: `--mb-particle-ink`, `--mb-particle-accent` and `--mb-particle-second` default to the palette. `--mb-grain-shape` is `round`, `square` or `dash`. `--mb-grain-size`, `--mb-grain-density` and `--mb-grain-tempo` start at 1.
 
-Never feed it invented values to make it move. Put `data-mb-motion="still"` on any element to stop everything inside it. For something of your own, stand on `mountStage` from `stage.mjs` and keep to its clock.
+Never feed it invented values to make it move. Put `data-mb-motion="still"` on any element to stop everything inside it. For something of your own, stand on `mountStage` from the package root and keep to its clock.
 
 ## Activity
 
 For the state of a single task, use [Ember, Current or Orbit](https://manaburn.mistystep.io/motion/). [Compare all sizes and states](https://manaburn.mistystep.io/particles/#activity). The three shapes express the same states. None reports a percentage or an elapsed time. Keep real durations and status text in HTML next to the canvas.
 
 ```js
-import '@misty-step/manaburn/manaburn.css'
-import { mountActivity } from '@misty-step/manaburn/activity.mjs'
+import '@misty-step/manaburn/all.css'
+import { mountActivity } from '@misty-step/manaburn'
 
 const turn = mountActivity(canvas, {
   variant: 'current',

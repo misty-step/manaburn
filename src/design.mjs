@@ -389,11 +389,9 @@ export function exportConsumerCode(design) {
   const delta = Object.fromEntries(changed(d).map((k) => [k, d[k]]))
   const body = JSON.stringify(delta, null, 2)
   const pkg = '@misty-step/manaburn'
-  const imp = (names, file) => `import { ${names} } ${'fr' + 'om'} '${pkg}/${file}'`
   return [
-    imp('createTheme', 'theme.mjs'),
-    imp('mountSurface', 'design.mjs'),
-    imp('mountSegment', 'motion.mjs'),
+    `import '${pkg}/all.css'`,
+    `import { createTheme, mountSurface, mountSegment } ${'fr' + 'om'} '${pkg}'`,
     '',
     `const design = ${body}`,
     'const theme = createTheme()',

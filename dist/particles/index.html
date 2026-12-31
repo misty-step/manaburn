@@ -174,8 +174,8 @@
           <button type="button" class="plain" aria-expanded="false">Show code</button>
         </div>
       </template>
-      <template id="activity-imports">import { mountActivity } from '@misty-step/manaburn/activity.mjs'
-import '@misty-step/manaburn/manaburn.css'</template>
+      <template id="activity-imports">import { mountActivity } from '@misty-step/manaburn'
+import '@misty-step/manaburn/all.css'</template>
     <template id="activity-source">
         <div class="activity-source" hidden>
           <div class="activity-bar">
@@ -352,7 +352,7 @@ import '@misty-step/manaburn/manaburn.css'</template>
     <section class="part" id="use" aria-labelledby="use-name">
       <div class="part-head"><h2 id="use-name">Use it</h2><p>Give a canvas a size, name the form and hand over your data. The words come with it.</p></div>
       <div class="use">
-        <pre tabindex="0" aria-label="Code"><code>import { mountParticles } from '@misty-step/manaburn/particles.mjs'
+        <pre tabindex="0" aria-label="Code"><code>import { mountParticles } from '@misty-step/manaburn'
 
 const queue = mountParticles(canvas, 'quorum', {
   noun: 'decisions',

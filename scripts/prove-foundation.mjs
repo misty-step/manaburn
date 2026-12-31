@@ -11,7 +11,10 @@ import { promisify } from 'node:util'
 import { createServer } from 'node:http'
 import { audit, chromium, openTarget, viewports } from '../bin/manaburn-audit.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
-import { REGISTERS } from '../src/design.mjs'
+import { REGISTERS } from '@misty-step/manaburn'
+
+const skins = { neutral: '', ...Object.fromEntries(Object.entries(REGISTERS).map(([id, { attribute = 'data-register' }]) => [id, `${attribute}="${id}"`])),
+  ...Object.fromEntries(Object.keys(JSON.parse(await readFile('src/tokens.json')).palettes).map(id => [id, `data-mb-palette="${id}"`])) }
 
 const temp = await mkdtemp(join(tmpdir(), 'foundation-'))
 after(() => rm(temp, { recursive: true, force: true }))
@@ -22,7 +25,7 @@ async function plant(name, { body, css = '', imports = true }) {
   const file = join(temp, name + '.html')
   await writeFile(file, `<!doctype html><html class="mb" data-manaburn-register="cantrip-particles">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    ${imports ? '<link rel="stylesheet" href="/manaburn/manaburn.css"><script type="module" src="/manaburn/icons.mjs"></script>' : ''}
+    ${imports ? '<link rel="stylesheet" href="/manaburn/all.css"><script type="module" src="/manaburn/index.mjs"></script>' : ''}
     <style>button{box-sizing:border-box; min-width:44px; min-height:44px} ${css}</style>
     <body>${body}</body></html>`)
   return file
@@ -81,8 +84,6 @@ test('honest pages stay clean: readable fades, real zeros, two boxes, pictures a
 })
 
 // The brief brings no stylesheet, so whatever it shows is Manaburn's own doing.
-const skins = { neutral: '', ...Object.fromEntries(Object.entries(REGISTERS).map(([id, { attribute = 'data-register' }]) => [id, `${attribute}="${id}"`])),
-  ...Object.fromEntries(Object.keys(JSON.parse(await readFile('src/tokens.json')).palettes).map(id => [id, `data-mb-palette="${id}"`])) }
 test('one brief stays legible and in bounds in all 13 themes, two sizes, Light and Dark', { timeout: 120000 }, async t => {
   const browser = await chromium().launch()
   t.after(() => browser.close())
@@ -170,7 +171,7 @@ for (const { width, height } of viewports) test(`the brief at ${width}: layout, 
   assert.ok(near((await box('.mb-scrolly-stage')).y, stage.y), 'sticky')
 
   // The canvas follows the theme, a register and the way back without being told.
-  const tokens = () => page.evaluate(async () => (await import('/manaburn/viz.mjs')).readVizTokens(document.getElementById('curve')))
+  const tokens = () => page.evaluate(async () => (await import('/manaburn/index.mjs')).readVizTokens(document.getElementById('curve')))
   const pixels = () => page.locator('#curve').evaluate(async canvas => {
     // Settled means the same picture twice, a few frames apart.
     for (let last = '', now; ; last = now) {
@@ -201,7 +202,7 @@ test('Manaburn loaded last leaves a product’s own buttons, links and container
   const page = await browser.newPage()
   const file = join(temp, 'late.html')
   await writeFile(file, `<!doctype html><html class="mb"><style>button { color: rgb(255, 255, 255); background: rgb(0, 0, 120) } a { color: rgb(0, 0, 200) } summary { cursor: help } input { color: rgb(120, 0, 0) }</style>
-    <link rel="stylesheet" href="/manaburn/manaburn.css"><link rel="stylesheet" href="/manaburn/primitives.css">
+    <link rel="stylesheet" href="/manaburn/all.css">
     <body><button>Send</button><a href="#x">Read</a><details><summary>More detail</summary></details><input value="1">
     <div class="mb-container" id="plain"></div><div data-mb-density="compact"><div class="mb-container" id="compact"></div></div>
     <div class="mb-container" id="own"></div><div class="mb-container" id="tuned"></div><div data-mb-density="roomy" id="well"></div>
@@ -308,7 +309,12 @@ test('stdio MCP 2025-06-18: initialize, ping, list and call every tool; run the 
   assert.deepEqual((await rpc('tools/list')).tools.map(tool => tool.name), ['manaburn_catalog', 'manaburn_register', 'manaburn_starter', 'manaburn_audit'])
   const catalog = await call('manaburn_catalog')
   assert.ok(catalog.icons.includes('paperclip') && catalog.transitions.includes('mountViewTabs'))
-  for (const name of catalog.registers) assert.ok((await call('manaburn_register', { name })).tokens)
+  for (const name of catalog.registers) {
+    const usage = await call('manaburn_register', { name })
+    assert.ok(usage.tokens)
+    assert.equal(usage.css, "import '@misty-step/manaburn/all.css'")
+    assert.match(usage.js, /from '@misty-step\/manaburn'/)
+  }
   const browser = await chromium().launch()
   t.after(() => browser.close())
   for (const name of ['cantrip-particles', 'teenage-engineering']) {
@@ -348,4 +354,105 @@ test('marker comments and stub scripts are not imports', async () => {
   const report = await audit(file)
   assert.equal(report.pass, false)
   assert.ok(report.findings.some(f => f.phase === 'live' && f.rule === 'foundation/missing-import' && f.message.includes('css + js')))
+})
+
+test('Stage CTA wins even inside the same base layer, in either load order and scheme', async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const kit = '<link rel="stylesheet" href="/manaburn/all.css">'
+  // Give the parent exactly the button's background. A winning "inherit"
+  // would now paint 1:1, even on devices with a different default theme.
+  const product = '<style>body { color: #111 } @layer manaburn.base { .cta { background: #111; color: #fff } }</style>'
+  for (const [order, head] of [['first', product + kit], ['last', kit + product]]) {
+    const file = join(temp, 'stage-' + order + '.html')
+    await writeFile(file, `<!doctype html><html class="mb">${head}<body>
+      <button class="cta">Save draft</button><button>Plain</button><button class="mb-pill">Publish</button>`)
+    const entry = await openTarget(file)
+    await page.route('**/*', entry.route)
+    await page.goto(entry.url)
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme })
+      const result = await page.evaluate(async () => {
+        const { rgbContrast } = await import('/manaburn/index.mjs')
+        const [cta, plain, pill] = [...document.querySelectorAll('button')].map(el => getComputedStyle(el))
+        const channels = value => value.match(/\d+/g).map(Number)
+        return [cta.color, cta.backgroundColor, rgbContrast(channels(cta.color), channels(cta.backgroundColor)), plain.minBlockSize, pill.display]
+      })
+      const [fg, bg, ratio, target, display] = result
+      assert.deepEqual([fg, bg, target, display], ['rgb(255, 255, 255)', 'rgb(17, 17, 17)', '44px', 'inline-flex'])
+      assert.ok(ratio > 18, ratio)
+      t.diagnostic(`Product CSS ${order}, ${colorScheme}: ${fg} on ${bg} = ${ratio.toFixed(2)}:1`)
+    }
+    // Negative control: restore the old reset and reproduce the collision.
+    await page.addStyleTag({ content: '@layer manaburn.base { .mb button { color: inherit } }' })
+    assert.equal(await page.locator('.cta').evaluate(el => getComputedStyle(el).color), 'rgb(17, 17, 17)')
+    await page.unroute('**/*', entry.route)
+  }
+})
+
+test('the live gate rejects real fragments, changed vendor bytes and a split color budget', async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  const dir = join(temp, 'consumer')
+  await mkdir(dir)
+  await cp('src', join(dir, 'manaburn'), { recursive: true })
+  const check = async expected => {
+    const { findings } = await audit(dir, { browser })
+    if (!expected) return assert.deepEqual(findings, [])
+    const seen = new Set(findings.filter(f => f.rule === expected).map(f => f.viewport))
+    assert.equal(seen.size, 4, JSON.stringify(findings))
+    t.diagnostic(expected + ' rejected at 4/4 renders')
+  }
+  const write = (file, source) => writeFile(join(dir, file), source)
+  const html = `<!doctype html><html class="mb"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="/manaburn/theme-init.js"></script>
+    <link rel="stylesheet" href="/manaburn/all.css">
+    <link rel="stylesheet" href="brand.css">
+    <script type="module" src="/manaburn/index.mjs"></script>
+    <body>Ordered</body>`
+  await write('brand.css', ':root { --mb-accent: light-dark(#176688, #77bbff); } /* manaburn-allow-hex */')
+  await write('index.html', html.replace('all.css', 'manaburn.css').replace('index.mjs', 'icons.mjs'))
+  await check('foundation/partial-import')
+  await write('index.html', html.replace('<script type="module" src="/manaburn/index.mjs"></script>',
+    '<link rel="modulepreload" href="/manaburn/index.mjs">'))
+  await check('foundation/missing-import')
+  await write('index.html', html)
+  await check()
+  await write('index.html', html.replace('<body>', '<style>:root { --mb-brand: #fed; } /* manaburn-allow-hex */</style><body>'))
+  await check('raw-color')
+  await write('index.html', html)
+  await write('manaburn/table.css', '/* local copy missing the table */')
+  await check('foundation/vendor-drift')
+})
+
+test('one mount wires the live theme, shared spring and opt-in sound; destroy releases them', async t => {
+  const browser = await chromium().launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ colorScheme: 'light', reducedMotion: 'no-preference' })
+  const file = await plant('mount', { body: `
+    <button class="mb-pill" data-mb-press data-craft-primary>Save note</button>
+    <button class="mb-pill mb-icon" data-mb-sound></button>` })
+  const entry = await openTarget(file)
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  assert.equal(await page.evaluate(async () => {
+    const { mountManaburn } = await import('/manaburn/index.mjs')
+    window.kit = mountManaburn()
+    return kit.sound.on
+  }), false)
+  const toggle = page.getByRole('button', { name: 'Sound' })
+  await page.getByRole('button', { name: 'Save note' }).click()
+  const checks = await page.evaluate(async () => {
+    const { checkCraft } = await import('/manaburn/index.mjs')
+    return checkCraft(window, { only: ['press', 'sound'] })
+  })
+  assert.equal(checks.length, 2)
+  for (const result of checks) assert.equal(result.pass, true, result.detail)
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.waitForFunction(() => kit.theme.resolved === 'dark')
+  await page.evaluate(() => kit.destroy())
+  await toggle.click()
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
 })

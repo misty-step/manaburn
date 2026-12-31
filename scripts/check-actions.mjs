@@ -1,7 +1,7 @@
 // node scripts/check-actions.mjs on a Boat box. Serve a throwaway form on loopback.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { optimisticActionScript } from '@misty-step/manaburn/optimistic-action.mjs'
+import { optimisticActionScript } from '@misty-step/manaburn'
 import { startChrome, VIEWPORTS, waitFor } from './chrome-audit.mjs'
 
 const posts = []

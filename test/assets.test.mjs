@@ -167,7 +167,10 @@ test('all browser assets are self-contained and use no inline JS, style, handler
       for (const [, value] of externalScan.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) checkLocal(file, value)
     }
     if (ext === '.css') {
-      assert.doesNotMatch(code, /@import\b/i, file)
+      // Only the package entry can compose sheets, and only local ones.
+      const sheet = file === 'dist/src/all.css' ? code.replace(/^@import '(\.\/[\w-]+\.css)';$/gm,
+        (_, path) => { checkLocal(file, path); return '' }) : code
+      assert.doesNotMatch(sheet, /@import\b/i, file)
       for (const [, value] of code.matchAll(/\burl\(\s*["']?([^"'\s)]+)["']?\s*\)/gi)) checkLocal(file, value)
     }
     if (ext === '.mjs') {

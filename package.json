@@ -24,6 +24,8 @@
     "manaburn-mcp": "bin/manaburn-mcp"
   },
   "exports": {
+    ".": "./src/index.mjs",
+    "./all.css": "./src/all.css",
     "./lint": "./src/lint.mjs",
     "./manaburn.css": "./src/manaburn.css",
     "./palettes.css": "./src/palettes.css",

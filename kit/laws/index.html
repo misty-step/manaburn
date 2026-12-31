@@ -123,7 +123,7 @@
         </div>
       </div>
       <details><summary>Use the layout primitives</summary>
-        <p>Load manaburn.css and primitives.css. Put <code>mb</code> on the root. Stack vertically with <code>mb-stack</code> or group inline with <code>mb-cluster</code>.</p>
+        <p>Load all.css and the package root. Put <code>mb</code> on the root. Stack vertically with <code>mb-stack</code> or group inline with <code>mb-cluster</code>.</p>
         <pre>&lt;article class="mb-card mb-stack" data-gap="groups"&gt;
   &lt;h2 class="mb-title"&gt;Balance&lt;/h2&gt;
   &lt;div class="mb-cluster mb-figures" data-gap="fact"&gt;
@@ -159,7 +159,7 @@
   margin-inline: calc(-1 * var(--mb-room));
 }</pre>
         <p>Then run the check on your page. It hovers, presses and focuses everything on screen and names each highlight that sits too close.</p>
-        <pre>import { checkCraft } from '@misty-step/manaburn/craft.mjs'
+        <pre>import { checkCraft } from '@misty-step/manaburn'
 
 const [room] = await checkCraft(window, { only: ['room'] })
 if (room.pass === false) throw new Error(room.detail)
@@ -192,9 +192,9 @@ if (room.pass === false) throw new Error(room.detail)
         </div>
       </div>
       <details><summary>Use these controls in your project</summary>
-        <p>Load navigation.css and controls.css after the core styles. Start with labeled native selects, dialogs and buttons. Import only the mounts you need.</p>
+        <p>Start with labeled native selects, dialogs and buttons. Use the mounts from the same package root.</p>
         <pre>import { mountSelect, mountMultiSelect, mountDialog, mountToast,
-  mountDrawer, mountRail, mountSegmentedTabs } from '@misty-step/manaburn/controls.mjs'
+  mountDrawer, mountRail, mountSegmentedTabs } from '@misty-step/manaburn'
 
 mountSelect(document.querySelector('#cover'))
 mountMultiSelect(document.querySelector('#inside'))

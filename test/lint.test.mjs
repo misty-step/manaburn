@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -46,21 +46,21 @@ test('reports individual raw colors in declaration values, including multiline f
   ])
 })
 
-test('ignore token definitions, brand assets, selectors, text, URL fragments and longer hashes', () => {
-  for (const file of ['src/manaburn.css', 'styles/tokens.css', 'tokens.json', 'brand/logo.svg']) {
+test('ignore brand assets, selectors, text, URL fragments and non-color hashes', () => {
+  for (const file of ['tokens.json', 'brand/logo.svg']) {
     assert.deepEqual(check(file, '.a { fill: #abc }'), [])
   }
   assert.deepEqual(check('app.css', `
     /* color: #fed; */
-    #fff, a:is(#abc) { --mb-accent: #09A; color: var(--mb-accent); }
+    #fff, a:is(#abc) { --mb-accent: var(--mb-brand); color: var(--mb-accent); }
     .icon { mask: url(#abc); background: url("art.svg#fff"); content: '#fff'; }
-    .alpha { color: #abcd; background: #12345678; }
+    .hash { content: #123456789; }
   `), [])
 })
 
 test('opt-in is a real CSS comment on the color line only', () => {
   const css = `.a {
-    background: #abc; /* manaburn-allow-hex */
+    --mb-brand: #abc; /* manaburn-allow-hex */
     color: #123;
     content: "/* manaburn-allow-hex */"; border-color: #222;
   }`
@@ -202,4 +202,54 @@ test('CLI catches markup in a directory and rejects invalid page arguments befor
   assert.equal(result.status, 1)
   assert.match(result.stderr, /app\.tsx:1:1 ux\/vague-or-fluff-copy/)
   assert.equal(run(cwd, '--url', 'file:///example').status, 2)
+})
+
+test('no file, role or annotation can exempt arbitrary app colors', () => {
+  for (const file of ['src/manaburn.css', 'styles/tokens.css', 'app.css']) {
+    const css = `body { --mb-ink: #123; color: #abc; } /* manaburn-allow-hex */
+      .card { --mb-accent: #0123; background: #fedcba99; }`
+    assert.deepEqual(check(file, css).map(f => f.rule), Array(4).fill('raw-color'))
+  }
+  const html = `<style>:root { --mb-accent: light-dark(#176688, #77bbff); } /* manaburn-allow-hex */</style>
+<style>.panel { --mb-brand: #abc } /* manaburn-allow-hex */</style>
+<button style="color:#fff">Publish</button>`
+  assert.deepEqual(check('app.html', html).map(f => [f.rule, f.line]), [['raw-color', 2], ['raw-color', 3]])
+})
+
+test('literal fragment imports fail across bundlers, native modules, HTML and CSS', () => {
+  for (const [file, source] of [
+    ['page.tsx', "import { createIcon } from '@misty-step/manaburn/icons.mjs'"],
+    ['entry.js', "import /* legacy */ '@misty-step/manaburn/primitives.css'"],
+    ['app.mjs', "export * from '/manaburn/table.mjs'"],
+    ['app.ts', "await import('./vendor/manaburn/navigation.mjs?v=2')"],
+    ['app.cjs', "require('@misty-step/manaburn/controls.mjs')"],
+    ['app.css', "@import url('/manaburn/palettes.css');"],
+    ['app.css', "@import url(/manaburn/feedback.css);"],
+    ['app.css', "@import '@misty-step/manaburn/manaburn.css';"],
+    ['page.html', '<link href="/manaburn/manaburn.css" rel="stylesheet">'],
+    ['page.html', '<script type="module" src="/manaburn/icons.mjs"></script>'],
+    ['page.html', '<script type="module">import "/manaburn/icons.mjs"</script>'],
+  ]) assert.deepEqual(check(file, source).map(f => f.rule), ['foundation/partial-import'], source)
+  assert.deepEqual(check('entry.ts', `// import '/manaburn/icons.mjs'
+    import '@misty-step/manaburn/all.css'
+    import { mountManaburn } from '@misty-step/manaburn'
+    const note = "import '/manaburn/table.mjs'"`), [])
+  assert.deepEqual(check('app.css', "/* @import '/manaburn/table.css'; */ @import '@misty-step/manaburn/all.css';"), [])
+})
+
+test('installed scan trusts only intact vendored sources and shares one brand budget', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'mb-consumer-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  cpSync(join(root, 'src'), join(cwd, 'manaburn'), { recursive: true })
+  writeFileSync(join(cwd, 'entry.js'), "import '@misty-step/manaburn/all.css'; import { mountManaburn } from '@misty-step/manaburn'; mountManaburn()")
+  const accent = ':root { --mb-accent: light-dark(#176688, #77bbff); } /* manaburn-allow-hex */'
+  writeFileSync(join(cwd, 'brand.css'), accent)
+  const clean = run(cwd)
+  assert.equal(clean.status, 0, clean.stderr)
+  writeFileSync(join(cwd, 'extra.css'), accent)
+  writeFileSync(join(cwd, 'manaburn', 'icons.mjs'), 'export const icons = {}')
+  const bad = run(cwd)
+  assert.equal(bad.status, 1)
+  assert.match(bad.stderr, /extra\.css:1:\d+ raw-color/)
+  assert.match(bad.stderr, /icons\.mjs:1:1 foundation\/vendor-drift/)
 })

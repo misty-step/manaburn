@@ -192,8 +192,8 @@ function drawReadout() {
 // ---- Copying --------------------------------------------------------------------------
 const plain = () => { const side = set => `{ ${SEEDS.map(name => `${name}: '${set[name]}'`).join(', ')} }`, { dark } = palette.seeds; return dark ? `${side(palette.seeds).slice(0, -2)},\n  dark: ${side(dark)} }` : side(palette.seeds) }
 const COPY = {
-  css: () => ['CSS copied. Load it after manaburn.css.', `${paletteCSS(palette)}\n`],
-  js: () => ['JavaScript copied.', `import { createPaletteStore } from ${"'@misty-step/manaburn/palette.mjs'"}\n\ncreatePaletteStore().set(${plain()})\n`],
+  css: () => ['CSS copied. For product use, copy JavaScript instead.', `${paletteCSS(palette)}\n`],
+  js: () => ['JavaScript copied.', `import { createPaletteStore } from ${"'@misty-step/manaburn'"}\n\ncreatePaletteStore().set(${plain()})\n`],
   link: () => ['Link copied. It opens with these colors.', linkFor(palette.code, location.origin)],
 }
 document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {

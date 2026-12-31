@@ -2,9 +2,8 @@
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ICONS } from '../src/icons.mjs'
+import { ICONS, createPalette, paletteCSS } from '@misty-step/manaburn'
 import { HOUSE } from '../kit/shell/colors.mjs'
-import { createPalette, paletteCSS } from '../src/palette.mjs'
 import { playground } from './playground.mjs'
 import { studies } from '../kit/atlas/studies.mjs'
 

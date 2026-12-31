@@ -1,11 +1,11 @@
-/* Pair with manaburn.css. Apply .mb to the wrapper, or to <html>. */
+/* Part of all.css. Apply .mb to the wrapper, or to <html>. */
 @layer manaburn.tokens, manaburn.base, manaburn.primitives;
 
-/* Plain elements. Layered, so a product's own button, a, input or summary
-   colors win with any selector, even when this file is injected after them. */
+/* The layer yields to unlayered product CSS. Zero specificity also protects
+   a single class within this layer, regardless of stylesheet order. */
 @layer manaburn.base {
-  .mb a { color: inherit; }
-  .mb button, .mb input, .mb select { font: inherit; color: inherit; }
+  :where(.mb a) { color: inherit; }
+  :where(.mb) :where(button, input, select, textarea) { font: inherit; color: inherit; }
 
   /* The unclassed floor yields to a product's component styles. */
   :where(.mb) :where(h1, h2, h3):not(:where([class])) {
@@ -40,10 +40,10 @@
   letter-spacing: var(--mb-body-tracking);
   font-variant-numeric: var(--mb-figures);
 }
-.mb *, .mb *::before, .mb *::after { box-sizing: border-box; }
-.mb [hidden] { display: none !important; }
-.mb :focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 4px; }
-.mb ::selection { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
+:where(.mb *), :where(.mb *)::before, :where(.mb *)::after { box-sizing: border-box; }
+:where(.mb [hidden]) { display: none !important; }
+:where(.mb :focus-visible) { outline: 2px solid var(--mb-accent); outline-offset: 4px; }
+:where(.mb) ::selection { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
 
 .mb-sr {
   position: absolute;

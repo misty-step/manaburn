@@ -60,7 +60,7 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 
 ## Upstream-first package contract
 
-`@misty-step/manaburn` is the single upstream source of truth for Misty Step's shared visual, motion, living-field, and component craft across Scry, Spellbook, MistyStep, Overmind, and Cantrip. Any shared visual, motion, or component refinement **must land directly in `misty-step/manaburn` first** and be consumed downstream by updating the package dependency — never patched ad hoc or forked inside consuming applications. Consuming apps customize through documented `--mb-*` custom properties and package APIs (`mountSurface`, `mountField`, `mountSegment`, `createTheme`) rather than overriding or copying internal styles.
+`@misty-step/manaburn` is the single upstream source of truth for Misty Step's shared visual, motion, living-field, and component craft across Scry, Spellbook, MistyStep, Overmind, and Cantrip. Any shared visual, motion, or component refinement **must land directly in `misty-step/manaburn` first** and be consumed downstream by updating the package dependency — never patched ad hoc or forked inside consuming applications. Consume the stylesheet (`@misty-step/manaburn/all.css`) and module root (`@misty-step/manaburn`) together. Consuming apps customize through documented `--mb-*` custom properties and package APIs (`mountSurface`, `mountField`, `mountSegment`, `createTheme`) rather than overriding or copying internal styles.
 
 ## Core Principles
 
@@ -189,7 +189,7 @@ Preserve the ink at the center of each dot when a canvas cell is larger than its
 
 ## Native controls
 
-Opt in with `mb-feedback` on a region and load `@misty-step/manaburn/feedback.css` (`feedback.css`) after `manaburn.css` tokens. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
+The full kit includes native feedback. Opt in with `mb-feedback` on a region. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
 
 ## Select and popovers
 
