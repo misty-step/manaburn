@@ -13,6 +13,7 @@ Start with a real task and the longest plausible content. Open [lite](lite.md) f
 | Choosing one value from a list | [Select](cards/select.md) |
 | Commands, submenus and small panels | [Menus and popovers](cards/menu.md) |
 | Data-dense sortable, resizable, selectable tables | [Table behaviors](cards/table.md) |
+| What belongs to this app alone | [Example design kit](app/design/kit.mjs) |
 | The complete index | [Drawer](cards/drawer.md) |
 | Moving between views | [Route shell](cards/route.md) |
 | Drawing one image in ink | [Print](cards/print.md) |

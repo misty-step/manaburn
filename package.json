@@ -1,6 +1,6 @@
 {
   "name": "@misty-step/manaburn",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Manaburn, Misty Step’s design system: CSS, type, halftone, and tactile motion.",
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "IDENTITY.md"
   ],
   "bin": {
+    "manaburn": "bin/manaburn.mjs",
     "manaburn-check": "bin/manaburn-check",
     "manaburn-audit": "bin/manaburn-audit.mjs",
     "manaburn-mcp": "bin/manaburn-mcp"

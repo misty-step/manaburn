@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Storyboard</title>
+  <script src="./manaburn/kit-init.js"></script>
+  <link rel="icon" href="./manaburn/manaburn.svg">
+  <link rel="stylesheet" href="./manaburn/kit.css">
+  <!-- design sheets -->
+  <link rel="stylesheet" href="./storyboard.css">
+  <script type="module" src="./storyboard.mjs"></script>
+</head>
+<body class="mb-gutters">
+  <div class="sb">
+    <div class="sb-head">
+      <div class="mb-stack">
+        <img id="mark" class="sb-mark" alt="" hidden>
+        <h1 class="mb-text-display" id="name"></h1>
+        <p id="summary"></p>
+        <p class="mb-meta" id="facts"></p>
+      </div>
+      <div class="mb-cluster" id="tools">
+        <div class="mb-segment" id="theme" role="tablist" aria-label="Theme">
+          <button type="button" role="tab">System</button>
+          <button type="button" role="tab">Light</button>
+          <button type="button" role="tab">Dark</button>
+        </div>
+        <button id="sound" class="mb-pill mb-pill-ghost mb-icon"></button>
+      </div>
+    </div>
+    <div id="views-bar" class="mb-view-tabs" aria-label="View">
+      <button type="button" aria-controls="live">This screen</button>
+      <button type="button" aria-controls="screens">All four screens</button>
+    </div>
+    <div id="views">
+      <div id="live"></div>
+      <div id="screens" hidden></div>
+    </div>
+  </div>
+</body>
+</html>

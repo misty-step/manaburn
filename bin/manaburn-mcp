@@ -2,7 +2,7 @@
 // Newline-delimited JSON-RPC over stdio. Keep stdout exclusively for replies.
 import { createInterface } from 'node:readline'
 import { readFile } from 'node:fs/promises'
-import { audit } from './manaburn-audit.mjs'
+import { audit, auditStrict } from './manaburn-audit.mjs'
 import { REGISTERS } from '../src/design.mjs'
 import { ICON_NAMES } from '../src/icons.mjs'
 import { COMPOSITIONS, PARTICLES } from '../src/particles.mjs'
@@ -23,7 +23,7 @@ const tools = [
   { name: 'manaburn_catalog', description: 'List the kit’s three entry files, registers, transitions, components, particles and icons.', inputSchema: schema({}) },
   { name: 'manaburn_register', description: 'Get a register’s tokens and exact HTML, CSS and ESM imports.', inputSchema: schema({ name: register }, ['name']) },
   { name: 'manaburn_starter', description: 'Return three runnable files. Defaults to cantrip-particles. No files are written.', inputSchema: schema({ register }) },
-  { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources and four Playwright renders.', inputSchema: schema({ target: { type: 'string', minLength: 1 } }, ['target']) },
+  { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources and four Playwright renders. Set strict to also hold the app’s source files to its design/ kit.', inputSchema: schema({ target: { type: 'string', minLength: 1 }, strict: { type: 'boolean' } }, ['target']) },
 ]
 
 function catalog() {
@@ -65,7 +65,7 @@ const handlers = {
   manaburn_catalog: catalog,
   manaburn_register: args => usage(args.name),
   manaburn_starter: args => starter(args.register),
-  manaburn_audit: args => audit(args.target),
+  manaburn_audit: args => (args.strict ? auditStrict : audit)(args.target),
 }
 
 function reply(id, result, error) {
@@ -90,7 +90,7 @@ async function request(line) {
   const args = params.arguments ?? {}
   const { properties, required } = tool.inputSchema
   if (typeof args !== 'object' || Array.isArray(args) || required.some(k => !args[k]) ||
-      Object.entries(args).some(([k, v]) => !Object.hasOwn(properties, k) || typeof v !== 'string' ||
+      Object.entries(args).some(([k, v]) => !Object.hasOwn(properties, k) || typeof v !== properties[k].type ||
         properties[k].enum && !properties[k].enum.includes(v))) return fail(-32602, 'Invalid tool arguments')
   try {
     const structuredContent = await handlers[tool.name](args)

@@ -1,0 +1,25 @@
+/* How this app looks. Link it after Manaburn's kit.css. It is the only stylesheet that
+   may set --mb-* roles or give something a look of its own. Explain each role and each
+   component under "why" in brand.json. */
+:root.mb {
+  --mb-accent: light-dark(#0b63b8, #7cc0ff); /* manaburn-allow-hex */
+  --mb-accent-text: color-mix(in oklab, var(--mb-accent) 78%, var(--mb-ink));
+  --mb-press-time: 120ms;
+}
+
+.job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-gap-siblings) var(--mb-gap-groups);
+  padding-block: var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+}
+.job-row-words { display: grid; gap: var(--mb-gap-fact); min-inline-size: 0; }
+.job-row-words > * { margin: 0; }
+.job-row-title { font-weight: 500; }
+.job-row .mb-meta { color: var(--mb-muted); }
+.job-row[data-state=failed] .mb-meta { color: var(--mb-bad-fg); }
+
+.stepper { display: inline-flex; align-items: center; gap: var(--mb-gap-label); }
+.stepper output { min-inline-size: 4ch; text-align: center; font: 500 1.125rem/1 var(--mb-mono); }

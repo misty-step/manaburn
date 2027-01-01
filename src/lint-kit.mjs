@@ -1,7 +1,7 @@
 // The all-or-nothing contract, as checks. Node only: it compares an app with the
 // package beside it, so run the checker from the same revision the app installs.
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const src = fileURLToPath(new URL('./', import.meta.url))
@@ -93,6 +93,9 @@ const names = css => new Set(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/["']/
   .match(/\.mb-[\w-]+|--mb-[\w-]+(?=\s*:)|\[data-(?:mb|manaburn)-[\w-]+=[\w-]+/g))
 const signatures = KIT_SHEETS.map(name => [name, names(sources.get(name))])
 
+/** Every class the kit styles. */
+export const KIT_CLASSES = new Set([...names(sources.get('kit.css'))].filter(name => name[0] === '.').map(name => name.slice(1)))
+
 /** Parts of kit.css that never arrived in the page's stylesheets, whatever the files are called. */
 export function missingSheets(css) {
   const loaded = names(css)
@@ -146,4 +149,33 @@ export function appOf(path) {
     if (manifest) return { dir, upstream: realpathSync(dir) === home, copy: JSON.parse(manifest).name === '@misty-step/manaburn' }
     if (dir === dirname(dir)) return { dir, upstream: false, copy: false }
   }
+}
+
+const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', '.manaburn', 'build', 'coverage', 'dist'])
+
+/**
+ * Every file an app owns. `visit(file, { app, vendored })` gets each one, `vendored`
+ * naming the package file it is a copy of. `report` hears about incomplete copies.
+ * `enter(dir)` may return false to leave a folder out.
+ */
+export function walkApp(file, { visit, report, enter }, app = appOf(resolve(file)), copy) {
+  const stat = lstatSync(file)
+  if (!stat.isDirectory()) {
+    // Undefined when no copy surrounds the file: then its own path decides.
+    if (stat.isFile()) visit(file, { app, vendored: copy?.own(resolve(file)) })
+    return
+  }
+  if (enter?.(file) === false) return
+  const entries = readdirSync(file)
+  if (entries.includes('package.json')) app = appOf(resolve(file))
+  if (!app.upstream) {
+    // Of a whole checkout, an app loads src/ alone. The playground around it is ours.
+    if (app.copy && entries.includes('package.json')) return walkApp(join(file, 'src'), { visit, report, enter }, app)
+    const found = vendoredFolder(resolve(file))
+    copy = found ?? copy
+    if (found?.missing.length) {
+      report(file, 'foundation/partial-kit', `This copy of Manaburn lacks ${found.missing.length} files: ${found.missing.slice(0, 5).join(', ')}${found.missing.length > 5 ? ' and more' : ''}. Vendor src/ whole or install the package.`)
+    }
+  }
+  for (const entry of entries) if (!excluded.has(entry)) walkApp(join(file, entry), { visit, report, enter }, app, copy)
 }

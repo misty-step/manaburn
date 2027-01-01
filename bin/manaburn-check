@@ -1,10 +1,7 @@
 #!/usr/bin/env node
-import { lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { check, checkPage, supports } from '../src/lint.mjs'
-import { appOf, vendoredFolder } from '../src/lint-kit.mjs'
-
-const excluded = new Set(['node_modules', '.git', '.next', '.nuxt', '.output', '.wrangler', 'build', 'coverage', 'dist'])
+import { walkApp } from '../src/lint-kit.mjs'
 
 // One color budget per app, so splitting a stylesheet doesn't buy more colors.
 const budgets = new Map()
@@ -18,31 +15,10 @@ function report(where, rule, message) {
   process.exitCode = 1
 }
 
-function scan(file, app = appOf(resolve(file)), copy) {
-  const stat = lstatSync(file)
-  if (stat.isDirectory()) {
-    const entries = readdirSync(file)
-    if (entries.includes('package.json')) app = appOf(resolve(file))
-    if (!app.upstream) {
-      // Of a whole checkout, an app loads src/ alone. The playground around it is ours.
-      if (app.copy && entries.includes('package.json')) return scan(join(file, 'src'), app)
-      const found = vendoredFolder(resolve(file))
-      copy = found ?? copy
-      if (found?.missing.length) {
-        report(file, 'foundation/partial-kit', `This copy of Manaburn lacks ${found.missing.length} files: ${found.missing.slice(0, 5).join(', ')}${found.missing.length > 5 ? ' and more' : ''}. Vendor src/ whole or install the package.`)
-      }
-    }
-    for (const entry of entries) {
-      if (!excluded.has(entry)) scan(join(file, entry), app, copy)
-    }
-    return
-  }
-  // Undefined when no copy surrounds the file: then its own path decides.
-  const vendored = copy?.own(resolve(file))
-  if (stat.isFile() && (vendored || supports(file))) {
-    for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'), { budget: budgetFor(app), vendored })) {
-      report(`${file}:${line}:${column}`, rule, message)
-    }
+function visit(file, { app, vendored }) {
+  if (!vendored && !supports(file)) return
+  for (const { line, column, rule, message } of check(file, readFileSync(file, 'utf8'), { budget: budgetFor(app), vendored })) {
+    report(`${file}:${line}:${column}`, rule, message)
   }
 }
 
@@ -72,7 +48,7 @@ async function scanPage(args) {
 const paths = process.argv.slice(2)
 try {
   if (paths[0] === '--url') await scanPage(paths.slice(1))
-  else for (const file of paths.length ? paths : ['.']) scan(file)
+  else for (const file of paths.length ? paths : ['.']) walkApp(file, { visit, report })
 } catch (error) {
   console.error(`manaburn-check: ${error.message}`)
   process.exitCode = 2

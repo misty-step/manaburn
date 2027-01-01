@@ -2,6 +2,17 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.21.0 — 2027-01-01
+
+Every app now keeps its look in one folder, `design/`, where a person can see all of it and a check can hold the rest of the app to it.
+
+- `npx manaburn init-design` starts the folder: `brand.json` for who the app is and why each addition exists, `tokens.css` for its colors and timing, `kit.mjs` for its components. A React app can use `kit.tsx`.
+- `npx manaburn storyboard` draws every component in every state, with the app’s colors, type, space, height, motion and sound. Try them in Light and Dark, or see 1440 and 390 in both themes at once. Add `--check` to fail on faint words or errors, or `--serve` to keep it open while you work.
+- `npx manaburn-audit --strict` rejects raw colors, fonts, spacing and timing, unstyled controls and one-off looks anywhere outside `design/`. Inside it, a component needs a storyboard entry and a reason.
+- The package includes a small working app, `guide/app/`, that passes all of it.
+
+**If you upgrade:** nothing changes until you ask for `--strict`. An app without `design/` fails it.
+
 ## 0.20.0 — 2026-12-31
 
 Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or `--mb-*` roles set to other tokens.

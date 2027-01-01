@@ -29,8 +29,11 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
 4. Wire `mountViewTabs`, `mountStageSplit` and `createIcon('paperclip')`. No hand-drawn control SVGs. For gaps,
    import Lucide and retain `data-lucide` on the SVG. Reserve `data-brand-mark` for logos.
    Use [the component guide](guide/start.md) for other tasks.
+   **The app's own look lives in `design/`** (`npx manaburn init-design`; [example](guide/app/design/kit.mjs)). Add a component
+   there with a storyboard state and a reason in `brand.json`. Elsewhere, only arrange.
 5. Install Playwright in the consumer (`npm i -D playwright && npx playwright install chromium`).
    Run `npx manaburn-check` and **`npx manaburn-audit <path-or-URL>`**.
+   Then `npx manaburn storyboard --check` and `npx manaburn-audit --strict`.
    Require zero findings at 1440×900 and 390×844, Light and Dark. Reverse tabs,
    resize and dismiss Stage, try keyboard and touch, flip OS theme and reduced motion.
    Inspect the screenshots. Fix shared faults upstream, not with a local fork.

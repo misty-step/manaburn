@@ -5,7 +5,8 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, after, before } from 'node:test'
-import { audit, chromium, openTarget } from '../bin/manaburn-audit.mjs'
+import { audit, auditStrict, chromium, openTarget } from '../bin/manaburn-audit.mjs'
+import { buildStoryboard } from '../bin/manaburn.mjs'
 import { createUiRules } from '../src/lint-ui.mjs'
 import { KIT_MODULES, KIT_SHEETS } from '../src/lint-kit.mjs'
 
@@ -235,4 +236,47 @@ test('the audit rejects fragments, partial bundles, edited copies and spent colo
   await writeFile(join(dir, 'manaburn/kit.css'), (await source('kit.css')).replace('border-radius: 32px', 'border-radius: 8px'))
   const { findings } = await audit(dir, { browser })
   assert.deepEqual([...new Set(findings.map(f => f.rule))], ['foundation/vendored-drift'])
+})
+
+test('the example app passes the strict audit, and its storyboard is live in every screen', async () => {
+  const app = join(temp, 'tideline'), ready = '[data-storyboard]', screenshots = process.env.PROOF_DIR && join(process.env.PROOF_DIR, 'storyboard')
+  await cp('guide/app', app, { recursive: true })
+  const strict = await auditStrict(app, { browser })
+  assert.deepEqual([strict.pass, strict.checks, strict.findings], [true, 4, []])
+  const folder = await buildStoryboard(app), { pass, findings } = await audit(folder, { browser, ready, screenshots })
+  assert.deepEqual([pass, findings], [true, []])
+
+  const entry = await openTarget(folder), page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'light' }), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  await page.waitForSelector(ready, { state: 'attached' })
+  await page.getByRole('button', { name: 'Run: Publish tide tables' }).click()
+  await page.waitForSelector('.job-row[data-state=running] >> text=Publish tide tables')
+  await page.getByRole('tab', { name: 'Dark', exact: true }).click()
+  await page.getByRole('tab', { name: 'All four screens' }).click()
+  await page.locator('iframe').nth(3).waitFor()
+  const seen = []
+  for (const frame of await page.locator('iframe').elementHandles()) {
+    const inner = await frame.contentFrame()
+    await inner.waitForSelector(ready, { state: 'attached' })
+    seen.push(await inner.evaluate(() => [innerWidth, document.documentElement.dataset.mbTheme, document.querySelectorAll('.job-row').length]))
+  }
+  assert.deepEqual(seen, [[1440, 'light', 4], [1440, 'dark', 4], [390, 'light', 4], [390, 'dark', 4]])
+  assert.equal(await page.evaluate(() => localStorage['manaburn.theme']), 'dark', 'a framed screen leaves the saved theme alone')
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
+test('the storyboard fails on faint brand words and on a state that cannot draw', async () => {
+  const app = join(temp, 'faint')
+  await cp('guide/app', app, { recursive: true })
+  const css = join(app, 'design/tokens.css'), kit = join(app, 'design/kit.mjs')
+  await writeFile(css, (await readFile(css, 'utf8')).replace('#0b63b8', '#ffee88'))
+  await writeFile(kit, (await readFile(kit, 'utf8')).replace('Resting: () =>', 'Broken: () => missing(), Resting: () =>'))
+  const { findings } = await audit(await buildStoryboard(app), { browser, ready: '[data-storyboard]' })
+  const said = findings.map(f => f.message).join('\n')
+  assert.match(said, /--mb-accent-text reaches 1\.\d+:1 in light/)
+  assert.match(said, /Stepper, Broken: missing is not defined/)
 })

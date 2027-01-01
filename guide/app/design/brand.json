@@ -1,0 +1,14 @@
+{
+  "name": "Tideline",
+  "summary": "Overnight jobs for a harbor office: what ran, what is waiting and what needs a person.",
+  "register": null,
+  "palette": null,
+  "sound": { "kind": "app" },
+  "why": {
+    "--mb-accent": "Harbor blue marks the one thing to act on, in Light and Dark.",
+    "--mb-accent-text": "Small words in harbor blue need more contrast than the mark itself.",
+    "--mb-press-time": "Buttons here are used in a hurry, so a press settles sooner than the house timing.",
+    "JobRow": "One job with its state and its only useful action, which no Manaburn row carries.",
+    "Stepper": "Small whole numbers are quicker to nudge than to type, and Manaburn has no stepper."
+  }
+}

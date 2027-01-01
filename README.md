@@ -24,6 +24,44 @@ Manaburn arrives whole. Three files are the entire contract:
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
+## Each app's design kit
+
+An app on Manaburn keeps everything that makes it look like itself in `design/`. Outside that folder, code arranges and never paints.
+
+```sh
+npx manaburn init-design        # start design/; never overwrites a file
+npx manaburn storyboard --serve # see every component and token, live
+npx manaburn storyboard --check # the same page, tested in Chromium at four screens
+npx manaburn-audit --strict     # hold the rest of the app to the kit; no browser
+```
+
+| File | What it holds |
+| --- | --- |
+| `design/brand.json` | `name`, `summary`, an optional `mark` image, the built-in `register` and `palette` (or null), `sound`, and `why`: a reason of five words or more for each component and each `--mb-*` role you change. |
+| `design/tokens.css` | Your `--mb-*` roles and the styles of your components. Link it after `kit.css`. The [two marked raw colors](#the-kit-contract) live here. |
+| `design/kit.mjs` | Your components, exported by name, and `storyboard`: `{ Component: { State: () => element } }`. Call `mountDesign()` once per page. |
+
+Start from [the example app](guide/app/index.html). Put the register and palette from `brand.json` on `<html>` too; the audit compares them.
+
+**React, TypeScript or npm imports.** Name the file `kit.tsx` (or `.jsx`, `.ts`). The storyboard builds it with the esbuild your app has installed. A state may draw into the host it is given: `Empty: host => createRoot(host).render(<Inbox />)`.
+
+**The storyboard** is a folder of static files in `.manaburn/storyboard/`, ignored by Git. Serve it over HTTP, since browsers block modules opened from disk; `--serve` does that and rebuilds on reload. `--out` writes it elsewhere, and `--screenshots <folder>` saves 1440×900 and 390×844 in Light and Dark. `manaburn gallery` is the same command.
+
+**The fence.** `--strict` reads CSS, HTML, JS, TS, JSX, Vue, Svelte, Astro and common templates. Outside `design/` it reports:
+
+| Rule | Rejects | Use instead |
+| --- | --- | --- |
+| `design/raw-color` | hex, `rgb()`, `hsl()`, `oklch()` and named colors, in CSS, `style`, SVG attributes and script strings | a `--mb-*` role |
+| `design/typography` | `font-family`, `@font-face`, sizes and tracking set by hand | `.mb-title`, `.mb-meta` and the other text classes |
+| `design/spacing`, `design/motion` | margins, padding and gaps in px, rem or em; durations and curves | `--mb-gap-*`, `--mb-space-*`, `--mb-*-time`, `--mb-ease-*` |
+| `design/raw-control` | a button or field with no Manaburn or `design/` class, one built with `createElement`, and a `div` acting as one | `.mb-pill`, `.mb-input`, a host such as `.mb-segment`, or a component |
+| `design/component-style` | backgrounds, borders, corners, shadows and Tailwind color, corner or arbitrary-value classes | a Manaburn class or a component; `var(--mb-hairline)` is allowed |
+| `design/token-override`, `design/skin`, `design/side-door` | `--mb-*` set elsewhere, a register that differs from `brand.json`, imports that go around `kit.mjs` | `design/` |
+
+Inside `design/`, `design/undocumented` names a component, style or role with no storyboard entry or reason, and `design/stale` a reason for something that left. There is no ignore comment.
+
+Give `--strict` a page or URL to add the [rendered audit](#agent-and-ci-entry-points): `npx manaburn-audit --strict http://127.0.0.1:3000`. It reads text and never runs your code, so a color assembled from pieces at run time, or a class name passed in through a variable, can get past it. Tests and `.svg` artwork are left alone.
+
 ## Build and verify a first-class register
 
 Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and
@@ -63,7 +101,7 @@ controller. See `tokens.json → registers` for palette, surface and motion over
 Use Node 24. Configure MCP stdio with command `manaburn-mcp` (or an absolute path to
 `bin/manaburn-mcp`), no arguments. Protocol 2025-06-18: `manaburn_catalog({})`,
 `manaburn_register({name})`, `manaburn_starter({register})` and
-`manaburn_audit({target})`. The first three require no browser. The starter returns
+`manaburn_audit({target, strict})`. The first three require no browser. The starter returns
 files, never writes to your workspace. Audit only trusted targets: it runs their JS
 in a fresh Chromium context.
 
