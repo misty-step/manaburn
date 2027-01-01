@@ -1,0 +1,13 @@
+{
+  "name": "Fieldwork",
+  "register": "editorial-ink",
+  "motion": { "duration": 420, "scale": 1.08 },
+  "sound": { "key": "fieldwork", "semis": -3 },
+  "components": [
+    {
+      "name": "FieldNote",
+      "why": "Keep the observation number attached when a collector pins a note for later.",
+      "states": ["Unpinned", "Pinned"]
+    }
+  ]
+}

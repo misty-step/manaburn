@@ -33,6 +33,7 @@ function scan(file, app = appOf(resolve(file)), copy) {
       }
     }
     for (const entry of entries) {
+      if (entry === 'gallery' && resolve(file).endsWith('/.manaburn')) continue
       if (!excluded.has(entry)) scan(join(file, entry), app, copy)
     }
     return

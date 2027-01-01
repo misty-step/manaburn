@@ -41,6 +41,61 @@ const cssImport = /@import\s*(?:url\(\s*)?["']?([^"')\s;]+)/gi
 const cssLiteral = /\/\*[\s\S]*?\*\/|'(?:\\[\s\S]|[^'\\])*'|"(?:\\[\s\S]|[^"\\])*"|\burl\(\s*(?![\s"'])(?:\\[\s\S]|[^)\\])*\)/gi
 const hex = /(?<!\\)#(?:[\da-f]{6}(?:[\da-f]{2})?|[\da-f]{3,4})(?![\w\\-]|[^\x00-\x7f])/gi
 
+// Only composition belongs in feature CSS. Do not try to enumerate all the
+// properties that can paint a component (or their vendor-prefixed spellings).
+const layout = /^(?:display|position|overflow(?:-[xy])?|grid(?!-(?:column-|row-)?gap$)(?:-[a-z-]+)?|flex(?:-[a-z-]+)?|order|(?:align|justify|place)-(?:items|content|self)|(?:min-|max-)?(?:width|height|inline-size|block-size))$/
+const spacing = /^(?:(?:row-|column-)?gap|(?:margin|padding|inset)(?:-[a-z-]+)?)$/
+const rhythm = /^(?:(?:0|auto|var\(\s*--mb-(?:space-\d+|gutter)\s*\))\s*)+$/
+
+// Keep strings visible here: template HTML, JSX attributes and JS color
+// literals are just as real as HTML files.
+function fence(file, source, report, feature) {
+  if (/\.(?:css|scss|less)$/i.test(file)) return // styles() handles declarations, not selectors
+  const code = /\.[cm]?[jt]sx?$/i.test(file)
+    ? source.replace(jsLiteral, literal => /^\/[*\/]/.test(literal) ? blank(literal) : literal)
+    : source.replace(/<!--[\s\S]*?-->|<(?:pre|code)\b[^>]*>[\s\S]*?<\/(?:pre|code)>/gi, blank)
+  for (const match of code.matchAll(/#(?:[\da-f]{6}(?:[\da-f]{2})?|[\da-f]{3,4})(?![\w-])|\b(?:rgba?|hsla?|hwb|oklch|oklab|lch|lab|color)\s*\(/gi)) {
+    report(match.index, 'design/color', 'Define colors on semantic roles in design/tokens.css.')
+  }
+  for (const match of code.matchAll(/\b(?:style|css|sx)\s*=|\.style\b|\b(?:font-?family|style|backgroundColor|fontSize|borderRadius|padding|margin|gap)\s*:|\b(?:setAttribute\s*\(\s*['"]style['"]|CSSStyleSheet|insertRule|styled\s*[.(]|css\s*\x60)|<style\b/gi)) {
+    report(match.index, 'design/style', 'Use token-based classes in design/components.css instead of local styling.')
+  }
+  for (const match of code.matchAll(/(?:\bsetAttribute\s*\(\s*["'](?:fill|stroke|color|bgcolor)["']\s*,|\s(?:fill|stroke|color|bgcolor)\s*=\s*\{?)\s*["'\x60]([^"'\x60]+)["'\x60]/gi)) {
+    if (!/^(?:currentColor|none|transparent|inherit|url\(#.+\)|var\(--mb-[\w-]+\))$/i.test(match[1])) {
+      report(match.index, 'design/color', 'Use currentColor or a semantic kit variable.')
+    }
+  }
+  if (!feature) return
+  const hint = 'Use a Manaburn control or export a component from design/ with a storyboard and justification.'
+  for (const match of code.matchAll(/\b(?:createElement|jsx[s]?)\s*\(\s*["'\x60](?:button|input|textarea|select|style)["'\x60]/gi)) {
+    report(match.index, 'design/control', hint)
+  }
+  for (const match of code.matchAll(/(?:\bsetAttribute\s*\(\s*["']role["']\s*,|\.role\s*=)\s*["'\x60](?:button|switch|checkbox|radio|textbox)["'\x60]/gi)) {
+    report(match.index, 'design/control', hint)
+  }
+  // Inspect utility tokens inside class helpers and DOM mutations too, not
+  // just the first quoted value of a JSX className.
+  for (const match of code.matchAll(/(?:\bclass(?:Name)?\s*=|\b(?:clsx|classNames|cn|classList\.(?:add|replace|toggle))\s*\(|\bsetAttribute\s*\(\s*["']class["']\s*,)[^;>]+/gi)) {
+    if (/(?:^|[\s:"'\x60])(?:(?:shadow|rounded|border|ring)\b|(?:bg|text|font|p[xytrbl]?|m[xytrl]?|mb(?=-[0-9])|gap)-)/.test(match[0])) {
+      report(match.index, 'design/style', 'Use kit classes instead of feature styling utilities.')
+    }
+  }
+  for (const match of code.replace(/=>/g, '  ').matchAll(element)) {
+    const tagName = /^<([\w:-]+)/.exec(match[0])[1]
+    const name = tagName.toLowerCase()
+    const attrs = match[1]
+    if (name === 'input' && /\stype\s*=\s*["']hidden["']/i.test(attrs)) continue
+    const role = /\srole\s*=\s*\{?\s*["']?(?:button|switch|checkbox|radio|textbox)\b/i.test(attrs)
+    const control = /^(?:button|input|textarea|select)$/.test(name)
+    const classes = /\sclass(?:Name)?\s*=\s*\{?\s*["'\x60]([^"'\x60]*)["'\x60]/i.exec(attrs)?.[1]?.split(/\s+/) ?? []
+    if (/^[A-Z]/.test(tagName) && /\.(?:jsx|tsx|mdx|astro|svelte|vue)$/i.test(file)) continue
+    const click = /\sonclick\s*=/i.test(attrs) && name !== 'a'
+    if (!control && !role && !click) continue
+    const approved = name === 'select' ? ['mb-select'] : /^(?:input|textarea)$/.test(name) ? ['mb-input'] : ['mb-pill', 'mb-key']
+    if (!classes.some(token => approved.includes(token))) report(match.index, 'design/control', hint)
+  }
+}
+
 function styles(source, report, budget) {
   for (const match of source.replace(/\/\*[\s\S]*?\*\//g, blank).matchAll(cssImport)) checkImport(match[1], match.index, report)
   const kit = budget.upstream ? undefined : kitColors(source)
@@ -83,10 +138,13 @@ function styles(source, report, budget) {
       }
       report(index, 'raw-color', `Replace ${color[0]} with a color token.${marked ? ` manaburn-allow-hex works only on ${HEX_ROLES.join(' or ')}.` : ''}`)
     }
-    if (role) continue
     const name = declaration[1].toLowerCase()
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
+    if (budget.feature && !layout.test(name) && !(spacing.test(name) && rhythm.test(value))) {
+      report(offset, 'design/style', name + ' belongs in design/components.css with a storyboard and justification. Use --mb-space-* for layout spacing.')
+    }
+    if (role) continue
     const pixels = /(?:^|\s)(\d+(?:\.\d+)?)px\b/i.exec(value)?.[1]
     checkDimensions(name, value, scope, offset, report)
     checkStripe(name, value, pixels, scope.selector, offset, report)
@@ -219,14 +277,20 @@ export function supports(file) {
 
 /**
  * `budget` is shared by every file of one app, `{ used: 0 }` to start. Without it
- * each file gets its own. `vendored` names the package file this one is a copy of.
+ * each file gets its own. zone: feature (layout only) or component (factory JS).
+ * `vendored` names the package file this one is a copy of.
  */
-export function check(file, source, { budget = { used: 0 }, vendored = vendoredName(file) } = {}) {
+export function check(file, source, { budget = { used: 0 }, vendored = vendoredName(file), zone } = {}) {
   const findings = []
   const issues = []
   if (vendored) {
     if (!isCanonical(vendored, source)) issues.push({ index: 0, rule: 'foundation/vendored-drift', message: driftMessage(vendored) })
-  } else if (budget.upstream || !canonicalName(source)) checker(file)?.(source, (index, rule, message) => issues.push({ index, rule, message }), budget)
+  } else if (budget.upstream || !canonicalName(source)) {
+    const report = (index, rule, message) => issues.push({ index, rule, message })
+    if (zone) fence(file, source, report, zone === 'feature')
+    const inspect = zone && /\.(?:scss|less)$/i.test(file) ? styles : checker(file)
+    inspect?.(source, report, zone === 'feature' ? { ...budget, feature: true } : budget)
+  }
   // Independent passes report in source order. Count each newline just once.
   let line = 1
   let start = 0

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module'
+import { existsSync, readFileSync } from 'node:fs'
+import { checkApp } from '../src/lint-app.mjs'
 import { realpath, stat, mkdir, lstat } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,6 +37,7 @@ export async function openTarget(target) {
     if (error.code !== 'ENOENT') throw error
   })
   return {
+    path: entry,
     url: origin + '/' + encodeURIComponent(basename(entry)),
     async route(route) {
       try {
@@ -65,13 +68,16 @@ const extensions = { document: ['.html', /\.html?$/i], stylesheet: ['.css', /\.c
  *  applied   whether Manaburn's tokens reach the body
  *  mounted   whether a bundle ran mountKit()
  */
-export function inspectKit({ files, executed, sheets, inline, applied, mounted }) {
+export function inspectKit({ files, executed, sheets, inline, applied, mounted, strict }) {
   const findings = [], budget = { used: 0 }, drift = new Set()
   const fail = (rule, message) => findings.push({ rule, message })
   for (const { url, type, source } of files) {
     const path = new URL(url).pathname, [extension, pattern] = extensions[type]
     if (canonicalName(source) && !vendoredName(path)) continue
-    for (const issue of check(pattern.test(path) ? path : path + extension, source, { budget })) {
+    // A generated/dependency directory skipped by the source walk must
+    // not become a back door for locally served CSS or code.
+    const zone = strict && !path.startsWith('/design/') ? 'feature' : undefined
+    for (const issue of check(pattern.test(path) ? path : path + extension, source, { budget, zone })) {
       if (issue.rule === 'foundation/vendored-drift') drift.add(url)
       findings.push({ ...issue, phase: 'static' })
     }
@@ -155,15 +161,36 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     const executed = (await page.coverage.stopJSCoverage()).filter(script => script.functions.some(fn => fn.ranges[0].count)).map(script => script.url)
-    findings.push(...inspectKit({ files, executed, ...await page.evaluate(inForce) }))
+    const state = await page.evaluate(inForce)
+    if (target.strict) {
+      const kit = files.find(file => file.type === 'stylesheet' && canonicalName(file.source) === 'kit.css')
+      const order = [state.sheets.indexOf(kit?.url), ...['tokens.css', 'components.css'].map(name =>
+        state.sheets.findIndex(url => new URL(url).pathname === '/design/' + name))]
+      if (order[0] < 0 || order[1] <= order[0] || order[2] <= order[1]) {
+        fail('design/missing-sheet', 'Link kit.css, design/tokens.css and design/components.css in that order.')
+      }
+      if (!state.mounted) fail('design/missing-mount', 'Run mountKit() in the app entry.')
+    }
+    findings.push(...inspectKit({ files, executed, ...state, strict: target.strict }))
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }
   return findings.map(item => ({ viewport: key, phase: 'live', ...item }))
 }
 
-export async function audit(target, { browser, screenshots } = {}) {
-  const entry = await openTarget(target)
+export async function audit(target, { browser, screenshots, strict, source } = {}) {
+  const entry = source ? {} : await openTarget(target)
+  if (strict && !source && !entry.path) throw new Error('--strict needs a local app directory or HTML file.')
+  // URLs and standalone legacy HTML fixtures cannot document a source tree.
+  if (source || entry.path) {
+    const root = source ? await realpath(target) : dirname(entry.path)
+    entry.strict = source || strict || existsSync(join(root, 'design')) || existsSync(join(root, 'package.json')) ||
+      /[/'"]design\//.test(readFileSync(entry.path, 'utf8'))
+    if (entry.strict) {
+      const findings = checkApp(root).map(item => ({ phase: 'static', ...item }))
+      if (source || findings.length) return { target, pass: !findings.length, checks: 0, findings }
+    }
+  }
   if (screenshots) await mkdir(screenshots, { recursive: true })
   const instance = browser ?? await chromium().launch()
   try {
@@ -175,13 +202,18 @@ export async function audit(target, { browser, screenshots } = {}) {
   } finally { if (!browser) await instance.close() }
 }
 
-const USAGE = 'Usage: manaburn-audit <directory|file.html|URL> [--json] [--screenshots directory]'
+const USAGE = 'Usage: manaburn-audit <directory|file.html|URL> [--json] [--strict|--source] [--screenshots directory]'
 
 export function parseArgs(argv) {
-  let target, screenshots
+  let target, screenshots, mode
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--json') continue
+    if (arg === '--strict' || arg === '--source') {
+      if (mode) throw new Error(USAGE)
+      mode = arg.slice(2)
+      continue
+    }
     if (arg === '--screenshots') {
       const value = argv[++i]
       if (screenshots !== undefined || !value || value.startsWith('-')) throw new Error(USAGE)
@@ -198,14 +230,14 @@ export function parseArgs(argv) {
     if (target !== undefined) throw new Error(USAGE)
     target = arg
   }
-  if (!target) throw new Error(USAGE)
-  return { target, screenshots, json: true }
+  if (!target || mode === 'source' && screenshots) throw new Error(USAGE)
+  return { target, screenshots, json: true, ...(mode && { [mode]: true }) }
 }
 
 if (import.meta.main) {
   try {
-    const { target, screenshots } = parseArgs(process.argv.slice(2))
-    const report = await audit(target, { screenshots })
+    const { target, ...options } = parseArgs(process.argv.slice(2))
+    const report = await audit(target, options)
     console.log(JSON.stringify(report, null, 2))
     if (!report.pass) process.exitCode = 1
   } catch (error) {

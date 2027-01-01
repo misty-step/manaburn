@@ -236,3 +236,49 @@ test('the audit rejects fragments, partial bundles, edited copies and spent colo
   const { findings } = await audit(dir, { browser })
   assert.deepEqual([...new Set(findings.map(f => f.rule))], ['foundation/vendored-drift'])
 })
+
+test('scaffold → gallery: live states and readable type at both real viewport widths', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const app = join(temp, 'app')
+  const run = command => execFileSync(process.execPath, ['bin/manaburn.mjs', command, app], { stdio: 'pipe' })
+  run('init')
+  assert.throws(() => run('init'), /EEXIST/)
+  run('gallery')
+  const entry = await openTarget(join(app, '.manaburn/gallery'))
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  const frame = page.frames().find(frame => frame.url().endsWith('story.html'))
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    await page.click('[data-width="' + width + '"]')
+    await frame.waitForFunction(w => innerWidth === w, width)
+    for (const mode of ['dark', 'light']) {
+      await page.click('[data-theme="' + mode + '"]')
+      await frame.waitForFunction(m => document.documentElement.dataset.mbTheme === m, mode)
+      for (const doc of [page, frame]) {
+        await doc.evaluate(() => Promise.all(document.getAnimations().map(anim => anim.finished.catch(() => {}))))
+        assert.equal(await doc.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+        const pairs = await doc.evaluate(() => Array.from(document.querySelectorAll('body *')).flatMap(el => {
+          if (!el.offsetWidth || !Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim())) return []
+          let bg = el
+          while (bg.parentElement && getComputedStyle(bg).backgroundColor === 'rgba(0, 0, 0, 0)') bg = bg.parentElement
+          return [[el.textContent, getComputedStyle(el).color, getComputedStyle(bg).backgroundColor]]
+        }))
+        for (const [label, ink, ground] of pairs) assert.ok(contrast(rgb(ink), rgb(ground)) >= 4.5, [label, ink, ground].join(' '))
+      }
+    }
+  }
+  await frame.click('#sound')
+  assert.equal(await frame.getAttribute('#sound', 'aria-pressed'), 'true')
+  await frame.click('#press')
+  assert.ok(await frame.$eval('#press', el => el.getAnimations().length))
+  assert.equal(await frame.locator('.app-FieldNote').count(), 2)
+  await frame.locator('.app-FieldNote').first().click()
+  assert.equal(await frame.locator('.app-FieldNote').first().getAttribute('aria-pressed'), 'true')
+  assert.deepEqual(errors, [])
+  await page.close()
+})

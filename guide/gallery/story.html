@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live storyboard</title>
+  <script src="./manaburn/kit-init.js"></script>
+  <link rel="icon" href="./manaburn/mark.svg">
+  <link rel="stylesheet" href="./manaburn/kit.css">
+  <link rel="stylesheet" href="./specimens/tokens.css">
+  <link rel="stylesheet" href="./specimens/components.css">
+  <link rel="stylesheet" href="./gallery.css">
+  <script type="module" src="./story.mjs"></script>
+</head>
+<body>
+  <main>
+    <div class="identity">
+      <div>
+        <span class="mb-meta" id="register"></span>
+        <h1 class="mb-display"></h1>
+      </div>
+      <div class="print" aria-hidden="true"></div>
+    </div>
+    <section>
+      <h2>Palette</h2>
+      <div id="palette"></div>
+    </section>
+    <div class="bench">
+      <section>
+        <h2>Type scale</h2>
+        <div class="type"><span id="display">Aa</span>
+          <div><span id="body"></span><br><span class="mb-meta" id="meta"></span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Elevation</h2>
+        <div class="depth"><span>Inset</span><span>Surface</span><span>Float</span></div>
+      </section>
+      <section>
+        <h2>Motion &amp; sound</h2>
+        <div class="tactile">
+          <button class="mb-pill" data-mb-press id="press">Press</button>
+          <button class="mb-pill mb-pill-secondary" data-mb-press id="sound" aria-label="Sound"></button>
+          <span class="mb-meta" id="timing"></span>
+        </div>
+      </section>
+    </div>
+    <div id="stories"></div>
+  </main>
+</body>
+</html>

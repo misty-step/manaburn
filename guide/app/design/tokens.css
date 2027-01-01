@@ -1,0 +1,5 @@
+:root.mb {
+  --mb-brand: light-dark(#923511, #FF996B); /* manaburn-allow-hex */
+  --mb-accent: var(--mb-brand);
+  --mb-accent-text: var(--mb-brand);
+}

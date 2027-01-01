@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storyboard Gallery</title>
+  <script src="./manaburn/kit-init.js"></script>
+  <link rel="icon" href="./manaburn/mark.svg">
+  <link rel="stylesheet" href="./manaburn/kit.css">
+  <link rel="stylesheet" href="./gallery.css">
+  <script type="module" src="./gallery.mjs"></script>
+</head>
+<body id="desk">
+  <header>
+    <strong><img src="./manaburn/mark.svg" alt="" width="24" height="24">Storyboard Gallery</strong>
+    <div role="group" aria-label="Theme">
+      <button class="mb-pill" data-mb-press data-theme="light">Light</button>
+      <button class="mb-pill" data-mb-press data-theme="dark">Dark</button>
+    </div>
+    <div role="group" aria-label="Viewport">
+      <button class="mb-pill" data-mb-press data-width="1440">Desktop · 1440</button>
+      <button class="mb-pill" data-mb-press data-width="390">Phone · 390</button>
+    </div>
+  </header>
+  <div id="preview"><iframe title="Live storyboard" src="./story.html"></iframe></div>
+</body>
+</html>

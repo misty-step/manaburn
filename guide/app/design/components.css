@@ -1,0 +1,4 @@
+.app-FieldNote.mb-pill[aria-pressed="true"] {
+  background: var(--mb-accent-text);
+  color: var(--mb-surface);
+}

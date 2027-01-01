@@ -24,6 +24,53 @@ Manaburn arrives whole. Three files are the entire contract:
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
+## One design kit per app
+
+From the app root, with the package installed (Node 22.18+):
+
+```sh
+npx manaburn init                   # never overwrites design/
+npx manaburn gallery --serve        # refresh to see edits; PORT defaults to 4173
+npx manaburn-audit --source .       # CI: includes lazy features; no browser needed
+npm i -D playwright && npx playwright install chromium
+npx manaburn gallery --verify       # build, then audit the controls and specimens
+npx manaburn-audit --strict .       # source + four rendered checks on index.html
+```
+
+All commands accept an app directory. In an empty directory init also installs a
+runnable [sample entry](guide/app/index.html), [mount](guide/app/main.mjs) and
+vendored browser kit. In an existing project it adds only [design/](guide/app/design).
+Serve the package at `/manaburn/` or use the package root in your bundler.
+Load kit-init.js, kit.css, design/tokens.css and design/components.css in that order.
+Set the register on the root, call `mountKit({ sound: config.sound })` once,
+then mount the very same factories the gallery uses.
+
+| File | Contract |
+| --- | --- |
+| [kit.json](guide/app/design/kit.json) | Name, register, pop motion (duration 1–2000 ms, scale 1–1.5), sound storage key and pitch (−12 to 12 semis). Each component needs a unique PascalCase name, a **why** and nonempty distinct state labels. |
+| [tokens.css](guide/app/design/tokens.css) | Map brand to Manaburn slots on `:root.mb`. Use kit variables or one marked six-digit Light/Dark pair on brand or accent. No new palette in feature code. |
+| [components.mjs](guide/app/design/components.mjs) | One self-contained `export function Name(state, context)` per story, returning a fresh live DOM element per state. Context contains the mounted kit, `pop` and configured `motion`. No imports or sidecar modules. |
+| [components.css](guide/app/design/components.css) | Flat `.app-Name` rules only; qualify with kit classes, pseudo-classes or aria/data states. Use kit variables, not new values. Prefer composition; promote missing shared primitives upstream. |
+
+Registers: neutral, instrument, editorial-ink, cantrip-particles, teenage-engineering
+(alias hardware-instrument), systems-schematic and quiet-stationery.
+Plain `manaburn gallery` replaces **.manaburn/gallery/** with a portable static
+site including fonts. Ignore that generated directory in git. Serve over HTTP
+(ES modules), not file URLs. The gallery switches real 1440/390 CSS pixel
+viewports without remounting specimens. Enable the speaker to hear interactions.
+Only preview or verify trusted app code: the browser runs the factories.
+
+**Outside design/**, compose with layout CSS only. Use `0`, `auto`,
+`var(--mb-gutter)` or `var(--mb-space-N)` for gap, padding, margin and inset.
+Use static `mb-pill` or `mb-key` buttons, `mb-input` inputs/textareas and
+`mb-select` selects, or call a documented factory. No raw paint, type, inline
+styles, styling utilities or imperative control construction in features.
+The source gate checks literal source, not arbitrary computed JavaScript.
+Local apps with design/ or package.json opt in automatically; require
+`--strict` in CI so deleting those files cannot opt out. Framework apps
+without a static entry should pair `--source .` with a rendered URL audit.
+A URL or legacy standalone HTML check alone cannot certify the source tree.
+
 ## Build and verify a first-class register
 
 Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and
