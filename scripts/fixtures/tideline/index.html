@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" class="mb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tideline · Sailings from Gull Quay</title>
+  <script src="/manaburn/kit-init.js"></script>
+  <link rel="icon" href="design/mark.svg">
+  <link rel="stylesheet" href="/manaburn/kit.css">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/components.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body class="mb-gutters">
+  <main class="quay">
+    <div class="mb-stack" data-gap="sections">
+      <h1 class="mb-text-display">Sailings from Gull Quay</h1>
+      <div class="mb-field-group quay-search">
+        <label for="island">Find an island</label>
+        <input class="mb-input" id="island" type="search" autocomplete="off">
+      </div>
+      <div id="board" aria-live="polite"></div>
+    </div>
+    <aside class="mb-stack" data-gap="groups" id="tide"><h2 class="mb-title">Tide</h2></aside>
+  </main>
+</body>
+</html>

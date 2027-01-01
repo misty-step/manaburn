@@ -24,7 +24,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.20.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.21.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -36,7 +36,7 @@
     <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.20.0">0.20.0</a><a href="#v0.19.0">0.19.0</a><a href="#v0.18.1">0.18.1</a><a href="#v0.18.0">0.18.0</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.21.0">0.21.0</a><a href="#v0.20.0">0.20.0</a><a href="#v0.19.0">0.19.0</a><a href="#v0.18.1">0.18.1</a></nav></div>
   <div class="layout"><aside id="shelf">
       <nav id="catalog" aria-label="Playground">
         <label class="finder"><span data-rail-icon="search"></span>
@@ -144,6 +144,12 @@
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header><button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Library<span data-rail-icon="chevron"></span></button><div id="mobile-catalog" hidden></div>
+    <section class="part prose" id="v0.21.0">
+      <div class="part-head"><h2>0.21.0</h2><p><time datetime="2027-01-01">1 January 2027</time></p></div>
+      <p>Every app can now carry its own design kit, see it on one page and be held to it. Brand decisions live in the app’s <code>design/</code> folder with their reasons, and nothing outside that folder may invent a look.</p>
+      <ul><li><code>manaburn init</code> starts a <code>design/</code> folder: the brand’s tokens, its own components, a storyboard of their states and a short <code>design.json</code>.</li><li><code>manaburn gallery</code> turns that folder into an interactive page with no setup. See colors with measured contrast, type, spacing, motion, sound and every component state, in Light and Dark, at 1440 and 390. The command then checks all of it in Chromium.</li><li>With a <code>design/</code> folder, <code>manaburn-check</code> and <code>manaburn-audit</code> reject raw colors, typefaces, sizes, spacing and timing anywhere else. They also reject homemade surfaces, restyled controls and controls with no Manaburn or <code>design/</code> class.</li><li>Inside <code>design/</code>, a token needs a reason on its line and a component needs a storyboard entry that says why it exists.</li><li><code>manaburn-audit --app &lt;folder></code> adds the source of an app to an audit of its running URL.</li></ul>
+      <p><strong>If you upgrade:</strong> <code>manaburn-audit</code> now fails an app, meaning a folder with a <code>package.json</code>, that has no <code>design/design.json</code>. Run <code>npx manaburn init</code>, then move your tokens and component styles there. Single pages without a <code>package.json</code> are unaffected, and so are the two marked colors an app without a kit may keep under <code>manaburn-check</code>.</p>
+    </section>
     <section class="part prose" id="v0.20.0">
       <div class="part-head"><h2>0.20.0</h2><p><time datetime="2026-12-31">31 December 2026</time></p></div>
       <p>Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or <code>--mb-*</code> roles set to other tokens.</p>

@@ -2,6 +2,18 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.21.0 — 2027-01-01
+
+Every app can now carry its own design kit, see it on one page and be held to it. Brand decisions live in the app’s `design/` folder with their reasons, and nothing outside that folder may invent a look.
+
+- `manaburn init` starts a `design/` folder: the brand’s tokens, its own components, a storyboard of their states and a short `design.json`.
+- `manaburn gallery` turns that folder into an interactive page with no setup. See colors with measured contrast, type, spacing, motion, sound and every component state, in Light and Dark, at 1440 and 390. The command then checks all of it in Chromium.
+- With a `design/` folder, `manaburn-check` and `manaburn-audit` reject raw colors, typefaces, sizes, spacing and timing anywhere else. They also reject homemade surfaces, restyled controls and controls with no Manaburn or `design/` class.
+- Inside `design/`, a token needs a reason on its line and a component needs a storyboard entry that says why it exists.
+- `manaburn-audit --app <folder>` adds the source of an app to an audit of its running URL.
+
+**If you upgrade:** `manaburn-audit` now fails an app, meaning a folder with a `package.json`, that has no `design/design.json`. Run `npx manaburn init`, then move your tokens and component styles there. Single pages without a `package.json` are unaffected, and so are the two marked colors an app without a kit may keep under `manaburn-check`.
+
 ## 0.20.0 — 2026-12-31
 
 Manaburn now arrives whole. One head script, one stylesheet and one module carry everything, and a product shows its character through a register, a palette or `--mb-*` roles set to other tokens.

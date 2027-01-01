@@ -466,7 +466,9 @@ export function inspectUI({ inspectPaint }) {
         if (parent.width && rect.width / parent.width >= .75 && !el.matches('.mb-tray-item')) {
           fail(el, 'layout/full-row-action', (100 * rect.width / parent.width).toFixed(1) + '% of parent')
         }
-        const name = semantic(el)
+        // A storyboard shows one component in many states. Each specimen is a page of its own.
+        const specimen = el.closest('[data-mb-specimen]'), label = semantic(el)
+        const name = label && specimen ? label + ' in ' + selector(specimen) : label
         if (name && actions.has(name)) fail(el, 'interaction/duplicate-trigger', name + ' also at ' + actions.get(name))
         else if (name) actions.set(name, selector(el))
       }

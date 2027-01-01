@@ -1,0 +1,8 @@
+/* The brand. Every raw color, typeface and size in the app lives here, on a
+   custom property, with the reason beside it. Name as many brand
+   colors as you need, then map them to Manaburn's slots (see tokens.json). */
+:root {
+  --mb-brand: light-dark(#0E6E6B, #4AC7BE); /* Manaburn’s teal, until the brand has a color */
+  --mb-accent: var(--mb-brand); /* Marks, focus rings and selection */
+  --mb-accent-text: light-dark(#005F5D, #5CD6CC); /* The same hue, dark enough for small words */
+}

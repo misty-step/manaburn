@@ -24,6 +24,42 @@ Manaburn arrives whole. Three files are the entire contract:
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
+## Give each app its design kit
+
+Each app keeps its own look in one folder, on top of Manaburn. Start it, see it and hold the app to it:
+
+```sh
+npx manaburn init . --name "Tideline" --register neutral
+npx manaburn gallery                          # build and check the storyboard
+npx manaburn gallery --serve                  # keep it open; reload to see an edit
+npx manaburn-audit http://127.0.0.1:3000 --app .
+```
+
+| File | What belongs there |
+| --- | --- |
+| `design/design.json` | `name`, `purpose`, `register`, `sound` (`app` or `game`), and optionally `palette`, `spring`, `mark` and `voice`. |
+| `design/tokens.css` | The brand’s raw values, as custom properties mapped to `--mb-*` slots. Each has its reason in a comment on the same line. |
+| `design/components.css` | How the app’s own components look, in tokens. `SailingRow` owns `.sailing-row` and `.sailing-row-*`. |
+| `design/components.mjs` | The components the app imports. Each returns an element. |
+| `design/storyboard.mjs` | `export const SailingRow = { why: '…', states: { Delayed: () => element } }` for every component. |
+
+Load `tokens.css` and `components.css` after `kit.css`. Larger kits can add files under `design/components/`. A framework app can keep JSX or TSX components there too. The gallery runs plain modules, so their storyboard states build the same markup and classes with DOM code.
+
+**The wall.** Once `design/design.json` exists, feature code places things and `design/` paints them:
+
+| Outside `design/` | Rule |
+| --- | --- |
+| A raw color in CSS, markup, JSX or script | `design/raw-color` |
+| A typeface, type size, spacing or timing of its own | `design/font-family`, `raw-type`, `raw-spacing`, `raw-motion` |
+| A background, border, corner or shadow, even from tokens. Single `var(--mb-hairline)` dividers are fine. | `design/ad-hoc-component` |
+| A `button`, `input`, `select`, `textarea` or control role with no Manaburn or `design/` class | `design/raw-control` |
+| New styles on one of those controls, or a changed `--mb-*` role | `design/control-override`, `design/token-override` |
+| A token that neither Manaburn nor `design/tokens.css` defines | `design/unknown-token` |
+
+There is no exemption comment. To add a look, add it to `design/` with its reason: `design/undocumented-token` and `design/undocumented-component` fail without one. The checks confirm that a reason is there. Whether it is a good one is for the reviewer.
+
+`manaburn-check` reads source only. `manaburn-audit` reads the source and also inspects the controls the running page made. It requires a kit from any folder with a `package.json`. A URL has no source, so name the app with `--app`. Test files and build output are skipped. The gallery goes to `.manaburn/gallery`; add `.manaburn/` to `.gitignore`. See [a whole sample app](scripts/fixtures/tideline).
+
 ## Build and verify a first-class register
 
 Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and
@@ -292,6 +328,7 @@ app.css:5:10 raw-color: Replace #abc with a color token.
 ```
 
 - **Focused tests:** Remove `.only` from calls like `test.only()`, `test.only.each()`, `it.only()`, `describe.only()` and `test.describe.only()`, or change `fit()` / `fdescribe()` to `it()` / `describe()`. Checks JS and TS (including JSX, TSX, CJS and ESM) named `*.test.*` or `*.spec.*` or under `test/`, `tests/` or `__tests__/`. This is a spelling check, not name resolution: it recognizes test chains rooted at `test`, `it`, `describe`, `suite`, `context`, `specify`, `bench` or `t`, not arbitrary aliases, unrelated methods like `Children.only()`, or intentional `.skip()` calls.
+- **The design kit:** with a `design/` folder, the [stricter rules above](#give-each-app-its-design-kit) replace the two-color budget.
 - <a id="the-kit-contract"></a>**The kit contract:**
   - `foundation/fragment-import`: a stylesheet, script or module loads one part of Manaburn, in CSS, HTML, JS, TS or JSX.
   - `foundation/partial-kit`: a vendored copy, or the CSS and JS that reached a page, lacks part of the kit.

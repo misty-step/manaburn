@@ -1,0 +1,40 @@
+/* A sailing: the time leads, because that's what people look for. */
+.sailing-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-gap-label) var(--mb-gap-groups);
+  padding-block: var(--mb-space-4);
+  border-block-end: var(--mb-hairline);
+}
+.sailing-row-time { font-size: 1.625rem; font-weight: 600; letter-spacing: -.02em; }
+.sailing-row-island { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.sailing-row-detail { margin: 0; color: var(--mb-muted); }
+.sailing-row-note { color: var(--mb-accent-text); font-weight: 500; }
+.sailing-row[data-status='cancelled'] .sailing-row-time { text-decoration: line-through; color: var(--mb-muted); }
+@media (max-width: 480px) {
+  .sailing-row { grid-template-columns: 4.75rem minmax(0, 1fr); }
+  .sailing-row .place-button { grid-column: 2; justify-self: start; }
+}
+
+.place-button { min-inline-size: 8.5rem; }
+
+/* The gauge fills like the harbor wall it copies. */
+.tide-gauge { display: grid; gap: var(--mb-gap-siblings); }
+.tide-gauge-wall {
+  position: relative;
+  block-size: 11rem;
+  overflow: hidden;
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+  background: var(--mb-surface);
+}
+.tide-gauge-water {
+  position: absolute;
+  inset: 0;
+  background: var(--mb-accent-secondary);
+  transform-origin: bottom;
+  transition: transform var(--mb-lift-time) var(--mb-ease-out);
+}
+.tide-gauge-reading { font-size: 1.625rem; font-weight: 600; letter-spacing: -.02em; }
+@media (prefers-reduced-motion: reduce) { .tide-gauge-water { transition: none; } }

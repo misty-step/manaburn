@@ -1,0 +1,14 @@
+/* How this app's own components look, in tokens. Each class starts with the
+   name of its component: ActionRow owns .action-row and .action-row-*. */
+.action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mb-gap-label) var(--mb-gap-groups);
+  padding-block: var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+}
+.action-row-title, .action-row-detail { margin: 0; }
+.action-row-title { font-weight: 500; }
+.action-row-detail { color: var(--mb-muted); }
+.action-row-action { grid-area: 1 / 2 / span 2; }

@@ -71,6 +71,8 @@ function styles(source, report, budget) {
     const role = declaration[1].startsWith('--mb-')
     for (const color of part[0].matchAll(hex)) {
       const index = part.index + color.index
+      // With a design/ kit, lint-design.mjs reads the source and its tokens may arrive in any bundle.
+      if (budget.fenced || budget.design?.names.has(declaration[1])) continue
       const marked = allowed.has(source.lastIndexOf('\n', index))
       if (budget.upstream) {
         // Manaburn defines the tokens and draws its own artwork, alpha inks included.
@@ -108,6 +110,7 @@ const attribute = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?
 /** Colors written straight onto an element: style="…" in HTML, style={{ … }} in JSX. */
 function inline(source, report, budget, jsx) {
   if (jsx) {
+    if (budget.fenced) return
     const code = source.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, blank)
     for (const { 0: open, index } of code.matchAll(/\sstyle\s*=\s*\{\s*\{/g)) {
       const start = index + open.length

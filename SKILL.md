@@ -18,6 +18,8 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
    the head, then `kit.css`, then one `mountKit()` for theme, palette, sound and `<button data-mb-press>` springs. Import
    every name from the root: `import { mountKit, mountViewTabs } from '@misty-step/manaburn'`.
    Never load a part such as `primitives.css` or `table.mjs`; the audit rejects it.
+   For an app, run `npx manaburn init`. Its look lives only in `design/`: a reason beside each token and a
+   storyboard entry for each component. `npx manaburn gallery` shows and checks it.
 3. Pick the task and longest real labels. Keep `<html class="mb">` and
    express the product inside the kit: a register, a palette or `--mb-*` roles set to tokens. At most
    two raw hex values, on `--mb-brand` or `--mb-accent` only, carry `/* manaburn-allow-hex */`. Choose:

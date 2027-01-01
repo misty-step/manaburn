@@ -1,0 +1,12 @@
+/* Layout only. Color, type and components come from design/ and Manaburn. */
+.quay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: var(--mb-gap-regions);
+  max-inline-size: 1240px;
+  margin-inline: auto;
+}
+.quay-search { max-inline-size: 24rem; }
+@media (max-width: 800px) {
+  .quay { grid-template-columns: minmax(0, 1fr); }
+}

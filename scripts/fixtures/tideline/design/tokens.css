@@ -1,0 +1,23 @@
+/* Tideline: harbor water, painted steel and one buoy orange. */
+:root {
+  --tide-deep: light-dark(#0F4C5C, #8FD3DE); /* The hull color of the boats, and its night version */
+  --tide-buoy: light-dark(#C2410C, #FF9A5C); /* Buoy orange, seen from the far end of the quay */
+  --tide-buoy-ink: light-dark(#9A3206, #FFAA78); /* Buoy orange, darkened until small words read */
+
+  --mb-canvas: light-dark(#E9EFF0, #0B1719); /* Overcast sky by day, harbor water by night */
+  --mb-surface: light-dark(#FBFDFD, #122226); /* A painted sign against that sky */
+  --mb-surface-inset: light-dark(#DCE6E7, #071012); /* The dry dock: one step below the quay */
+  --mb-float: light-dark(#FFFFFF, #1A2E33); /* Menus lift clear of wet signs */
+  --mb-ink: light-dark(#0E2328, #E6F1F1); /* Blue-black, softer than pure black in glare */
+  --mb-muted: light-dark(#46595E, #A3B8BB); /* Berths and notes, still readable in rain */
+  --mb-line: light-dark(#B9C8CA, #2C4146); /* Chart lines between the sailings */
+  --mb-line-strong: light-dark(#5C7378, #7E989C); /* Field edges that survive bright sun */
+  --mb-accent: var(--tide-buoy); /* Only for what needs a passenger now */
+  --mb-accent-text: var(--tide-buoy-ink); /* Delay notes and links */
+  --mb-accent-secondary: var(--tide-deep); /* Water in the tide gauge */
+  --mb-cta-bg: var(--tide-deep); /* Booking is a hull-colored button */
+  --mb-cta-fg: light-dark(#FFFFFF, #06181C); /* White by day, hull black by night */
+  --mb-display-weight: 600; /* Ferry signs are set heavy */
+  --mb-card-radius: 6px; /* Rolled steel corners, not soft ones */
+  --mb-pill-radius: 6px; /* The same corner on every button */
+}

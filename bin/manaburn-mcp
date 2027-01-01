@@ -23,7 +23,7 @@ const tools = [
   { name: 'manaburn_catalog', description: 'List the kit’s three entry files, registers, transitions, components, particles and icons.', inputSchema: schema({}) },
   { name: 'manaburn_register', description: 'Get a register’s tokens and exact HTML, CSS and ESM imports.', inputSchema: schema({ name: register }, ['name']) },
   { name: 'manaburn_starter', description: 'Return three runnable files. Defaults to cantrip-particles. No files are written.', inputSchema: schema({ register }) },
-  { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources and four Playwright renders.', inputSchema: schema({ target: { type: 'string', minLength: 1 } }, ['target']) },
+  { name: 'manaburn_audit', description: 'Audit a trusted HTML file, directory or HTTP(S) URL, including its loaded sources, its design/ kit and four Playwright renders.', inputSchema: schema({ target: { type: 'string', minLength: 1 }, app: { type: 'string', minLength: 1, description: 'For a URL, the app’s folder. Its source is held to design/.' } }, ['target']) },
 ]
 
 function catalog() {
@@ -65,7 +65,7 @@ const handlers = {
   manaburn_catalog: catalog,
   manaburn_register: args => usage(args.name),
   manaburn_starter: args => starter(args.register),
-  manaburn_audit: args => audit(args.target),
+  manaburn_audit: args => audit(args.target, { app: args.app }),
 }
 
 function reply(id, result, error) {

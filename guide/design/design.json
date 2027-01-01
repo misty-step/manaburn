@@ -1,0 +1,7 @@
+{
+  "name": "App",
+  "purpose": "Say who this is for, what they came to do and how it should feel.",
+  "register": "neutral",
+  "sound": "app",
+  "spring": { "leadingK": 520, "trailingK": 260, "dampingRatio": 0.78 }
+}

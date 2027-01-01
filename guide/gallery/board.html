@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" class="mb" data-register-here>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{name}} · Storyboard</title>
+  <script src="manaburn/kit-init.js"></script>
+  <link rel="icon" href="manaburn/manaburn.svg">
+  <link rel="stylesheet" href="manaburn/kit.css">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/components.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="board.mjs"></script>
+</head>
+<body class="board">
+  <div class="board-open">
+    <div class="mb-stack" data-gap="groups">
+      <div id="mark"></div>
+      <h1 class="mb-display">{{name}}</h1>
+      <p class="board-purpose" id="purpose"></p>
+    </div>
+    <div class="board-live">
+      <button type="button" class="mb-pill mb-pill-secondary mb-icon" id="sound"></button>
+      <label class="mb-switch"><input type="checkbox" role="switch" id="still"><span class="mb-switch-track"></span>Hold still</label>
+    </div>
+    <nav class="mb-tabs board-nav" aria-label="Sections">
+      <a href="#components">Components</a><a href="#color">Color</a><a href="#type">Type</a><a href="#shape">Space and shape</a><a href="#motion">Motion and sound</a><a href="#controls">Controls</a>
+    </nav>
+  </div>
+  <main>
+    <section id="components"><h2 class="mb-title">Components</h2><div id="stories"></div></section>
+    <section id="color"><h2 class="mb-title">Color</h2>
+      <div class="board-pairs" id="pairs"></div>
+      <div class="board-swatches" id="swatches"></div>
+      <h3>What this app changes</h3>
+      <dl class="mb-rule-list board-reasons" id="reasons"></dl>
+    </section>
+    <section id="type"><h2 class="mb-title">Type</h2><dl class="mb-rule-list board-type" id="faces"></dl></section>
+    <section id="shape"><h2 class="mb-title">Space and shape</h2>
+      <div class="board-steps" id="steps"></div>
+      <div class="board-shapes" id="shapes"></div>
+    </section>
+    <section id="motion"><h2 class="mb-title">Motion and sound</h2>
+      <div class="board-motion">
+        <div class="mb-stack" data-gap="siblings"><h3>Spring</h3><div class="mb-segment" id="spring" role="tablist" aria-label="Try the spring"><button type="button" role="tab" aria-selected="true">Near</button><button type="button" role="tab" aria-selected="false">Between</button><button type="button" role="tab" aria-selected="false">Far away</button></div><p class="mb-meta" id="spring-note"></p></div>
+        <div class="mb-stack" data-gap="siblings"><h3>Touch</h3><div class="mb-cluster"><button type="button" class="mb-pill" data-mb-press>Press and hold</button><button type="button" class="mb-pill mb-pill-secondary" id="pop">Pop on success</button><button type="button" class="mb-pill mb-pill-secondary" id="shake">Shake on a miss</button></div></div>
+        <div class="mb-stack" data-gap="siblings"><h3>Timing</h3><div class="board-tracks" id="tracks"></div><div><button type="button" class="mb-pill mb-pill-secondary" id="run">Run the timings</button></div></div>
+        <div class="mb-stack" data-gap="siblings"><h3>Sound</h3><div class="mb-cluster" id="moments"></div><p class="mb-meta" id="sound-note" role="status"></p></div>
+      </div>
+    </section>
+    <section id="controls"><h2 class="mb-title">Controls</h2>
+      <p>Manaburn’s own controls, wearing this app’s tokens. Use these before making a component.</p>
+      <div class="board-controls">
+        <div class="mb-cluster" data-mb-specimen><button type="button" class="mb-pill" data-mb-press>Save changes</button><button type="button" class="mb-pill mb-pill-accent">Publish page</button><button type="button" class="mb-pill mb-pill-secondary">Preview page</button><button type="button" class="mb-pill mb-pill-ghost">Discard draft</button><button type="button" class="mb-pill" disabled>Locked</button></div>
+        <div class="mb-field-group"><label for="text">Name</label><input class="mb-input" id="text" value="Ada Marsh"></div>
+        <div class="mb-field-group"><label for="wrong">Email</label><input class="mb-input" id="wrong" value="ada@" aria-invalid="true" aria-describedby="wrong-note"><p class="mb-meta" id="wrong-note">Add the part after the @.</p></div>
+        <div class="mb-field-group"><label for="off">Account</label><input class="mb-input" id="off" value="Set by your team" disabled></div>
+        <div class="mb-field-group"><label for="pick">Repeat</label><select class="mb-select" id="pick"><option>Every day</option><option>Every week</option></select></div>
+        <label class="mb-switch"><input type="checkbox" role="switch" checked><span class="mb-switch-track"></span>Send reminders</label>
+        <div class="mb-cluster"><span class="mb-badge">Draft</span><span class="mb-badge mb-badge-ok">Saved</span><span class="mb-badge mb-badge-warn">Check this</span><span class="mb-badge mb-badge-bad">Failed</span></div>
+        <p class="mb-notice">Saved a moment ago.</p>
+        <p class="mb-notice mb-notice-bad">Two rows need a date.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

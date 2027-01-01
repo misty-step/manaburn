@@ -1,0 +1,9 @@
+{
+  "name": "Tideline",
+  "purpose": "Island passengers check the next sailing with cold hands and one minute to spare. Plain, quick and weatherproof.",
+  "register": "neutral",
+  "sound": "app",
+  "spring": { "leadingK": 620, "trailingK": 340, "dampingRatio": 0.84 },
+  "mark": "mark.svg",
+  "voice": "The 09:45 to Little Brannock now leaves at 10:05."
+}

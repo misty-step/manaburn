@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" class="mb" data-register-here>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{name}} · Storyboard gallery</title>
+  <script src="manaburn/kit-init.js"></script>
+  <link rel="icon" href="manaburn/manaburn.svg">
+  <link rel="stylesheet" href="manaburn/kit.css">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/components.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.mjs"></script>
+</head>
+<body class="shell">
+  <header class="shell-bar">
+    <strong class="shell-name">{{name}}</strong>
+    <div class="mb-segment" id="themes" role="tablist" aria-label="Theme">
+      <button type="button" role="tab" data-icon="system" aria-label="Follow the device"><span class="shell-label">System</span></button>
+      <button type="button" role="tab" data-icon="light" aria-label="Light"><span class="shell-label">Light</span></button>
+      <button type="button" role="tab" data-icon="dark" aria-label="Dark"><span class="shell-label">Dark</span></button>
+    </div>
+    <div class="mb-segment" id="sizes" role="tablist" aria-label="Screen size">
+      <button type="button" role="tab" data-width="1440" aria-label="Desktop, 1440 pixels wide">Desktop</button>
+      <button type="button" role="tab" data-width="390" aria-label="Phone, 390 pixels wide">Phone</button>
+    </div>
+  </header>
+  <main class="shell-stage">
+    <iframe id="board" src="board.html" title="{{name}} storyboard"></iframe>
+  </main>
+</body>
+</html>
