@@ -15,12 +15,12 @@ Manaburn arrives whole. Three files are the entire contract:
 | Load | What it carries |
 | --- | --- |
 | `@misty-step/manaburn/kit-init.js` | Classic head script. Turns the kit on and restores the saved theme and palette before the first frame. |
-| `@misty-step/manaburn/kit.css` | Tokens, registers, palettes, resets, primitives, navigation, controls, instruments, tables, feedback and flipbook, in the one tested order. |
+| `@misty-step/manaburn/kit.css` | Tokens, registers, palettes, resets, primitives, navigation, controls, instruments, tables, feedback, flipbook and cockpit pieces, in the one tested order. |
 | `@misty-step/manaburn` | Every browser module: `mountKit`, controls, tables, springs, particles, activity, icons, sound, theme and the rest. Bundlers drop what you don’t call. |
 
 **Express your product inside it.** Choose a register or palette, or point `--mb-*` roles at other tokens in your own stylesheet after `kit.css`. `manaburn-check` and `manaburn-audit` [reject the rest](#the-kit-contract): parts loaded on their own, trimmed or edited copies, and any raw color beyond two marked ones for your brand.
 
-**Mount once.** `mountKit()` starts the theme, the palette and a silent speaker. It also gives every `<button data-mb-press>` the house spring, including buttons you add later.
+**Mount once.** `mountKit()` starts the theme, the palette and a silent speaker. It also gives everything marked `data-mb-press` the house spring, including controls you add later.
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
@@ -58,9 +58,22 @@ Start from [the example app](guide/app/index.html). Put the register and palette
 | `design/component-style` | backgrounds, borders, corners, shadows and Tailwind color, corner or arbitrary-value classes | a Manaburn class or a component; `var(--mb-hairline)` is allowed |
 | `design/token-override`, `design/skin`, `design/side-door` | `--mb-*` set elsewhere, a register that differs from `brand.json`, imports that go around `kit.mjs` | `design/` |
 
+These hold everywhere, `design/` included, in the sources and in the rendered page:
+
+| Rule | Rejects | Use instead |
+| --- | --- | --- |
+| `slop/pulsing-dot` | a small round mark that fades, grows or glows for ever | a shape and a word, as in `.mb-rail-track-state` |
+| `type/tabular-figures` | a counter, timer or metric whose digits can change width; the `font` shorthand resets them | `font-variant-numeric: tabular-nums` or `var(--mb-mono)` |
+| `copy/nav-ampersand` | “Runs & logs” in a `nav` or a list named for one | one destination, or “and” |
+| `mobile/touch-target` | a primary button or `--mb-tap` set below 44px | `var(--mb-tap)`; smaller only inside `@media (pointer: fine)` |
+
 Inside `design/`, `design/undocumented` names a component, style or role with no storyboard entry or reason, and `design/stale` a reason for something that left. There is no ignore comment.
 
 Give `--strict` a page or URL to add the [rendered audit](#agent-and-ci-entry-points): `npx manaburn-audit --strict http://127.0.0.1:3000`. It reads text and never runs your code, so a color assembled from pieces at run time, or a class name passed in through a variable, can get past it. Tests and `.svg` artwork are left alone.
+
+## Briefs, cockpits and films
+
+Lead with [an action card](guide/cards/cockpit.md), fold the detail into `.mb-disclose`, show live work with `mountRailTrack()` and close with `.mb-receipt`. [Motion](guide/cards/motion.md) covers presses, `flip()`, sheets and the timeline that lets `render.mjs` move like the app. All of it is live in the storyboard.
 
 ## Build and verify a first-class register
 

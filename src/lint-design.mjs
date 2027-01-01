@@ -6,6 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { REGISTERS } from './design.mjs'
 import { blank, check, cssLiteral, supports, testFile } from './lint.mjs'
 import { KIT_CLASSES, canonicalName, walkApp } from './lint-kit.mjs'
+import { checkSlop, pulseNames } from './lint-slop.mjs'
 
 const tokens = JSON.parse(readFileSync(new URL('./tokens.json', import.meta.url), 'utf8'))
 const INIT = 'Run npx manaburn init-design.'
@@ -160,11 +161,14 @@ const paints = /colou?r|background|border|outline|shadow|fill|stroke|image|decor
 const LENGTH = /(?<![\w.#-])(?:\d*\.)?\d+(?:px|r?em|pt|pc|in|cm|mm|ch|ex|r?lh)\b/gi
 const rawLength = value => [...value.matchAll(LENGTH)].some(([size]) => parseFloat(size) !== 0)
 const ownVar = /var\(\s*--(?!mb-)/
+// Numbers a chart is drawn from. They are data, and say nothing about the look.
+const READINGS = /^--mb-(?:bar|from|to|now)$/
 const RESET = /^(?:inherit|initial|unset|revert|revert-layer)$/
 
 /** Judge one declaration outside design/. Returns [rule, message] or nothing. */
 export function judge(property, raw) {
   const name = property.toLowerCase(), value = raw.trim().replace(/\s*!important$/i, '').toLowerCase()
+  if (READINGS.test(name)) return
   if (name.startsWith('--mb-')) return ['design/token-override', `${name} decides how the whole app looks. Set it in design/tokens.css.`]
   const color = literal.exec(value)?.[0] ?? (paints.test(name) ? named.exec(value)?.[0] : undefined)
   if (color) return ['design/raw-color', `${color}${color.endsWith('(') ? '…)' : ''} is a raw color. Use a Manaburn role, such as var(--mb-muted), or add the look to design/.`]
@@ -296,6 +300,7 @@ function script(source, report, context) {
     else { const fault = judge(m[4] ?? kebab(m[1]), text); if (fault) once(m.index, ...fault) }
   }
   for (const m of code.matchAll(new RegExp(`\\b(?:fillStyle|strokeStyle|shadowColor)\\s*=\\s*['"\`](?:${NAMED})['"\`]`, 'gi'))) once(m.index, 'design/raw-color', 'Read canvas colors from Manaburn with readViz(), not a name.')
+  for (const m of code.matchAll(/(?:\bColor\(|\bsetHex\(|\b\w*[cC]olor\s*[:=])\s*(0x[\da-f]{6})\b/gi)) once(m.index + m[0].lastIndexOf(m[1]), 'design/raw-color', `${m[1]} is a raw color. Read it from Manaburn with readVizTokens().`)
   // Any other string that spells a color: a constant, a chart option, a canvas fill.
   for (const m of code.matchAll(jsPiece)) {
     const text = m[0].slice(1, -1)
@@ -376,18 +381,24 @@ export function auditDesign(start) {
     },
     report: (file, rule, message) => place(slash(relative(root, file)), 0, rule, message),
   })
+  const lineAt = (path, index) => files.get(path).slice(0, index).split('\n').length
+  const said = (path, index, rule) => findings.some(f => f.file === path && f.rule === rule && f.line === lineAt(path, index))
   const { brand, classes } = checkContract(root, files, place)
   const context = { classes, want: brand && skin(brand) }, budget = { used: 0 }
   for (const [path, { source, vendored }] of vendoredFiles) for (const fault of check(path, source, { vendored })) findings.push({ phase: 'design', ...fault })
+  const pulses = new Set([...files.values()].flatMap(source => [...pulseNames(source)]))
   for (const [path, source] of files) {
     const within = path.startsWith('design/'), report = (index, ...fault) => place(path, index, ...fault)
     // Outside design/ no raw color is allowed, so the two marked ones have nothing to say there.
     if (supports(path)) for (const fault of check(path, source, { budget: within ? budget : { used: 0 } })) {
       if (within || !fault.rule.startsWith('raw-color')) findings.push({ phase: 'design', ...fault })
     }
-    if (within) { if (path.endsWith('.css')) designColors(source, report); continue }
     // A copy of a package file under another name is the package's.
-    if (testFile.test(path) || canonicalName(source)) continue
+    const copied = canonicalName(source)
+    // These hold inside design/ too: a pulsing dot isn't a look anyone should own.
+    if (!copied) checkSlop(path, source, (index, rule, message) => { if (!said(path, index, rule)) report(index, rule, message) }, { pulses })
+    if (within) { if (path.endsWith('.css')) designColors(source, report); continue }
+    if (testFile.test(path) || copied) continue
     fenceFor(path)?.(source, report, context)
     if (!/\.svg$/i.test(path)) entrances(path, source, root, report)
   }

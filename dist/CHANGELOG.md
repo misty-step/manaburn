@@ -2,6 +2,22 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.22.0 — 2027-01-01
+
+Briefs and cockpits get four pieces of their own, and everything in Manaburn now moves on the same few springs, in the app and on film. See each one live in `npx manaburn storyboard`.
+
+- **Action card** (`.mb-action-card`) puts one decision on screen: the ask, the reason, three facts, the answer. **Disclosure** (`.mb-disclose`) keeps the detail folded under a line that answers most readers. **Receipt** (`.mb-receipt`) says what shipped in one line and opens a clip in place. All three are plain HTML.
+- `mountRailTrack()` draws who is doing what on one clock. Each state has a shape and a word, and nothing moves until something changes.
+- `flip()` lets rows, cards and tiles travel to a new order in two dimensions. Interrupt it and each piece carries on from where it is.
+- `data-mb-press` now works on any element. A quick tap still shows, and sliding off a button and back on does what your hand expects. The press is shorter and no longer wobbles.
+- Sheets and drawers leave the way they came. Close one while it is still opening and it turns around.
+- `createTimeline()`, `tween()` and `springAt()` give a film the app’s own timing, one frame at a time. `guide/film/` is a working example with a renderer.
+- Sliding views no longer cut off a highlight or a focus ring at their edge.
+- `data-mb-anchored` places a native popover beside its button with no script.
+- `manaburn-audit --strict` also rejects pulsing dots, counters whose digits change width, ampersands in navigation, primary buttons under 44px and Three.js color numbers. It looks inside `design/` too.
+
+**If you upgrade:** a page that passed `--strict` may have something to fix. Without `--strict` the audit is unchanged. A drawer that set its own `animation` on `.mb-dialog` should set `--mb-drawer-time` and `--mb-exit-time` instead.
+
 ## 0.21.0 — 2027-01-01
 
 Every app now keeps its look in one folder, `design/`, where a person can see all of it and a check can hold the rest of the app to it.

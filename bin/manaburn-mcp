@@ -6,6 +6,7 @@ import { audit, auditStrict } from './manaburn-audit.mjs'
 import { REGISTERS } from '../src/design.mjs'
 import { ICON_NAMES } from '../src/icons.mjs'
 import { COMPOSITIONS, PARTICLES } from '../src/particles.mjs'
+import * as cockpit from '../src/cockpit.mjs'
 import * as controls from '../src/controls.mjs'
 import * as instruments from '../src/instruments.mjs'
 import * as navigation from '../src/navigation.mjs'
@@ -30,9 +31,9 @@ function catalog() {
   const mounts = api => Object.keys(api).filter(name => name.startsWith('mount'))
   return {
     package: pkg.name, version: pkg.version, entry: { js: pkg.name, css: pkg.name + '/kit.css', head: pkg.name + '/kit-init.js' },
-    registers: names, transitions: [...mounts(navigation), ...mounts(motion), 'createSwapper'],
+    registers: names, transitions: [...mounts(navigation), ...mounts(motion), 'createSwapper', 'flip'],
     icons: ICON_NAMES, particles: [...COMPOSITIONS, ...Object.keys(PARTICLES)],
-    components: { controls: mounts(controls), instruments: mounts(instruments), stage: mounts(stage) },
+    components: { cockpit: ['mb-action-card', 'mb-disclose', 'mb-receipt', ...mounts(cockpit)], controls: mounts(controls), instruments: mounts(instruments), stage: mounts(stage) },
   }
 }
 

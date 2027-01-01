@@ -40,7 +40,16 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .mb-capsule:popover-open { animation: mb-expand 280ms var(--mb-ease-out); }
-  .mb-drawer[open] { animation: mb-layer 300ms var(--mb-ease-drawer); }
+  .mb-drawer {
+    opacity: 0;
+    translate: 40px;
+    transition: opacity var(--mb-exit-time) var(--mb-ease-out), translate var(--mb-exit-time) var(--mb-ease-out),
+      display var(--mb-exit-time) allow-discrete, overlay var(--mb-exit-time) allow-discrete;
+  }
+  .mb-drawer[open] { opacity: 1; translate: 0; transition-duration: 300ms; transition-timing-function: var(--mb-ease-drawer); }
+  @starting-style {
+    .mb-drawer[open] { opacity: 0; translate: 40px; }
+  }
   .mb-drawer[open] a { animation: mb-layer 360ms var(--mb-ease-out) both; }
   .mb-drawer a:nth-of-type(2) { animation-delay: 36ms; }
   .mb-drawer a:nth-of-type(3) { animation-delay: 72ms; }
@@ -238,7 +247,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   color: var(--mb-cta-fg);
   background: var(--mb-cta-bg);
 }
-.mb-views { overflow: clip; }
+/* A fill reaches a little past its words. The clip leaves that much showing. */
+.mb-views { overflow: clip; overflow-clip-margin: var(--mb-room); }
 @media (prefers-reduced-motion: no-preference) {
   .mb-view-tabs > button:active { transform: scale(var(--mb-press-scale)); }
   :root:has(.mb-views.mb-route) { --mb-travel: 12px; }

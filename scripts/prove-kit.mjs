@@ -269,6 +269,27 @@ test('the example app passes the strict audit, and its storyboard is live in eve
   await page.close()
 })
 
+test('strict catches slop as it renders, and a reorder interrupted mid-flight never jumps', async () => {
+  const dir = await plant('slop', { 'index.html': `${HEAD}${KIT}${JS}<style>.x { display: block; width: 8px; height: 8px; border-radius: 50%; background: teal; animation: a 1s infinite } @keyframes a { 50% { opacity: .2 } } time { font: 1rem 'Instrument Serif', serif }</style></head>
+    <body><nav><a class="mb-pill" href="#x">Runs &amp; logs</a></nav><i class="x"></i><time>11:18</time><ol id="list"><li>1</li><li>2</li><li>3</li></ol></body></html>` })
+  const rules = ({ findings }) => [...new Set(findings.map(f => f.rule))].sort()
+  const [plain, strict] = await Promise.all([audit(dir, { browser }), audit(dir, { browser, strict: true })])
+  assert.deepEqual([rules(plain), rules(strict)], [[], ['copy/nav-ampersand', 'slop/pulsing-dot', 'type/tabular-figures']])
+  const entry = await openTarget(dir), page = await browser.newPage({ reducedMotion: 'no-preference' })
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  assert.deepEqual(await page.evaluate(async () => {
+    const { flip } = await import('/manaburn/kit.mjs'), list = document.querySelector('#list'), tops = () => [...list.children].sort((a, b) => a.textContent - b.textContent).map(node => node.getBoundingClientRect().top)
+    const rest = tops(), reverse = () => flip(list, () => list.append(...[...list.children].reverse()))
+    reverse()
+    await new Promise(done => setTimeout(done, 90))
+    const before = tops(); reverse(); const after = tops()
+    await new Promise(done => setTimeout(done, 900))
+    return { moving: before.some((top, i) => Math.abs(top - rest[i]) > 1), jump: Math.max(...before.map((top, i) => Math.abs(top - after[i]))) > .1, home: tops().every((top, i) => top === rest[i]), left: document.getAnimations().filter(run => run.effect.target.localName === 'li').length }
+  }), { moving: true, jump: false, home: true, left: 0 })
+  await page.close()
+})
+
 test('the storyboard fails on faint brand words and on a state that cannot draw', async () => {
   const app = join(temp, 'faint')
   await cp('guide/app', app, { recursive: true })

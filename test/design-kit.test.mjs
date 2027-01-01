@@ -83,6 +83,27 @@ test('inside design/, nothing is added without a reason and a storyboard entry',
   assert.deepEqual(new Set(auditDesign(dir).findings.filter(f => f.file.startsWith('design/')).map(f => f.rule)), new Set(['design/missing']))
 })
 
+test('strict names the tells of a generated page, in design/ and out of it, and leaves honest code alone', t => {
+  const tells = {
+    'slop/pulsing-dot': { css: ['.live-dot { width: 8px; border-radius: 50%; animation: pulse 2s infinite }', '@keyframes zz { 50% { opacity: .3 } } .x { inline-size: 10px; border-radius: 9999px; animation: zz 1s infinite }'], tsx: ['<span className="h-2 w-2 rounded-full animate-pulse" />'] },
+    'type/tabular-figures': { css: ['.run-counter { font: 500 2rem/1 var(--mb-sans) }', '.elapsed { font-variant-numeric: normal }'] },
+    'copy/nav-ampersand': { html: ['<nav><a href="/a">Runs &amp; logs</a></nav>'], tsx: ['<nav><Link to="/a">Runs & logs</Link></nav>', "const navItems = [{ label: 'Runs & logs', href: '/r' }]"] },
+    'mobile/touch-target': { css: ['.mb-pill { min-block-size: 36px }', ':root.mb { --mb-tap: 2.25rem }', '.save-button { height: 32px }'], tsx: ['<button className="mb-pill h-9">Save draft</button>'] },
+    'design/raw-color': { tsx: ['const c = new Color(0xff8800)'] },
+  }
+  for (const [rule, kinds] of Object.entries(tells)) for (const [type, samples] of Object.entries(kinds)) for (const sample of samples) {
+    assert.ok(plant(t, { ['feature/x.' + type]: sample }).rules.includes(`feature/x.${type} ${rule}`), `${rule}: ${sample}`)
+  }
+  assert.ok(plant(t, { 'design/tokens.css': css => css + '.stepper::after { width: 6px; border-radius: 50%; animation: pulse 1s infinite }' }).rules.includes('design/tokens.css slop/pulsing-dot'))
+  assert.deepEqual(plant(t, {
+    'design/tokens.css': css => css + `.stepper { border-radius: 4px; height: 14px; animation: breathe 2s infinite }
+      .stepper output { font: 500 1rem/1 var(--mb-sans); font-variant-numeric: tabular-nums } @media (pointer: fine) { .stepper .mb-pill { min-block-size: 32px } }`,
+    'feature/x.html': '<nav><a href="/a?x=1&amp;y=2">AT&amp;T</a></nav><p>Salt &amp; light</p><nav aria-label="Breadcrumb"><a href="/">Tea &amp; cake</a></nav>',
+    'feature/x.tsx': "const books = [{ title: 'Pride & Prejudice', href: '/p' }]; const X = () => <button className=\"mb-pill md:h-9\">Save draft</button>",
+    'feature/x.css': '.mb-bar-row { --mb-bar: 62 }',
+  }).rules, [])
+})
+
 test('init-design starts a kit that already passes and never overwrites one', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'mb-init-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))

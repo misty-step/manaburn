@@ -28,6 +28,7 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
    - Neutral by default; `data-register="instrument"` or `"editorial-ink"` remain available.
 4. Wire `mountViewTabs`, `mountStageSplit` and `createIcon('paperclip')`. No hand-drawn control SVGs. For gaps,
    import Lucide and retain `data-lucide` on the SVG. Reserve `data-brand-mark` for logos.
+   Decisions, receipts, live rails and folded detail: [cockpit](guide/cards/cockpit.md). Presses, reorders and films: [motion](guide/cards/motion.md).
    Use [the component guide](guide/start.md) for other tasks.
    **The app's own look lives in `design/`** (`npx manaburn init-design`; [example](guide/app/design/kit.mjs)). Add a component
    there with a storyboard state and a reason in `brand.json`. Elsewhere, only arrange.

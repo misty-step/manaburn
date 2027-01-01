@@ -6,12 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { check } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
 import { appRoot, auditDesign } from '../src/lint-design.mjs'
+import { inspectSlop } from '../src/lint-slop.mjs'
 import { KIT_MODULES, canonicalName, driftMessage, isCanonical, missingSheets, vendoredName } from '../src/lint-kit.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 const origin = 'http://manaburn.test'
 const types = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' }
+  '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.webm': 'video/webm', '.mp4': 'video/mp4' }
 
 // Playwright is a development tool, never a dependency of the browser package.
 export function chromium() {
@@ -129,7 +130,7 @@ function asked(response) {
 }
 
 export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
-async function runPage(browser, target, viewport, colorScheme, { screenshots, ready }) {
+async function runPage(browser, target, viewport, colorScheme, { screenshots, ready, strict }) {
   const key = viewport.width + 'x' + viewport.height + '-' + colorScheme
   const page = await browser.newPage({ viewport, colorScheme, hasTouch: viewport.width === 390, isMobile: viewport.width === 390, serviceWorkers: 'block' })
   const findings = [], sources = []
@@ -154,6 +155,7 @@ async function runPage(browser, target, viewport, colorScheme, { screenshots, re
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
     findings.push(...await page.evaluate(auditExpression()))
+    if (strict) findings.push(...await page.evaluate(inspectSlop))
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     const executed = (await page.coverage.stopJSCoverage()).filter(script => script.functions.some(fn => fn.ranges[0].count)).map(script => script.url)
@@ -164,15 +166,15 @@ async function runPage(browser, target, viewport, colorScheme, { screenshots, re
   return findings.map(item => ({ viewport: key, phase: 'live', ...item }))
 }
 
-/** `ready` is a selector the page adds once it has drawn itself. */
-export async function audit(target, { browser, screenshots, ready } = {}) {
+/** `ready` is a selector the page adds once it has drawn itself. `strict` adds the slop checks. */
+export async function audit(target, { browser, screenshots, ready, strict } = {}) {
   const entry = await openTarget(target)
   if (screenshots) await mkdir(screenshots, { recursive: true })
   const instance = browser ?? await chromium().launch()
   try {
     const findings = []
     for (const viewport of viewports) for (const scheme of ['light', 'dark']) {
-      findings.push(...await runPage(instance, entry, viewport, scheme, { screenshots, ready }))
+      findings.push(...await runPage(instance, entry, viewport, scheme, { screenshots, ready, strict }))
     }
     return { target, pass: !findings.length, checks: viewports.length * 2, findings }
   } finally { if (!browser) await instance.close() }
@@ -186,7 +188,7 @@ export async function auditStrict(target, options) {
   const url = /^https?:\/\//i.test(target ?? ''), path = url || target === undefined ? '.' : target
   const info = await stat(path), { root, files, findings } = auditDesign(appRoot(path))
   const page = target !== undefined && (url || info.isFile() || await stat(join(path, 'index.html')).then(() => true, () => false))
-  const live = page ? await audit(target, options) : { checks: 0, findings: [] }
+  const live = page ? await audit(target, { ...options, strict: true }) : { checks: 0, findings: [] }
   return { target: target ?? '.', app: root, pass: !findings.length && !live.findings.length, files: files.length, checks: live.checks, findings: [...findings, ...live.findings] }
 }
 

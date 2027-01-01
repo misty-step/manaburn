@@ -53,9 +53,10 @@ test('type, spacing, radius, motion and theme roles are complete and agree with 
   for (const [role, value] of Object.entries(tokens.typography.tracking)) assert.ok(css.includes(`--mb-${role}-tracking: ${value};`), role)
   assert.deepEqual(tokens.radii, { card: '10px', drawer: '14px', pill: '8px' })
   assert.deepEqual(tokens.motion, {
-    duration: { tint: '120ms', press: '160ms', lift: '220ms', drawer: '280ms' },
+    duration: { tint: '120ms', press: '160ms', exit: '180ms', lift: '220ms', drawer: '280ms', settle: '420ms' },
     easing: { out: [0.23, 1, 0.32, 1], drawer: [0.32, 0.72, 0, 1] },
     springs: {
+      press: { stiffness: 1400, ratio: .9 }, settle: { stiffness: 340, ratio: .88 }, sheet: { stiffness: 220, ratio: 1 },
       substepHz: 240, settleThreshold: .02, pointer: { k: 90, c: 17 }, presence: { k: 40, c: 12 },
       segment: { leadingK: 520, trailingK: 260, dampingRatio: .78 },
     },

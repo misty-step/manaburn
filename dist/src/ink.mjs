@@ -8,6 +8,7 @@
  *   ink.set({ stiffness: 400 }) // retune while it moves
  */
 import { pinFrame } from './motion.mjs'
+import { SPRINGS } from './kinetic.mjs'
 import { clamp, mountStage } from './stage.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring } from './springs.mjs'
 
@@ -200,25 +201,51 @@ export function mountInk(canvas, { paint, quiet, waiting, motion = SALT_MURMUR }
   }
 }
 
-/** Give a button the same spring as the ink: it sinks under a finger and returns. */
-export function mountPress(button, motion = () => SALT_MURMUR) {
+/** The house press for a control on its own, with no ink behind it: short, firm and back without a wobble. */
+const KEY = Object.freeze({ k: SPRINGS.press.stiffness, c: 2 * Math.sqrt(SPRINGS.press.stiffness) * SPRINGS.press.ratio, sink: 1.5 })
+
+/**
+ * Make a control sink under a finger and come back. It follows the hand: slide off and it
+ * rises, slide back on and it sinks again, and a press mid-return turns it around at the
+ * speed it had. A tap too quick to see still lands. Pass `motion` to borrow the feel of an
+ * ink; leave it out for the house press.
+ */
+export function mountPress(button, motion) {
   const face = pinFrame(button), depth = spring(1, 1), life = new AbortController(), { signal } = life
   const reduced = button.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
+  const idle = () => button.disabled || button.getAttribute('aria-disabled') === 'true'
+  let sink = KEY.sink, shrink = .03, held = false, letGo = false
   const run = dt => {
     const rest = stepSpring(depth, dt)
-    if (rest && !depth.t) { snapSpring(depth, 0); face.clear() } else face.set({ translate: `0 ${(depth.x * motion().push * .45).toFixed(2)}px`, scale: (1 - depth.x * .03).toFixed(4) })
-    return rest
+    // Let go only once the key has been seen to go down.
+    if (letGo && depth.x > .6) { letGo = false; depth.t = 0 }
+    if (rest && !depth.t) { snapSpring(depth, 0); face.clear(); return true }
+    face.set({ translate: `0 ${(depth.x * sink).toFixed(2)}px`, scale: (1 - depth.x * shrink).toFixed(4) })
+    return rest && !letGo
   }
   const to = target => {
-    if (reduced.matches) { snapSpring(depth, 0); return face.clear() }
-    // A button is lighter than a page of ink: six times the pull, the same bounce.
-    const { stiffness, damping } = motion(); depth.k = stiffness * 6; depth.c = damping * Math.sqrt(6); depth.t = target; runSprings(run)
+    if (reduced.matches) { snapSpring(depth, 0); letGo = false; return face.clear() }
+    if (motion) {
+      // A button is lighter than a page of ink: six times the pull, the same bounce.
+      const { stiffness, damping, push } = motion(); depth.k = stiffness * 6; depth.c = damping * Math.sqrt(6); sink = push * .45
+    } else {
+      // Three percent of a key is a press. Three percent of a card is a lurch.
+      depth.k = KEY.k; depth.c = KEY.c; shrink = Math.min(.03, 8 / (button.offsetWidth || 1))
+    }
+    letGo = !target && depth.t === 1 && depth.x < .6
+    if (!letGo) depth.t = target
+    runSprings(run)
   }
-  const down = event => { if (!button.disabled && !event.button) to(1) }, up = () => { if (depth.t) to(0) }
+  const up = () => { if (depth.t) to(0) }, release = () => { held = false; up() }
   const key = event => event.key === ' ' || event.key === 'Enter'
-  button.addEventListener('pointerdown', down, { signal })
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) button.addEventListener(type, up, { signal })
-  button.addEventListener('keydown', event => { if (key(event) && !event.repeat && !button.disabled) to(1) }, { signal })
+  // A control inside a pressable card answers for itself.
+  const mine = event => { const nearest = event.target.closest('a,button,input,select,textarea,summary,label'); return !nearest || nearest === button || !button.contains(nearest) }
+  button.addEventListener('pointerdown', event => { if (!idle() && !event.button && mine(event)) { held = true; to(1) } }, { signal })
+  button.addEventListener('pointerenter', event => { if (held && event.buttons & 1) to(1); else held = false }, { signal })
+  button.addEventListener('pointerleave', up, { signal })
+  for (const type of ['pointerup', 'pointercancel', 'blur']) button.addEventListener(type, release, { signal })
+  // Return on a link opens it at once, and no keyup ever comes back.
+  button.addEventListener('keydown', event => { if (key(event) && event.target === button && !event.repeat && !idle() && !button.matches('a')) to(1) }, { signal })
   button.addEventListener('keyup', event => { if (key(event)) up() }, { signal })
   return { destroy() { life.abort(); cancelSpringTask(run); face.clear() } }
 }

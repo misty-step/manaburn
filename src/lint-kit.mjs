@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const src = fileURLToPath(new URL('./', import.meta.url))
 /** The parts of kit.css in cascade order: hardware tabs restyle the plain ones, so navigation comes first. */
-export const KIT_SHEETS = Object.freeze(['manaburn', 'palettes', 'primitives', 'navigation', 'controls', 'instruments', 'table', 'feedback', 'flipbook'].map(name => name + '.css'))
+export const KIT_SHEETS = Object.freeze(['manaburn', 'palettes', 'primitives', 'navigation', 'controls', 'instruments', 'table', 'feedback', 'flipbook', 'cockpit'].map(name => name + '.css'))
 
 const home = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
 const slash = path => path.replaceAll('\\', '/')

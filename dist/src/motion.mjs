@@ -1,10 +1,12 @@
-import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring, tuneSpring } from './springs.mjs'
+import { SPRINGS, TIMING } from './kinetic.mjs'
+import { cancelSpringTask, runSprings, snapSpring, spring, springFromRatio, stepSpring, tuneSpring } from './springs.mjs'
 
 /**
  * Interruptible motion primitives for Manaburn:
  * - pinFrame(): strict-CSP WAAPI frame painter (zero inline style attributes)
  * - createSegmentState() / mountSegment(): N-item spring selection follower
  * - mountTabs(): spring sliding indicator for underlined tab rows
+ * - flip(): spring anything that changed place, in two dimensions, to where it belongs
  * - createSwapper(): interruptible WAAPI panel & state transition controller
  * - createFlowMachine(): deterministic interruptible waiting / error / empty / return state machine
  */
@@ -480,6 +482,55 @@ export function mountTabs(nav, { spring: initialSpring = DEFAULT_SPRING, onSelec
       if (created) bar.remove()
     },
   }
+}
+
+const travelling = new WeakMap()
+
+/**
+ * Change the order, and let each piece travel from where the eye last saw it. `change` does
+ * the real work: sort, filter, move between columns. Call it again mid-flight and every
+ * piece carries on from its live position at its live speed. Newcomers fade in. Focus stays
+ * with the element that had it. Reduced motion goes straight to the new order.
+ *
+ *   flip(list, () => list.append(...sorted))
+ *
+ * `scope` is a container, whose children move, or a function returning the pieces.
+ */
+export function flip(scope, change, { spring: { stiffness, ratio } = SPRINGS.settle } = {}) {
+  const pieces = typeof scope === 'function' ? () => [...scope()] : () => [...scope.children]
+  const before = new Map(pieces().map(node => [node, node.getBoundingClientRect()]))
+  const held = document.activeElement, result = change(), still = reducedMotion().matches
+  // Moving a focused element in the document drops its focus.
+  if (held?.isConnected && held !== document.activeElement && [...before.keys()].some(node => node.contains(held))) held.focus({ preventScroll: true })
+  const after = pieces(), moves = after.map(node => [node, node.getBoundingClientRect()])
+  for (const [node, now] of moves) {
+    const was = before.get(node)
+    let trip = travelling.get(node)
+    if (still) { trip?.stop(); continue }
+    if (!was) { node.animate?.({ opacity: [0, 1] }, { duration: TIMING.lift, easing: EASE_OUT }); continue }
+    // What is on screen includes the trip in progress. Take it off to find the resting place.
+    const x = was.left - now.left + (trip?.x.x ?? 0), y = was.top - now.top + (trip?.y.x ?? 0)
+    if (!trip && Math.hypot(x, y) < .5) continue
+    if (!trip) {
+      const pin = pinFrame(node)
+      trip = { x: springFromRatio(stiffness, ratio), y: springFromRatio(stiffness, ratio),
+        stop() { cancelSpringTask(trip.run); pin.clear(); travelling.delete(node) },
+        paint() { pin.set({ translate: `${trip.x.x.toFixed(2)}px ${trip.y.x.toFixed(2)}px` }) },
+        run(dt) {
+          const rest = [stepSpring(trip.x, dt), stepSpring(trip.y, dt)].every(Boolean)
+          if (!rest && node.isConnected) return trip.paint()
+          pin.clear(); travelling.delete(node)
+          return true
+        },
+      }
+      travelling.set(node, trip)
+    }
+    trip.x.x = x; trip.y.x = y
+    // Painted before the browser does it, so the new order never flashes.
+    trip.paint()
+    runSprings(trip.run)
+  }
+  return result
 }
 
 /**

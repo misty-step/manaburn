@@ -7,6 +7,8 @@ Start with a real task and the longest plausible content. Open [lite](lite.md) f
 | What the product can claim, show or recolor | [Brand](cards/brand.md) |
 | A form, nested content or density | [Cards](cards/card.md) |
 | A report, essay, chart or diagram | [Brief](cards/brief.md) |
+| A decision, a receipt, a live rail or folded detail | [Cockpit](cards/cockpit.md) |
+| Presses, reorders, sheets and films | [Motion](cards/motion.md) |
 | Instant POST feedback or private R2 media | [Runtime helpers](cards/runtime.md) |
 | Two or three neighboring states | [Pill bar](cards/pill.md) |
 | Occasional destinations | [Capsule](cards/capsule.md) |

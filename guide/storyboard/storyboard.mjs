@@ -1,6 +1,7 @@
 // The storyboard of one app's design/ kit. `manaburn storyboard` copies this page beside
 // the kit and Manaburn. Everything here is read from the page as it renders.
 import { contrast, createIcon, mountKit, mountSegment, mountSoundToggle, mountViewTabs, pinFrame, pop, shake } from './manaburn/kit.mjs'
+import { cockpit } from './cockpit.mjs'
 import brand from './design/brand.json' with { type: 'json' }
 
 const find = selector => document.querySelector(selector)
@@ -21,6 +22,8 @@ function part(title, note, pieces, size) {
   const grid = make('div', { className: 'sb-states', data: size ? { size } : {} }, ...pieces)
   live.append(make('section', { className: 'sb-part' }, make('div', { className: 'sb-about' }, make('h2', { className: 'mb-title', textContent: title }), make('p', { textContent: note })), grid))
 }
+/** A piece that needs the whole width. */
+const wide = figure => { figure.dataset.span = 'all'; return figure }
 const piece = (label, ...nodes) => make('figure', { className: 'sb-state' }, make('figcaption', { className: 'mb-meta' }, label), ...nodes)
 const role = name => getComputedStyle(root).getPropertyValue(name).trim()
 
@@ -71,6 +74,9 @@ part('House controls', 'Straight from Manaburn in this app’s tokens. Hover, pr
     make('p', { className: 'mb-notice' }, createIcon('info'), 'The next run starts at four.'))),
 ])
 mountSegment(choices, { manageSelection: true })
+
+// ---- Briefs and cockpits: one decision, what moves, what shipped, the detail --
+for (const { title, note, pieces } of cockpit({ make, button })) part(title, note, pieces.map(({ label, all, nodes }) => all ? wide(piece(label, ...nodes)) : piece(label, ...nodes)))
 
 // ---- Color, measured where it paints ----------------------------------------
 const SURFACES = ['canvas', 'surface', 'surface-inset', 'float']
@@ -128,7 +134,7 @@ part('Corners and height', 'Cards lie flat. Only what floats over the page casts
 
 // ---- Motion, touch and sound -------------------------------------------------
 const still = matchMedia('(prefers-reduced-motion: reduce)')
-const motions = [['tint', 'out'], ['press', 'out'], ['lift', 'out'], ['drawer', 'drawer']].map(([name, ease]) => {
+const motions = [['tint', 'out'], ['press', 'out'], ['exit', 'out'], ['lift', 'out'], ['drawer', 'drawer'], ['settle', 'settle']].map(([name, ease]) => {
   const dot = make('span', { className: 'sb-dot' }), track = make('span', { className: 'sb-track' }, dot), play = button('Play ' + name, 'mb-pill-secondary')
   play.addEventListener('click', () => dot.animate(still.matches ? { opacity: [.2, 1] } : { transform: ['translateX(0)', `translateX(${track.clientWidth - dot.offsetWidth}px)`, 'translateX(0)'] },
     { duration: parseFloat(role(`--mb-${name}-time`)) * 2, easing: role(`--mb-ease-${ease}`) }))

@@ -12,6 +12,7 @@ export * from './activity.mjs'
 export * from './ambient.mjs'
 export * from './brand.mjs'
 export * from './canvas-viz.mjs'
+export * from './cockpit.mjs'
 export * from './color.mjs'
 export * from './controls.mjs'
 export * from './craft.mjs'
@@ -22,6 +23,7 @@ export * from './glyphs.mjs'
 export * from './icons.mjs'
 export * from './ink.mjs'
 export * from './instruments.mjs'
+export * from './kinetic.mjs'
 export * from './motion.mjs'
 export * from './navigation.mjs'
 export * from './palette.mjs'
@@ -49,8 +51,8 @@ const HANDLE = Symbol.for('manaburn.kit')
  * The page-wide services, once per document: theme, palette and sound, synced
  * between tabs. Sound stays silent until someone turns it on, for instance with
  * mountSoundToggle(button, sound). From then on every button answers with a tap.
- * A button marked data-mb-press sinks and returns on the house spring, whether it
- * is on the page now or arrives later.
+ * Anything marked data-mb-press sinks and returns on the house spring, whether it
+ * is on the page now or arrives later. Folding a receipt away pauses its video.
  */
 export function mountKit({ sound: options, env = window } = {}) {
   const life = new env.AbortController()
@@ -62,12 +64,15 @@ export function mountKit({ sound: options, env = window } = {}) {
   // Capture, so the spring is listening by the time this same press reaches the button.
   const presses = new Map()
   const press = ({ target }) => {
-    const button = target.closest?.('button[data-mb-press]')
+    const button = target.closest?.('[data-mb-press]')
     if (!button || presses.has(button)) return
     for (const [old, mount] of presses) if (!old.isConnected) { mount.destroy(); presses.delete(old) }
     presses.set(button, mountPress(button))
   }
   for (const type of ['pointerdown', 'keydown']) env.document.addEventListener(type, press, { capture: true, signal: life.signal })
+  env.document.addEventListener('toggle', ({ target }) => {
+    if (target.matches?.('.mb-receipt:not([open])')) for (const clip of target.querySelectorAll('video, audio')) clip.pause()
+  }, { capture: true, signal: life.signal })
   const kit = {
     theme, palette, sound,
     destroy() {

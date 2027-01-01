@@ -24,7 +24,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.21.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.22.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -36,7 +36,7 @@
     <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
   <div>
-  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.21.0">0.21.0</a><a href="#v0.20.0">0.20.0</a><a href="#v0.19.0">0.19.0</a><a href="#v0.18.1">0.18.1</a></nav></div>
+  <div class="pagebar"><nav class="choice" aria-label="Releases"><a href="#v0.22.0">0.22.0</a><a href="#v0.21.0">0.21.0</a><a href="#v0.20.0">0.20.0</a><a href="#v0.19.0">0.19.0</a></nav></div>
   <div class="layout"><aside id="shelf">
       <nav id="catalog" aria-label="Playground">
         <label class="finder"><span data-rail-icon="search"></span>
@@ -144,6 +144,12 @@
       <h1>What’s new</h1>
       <p>Every release in plain words. Until version 1, a minor release may change things and a patch only fixes.</p>
     </header><button id="browse" type="button" class="plain" aria-expanded="false" aria-controls="mobile-catalog">Library<span data-rail-icon="chevron"></span></button><div id="mobile-catalog" hidden></div>
+    <section class="part prose" id="v0.22.0">
+      <div class="part-head"><h2>0.22.0</h2><p><time datetime="2027-01-01">1 January 2027</time></p></div>
+      <p>Briefs and cockpits get four pieces of their own, and everything in Manaburn now moves on the same few springs, in the app and on film. See each one live in <code>npx manaburn storyboard</code>.</p>
+      <ul><li><strong>Action card</strong> (<code>.mb-action-card</code>) puts one decision on screen: the ask, the reason, three facts, the answer. <strong>Disclosure</strong> (<code>.mb-disclose</code>) keeps the detail folded under a line that answers most readers. <strong>Receipt</strong> (<code>.mb-receipt</code>) says what shipped in one line and opens a clip in place. All three are plain HTML.</li><li><code>mountRailTrack()</code> draws who is doing what on one clock. Each state has a shape and a word, and nothing moves until something changes.</li><li><code>flip()</code> lets rows, cards and tiles travel to a new order in two dimensions. Interrupt it and each piece carries on from where it is.</li><li><code>data-mb-press</code> now works on any element. A quick tap still shows, and sliding off a button and back on does what your hand expects. The press is shorter and no longer wobbles.</li><li>Sheets and drawers leave the way they came. Close one while it is still opening and it turns around.</li><li><code>createTimeline()</code>, <code>tween()</code> and <code>springAt()</code> give a film the app’s own timing, one frame at a time. <code>guide/film/</code> is a working example with a renderer.</li><li>Sliding views no longer cut off a highlight or a focus ring at their edge.</li><li><code>data-mb-anchored</code> places a native popover beside its button with no script.</li><li><code>manaburn-audit --strict</code> also rejects pulsing dots, counters whose digits change width, ampersands in navigation, primary buttons under 44px and Three.js color numbers. It looks inside <code>design/</code> too.</li></ul>
+      <p><strong>If you upgrade:</strong> a page that passed <code>--strict</code> may have something to fix. Without <code>--strict</code> the audit is unchanged. A drawer that set its own <code>animation</code> on <code>.mb-dialog</code> should set <code>--mb-drawer-time</code> and <code>--mb-exit-time</code> instead.</p>
+    </section>
     <section class="part prose" id="v0.21.0">
       <div class="part-head"><h2>0.21.0</h2><p><time datetime="2027-01-01">1 January 2027</time></p></div>
       <p>Every app now keeps its look in one folder, <code>design/</code>, where a person can see all of it and a check can hold the rest of the app to it.</p>

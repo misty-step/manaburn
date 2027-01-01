@@ -84,11 +84,12 @@ export async function buildStoryboard(app, out) {
   const html = await readFile(join(home, 'guide/storyboard/index.html'), 'utf8')
   await writeFile(join(out, 'index.html'), html.replace('class="mb">', () => `class="mb"${attributes}>`).replace('<title>Storyboard', () => `<title>${text(brand.name)} storyboard`)
     .replace('<!-- design sheets -->', () => sheets.map(name => `<link rel="stylesheet" href="./design/${text(name)}">`).join('\n  ')))
-  for (const name of ['storyboard.css', 'storyboard.mjs']) await cp(join(home, 'guide/storyboard', name), join(out, name))
+  for (const name of ['storyboard.css', 'storyboard.mjs', 'cockpit.mjs']) await cp(join(home, 'guide/storyboard', name), join(out, name))
+  await writeFile(join(out, 'film.mjs'), (await readFile(join(home, 'guide/film/film.mjs'), 'utf8')).replace(KIT, "$1'./manaburn/kit.mjs'"))
   return out
 }
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' }
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' }
 async function serve(app, out, port) {
   const server = createServer(async (request, response) => {
     try {

@@ -191,6 +191,12 @@ Preserve the ink at the center of each dot when a canvas cell is larger than its
 
 The kit turns native feedback on for the whole page with `mb-feedback` on the root. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
 
+## Cockpits, briefs and films
+
+Lead with one decision a person can read in nine seconds: the ask, one reason, at most three facts, the answer. Fold detail under a line that already answers most readers. Say what shipped in one line. Show live work on one clock, with a shape and a word for every state; a bar or a row moves only when its number does. Never pulse a dot.
+
+Everything settles on three springs, none of which visibly bounces: press, settle and sheet. Arrivals take up to 280 ms and departures 180. Whatever is moving can be turned around from where it is. A film of the product takes its positions from the same springs, frame by frame.
+
 ## Select and popovers
 
 A select is a field, not browser chrome. The Manaburn select keeps the native element as the value of record and draws a field in the input’s shape with a quiet chevron. Its list opens from the field’s edge at least as wide as the field, stays below while it can scroll there and flips above only when it cannot. Rows are 44 pixels. One check in the accent marks the chosen option; the row under the pointer or keys takes an 8% ink wash. Focus stays on the field. Typing jumps to a label, Escape leaves the choice alone and the list closes the moment a choice is made.

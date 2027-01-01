@@ -992,11 +992,21 @@
   background: var(--mb-canvas);
   color: var(--mb-ink);
 }
-.mb-dialog:open { animation: mb-drawer-in var(--mb-drawer-time) var(--mb-ease-drawer) both; }
 .mb-dialog::backdrop { background: rgb(6 7 9 / 0.46); }
-@keyframes mb-drawer-in {
-  from { transform: var(--mb-drawer-offset); }
-  to { transform: none; }
+/* It leaves the way it came, a little sooner. Transitions, so closing it half open
+   turns it around where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  .mb-dialog {
+    transform: var(--mb-drawer-offset);
+    transition: transform var(--mb-exit-time) var(--mb-ease-out), display var(--mb-exit-time) allow-discrete, overlay var(--mb-exit-time) allow-discrete;
+  }
+  .mb-dialog[open] { transform: none; transition-duration: var(--mb-drawer-time); transition-timing-function: var(--mb-ease-drawer); }
+  .mb-dialog::backdrop { opacity: 0; transition: opacity var(--mb-exit-time) var(--mb-ease-out), display var(--mb-exit-time) allow-discrete, overlay var(--mb-exit-time) allow-discrete; }
+  .mb-dialog[open]::backdrop { opacity: 1; transition-duration: var(--mb-drawer-time); }
+  @starting-style {
+    .mb-dialog[open] { transform: var(--mb-drawer-offset); }
+    .mb-dialog[open]::backdrop { opacity: 0; }
+  }
 }
 html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-dialog-head {
@@ -1026,7 +1036,6 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
   .mb .mb-segment > button { transition: none; }
   .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active { transform: none; }
-  .mb-dialog:open { animation: none; }
   .mb-pulse i { animation: none; transform: skewX(-16deg) scaleY(.72); opacity: .75; }
   .mb-pulse i:nth-child(2) { transform: skewX(-16deg) scaleY(.92); opacity: .95; }
   .mb-progress[data-indeterminate] > span { animation: none; transform: scaleX(.5); opacity: .75; }
