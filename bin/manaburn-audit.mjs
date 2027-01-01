@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { realpath, stat, mkdir, lstat } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { strictAudit } from '../scripts/design/strict.mjs'
 import { check } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
 import { KIT_MODULES, canonicalName, driftMessage, isCanonical, missingSheets, vendoredName } from '../src/lint-kit.mjs'
@@ -128,7 +129,7 @@ function asked(response) {
 }
 
 export const viewports = [{ width: 1440, height: 900 }, { width: 390, height: 844 }]
-async function runPage(browser, target, viewport, colorScheme, screenshots) {
+async function runPage(browser, target, viewport, colorScheme, { screenshots, storyboard, register }) {
   const key = viewport.width + 'x' + viewport.height + '-' + colorScheme
   const page = await browser.newPage({ viewport, colorScheme, hasTouch: viewport.width === 390, isMobile: viewport.width === 390, serviceWorkers: 'block' })
   const findings = [], sources = []
@@ -151,37 +152,54 @@ async function runPage(browser, target, viewport, colorScheme, screenshots) {
       await document.fonts.ready
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
-    findings.push(...await page.evaluate(auditExpression()))
+    findings.push(...await page.evaluate(auditExpression(storyboard)))
+    if (storyboard && !await page.locator('html[data-storyboard=ready]').count()) {
+      fail('design/contract', 'Storyboard did not finish rendering every state.')
+    }
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     const executed = (await page.coverage.stopJSCoverage()).filter(script => script.functions.some(fn => fn.ranges[0].count)).map(script => script.url)
-    findings.push(...inspectKit({ files, executed, ...await page.evaluate(inForce) }))
+    const applied = await page.evaluate(inForce)
+    findings.push(...inspectKit({ files, executed, ...applied }))
+    if (register) {
+      const loaded = (urls, path) => urls.some(url => new URL(url).pathname === path)
+      const actual = await page.evaluate(() => {
+        const root = document.documentElement
+        const brand = getComputedStyle(root).getPropertyValue('--mb-brand').trim()
+        return root.matches('.mb') && CSS.supports('color', brand) && root.dataset.manaburnRegister
+      })
+      if (!applied.mounted || !loaded(applied.sheets, '/design/tokens.css') || !loaded(executed, '/design/kit.mjs') || actual !== register) {
+        fail('design/disconnected', 'Mount the kit, apply design/tokens.css, run design/kit.mjs and set data-manaburn-register="' + register + '" on html.')
+      }
+    }
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }
   return findings.map(item => ({ viewport: key, phase: 'live', ...item }))
 }
 
-export async function audit(target, { browser, screenshots } = {}) {
+export async function audit(target, options = {}) {
+  const { browser, screenshots } = options
   const entry = await openTarget(target)
   if (screenshots) await mkdir(screenshots, { recursive: true })
   const instance = browser ?? await chromium().launch()
   try {
     const findings = []
     for (const viewport of viewports) for (const scheme of ['light', 'dark']) {
-      findings.push(...await runPage(instance, entry, viewport, scheme, screenshots))
+      findings.push(...await runPage(instance, entry, viewport, scheme, options))
     }
     return { target, pass: !findings.length, checks: viewports.length * 2, findings }
   } finally { if (!browser) await instance.close() }
 }
 
-const USAGE = 'Usage: manaburn-audit <directory|file.html|URL> [--json] [--screenshots directory]'
+const USAGE = 'Usage: manaburn-audit [--strict] <directory|file.html|URL> [--json] [--screenshots directory]'
 
 export function parseArgs(argv) {
-  let target, screenshots
+  let target, screenshots, strict
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--json') continue
+    if (arg === '--strict') { strict = true; continue }
     if (arg === '--screenshots') {
       const value = argv[++i]
       if (screenshots !== undefined || !value || value.startsWith('-')) throw new Error(USAGE)
@@ -198,14 +216,15 @@ export function parseArgs(argv) {
     if (target !== undefined) throw new Error(USAGE)
     target = arg
   }
+  if (strict) return { target: target ?? '.', screenshots, strict, json: true }
   if (!target) throw new Error(USAGE)
   return { target, screenshots, json: true }
 }
 
 if (import.meta.main) {
   try {
-    const { target, screenshots } = parseArgs(process.argv.slice(2))
-    const report = await audit(target, { screenshots })
+    const { target, screenshots, strict } = parseArgs(process.argv.slice(2))
+    const report = strict ? await strictAudit(target, screenshots, audit) : await audit(target, { screenshots })
     console.log(JSON.stringify(report, null, 2))
     if (!report.pass) process.exitCode = 1
   } catch (error) {

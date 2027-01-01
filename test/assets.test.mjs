@@ -219,7 +219,7 @@ test('package exports resolve without installs, build steps or dependencies', ()
   assert.equal(pkg.name, '@misty-step/manaburn')
   assert.equal(pkg.publishConfig.access, 'public')
   assert.equal(pkg.repository.url, 'git+https://github.com/misty-step/manaburn.git')
-  assert.deepEqual(pkg.files, ['src', 'scripts/chrome-audit.mjs', 'scripts/unslop-probe.mjs', 'brand', 'guide', 'intent/design/DESIGN.md', 'IDENTITY.md'], 'the kit stays out of the consumer package')
+  assert.deepEqual(pkg.files, ['src', 'scripts/chrome-audit.mjs', 'scripts/design', 'scripts/unslop-probe.mjs', 'brand', 'guide', 'intent/design/DESIGN.md', 'IDENTITY.md'], 'the kit stays out of the consumer package')
   for (const entry of ['theme.mjs', 'springs.mjs', 'field.mjs', 'manaburn.css', 'primitives.css', 'tokens.json', 'mark.svg', 'theme-init.js']) {
     assert.equal(pkg.exports['./' + entry], './src/' + entry)
   }

@@ -201,7 +201,7 @@ export function createUiRules() {
   }
 
   // Runs in the page. Returns { el, rule, message } for each problem.
-  function inspectPaint() {
+  function inspectPaint(minimum = 0) {
     const found = [], fail = (el, rule, message) => found.push({ el, rule, message })
     const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = new Map()
     // color-mix() and oklch() compute to forms no regular expression should parse.
@@ -278,8 +278,8 @@ export function createUiRules() {
       }
       const { words: seen, ground, shown } = flatten(ink, steps, page)
       if (shown < .02 && ink.a > .02 && steps.some(step => step.opacity === 0)) return
-      const ratio = contrast(seen, ground), floor = contrastFloor(size, weight)
-      if (ratio < floor - .02) fail(el, 'surface/contrast-and-edge-collapse', 'Text "' + words.slice(0, 32) + '" contrast is ' + ratio.toFixed(2) + ':1 (needs >= ' + floor + ':1 for ' + Math.round(size) + 'px text)')
+      const ratio = contrast(seen, ground), floor = minimum || contrastFloor(size, weight)
+      if (ratio < floor - (minimum ? 0 : .02)) fail(el, 'surface/contrast-and-edge-collapse', 'Text "' + words.slice(0, 32) + '" contrast is ' + ratio.toFixed(2) + ':1 (needs >= ' + floor + ':1 for ' + Math.round(size) + 'px text)')
     }
 
     const inactive = ':disabled,[aria-disabled="true"],[inert],fieldset:disabled *'
@@ -288,7 +288,7 @@ export function createUiRules() {
       const field = el.matches('input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image],[type=hidden]),textarea')
       const words = (field ? el.value : [...el.childNodes].filter(node => node.nodeType === 3).map(node => node.data).join(' ')).trim().replace(/\s+/g, ' ')
       const label = words || (field ? el.placeholder?.trim() : '')
-      if (!/[\p{L}\p{N}]/u.test(label ?? '') || el.closest(inactive)) continue
+      if (!/[\p{L}\p{N}]/u.test(label ?? '') || (!minimum && el.closest(inactive))) continue
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) continue
       const css = getComputedStyle(el, field && !words ? '::placeholder' : null), weight = parseInt(css.fontWeight, 10) || 400
@@ -362,7 +362,7 @@ export function createUiRules() {
 }
 
 /** The audit as one expression for the page: inspectUI with the shared rules. */
-export const auditExpression = () => `(${inspectUI})((${createUiRules})())`
+export const auditExpression = (storyboard = false) => `(${inspectUI})((${createUiRules})(), ${Boolean(storyboard)})`
 
 // Literal markup and declarations only. CSS cascade, mobile breakpoints,
 // accessible names and actual box geometry belong to the browser.
@@ -414,7 +414,7 @@ export function checkStripe(name, value, pixels, selector, index, report) {
 // Self-contained so Playwright can run this function in the page without
 // modifying the application or injecting an external script. auditExpression
 // sends it with the shared rules.
-export function inspectUI({ inspectPaint }) {
+export function inspectUI({ inspectPaint }, storyboard = false) {
   const findings = [], actions = new Map()
   const root = document.documentElement
   // On phones a wide child can expand the layout viewport. Measure the device, not the failed layout.
@@ -466,7 +466,10 @@ export function inspectUI({ inspectPaint }) {
         if (parent.width && rect.width / parent.width >= .75 && !el.matches('.mb-tray-item')) {
           fail(el, 'layout/full-row-action', (100 * rect.width / parent.width).toFixed(1) + '% of parent')
         }
-        const name = semantic(el)
+        // Independent examples often display the same action side by side.
+        const label = semantic(el)
+        const specimen = storyboard && el.closest('#stories .states > div')
+        const name = label && specimen ? selector(specimen) + ': ' + label : label
         if (name && actions.has(name)) fail(el, 'interaction/duplicate-trigger', name + ' also at ' + actions.get(name))
         else if (name) actions.set(name, selector(el))
       }
@@ -483,6 +486,6 @@ export function inspectUI({ inspectPaint }) {
       }
     }
   }
-  for (const { el, rule, message } of inspectPaint()) fail(el, rule, message)
+  for (const { el, rule, message } of inspectPaint(storyboard ? 4.5 : 0)) fail(el, rule, message)
   return findings
 }

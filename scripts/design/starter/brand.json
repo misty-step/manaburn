@@ -1,0 +1,17 @@
+{
+  "name": "Relay",
+  "register": "systems-schematic",
+  "why": "A precise, high-contrast desk for coordinating field recordings.",
+  "motion": { "speed": 0.8 },
+  "sound": { "key": "relay", "semis": -2 },
+  "stories": {
+    "Recording": {
+      "why": "Keep capture status and the next recorder action together.",
+      "states": { "Ready": false, "Recording": true }
+    },
+    "Cue": {
+      "why": "Mark a moment without interrupting the recording.",
+      "states": { "First marker": 0, "In session": 3 }
+    }
+  }
+}

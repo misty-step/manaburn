@@ -24,6 +24,40 @@ Manaburn arrives whole. Three files are the entire contract:
 
 The old subpaths (`@misty-step/manaburn/primitives.css`, `/table.mjs` and so on) still resolve, so nothing breaks while you migrate. The audit flags them. Module and file names in the sections below say where a feature lives in `src/`; import it from the root.
 
+## One design kit per app
+
+From the app root (Node 24+, with Manaburn installed):
+
+```sh
+npx manaburn init-design        # once; refuses to overwrite design/
+npx manaburn storyboard         # alias: manaburn gallery
+npm i -D playwright && npx playwright install chromium
+npx manaburn-audit --strict --screenshots proof
+```
+
+All three commands also accept an app directory. Serve the generated **`.manaburn/storyboard/`** with any static HTTP server supporting JavaScript modules and JSON. No build config, CDN or running app required. This output directory is disposable: ignore it in Git; regeneration replaces it. Choose Light or Dark, turn sound on, press the specimens and replay the pulse. Desktop and Phone open real 1440×900 and 390×844 viewports; click the selected size again to return to fluid width.
+
+Commit exactly three files under the root `design/`. The starter is a working field recorder kit:
+
+- [brand.json](scripts/design/starter/brand.json) — product name, rationale (`why`), register, particle `motion.speed` (0–2), sound preference `key` and pitch `semis` (integer −12…12). Registers: `neutral`, `systems-schematic`, `quiet-stationery`, `cantrip-particles`, `hardware-instrument`, `teenage-engineering`. For each named component, add a matching `stories` entry with its own `why` and nonempty `states` mapping readable labels to JSON props.
+- [tokens.css](scripts/design/starter/tokens.css) — one `:root.mb` block. Map `--mb-brand` and `--mb-accent`, optionally `--mb-accent-text`, `--mb-cta-bg`, `--mb-cta-fg`, `--mb-canvas`, `--mb-surface`, `--mb-ink`, `--mb-muted` and `--mb-line`. Each declaration starts with `/* why: rationale */` and points to a Manaburn color using `var(--mb-…)`. Only brand and accent may instead use `#RRGGBB /* manaburn-allow-hex */`. The storyboard shows the resolved roles; do not add selectors.
+- [kit.mjs](scripts/design/starter/kit.mjs) — plain browser ESM. Export only PascalCase factories `(props, kit) => HTMLElement`. Return a fresh, visible specimen on every call. Compose Manaburn controls; use the passed `mountKit()` handle for shared services. Import helpers from `'@misty-step/manaburn'` (or `'/manaburn/kit.mjs'` for unbundled apps). Keep private helpers private. New shared styles and primitives belong upstream.
+
+In the app, put the chosen `data-manaburn-register` on `<html class="mb">` before paint, load the whole kit as above, then link `design/tokens.css`. For example:
+
+```js
+import { mountKit } from '@misty-step/manaburn'
+import brand from './design/brand.json' with { type: 'json' }
+import { Recording } from './design/kit.mjs'
+
+const kit = mountKit({ sound: brand.sound })
+document.querySelector('main').append(Recording(false, kit))
+```
+
+**CI:** run `manaburn-audit --strict` on the local source tree before bundling. It scans scripts, templates, SVG and stylesheets, including unloaded files. Feature CSS may arrange layout, using zero, auto or Manaburn spacing tokens for gaps, padding, margins and offsets. Use the app factories or approved kit controls like `button.mb-pill`, `input.mb-input` and `select.mb-select`. No raw colors, typography, utility skins, inline styling or homemade controls. Only Git metadata, dependencies, the generated storyboard and byte-verified package code are excluded. This is a source lint rule, not a sandbox for dynamically constructed code.
+
+Strict mode rebuilds in a temporary directory, checks export/story parity and audits all rendered states in both themes and sizes with a 4.5:1 text floor. If a static `index.html` exists at the root, it also audits that app and checks that the register, `design/tokens.css` and `design/kit.mjs` are in use. For framework routes, additionally run ordinary `manaburn-audit <URL>` against the built app. Review the four storyboard screenshots in `proof/` before shipping.
+
 ## Build and verify a first-class register
 
 Start from [Phase](guide/starter/index.html), its [module](guide/starter/phase.mjs) and

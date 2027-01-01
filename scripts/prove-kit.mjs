@@ -236,3 +236,46 @@ test('the audit rejects fragments, partial bundles, edited copies and spent colo
   const { findings } = await audit(dir, { browser })
   assert.deepEqual([...new Set(findings.map(f => f.rule))], ['foundation/vendored-drift'])
 })
+
+test('app storyboard: render every export, exercise live presets, fence unused sources', async () => {
+  const { init, readDesign, build } = await import('./design/build.mjs')
+  const { strictAudit } = await import('./design/strict.mjs')
+  const root = await plant('relay', {})
+  await init(root)
+  await assert.rejects(init(root), { code: 'EEXIST' })
+  const out = join(root, '.manaburn/storyboard')
+  await build(await readDesign(root), out)
+  const strict = () => strictAudit(root, undefined, (path, options) => audit(path, { ...options, browser }))
+  assert.deepEqual((await strict()).findings, [])
+
+  const entry = await openTarget(out)
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  try {
+    page.setDefaultTimeout(4000)
+    await page.route('**/*', entry.route)
+    await page.goto(entry.url)
+    await page.click('#sound')
+    assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+    await page.click('#motion')
+    for (const [width, theme] of [[390, 'dark'], [1440, 'light']]) {
+      await page.click('[data-width="' + width + '"]')
+      const board = page.frameLocator('iframe')
+      await board.getByText('Start recording').click()
+      assert.equal(await board.getByText('Stop recording').count(), 2)
+      await page.click('[data-theme="' + theme + '"]')
+      await board.locator('html[data-mb-theme="' + theme + '"]').waitFor()
+      assert.equal(await board.locator('html').evaluate(el => el.clientWidth), width)
+    }
+    assert.deepEqual(errors, [])
+  } finally { await page.close() }
+
+  await writeFile(join(root, 'unused.jsx'), '<button>Send</button>')
+  assert.equal((await strict()).findings[0].rule, 'design/outside')
+  await rm(join(root, 'unused.jsx'))
+  const path = join(root, 'design/kit.mjs')
+  await writeFile(path, '\nexport function Extra() {}', { flag: 'a' })
+  assert.ok((await strict()).findings.some(issue => issue.message.includes('Extra: missing storyboard')))
+})

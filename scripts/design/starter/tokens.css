@@ -1,0 +1,4 @@
+:root.mb {
+  /* why: Signal recording controls with the secondary ink. */ --mb-brand: var(--mb-accent-secondary);
+  /* why: Carry that signal through focus rings. */ --mb-accent: var(--mb-brand);
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="mb" data-manaburn-register="REGISTER">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Storyboard</title>
+  <link rel="icon" href="manaburn/manaburn.svg">
+  <script src="manaburn/kit-init.js"></script>
+  <link rel="stylesheet" href="manaburn/kit.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="board.css">
+  <script type="module" src="board.mjs"></script>
+</head>
+<body>
+  <nav aria-label="Storyboard settings">
+    <strong>Storyboard</strong>
+    <div id="sizes">
+      <button class="mb-pill mb-pill-ghost" data-width="1440">Desktop 1440</button>
+      <button class="mb-pill mb-pill-ghost" data-width="390">Phone 390</button>
+    </div>
+    <div>
+      <button class="mb-pill mb-pill-ghost" data-theme="light">Light</button>
+      <button class="mb-pill mb-pill-ghost" data-theme="dark">Dark</button>
+      <button id="sound" class="mb-pill mb-pill-ghost mb-icon" aria-label="Sound"></button>
+    </div>
+  </nav>
+  <main>
+    <section id="identity">
+      <div>
+        <span class="mb-meta" id="register"></span>
+        <h1 class="mb-display"></h1>
+        <p id="why"></p>
+      </div>
+      <canvas></canvas>
+    </section>
+    <section>
+      <h2 class="mb-meta">01 / Semantic palette</h2>
+      <div id="palette"></div>
+    </section>
+    <section>
+      <h2 class="mb-meta">02 / Live components</h2>
+      <div id="stories"></div>
+    </section>
+    <section>
+      <h2 class="mb-meta">03 / Type &amp; feedback</h2>
+      <div id="samples">
+        <div><h3>Display</h3><p>Body · Aa Bb 0123</p><span class="mb-meta">Meta · 01:24:36</span></div>
+        <div id="float">Float<br><span class="mb-meta">--mb-shadow-float</span></div>
+        <div><button id="motion" class="mb-pill" data-mb-press>Play pulse</button><p class="mb-meta" id="feel"></p></div>
+      </div>
+    </section>
+  </main>
+  <div id="preview" hidden></div>
+</body>
+</html>

@@ -12,6 +12,7 @@
   "files": [
     "src",
     "scripts/chrome-audit.mjs",
+    "scripts/design",
     "scripts/unslop-probe.mjs",
     "brand",
     "guide",
@@ -19,6 +20,7 @@
     "IDENTITY.md"
   ],
   "bin": {
+    "manaburn": "bin/manaburn.mjs",
     "manaburn-check": "bin/manaburn-check",
     "manaburn-audit": "bin/manaburn-audit.mjs",
     "manaburn-mcp": "bin/manaburn-mcp"
