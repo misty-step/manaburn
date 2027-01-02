@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { auditDesign } from '../src/lint-design.mjs'
+import { checkSlop } from '../src/lint-slop.mjs'
 import { initDesign, parseArgs } from '../bin/manaburn.mjs'
 
 const example = fileURLToPath(new URL('../guide/app', import.meta.url))
@@ -102,6 +103,12 @@ test('strict names the tells of a generated page, in design/ and out of it, and 
     'feature/x.tsx': "const books = [{ title: 'Pride & Prejudice', href: '/p' }]; const X = () => <button className=\"mb-pill md:h-9\">Save draft</button>",
     'feature/x.css': '.mb-bar-row { --mb-bar: 62 }',
   }).rules, [])
+  // A round skeleton stands in for a face. It's large, or its size is for the rendered check to measure.
+  const pulse = '@keyframes pulse { 50% { opacity: .4 } } ', quiet = {
+    css: [pulse + '.face { border-radius: 50%; animation: pulse 2s infinite }', pulse + '.face { inline-size: 3em; border-radius: 50%; animation: pulse 2s infinite }', pulse + '.live-panel { animation: pulse 2s infinite }'],
+    tsx: ['<div className="h-12 w-12 rounded-full animate-pulse" />', '<div className="h-4 w-full rounded-full animate-pulse" />', '<div className="size-[48px] rounded-full animate-pulse" />'],
+  }
+  for (const [type, samples] of Object.entries(quiet)) for (const sample of samples) checkSlop('x.' + type, sample, (_, rule) => assert.fail(rule + ': ' + sample))
 })
 
 test('init-design starts a kit that already passes and never overwrites one', async t => {

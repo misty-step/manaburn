@@ -48,7 +48,9 @@ function sheet(source, report, pulses) {
     if (loop && /\binfinite\b/i.test(get('animation') + ' ' + get('animation-iteration-count'))) {
       const beats = loop.value.split(/[\s,()]+/).some(word => pulses.has(word) || words(word).some(piece => BEAT_NAMES.test(piece)))
       const size = Math.max(...['width', 'inline-size', 'height', 'block-size'].map(name => px(get(name))).filter(Number.isFinite))
-      const dot = ROUND.test(get('border-radius')) && size <= 24 || size <= 24 && names.some(name => DOT_NAMES.test(name)) || names.some(name => name === 'dot' || name === 'dots' || name === 'beacon')
+      // A size this can't read, such as 3em or none at all, is left to the rendered check.
+      const small = size > 0 && size <= 24
+      const dot = small && (ROUND.test(get('border-radius')) || names.some(name => DOT_NAMES.test(name))) || names.some(name => name === 'dot' || name === 'dots' || name === 'beacon')
       if (beats && dot) report(loop.index, 'slop/pulsing-dot', MESSAGE.pulse)
     }
 
@@ -75,6 +77,12 @@ function sheet(source, report, pulses) {
 const JOINED = /\s(?:&|&amp;|&#38;)\s/
 const attributes = '(?:[^<>"\'{}]|"[^"]*"|\'[^\']*\'|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*'
 
+/** Tailwind sizes of 24px or less. A round skeleton for a face or a line of text is larger. */
+function tiny(classes) {
+  const sizes = classes.map(name => /^(?:w|h|size)-(.+)$/.exec(name)?.[1]).filter(Boolean)
+  return sizes.length > 0 && sizes.every(size => (size === 'px' ? 1 : size[0] === '[' ? px(size.slice(1, -1)) : size * 4) <= 24)
+}
+
 function markup(source, report) {
   for (const nav of source.matchAll(new RegExp(`<nav\\b(${attributes})>([\\s\\S]*?)</nav\\s*>`, 'gi'))) {
     if (/breadcrumb|footer/i.test(nav[1])) continue
@@ -85,7 +93,7 @@ function markup(source, report) {
     const worn = /\sclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\})/.exec(tag[2])?.slice(1).find(Boolean)
     if (!worn) continue
     const classes = worn.split(/\s+/), at = tag.index + tag[0].indexOf(worn)
-    if (classes.includes('animate-ping') || classes.includes('animate-pulse') && classes.includes('rounded-full')) report(at, 'slop/pulsing-dot', MESSAGE.pulse)
+    if (classes.includes('animate-ping') || classes.includes('animate-pulse') && classes.includes('rounded-full') && tiny(classes)) report(at, 'slop/pulsing-dot', MESSAGE.pulse)
     // Tailwind counts in quarters of a rem. A variant such as md: applies somewhere else.
     const small = /^button$/i.test(tag[1]) && classes.find(name => /^(?:min-h|h|size)-(?:\d|10)(?:\.5)?$/.test(name) && !/-0$/.test(name))
     if (small) report(at, 'mobile/touch-target', `${small} is ${small.split('-').at(-1) * 4}px. ${MESSAGE.target}`)
