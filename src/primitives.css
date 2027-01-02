@@ -580,7 +580,7 @@
     border-color: color-mix(in srgb, var(--mb-ink) 26%, transparent);
   }
   .mb .mb-pill-secondary:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-ink) 36%, transparent); }
-  .mb .mb-pill-ghost:hover { background-color: var(--mb-wash-hover); }
+  .mb .mb-pill-ghost:hover:not(:active) { background-color: var(--mb-wash-hover); }
   .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
   .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
 }
@@ -861,11 +861,17 @@
 
 /* Floating layers (popover.mjs) are placed and animated from script. */
 .mb-floating { position: fixed; inset: auto; margin: 0; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; }
+/* Recompute concentric corners locally when a layer changes its padding. */
+.mb-listbox, .mb-menu, .mb-popover {
+  --mb-radius-outer: var(--mb-card-radius);
+  --mb-pad-inner: var(--mb-space-1);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
+}
 .mb-listbox, .mb-menu {
   max-inline-size: min(28rem, calc(100vw - 16px));
-  padding: var(--mb-space-1);
+  padding: var(--mb-pad-inner);
   border: var(--mb-hairline);
-  border-radius: var(--mb-card-radius);
+  border-radius: var(--mb-radius-outer);
   background: var(--mb-float);
   color: var(--mb-ink);
   box-shadow: var(--mb-shadow-float);
@@ -882,7 +888,7 @@
   margin: 0;
   padding: 0 var(--mb-space-3);
   border: 0;
-  border-radius: max(2px, calc(var(--mb-card-radius) - var(--mb-space-1)));
+  border-radius: var(--mb-radius-inner);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -951,11 +957,11 @@
 
 .mb-popover {
   margin: 0;
-  padding: var(--mb-space-1);
+  padding: var(--mb-pad-inner);
   background: var(--mb-float);
   color: var(--mb-ink);
   border: var(--mb-hairline);
-  border-radius: var(--mb-card-radius);
+  border-radius: var(--mb-radius-outer);
   box-shadow: var(--mb-shadow-float);
 }
 .mb-options { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
@@ -972,6 +978,10 @@
 }
 .mb-option:has(:checked), .mb-option:hover {
   background: var(--mb-wash-hover);
+}
+.mb-popover .mb-option { border-radius: var(--mb-radius-inner); }
+:is(.mb-listbox-option, .mb-menu-item, .mb-option):not(:disabled, [aria-disabled='true']):active {
+  background: var(--mb-wash-press);
 }
 .mb-option:has(:focus-visible) { outline: 2px solid var(--mb-accent); outline-offset: -2px; }
 .mb-option input { margin: 0; accent-color: var(--mb-cta-bg); }
@@ -1351,6 +1361,41 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-scrolly-step { min-block-size: 60svh; }
 }
 
+/* Flat bands. Separate sections with space first; opt into a single rule. */
+.mb-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap-groups);
+  min-inline-size: 0;
+  padding-block: var(--mb-gap-sections);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mb-plane[data-tone='inset'] { background: var(--mb-inset); }
+.mb-plane[data-rule] { border-block-start: 1px solid var(--mb-line); }
+
+/* Neighbouring outlines overlap in the 1px gutters. An unfinished row
+   leaves open paper, not a solid rectangle of line ink. */
+.mb-hairline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mb-cell-min, 14rem)), 1fr));
+  min-inline-size: 0;
+  gap: 1px;
+  padding: 1px;
+  margin: 0;
+  list-style: none;
+}
+.mb-hairline-grid > * {
+  min-inline-size: 0;
+  padding: var(--mb-gap-groups);
+  overflow-wrap: anywhere;
+  outline: 1px solid var(--mb-line);
+}
+.mb-hairline-grid > :focus-visible { z-index: 1; outline-offset: -2px; }
+
 /* Rows on hairlines, for a ul, ol, dl or div. */
 .mb-rule-list {
   margin: 0;
@@ -1360,13 +1405,37 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-block-start: var(--mb-hairline);
   font-variant-numeric: tabular-nums;
 }
-.mb-rule-list > * {
+.mb-rule-list > *, .mb-keyline-row {
   min-inline-size: 0;
   margin: 0;
-  padding-block: var(--mb-gap-siblings);
-  border-block-end: var(--mb-hairline);
+  padding-block: var(--mb-space-1);
+  border-block-end: 1px solid var(--mb-line);
   overflow-wrap: anywhere;
 }
+.mb-keyline-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--mb-space-1) var(--mb-gap-groups);
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mb-keyline-row > * { min-inline-size: 0; }
+.mb-keyline-row:is(a, button) {
+  min-block-size: var(--mb-tap);
+  padding-inline: var(--mb-space-2);
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--mb-line);
+  text-align: start;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .mb-keyline-row:is(a[href], button:enabled):hover { background: var(--mb-wash-hover); }
+}
+.mb-keyline-row:is(a[href], button:enabled):active { background: var(--mb-wash-press); }
 
 /* A bar with its name and its number beside it, so it needs no legend or axis:
    <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
@@ -1430,7 +1499,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-tray {
   --mb-pad: var(--mb-tray-pad, var(--mb-space-2));
   --mb-radius-outer: var(--mb-card-radius);
-  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  --mb-pad-inner: var(--mb-pad);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;

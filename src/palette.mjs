@@ -23,7 +23,11 @@ export const LINE_TARGET = 1.35
 /** Connectors and axes in a schematic: quieter than a mark, always visible. */
 export const WIRE_TARGET = 2
 
-const WASH_SAFE = new Set(['muted', 'line-strong', 'accent-text'])
+const HOVER = 8, PRESS = 14
+// CSS composites a translucent wash onto an already quantized surface. Leave
+// a small margin for 8-bit rounding rather than aiming at exactly 4.500.
+const WASH_TEXT = 4.6
+const WASH_TARGETS = { muted: WASH_TEXT, 'line-strong': 3.07, 'accent-text': WASH_TEXT }
 /** Status hues as [on light, on dark]. They match --mb-viz-* in manaburn.css. */
 export const STATUS = Object.freeze({
   positive: Object.freeze(['#005832', '#5FD08F']), caution: Object.freeze(['#6F4000', '#F0B35A']), danger: Object.freeze(['#9D0104', '#FF9B91']),
@@ -82,7 +86,8 @@ const clearsLum = (lum, backLums, ratio) => {
   }
   return true
 }
-function solveLum(color, backLums, ratio) {
+/** Share the precomputed background luminances across roles and all candidate shades. */
+function solveFast(color, backLums, ratio) {
   if (clearsLum(luminance(color), backLums, ratio)) return color
   const [L, C, h] = toLch(color)
   for (let step = .004; step <= 1; step += .004) for (const next of [L - step, L + step]) {
@@ -96,14 +101,16 @@ function solveLum(color, backLums, ratio) {
 }
 /** Walk a color lighter and darker at once; the first shade that clears every background wins. */
 export function solve(color, backs, ratio) {
-  return solveLum(color, backs.map(luminance), ratio)
+  return solveFast(color, backs.map(luminance), ratio)
 }
 
 /** Four-role OKLCH surface hierarchy (recessed inset, page canvas, flat card surface, elevated float). */
 export function surfaceLadder(paper) {
   const [L, C, h] = toLch(paper)
+  // Keep the original surface-inset spelling for consumers of the v0 API.
+  const ladder = (inset, surface, float) => ({ inset, 'surface-inset': inset, canvas: paper, surface, float })
   if (L < .5) {
-    // OKLCH L < 0.14 quantizes to #000000 in 8-bit sRGB; clamp the lift floor so pure black separates cleanly.
+    // A small lightness step near black can round to the same 8-bit color.
     const base = Math.max(.155, L)
     const surface = fromLch(base + .04, C * .95, h)
     const surfaceL = toLch(surface)[0]
@@ -112,28 +119,13 @@ export function surfaceLadder(paper) {
       fltL += .004
       flt = fromLch(fltL, C * .65, h)
     }
-    return {
-      'surface-inset': fromLch(Math.max(0, L - .028), C * 1.05, h),
-      canvas: paper,
-      surface,
-      float: flt,
-    }
+    return ladder(fromLch(Math.max(0, L - .028), C * 1.05, h), surface, flt)
   }
   if (L > .965) {
-    return {
-      'surface-inset': fromLch(L - .04, C * .92, h),
-      canvas: paper,
-      surface: fromLch(L - .02, C * .8, h),
-      float: fromLch(Math.min(1, L + .015), C * .5, h),
-    }
+    return ladder(fromLch(L - .04, C * .92, h), fromLch(L - .02, C * .8, h), fromLch(Math.min(1, L + .015), C * .5, h))
   }
   const surfL = Math.min(.99, L + .024)
-  return {
-    'surface-inset': fromLch(Math.max(.05, L - .02), C * .92, h),
-    canvas: paper,
-    surface: fromLch(surfL, C * .8, h),
-    float: fromLch(Math.min(1, surfL + .024), C * .65, h),
-  }
+  return ladder(fromLch(L - .02, C * .92, h), fromLch(surfL, C * .8, h), fromLch(Math.min(1, surfL + .024), C * .65, h))
 }
 
 const fmtAlpha = n => Number(n.toFixed(3))
@@ -150,19 +142,31 @@ export function floatShadowCSS(lightIsDark = false, darkIsDark = true) {
   ).join(', ')
 }
 
-const surfacesOf = set => [set['surface-inset'] ?? set.canvas, set.canvas, set.surface, set.float ?? set.surface]
+const surfacesOf = set => [set.inset ?? set['surface-inset'], set.canvas, set.surface, set.float]
 /** Each background as it rests, hovered (8% ink) and pressed (14% ink). */
-const washed = (backs, ink) => backs.flatMap(back => [back, mix(back, ink, .08), mix(back, ink, .14)])
+const washed = (backs, ink) => backs.flatMap(back => [back, mix(back, ink, HOVER / 100), mix(back, ink, PRESS / 100)])
+
+// Begin one construction step beyond the ladder, not at a fixed sRGB tint.
+// Keep a trace of paper hue and walk out until even the nearest fill clears.
+function hairline(backs, backLums) {
+  const ladder = backs.map(toLch), [, canvas, , float] = ladder
+  const [L, C, h] = canvas, dark = L < .5
+  const start = dark ? float[0] + Math.max(.06, float[0] - L) : Math.min(...ladder.map(([l]) => l)) - .095
+  for (let l = start; l > 0 && l < 1; l += dark ? .008 : -.008) {
+    const rgb = fromLchRgb(l, Math.min(.035, C * .7), h)
+    if (clearsLum(rgbLum(rgb), backLums, LINE_TARGET)) return rgbHex(rgb)
+  }
+  return dark ? '#FFFFFF' : '#000000'
+}
 
 /** Chart, status and paired roles on top of a solved set of surfaces and text. */
-function craftRoles(set, isDark) {
-  const backs = surfacesOf(set), everywhere = washed(backs, set.ink)
+function craftRoles(set, isDark, backLums, allLums) {
   const out = {
     'viz-primary': set.accent,
     'viz-primary-ink': set['accent-text'],
-    'viz-secondary': solve(set['accent-secondary'], everywhere, 4.5),
-    ...Object.fromEntries(Object.entries(STATUS).map(([name, hues]) => [`viz-${name}`, solve(hues[+isDark], everywhere, 4.5)])),
-    'viz-wire': solve(mix(set.canvas, set['line-strong'], .8), backs, WIRE_TARGET),
+    'viz-secondary': solveFast(set['accent-secondary'], allLums, WASH_TEXT),
+    ...Object.fromEntries(Object.entries(STATUS).map(([name, hues]) => [`viz-${name}`, solveFast(hues[+isDark], allLums, WASH_TEXT)])),
+    'viz-wire': solveFast(mix(set.canvas, set['line-strong'], .8), backLums, WIRE_TARGET),
     'viz-label-muted': set.muted,
   }
   for (const [name, role] of Object.entries(PAIRS)) {
@@ -171,7 +175,7 @@ function craftRoles(set, isDark) {
     let tint = PAIR_MIX.bg, bg, fg
     do {
       bg = mix(set.surface, hue, Math.max(0, tint))
-      fg = solve(mix(set.ink, text, PAIR_MIX.fg), washed([bg], set.ink), 4.5)
+      fg = solve(mix(set.ink, text, PAIR_MIX.fg), washed([bg], set.ink), WASH_TEXT)
     } while (!fg && (tint -= .02) > -.02)
     out[`${name}-bg`] = bg
     out[`${name}-fg`] = fg ?? set.ink
@@ -181,44 +185,43 @@ function craftRoles(set, isDark) {
 
 /** Four seeds to the full 4-surface, wash-safe role set for one theme. */
 function roles(seeds) {
-  let ladder = surfaceLadder(seeds.paper)
-  let backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
-  let backLums = backs.map(luminance)
-  let ink = solveLum(seeds.ink, backLums, TARGETS.ink)
-  // Mid greys can't carry 7:1 text in either direction. Move the paper, least first.
-  for (const [L, C, h] = toLch(seeds.paper), away = L >= .5 ? .01 : -.01; !ink;) {
-    const [now] = toLch(ladder.canvas)
-    ladder = surfaceLadder(fromLch(now + away, C, h))
-    backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
+  // If neither endpoint can carry the text, walk mid-tone paper toward
+  // its nearest pole. Step from the original L so rounding cannot stall it.
+  const [L, C, h] = toLch(seeds.paper), away = L >= .5 ? .01 : -.01
+  let ladder, backs, backLums, ink, allLums
+  for (let step = 0; ; step++) {
+    // By step 51 even the middle grey has reached black or white.
+    if (step > 51) throw new RangeError('No readable surface ladder for ' + seeds.paper)
+    ladder = surfaceLadder(step ? fromLch(L + step * away, C, h) : seeds.paper)
+    backs = surfacesOf(ladder)
     backLums = backs.map(luminance)
-    ink = solveLum(seeds.ink, backLums, TARGETS.ink)
-    if (now <= 0 || now >= 1) break
+    if (![0, 1].some(end => clearsLum(end, backLums, TARGETS.ink))) continue
+    ink = solveFast(seeds.ink, backLums, TARGETS.ink)
+    allLums = washed(backs, ink).map(luminance)
+    if (clearsLum(luminance(ink), allLums, WASH_TEXT)) break
   }
-  const { canvas, surface, float: flt } = ladder, inset = ladder['surface-inset']
-  // Interactive .mb-lit hover and press washes paint over every surface, wells included.
-  const allLums = washed(backs, ink).map(luminance)
-  const on = (role, color) => solveLum(color, WASH_SAFE.has(role) ? allLums : backLums, TARGETS[role])
+  const { canvas, surface } = ladder
+  const on = (role, color) => WASH_TARGETS[role]
+    ? solveFast(color, allLums, WASH_TARGETS[role])
+    : solveFast(color, backLums, TARGETS[role])
   const isDark = toLch(canvas)[0] < .5
   const set = {
-    canvas,
-    surface,
-    'surface-inset': inset,
-    float: flt,
+    ...ladder,
     ink,
     muted: on('muted', mix(ink, canvas, .36)),
-    line: solveLum(mix(canvas, ink, .17), backLums, LINE_TARGET),
+    line: hairline(backs, backLums),
     'line-strong': on('line-strong', mix(canvas, ink, .46)),
     accent: on('accent', seeds.accent),
     'accent-text': on('accent-text', seeds.accent),
     'accent-secondary': on('accent-secondary', seeds.second),
     'cta-bg': ink,
     'cta-fg': contrast(surface, ink) >= contrast(canvas, ink) ? surface : canvas,
-    'wash-hover': mix(surface, ink, .08),
-    'wash-press': mix(surface, ink, .14),
+    'wash-hover': mix(surface, ink, HOVER / 100),
+    'wash-press': mix(surface, ink, PRESS / 100),
     shadow: 'none',
     'shadow-float': floatShadow(isDark),
   }
-  return { ...set, ...craftRoles(set, isDark) }
+  return { ...set, ...craftRoles(set, isDark, backLums, allLums) }
 }
 
 /** What those four colors become after dark. */
@@ -243,12 +246,36 @@ export function createPalette(given = HOUSE) {
   return Object.freeze({ seeds: chosen ? { ...seeds, dark: chosen } : seeds, night, light, dark, moved, code: encodePalette(chosen ? { ...seeds, dark: chosen } : seeds) })
 }
 
-/** The lowest contrast of each role against the page and a card, in both themes. */
+function auditRoles(theme, set) {
+  const backs = surfacesOf(set), allBacks = washed(backs, set.ink)
+  const least = (role, on) => Math.min(...on.map(back => contrast(set[role], back)))
+  const check = (role, target, on) => {
+    const ratio = least(role, on)
+    return { theme, role, target, ratio, ok: ratio >= target }
+  }
+  const rows = Object.entries(TARGETS).map(([role, target]) => check(role, target, WASH_TARGETS[role] ? allBacks : backs))
+  rows.push(check('cta-fg', 4.5, [set['cta-bg']]))
+  const inkWash = check('ink', 4.5, allBacks)
+  const line = check('line', LINE_TARGET, backs)
+  return { rows, inkWash, line, backs, allBacks, least, check }
+}
+
+/** Keep the seven readout pairs per theme. The ink and edge rows also
+ * expose their companion checks, which have different contrast floors. */
 export function auditPalette(palette) {
   return ['light', 'dark'].flatMap(theme => {
-    const set = palette[theme], backs = [set.canvas, set.surface]
-    return [...Object.entries(TARGETS).map(([role, target]) => ({ theme, role, target, ratio: Math.min(...backs.map(back => contrast(set[role], back))) })),
-      { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) }].map(row => ({ ...row, ok: row.ratio >= row.target }))
+    const set = palette[theme]
+    const { rows, inkWash, line, least } = auditRoles(theme, set)
+    return rows.map(row => {
+      if (row.role === 'ink') return { ...row, wash: inkWash, ok: row.ok && inkWash.ok }
+      // The tuner shows the actual field edge against its paper and fill.
+      // Gate the whole matrix too, without mislabelling that readout.
+      if (row.role === 'line-strong') return {
+        ...row, ratio: least(row.role, [set.canvas, set.surface]),
+        minimum: row.ratio, line, ok: row.ok && line.ok,
+      }
+      return row
+    })
   })
 }
 
@@ -256,21 +283,15 @@ export function auditPalette(palette) {
 export function auditSurfaces(palette) {
   return ['light', 'dark'].flatMap(theme => {
     const set = palette[theme]
-    const backs = surfacesOf(set), allBacks = washed(backs, set.ink)
-    const least = (role, on) => Math.min(...on.map(back => contrast(set[role], back)))
+    const { rows: core, inkWash, line, backs, allBacks, check } = auditRoles(theme, set)
     const rows = [
-      ...Object.entries(TARGETS).map(([role, target]) => ({
-        theme, role, target,
-        ratio: least(role, WASH_SAFE.has(role) ? allBacks : backs),
-      })),
-      { theme, role: 'line', target: LINE_TARGET, ratio: least('line', backs) },
-      { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) },
-      { theme, role: 'viz-primary', target: 3, ratio: least('viz-primary', backs) },
-      { theme, role: 'viz-wire', target: WIRE_TARGET, ratio: least('viz-wire', backs) },
+      ...core, { ...inkWash, role: 'ink-wash' }, line,
+      check('viz-primary', 3, backs),
+      check('viz-wire', WIRE_TARGET, backs),
       ...['viz-primary-ink', 'viz-secondary', 'viz-positive', 'viz-caution', 'viz-danger', 'viz-label-muted']
-        .map(role => ({ theme, role, target: 4.5, ratio: least(role, allBacks) })),
-      ...Object.keys(PAIRS).map(name => ({ theme, role: `${name}-fg`, target: 4.5, ratio: least(`${name}-fg`, washed([set[`${name}-bg`]], set.ink)) })),
-    ].map(row => ({ ...row, ok: row.ratio >= row.target }))
+        .map(role => check(role, 4.5, allBacks)),
+      ...Object.keys(PAIRS).map(name => check(`${name}-fg`, 4.5, washed([set[`${name}-bg`]], set.ink))),
+    ]
     if (toLch(set.canvas)[0] < .5) {
       const ratio = contrast(set.float ?? set.surface, set.surface)
       const deltaL = toLch(set.float ?? set.surface)[0] - toLch(set.surface)[0]
@@ -287,10 +308,11 @@ export function paletteCSS(palette, selector = ':root') {
   const shadowFloat = floatShadowCSS(toLch(palette.light.canvas)[0] < .5, toLch(palette.dark.canvas)[0] < .5)
   lines.push(
     '  --mb-inset: var(--mb-surface-inset);',
+    '  --mb-shadow: none;',
     '  --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);',
     '  --mb-viz-hatch: color-mix(in srgb, var(--mb-ink) 34%, transparent);',
-    '  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);',
-    '  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);',
+    `  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) ${HOVER}%, transparent);`,
+    `  --mb-wash-press: color-mix(in srgb, var(--mb-ink) ${PRESS}%, transparent);`,
     `  --mb-shadow-float: ${shadowFloat};`,
     `  --mb-field: ${pair('canvas')};`,
     `  --mb-figure: ${pair('ink')};`,

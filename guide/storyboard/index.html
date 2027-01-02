@@ -14,12 +14,16 @@
 </head>
 <body class="mb-gutters">
   <div class="sb">
-    <div class="sb-head">
-      <div class="mb-stack">
-        <img id="mark" class="sb-mark" alt="" hidden>
-        <h1 class="mb-text-display" id="name"></h1>
-        <p id="summary"></p>
-        <p class="mb-meta" id="facts"></p>
+    <div class="sb-toolbar">
+      <div class="sb-brand">
+        <img src="./manaburn/manaburn.svg" width="32" height="32" alt="Manaburn">
+        <strong>Storyboard</strong>
+        <span class="mb-meta" id="app-name"></span>
+      </div>
+      <div id="views-bar" class="mb-view-tabs" aria-label="View">
+        <button type="button" aria-controls="live">This screen</button>
+        <button type="button" aria-controls="surfaces">Surfaces</button>
+        <button type="button" aria-controls="screens">All four screens</button>
       </div>
       <div class="mb-cluster" id="tools">
         <div class="mb-segment" id="theme" role="tablist" aria-label="Theme">
@@ -30,12 +34,48 @@
         <button id="sound" class="mb-pill mb-pill-ghost mb-icon"></button>
       </div>
     </div>
-    <div id="views-bar" class="mb-view-tabs" aria-label="View">
-      <button type="button" aria-controls="live">This screen</button>
-      <button type="button" aria-controls="screens">All four screens</button>
-    </div>
     <div id="views">
-      <div id="live"></div>
+      <div id="live">
+        <div class="sb-head mb-stack">
+          <img id="mark" class="sb-mark" alt="" hidden>
+          <h1 class="mb-text-display" id="name"></h1>
+          <p id="summary"></p>
+          <p class="mb-meta" id="facts"></p>
+        </div>
+      </div>
+      <div id="surfaces" hidden>
+        <div class="sb-intro">
+          <div>
+            <h1 class="mb-text-display">Surface ladder</h1>
+            <p>Compare text contrast across four layers.</p>
+          </div>
+          <div id="wash" class="mb-segment" role="group" aria-label="Interaction state">
+            <button type="button" aria-pressed="true">Rest</button>
+            <button type="button" aria-pressed="false">Hover 8%</button>
+            <button type="button" aria-pressed="false">Press 14%</button>
+          </div>
+        </div>
+        <section class="mb-plane" aria-label="Measured surfaces">
+          <div class="mb-hairline-grid" id="ladder"></div>
+          <div class="sb-legend">
+            <span id="contrast-result" role="status"></span>
+            <span class="mb-meta">Text ≥ 4.5:1 &nbsp; / &nbsp; Hairlines at rest ≥ 1.35:1</span>
+          </div>
+        </section>
+        <section class="mb-plane sb-construction" data-rule aria-label="Layout primitives">
+          <div><h2 class="mb-title">Construction</h2><p>Group with space and rules instead of nested cards.</p></div>
+          <dl class="mb-rule-list">
+            <div class="mb-keyline-row"><dt>Band</dt><dd>.mb-plane</dd></div>
+            <div class="mb-keyline-row"><dt>Grid</dt><dd>.mb-hairline-grid</dd></div>
+            <div class="mb-keyline-row"><dt>List</dt><dd>.mb-rule-list</dd></div>
+            <div class="mb-keyline-row"><dt>Row</dt><dd>.mb-keyline-row</dd></div>
+          </dl>
+          <div class="sb-radius-scale">
+            <h3>Corner radius</h3>
+            <div class="sb-radii" id="radii"></div>
+          </div>
+        </section>
+      </div>
       <div id="screens" hidden></div>
     </div>
   </div>

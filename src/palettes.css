@@ -13,11 +13,11 @@
   --mb-surface-inset: light-dark(#E8E9EC, #07070A);
   --mb-float: light-dark(#FFFFFF, #242529);
   --mb-ink: light-dark(#0C0D10, #F3F4F6);
-  --mb-muted: light-dark(#4D525B, #A9AEB8);
+  --mb-muted: light-dark(#4D525B, #ABB1BB);
   --mb-line: light-dark(#BFC5CE, #3A3F48);
-  --mb-line-strong: light-dark(#69707C, #868D9A);
+  --mb-line-strong: light-dark(#686F7B, #888F9C);
   --mb-accent: light-dark(#D23F1E, #FF6A45);
-  --mb-accent-text: light-dark(#A42300, #FF8F71);
+  --mb-accent-text: light-dark(#A12100, #FF9376);
   --mb-accent-secondary: light-dark(#1846CE, #8FB4FF);
   --mb-cta-bg: light-dark(#0C0D10, #F3F4F6);
   --mb-cta-fg: light-dark(#FFFFFF, #0C0D10);
@@ -47,9 +47,9 @@
   --mb-surface-inset: light-dark(#F2F2F2, #100508);
   --mb-float: light-dark(#FFFFFF, #2D2023);
   --mb-ink: light-dark(#12151C, #F7EEEE);
-  --mb-muted: light-dark(#555B67, #BBA6AA);
+  --mb-muted: light-dark(#545A66, #BEA8AC);
   --mb-line: light-dark(#C6CBD3, #4E3139);
-  --mb-line-strong: light-dark(#707784, #A68089);
+  --mb-line-strong: light-dark(#6E7582, #A9828B);
   --mb-accent: light-dark(#8C1D2B, #F0A3AA);
   --mb-accent-text: light-dark(#8C1D2B, #F0A3AA);
   --mb-accent-secondary: light-dark(#735700, #E8C66A);
@@ -64,11 +64,11 @@
   --mb-surface-inset: light-dark(#D2D6CF, #070B08);
   --mb-float: light-dark(#F0F2EE, #222723);
   --mb-ink: light-dark(#1B211B, #DEE5DA);
-  --mb-muted: light-dark(#454E44, #A4AFA2);
+  --mb-muted: light-dark(#444D43, #A6B2A4);
   --mb-line: light-dark(#B0B9AD, #343E35);
-  --mb-line-strong: light-dark(#5E685D, #818F81);
+  --mb-line-strong: light-dark(#5D675C, #829082);
   --mb-accent: light-dark(#3A5C34, #A9CA98);
-  --mb-accent-text: light-dark(#335230, #A9CA98);
+  --mb-accent-text: light-dark(#32512F, #A9CA98);
   --mb-accent-secondary: light-dark(#773C00, #E3B27A);
   --mb-cta-bg: light-dark(#3A5C34, #A9CA98);
   --mb-cta-fg: light-dark(#F3F6F0, #0E140D);
@@ -81,11 +81,11 @@
   --mb-surface-inset: light-dark(#D4D7DA, #0B0C0E);
   --mb-float: light-dark(#FAFBFC, #2A2C2F);
   --mb-ink: light-dark(#14161A, #ECEDEF);
-  --mb-muted: light-dark(#464C54, #AFB5BD);
+  --mb-muted: light-dark(#454B53, #B2B8C0);
   --mb-line: light-dark(#A4AAB1, #41464D);
-  --mb-line-strong: light-dark(#5F666E, #8D939C);
+  --mb-line-strong: light-dark(#5E656D, #8F959E);
   --mb-accent: light-dark(#D94100, #FF5A14);
-  --mb-accent-text: light-dark(#902300, #FF9C71);
+  --mb-accent-text: light-dark(#8D2100, #FF9E74);
   --mb-accent-secondary: light-dark(#14161A, #C9CDD2);
   --mb-cta-bg: light-dark(#FF4D00, #FF5A14);
   --mb-cta-fg: light-dark(#14161A, #111214);
@@ -98,18 +98,24 @@
   --mb-surface-inset: light-dark(#E2E7F1, #050830);
   --mb-float: light-dark(#FFFFFF, #222B4E);
   --mb-ink: light-dark(#1A25C4, #E9EEFF);
-  --mb-muted: light-dark(#434DB0, #A9B5F0);
+  --mb-muted: light-dark(#414BAD, #A9B5F0);
   --mb-line: light-dark(#A9B6F2, #3E4BA8);
-  --mb-line-strong: light-dark(#5E6BC7, #7D8CF0);
+  --mb-line-strong: light-dark(#5C69C4, #7F8FF3);
   --mb-accent: light-dark(#E8482A, #FFE04A);
-  --mb-accent-text: light-dark(#A82300, #FFE04A);
+  --mb-accent-text: light-dark(#A72200, #FFE04A);
   --mb-accent-secondary: light-dark(#1A25C4, #FF9B83);
   --mb-cta-bg: light-dark(#1A25C4, #FFE04A);
   --mb-cta-fg: light-dark(#FFFFFF, #0A1036);
 }
 
 /* A palette can start anywhere, so it brings its own paper, rules and focus color. */
-[data-mb-palette] { --mb-hairline: var(--mb-stroke) solid var(--mb-line); }
+[data-mb-palette] {
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  /* Resolve the washes here, not against a parent palette's ink. */
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-shadow: none;
+}
 :where([data-mb-palette]) { background-color: var(--mb-canvas); color: var(--mb-ink); }
 [data-mb-palette] :focus-visible { outline-color: var(--mb-accent-text); }
 

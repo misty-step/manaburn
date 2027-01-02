@@ -1,6 +1,6 @@
 // The storyboard of one app's design/ kit. `manaburn storyboard` copies this page beside
 // the kit and Manaburn. Everything here is read from the page as it renders.
-import { contrast, createIcon, mountKit, mountSegment, mountSoundToggle, mountViewTabs, pinFrame, pop, shake } from './manaburn/kit.mjs'
+import { contrast, createIcon, LINE_TARGET, mountKit, mountSegment, mountSoundToggle, mountViewTabs, pinFrame, pop, shake } from './manaburn/kit.mjs'
 import { cockpit } from './cockpit.mjs'
 import brand from './design/brand.json' with { type: 'json' }
 
@@ -29,6 +29,7 @@ const role = name => getComputedStyle(root).getPropertyValue(name).trim()
 
 // ---- Who this is ------------------------------------------------------------
 document.title = brand.name + ' storyboard'
+find('#app-name').textContent = brand.name
 find('#name').textContent = brand.name
 find('#summary').textContent = brand.summary
 find('#facts').textContent = [brand.register ?? 'neutral register', brand.palette && brand.palette + ' palette', brand.sound?.kind === 'game' ? 'sound on' : 'sound off until asked'].filter(Boolean).join(' · ')
@@ -78,8 +79,64 @@ mountSegment(choices, { manageSelection: true })
 // ---- Briefs and cockpits: one decision, what moves, what shipped, the detail --
 for (const { title, note, pieces } of cockpit({ make, button })) part(title, note, pieces.map(({ label, all, nodes }) => all ? wide(piece(label, ...nodes)) : piece(label, ...nodes)))
 
+// ---- A working specimen of the four elevations, not four cards ---------------
+const SURFACES = ['inset', 'canvas', 'surface', 'float']
+const ladder = find('#ladder')
+const samples = SURFACES.map((name, index) => {
+  const title = name[0].toUpperCase() + name.slice(1)
+  const hex = make('span', { className: 'mb-meta' })
+  const head = make('div', { className: 'sb-level' }, make('h2', { className: 'mb-title' }, title), hex)
+  // Exploded view: draw the same section at each station. The hatched
+  // sheet is the layer under inspection; dashed sheets sit above it.
+  const stack = make('div', { className: 'sb-section', ariaHidden: 'true' },
+    ...SURFACES.map((_, i) => make('span', { data: { position: i === index ? 'here' : i > index ? 'above' : 'below' } })))
+  const readings = [['ink', 'Ink'], ['muted', 'Muted'], ['accent-text', 'Accent text'], ['line', 'Line (rest)']].map(([role, label]) => {
+    const dt = make('dt', {}, label)
+    const dd = make('dd')
+    return { role, dd, row: make('div', { className: 'mb-keyline-row', data: { role } }, dt, dd) }
+  })
+  const list = make('dl', { className: 'mb-rule-list' }, ...readings.map(r => r.row))
+  const ground = make('section', { className: 'sb-ground', data: { surface: name } },
+    make('div', { className: 'sb-wash' }, head, stack, list))
+  ladder.append(ground)
+  return { name, hex, readings }
+})
+for (const size of ['xs', 'sm', 'md']) {
+  const radius = role('--mb-radius-' + size)
+  find('#radii').append(make('span', { className: 'mb-meta', data: { radius: size } }, size.toUpperCase() + ' · ' + radius))
+}
+
+let wash = ''
+function readSurfaces() {
+  ladder.dataset.wash = wash
+  let passed = 0, count = 0
+  for (const { name, hex, readings } of samples) {
+    const rest = hexOf(name), fill = wash ? hexOf(name, 'wash-' + wash) : rest
+    hex.textContent = fill.toUpperCase()
+    for (const { role, dd, row } of readings) {
+      const line = role === 'line'
+      const ratio = contrast(hexOf(role), line ? rest : fill)
+      const ok = ratio >= (line ? LINE_TARGET : 4.5)
+      dd.textContent = (Math.floor(ratio * 100) / 100).toFixed(2) + ':1'
+      row.toggleAttribute('data-failed', !ok)
+      passed += Number(ok)
+      count++
+    }
+  }
+  const result = find('#contrast-result')
+  result.replaceChildren(createIcon(passed === count ? 'check' : 'info'), `${passed} of ${count} checks pass`)
+}
+mountSegment(find('#wash'), { manageSelection: true, onSelect: index => {
+  // A state switch is a group of toggle buttons, not a page navigation.
+  find('#wash').querySelectorAll('button').forEach((button, i) => {
+    button.removeAttribute('aria-current')
+    button.setAttribute('aria-pressed', String(i === index))
+  })
+  wash = ['', 'hover', 'press'][index]
+  readSurfaces()
+} })
+
 // ---- Color, measured where it paints ----------------------------------------
-const SURFACES = ['canvas', 'surface', 'surface-inset', 'float']
 const COLORS = [
   ...SURFACES.map(name => [name]),
   ['ink', SURFACES, 4.5], ['muted', SURFACES, 4.5], ['accent-text', SURFACES, 4.5], ['accent'], ['viz-primary', SURFACES, 3], ['accent-secondary', SURFACES, 4.5],
@@ -88,11 +145,14 @@ const COLORS = [
 const pen = make('canvas', { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
 const probe = make('span', { hidden: true })
 document.body.append(probe)
-function hexOf(name) {
-  probe.className = ''
-  const run = probe.animate([{ color: `var(--mb-${name})` }, { color: `var(--mb-${name})` }], { duration: 1, fill: 'both' })
-  pen.clearRect(0, 0, 1, 1); pen.fillStyle = getComputedStyle(probe).color; pen.fillRect(0, 0, 1, 1)
-  run.cancel()
+function hexOf(...layers) {
+  pen.clearRect(0, 0, 1, 1)
+  for (const name of layers) {
+    const run = probe.animate({ color: [`var(--mb-${name})`, `var(--mb-${name})`] }, { duration: 1, fill: 'both' })
+    pen.fillStyle = getComputedStyle(probe).color
+    pen.fillRect(0, 0, 1, 1)
+    run.cancel()
+  }
   return '#' + [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('')
 }
 const chips = COLORS.map(([name, grounds, floor]) => {
@@ -103,6 +163,20 @@ const chips = COLORS.map(([name, grounds, floor]) => {
 })
 part('Color', 'Each color at its weakest against every ground it sits on. Words need 4.5 to 1, marks 3 to 1.', chips.map(chip => chip.node), 'small')
 function measure() {
+  readSurfaces()
+  // The headless storyboard check never presses a switch. Check every
+  // state even when the surface study is not the selected view.
+  for (const name of SURFACES) {
+    for (const state of ['wash-hover', 'wash-press']) {
+      const bg = hexOf(name, state)
+      for (const role of ['ink', 'muted', 'accent-text']) {
+        const ratio = contrast(hexOf(role), bg)
+        if (ratio < 4.5) report(`--mb-${role} reaches ${ratio.toFixed(2)}:1 in ${kit.theme.resolved} on ${name} with ${state}. It needs 4.5:1.`)
+      }
+    }
+    const ratio = contrast(hexOf('line'), hexOf(name))
+    if (ratio < LINE_TARGET) report(`--mb-line reaches ${ratio.toFixed(2)}:1 on ${name} in ${kit.theme.resolved}. It needs ${LINE_TARGET}:1.`)
+  }
   for (const { name, grounds, floor, value, paint } of chips) {
     const color = hexOf(name), ratio = grounds && Math.min(...grounds.map(ground => contrast(color, hexOf(ground))))
     paint(color)
@@ -158,15 +232,28 @@ function report(message) {
 problems.forEach(report)
 measure()
 kit.theme.subscribe(measure)
+kit.palette.subscribe(measure)
 
 const modes = ['system', 'light', 'dark']
-if (screen) { find('#tools').remove(); find('#views-bar').remove() } else {
+if (screen) { find('.sb-toolbar').remove() } else {
+  for (const [i, tab] of [...find('#theme').children].entries()) {
+    tab.setAttribute('aria-label', tab.textContent)
+    tab.replaceChildren(createIcon(modes[i]))
+  }
   find('#theme').children[modes.indexOf(kit.theme.preference)].setAttribute('aria-selected', 'true')
   mountSegment(find('#theme'), { manageSelection: true, onSelect: index => kit.theme.set(modes[index]) })
   mountSoundToggle(find('#sound'), kit.sound)
   const screens = find('#screens')
   // Four whole pages are heavy, so they load when someone asks for them.
-  mountViewTabs(find('#views-bar'), find('#views'), { onSelect: (_, { panel }) => { if (panel === screens && !screens.firstChild) screens.append(frames()) } })
+  const show = panel => {
+    if (panel === screens && !screens.firstChild) screens.append(frames())
+    history.replaceState(null, '', '#' + panel.id)
+  }
+  const bar = find('#views-bar')
+  const initial = [...bar.children].find(tab => '#' + tab.getAttribute('aria-controls') === location.hash)
+  initial?.setAttribute('aria-selected', 'true')
+  mountViewTabs(bar, find('#views'), { onSelect: (_, { panel }) => show(panel) })
+  if (initial) show(document.getElementById(initial.getAttribute('aria-controls')))
 }
 function frames() {
   const fit = new ResizeObserver(entries => { for (const { target, contentRect } of entries) target.scale.set({ transform: `scale(${contentRect.width / target.firstChild.offsetWidth})` }) })
