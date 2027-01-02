@@ -44,8 +44,8 @@
   .mb .shell-legal a:first-child { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mb .shell :is(.shell-main a,button) { transition: background-color .15s, transform .18s var(--mb-ease-out); }
-  .mb .shell :is(.shell-main a,button):active { transform: scale(.96); }
+  .mb .shell :is(.shell-main a,button) { transition: background-color var(--mb-tint-time), scale var(--mb-press-time) var(--mb-ease-out); }
+  .mb .shell :is(.shell-main a,button):active { scale: var(--mb-press-scale); }
 }
 @media (forced-colors: active) { .shell-main a[aria-current] { text-decoration: underline; } }
 

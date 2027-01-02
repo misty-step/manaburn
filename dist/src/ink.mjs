@@ -230,13 +230,16 @@ export function mountPress(button, motion) {
       const { stiffness, damping, push } = motion(); depth.k = stiffness * 6; depth.c = damping * Math.sqrt(6); sink = push * .45
     } else {
       // Three percent of a key is a press. Three percent of a card is a lurch.
-      depth.k = KEY.k; depth.c = KEY.c; shrink = Math.min(.03, 8 / (button.offsetWidth || 1))
+      depth.k = KEY.k; depth.c = KEY.c
+      const scale = parseFloat(getComputedStyle(button).getPropertyValue('--mb-press-scale'))
+      shrink = Math.min(Number.isFinite(scale) ? 1 - scale : .03, 8 / (button.offsetWidth || 1))
     }
     letGo = !target && depth.t === 1 && depth.x < .6
     if (!letGo) depth.t = target
     runSprings(run)
   }
   const up = () => { if (depth.t) to(0) }, release = () => { held = false; up() }
+  reduced.addEventListener('change', release, { signal })
   const key = event => event.key === ' ' || event.key === 'Enter'
   // A control inside a pressable card answers for itself.
   const mine = event => { const nearest = event.target.closest('a,button,input,select,textarea,summary,label'); return !nearest || nearest === button || !button.contains(nearest) }

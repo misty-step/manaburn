@@ -2,6 +2,17 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.24.0 — 2027-01-02
+
+Open the [reference kit](/#kit) to try a status word, measure a press, replay a curve or copy an icon at 16, 20 or 24 px.
+
+- `semanticStatus(word, tone)` returns `live`, `good`, `warn`, `bad` or `quiet`. Set that value on a badge’s `data-tone`. A distinct shape accompanies each label. The last child of `.mb-rule-row` stays aligned with the right edge, even when the description wraps.
+- The [icon specimen](/#kit-icons) includes fleet, trace, status-live, scry, capture, eval, shield and radar-off. The model icon now shows a solid in perspective.
+- Buttons, pills, tabs and triggers share one press scale and timing. Reduced motion keeps the controls still. Table rows highlight immediately and data bars stop at their values.
+- Collapsed rails show labels on touch even when a tap doesn’t focus the control. Flipbook type gives more weight to the reader’s font size.
+
+**If you upgrade:** use [the page tuner](/tune/#kit) to resume a personal design. Saved views and shared design links still open there automatically.
+
 ## 0.22.0 — 2027-01-01
 
 Briefs and cockpits get four pieces of their own, and everything in Manaburn now moves on the same few springs, in the app and on film. See each one live in `npx manaburn storyboard`.

@@ -173,7 +173,7 @@
   --mb-grain-shape: square;
   --mb-grain-size: 0.95;
   --mb-grain-density: 0.85;
-  --mb-press-time: 90ms;
+  --mb-press-time: 120ms;
   --mb-view-time: 190ms;
   --mb-viz-primary: light-dark(#de5306, #e1560d);
   --mb-oled: #101113;
@@ -240,7 +240,7 @@
   --mb-drawer-radius: 16px;
   --mb-pill-radius: 10px;
   --mb-stroke: 1px;
-  --mb-press-scale: 0.98;
+  --mb-press-scale: 0.97;
   --mb-body-leading: 1.65;
   --mb-card-padding: 24px;
   --mb-gap-groups: 20px;

@@ -87,7 +87,9 @@ test('the site publishes only public showcase assets with the strict CSP', () =>
   const home = read('index.html')
   assert.equal(home.match(/<nav /g).length, 1, 'one navigation for both widths')
   assert.equal(home.match(/<nav .*?<\/nav>/s)[0].match(/<a /g).length, 5)
-  assert.ok(home.match(/<a /g).length <= 14, 'keep the cover focused')
+  const jump = '<a class="kit-jump" href="#kit">'
+  assert.ok(home.includes(jump) && home.includes('id="kit"'), 'the cover leads to the reference kit')
+  assert.ok(home.replace(jump, '').match(/<a /g).length <= 14, 'keep the cover focused')
   assert.deepEqual(read('_redirects').trim().split('\n'), ['/portal', '/portal/', '/portal/*'].map(path => path + ' /library/#print 301'))
 })
 

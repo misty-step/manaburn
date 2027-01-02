@@ -12,33 +12,208 @@
   <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/navigation.css">
   <!-- shell:head -->
   <link rel="stylesheet" href="/tune/identity.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/home/cover.css">
+  <link rel="stylesheet" href="/home/reference.css">
   <script type="module" src="/home/cover.mjs"></script>
+  <script type="module" src="/home/reference.mjs"></script>
 </head>
 <body>
   <!-- shell:nav -->
-  <main id="content" class="cover">
-    <div class="intro">
-      <h1>Manaburn</h1>
-      <p>Components, motion and living surfaces.<br>Built with plain CSS and JavaScript.</p>
-      <div class="entrances">
-        <a class="mb-pill" href="/components/">Open playground <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="mb-pill mb-pill-secondary" href="/motion/">Try motion</a>
+  <main id="content" class="landing">
+    <div class="cover">
+      <div class="intro">
+        <h1>Manaburn</h1>
+        <p>Components, motion and living surfaces.<br>Built with plain CSS and JavaScript.</p>
+        <div class="entrances">
+          <a class="mb-pill" href="/components/">Open playground<!-- icon:arrow --></a>
+          <a class="mb-pill mb-pill-secondary" href="/motion/">Try motion</a>
+        </div>
+        <div class="install" title="Requires access to the Misty Step repository">
+          <code id="command">npm install github:misty-step/manaburn</code>
+          <button type="button" data-copy="command" aria-label="Copy GitHub install command"><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
+        </div>
       </div>
-      <button class="install" type="button" data-copy="command" aria-label="Copy GitHub install command" title="Requires access to the Misty Step repository"><code id="command">npm install github:misty-step/manaburn</code><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
-    </div>
-    <div class="instrument">
-      <div id="field"><canvas aria-hidden="true"></canvas></div>
-      <div id="shapes" role="group" aria-label="Stir the embers">
-        <button type="button" aria-pressed="false" title="Draw a ring of embers"><span class="mb-sr">Ring</span></button>
-        <button type="button" aria-pressed="true" title="Send a wave of embers"><span class="mb-sr">Wave</span></button>
-        <button type="button" aria-pressed="false" title="Gather a sphere of embers"><span class="mb-sr">Sphere</span></button>
+      <div class="instrument">
+        <div id="field"><canvas aria-hidden="true"></canvas></div>
+        <div id="shapes" role="group" aria-label="Stir the embers">
+          <button type="button" aria-pressed="false" title="Draw a ring of embers"><span class="mb-sr">Ring</span></button>
+          <button type="button" aria-pressed="true" title="Send a wave of embers"><span class="mb-sr">Wave</span></button>
+          <button type="button" aria-pressed="false" title="Gather a sphere of embers"><span class="mb-sr">Sphere</span></button>
+        </div>
+        <div class="wind"><span>Stir the embers</span><button id="pause" type="button" aria-label="Pause"></button></div>
       </div>
-      <div class="wind"><span>Stir the embers</span><button id="pause" type="button" aria-label="Pause"></button></div>
+      <a class="kit-jump" href="#kit">Reference kit<!-- icon:chevron --></a>
     </div>
+    <section id="kit" aria-labelledby="kit-title">
+      <div class="kit-landscape">
+        <h2 id="kit-title">Reference kit</h2>
+        <p>Try the components and copy the code behind them.</p>
+      </div>
+      <div class="kit-bar">
+        <div class="mb-tabs" id="kit-tabs" aria-label="Reference kit">
+          <button type="button" aria-controls="status-rails" aria-selected="true"><!-- icon:status-live -->Status <span>rails</span></button>
+          <button type="button" aria-controls="press-controls"><!-- icon:press --><span>Tactile </span>Press</button>
+          <button type="button" aria-controls="motion-curves"><!-- icon:curve -->Motion <span>curves</span></button>
+          <button type="button" aria-controls="icon-specimen"><!-- icon:grid -->Icons</button>
+        </div>
+        <div id="kit-theme" role="group" aria-label="Appearance">
+          <button type="button" value="system" aria-label="System" title="System"><!-- icon:system --></button>
+          <button type="button" value="light" aria-label="Light" title="Light"><!-- icon:light --></button>
+          <button type="button" value="dark" aria-label="Dark" title="Dark"><!-- icon:dark --></button>
+        </div>
+      </div>
+      <div id="kit-panels">
+        <div id="status-rails" class="kit-split">
+          <div>
+            <h3>Semantic status rails</h3>
+            <p>Select a row to inspect its status or try another word.</p>
+            <div class="mb-rule-list" id="kit-rows"></div>
+          </div>
+          <div class="kit-inspector" id="badge-inspector">
+            <div class="kit-heading">
+              <h4><!-- icon:sliders -->Badge inspector</h4>
+              <button type="button" class="mb-pill mb-icon mb-pill-ghost close-proof" popovertarget="badge-inspector" popovertargetaction="hide" aria-label="Close badge inspector"><!-- icon:x --></button>
+              <button type="button" id="restore-badge" class="mb-pill mb-pill-ghost"><!-- icon:reset -->Reset</button>
+            </div>
+            <p id="badge-source"></p>
+            <div class="kit-plate">
+              <output class="mb-badge" id="kit-badge" for="status-word status-tone"></output>
+            </div>
+            <div class="kit-fields">
+              <label>Status word<select class="mb-select" id="status-word"></select></label>
+              <label>Tone<select class="mb-select" id="status-tone"><option value="">Auto</option></select></label>
+            </div>
+            <div class="kit-facts">
+              <code id="kit-tone"></code>
+              <span><!-- icon:check --><output id="badge-ratio"></output> contrast</span>
+            </div>
+            <div class="kit-heading">
+              <div id="badge-format" role="group" aria-label="Code example">
+                <button type="button" value="html" aria-pressed="true">HTML</button>
+                <button type="button" value="class" aria-pressed="false">Class</button>
+                <button type="button" value="js" aria-pressed="false">JS</button>
+              </div>
+              <button type="button" data-copy="badge-code" aria-label="Copy badge code"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="badge-code"></code></pre>
+          </div>
+        </div>
+        <div id="press-controls" class="kit-split" hidden>
+          <div>
+            <h3>Tactile press controls</h3>
+            <p>Hold a control with a pointer or the space bar. Release to activate it.</p>
+            <div id="press-bench" class="mb-rule-list">
+              <div><b>Button</b><button type="button" id="press-count">Count presses</button></div>
+              <div><b>Pill</b><button type="button" class="mb-pill" id="pin" aria-pressed="false"><!-- icon:pin --><span>Pin item</span></button></div>
+              <div><b>Tabs</b>
+                <div>
+                  <div class="mb-segment" id="sample-tabs" aria-label="View">
+                    <button aria-controls="sample-list" aria-selected="true"><!-- icon:list -->List</button>
+                    <button aria-controls="sample-grid"><!-- icon:grid -->Grid</button>
+                  </div>
+                  <span class="mb-sr" id="sample-list">List view selected</span>
+                  <span class="mb-sr" id="sample-grid" hidden>Grid view selected</span>
+                </div>
+              </div>
+              <div><b>Trigger</b>
+                <button class="mb-pill mb-pill-secondary" type="button" popovertarget="sample-menu">More actions<!-- icon:chevron --></button>
+                <div id="sample-menu" class="mb-popover" popover>
+                  <button type="button" class="mb-pill mb-pill-ghost" popovertarget="sample-menu" popovertargetaction="hide" id="reset-count"><!-- icon:reset -->Reset count</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="kit-inspector">
+            <h4><!-- icon:pick -->Press inspector</h4>
+            <div class="kit-plate"><output id="press-scale">1.000</output></div>
+            <div class="kit-facts"><code id="press-depth"></code><span id="press-state">At rest</span></div>
+            <div class="kit-heading"><b>CSS</b>
+              <button type="button" data-copy="press-code" aria-label="Copy press CSS"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="press-code">@media (prefers-reduced-motion:
+        no-preference) {
+  .key {
+    transition: scale var(--mb-press-time)
+      var(--mb-ease-out);
+  }
+  .key:active {
+    scale: var(--mb-press-scale);
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div id="motion-curves" class="kit-split" hidden>
+          <div>
+            <div class="kit-heading">
+              <h3>Motion curves</h3>
+              <button type="button" class="mb-pill" id="replay-curve"><!-- icon:play -->Replay</button>
+            </div>
+            <p>Follow the same distance at two speeds. Both stop exactly at the value.</p>
+            <div class="mb-rule-list" id="curve-tracks">
+              <div><b>Row hover</b><span>0 ms</span></div>
+              <div><b>Ease out</b><span>160 ms</span><span class="mb-bar-track"><span class="mb-bar-fill"></span></span></div>
+              <div><b>Linear</b><span>160 ms</span><span class="mb-bar-track"><span class="mb-bar-fill" data-tone="secondary"></span></span></div>
+            </div>
+            <label class="mb-switch kit-check"><input type="checkbox" id="slow-curve"><span class="mb-switch-track"></span>Slow playback to ¼ speed</label>
+            <p id="motion-state" role="status"></p>
+          </div>
+          <div class="kit-inspector">
+            <h4><!-- icon:curve -->Ease out</h4>
+            <div class="kit-plot">
+              <svg viewBox="-6 -6 312 172" role="img" aria-label="Ease out reaches its target from below, with no overshoot.">
+                <path d="M0 160H300V0H0ZM75 0V160M150 0V160M225 0V160M0 40H300M0 80H300M0 120H300"/>
+                <path d="M0 160L300 0" stroke-dasharray="4 5"/>
+                <path id="curve-line"/>
+                <circle id="curve-point" cx="300" cy="0" r="5"/>
+              </svg>
+            </div>
+            <div class="kit-facts"><code>--mb-ease-out</code><span>0% overshoot</span></div>
+            <div class="kit-heading"><b>CSS</b>
+              <button type="button" data-copy="curve-code" aria-label="Copy timing CSS"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="curve-code"></code></pre>
+          </div>
+        </div>
+        <div id="icon-specimen" class="kit-split" hidden>
+          <div>
+            <div class="kit-heading">
+              <h3>Icon specimen</h3>
+              <output class="mb-meta" id="icon-total" for="icon-search"></output>
+            </div>
+            <div class="kit-search">
+              <label><!-- icon:search --><input type="search" class="mb-input" placeholder="Search icons" id="icon-search" aria-label="Search icons"></label>
+              <div id="icon-size" role="group" aria-label="Icon size">
+                <button type="button" value="16" aria-pressed="false">16 px</button>
+                <button type="button" value="20" aria-pressed="true">20 px</button>
+                <button type="button" value="24" aria-pressed="false">24 px</button>
+              </div>
+            </div>
+            <div id="icon-grid"></div>
+            <p id="no-icons" hidden>No matching icons. <button type="button" class="mb-pill mb-pill-secondary">Clear search</button></p>
+          </div>
+          <div class="kit-inspector" id="icon-inspector">
+            <div class="kit-heading">
+              <h4 id="icon-name"></h4>
+              <button type="button" class="mb-pill mb-icon mb-pill-ghost close-proof" popovertarget="icon-inspector" popovertargetaction="hide" aria-label="Close icon inspector"><!-- icon:x --></button>
+            </div>
+            <div class="kit-plate" id="icon-large"></div>
+            <div class="kit-proofs">
+              <div class="proof-light">Light</div>
+              <div class="proof-dark">Dark</div>
+            </div>
+            <div class="kit-heading"><b>JavaScript</b>
+              <button type="button" data-copy="icon-code" aria-label="Copy icon JavaScript"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="icon-code"></code></pre>
+            <p>16 × 16 grid, 1.5 px stroke. Icons inherit the text color.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <!-- shell:footer -->
 </body>

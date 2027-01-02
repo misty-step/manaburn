@@ -12,47 +12,222 @@
   <link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/navigation.css">
   <link rel="stylesheet" href="/shell/shell.css">
   <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
   <link rel="stylesheet" href="/tune/identity.css">
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/home/cover.css">
+  <link rel="stylesheet" href="/home/reference.css">
   <script type="module" src="/home/cover.mjs"></script>
+  <script type="module" src="/home/reference.mjs"></script>
 </head>
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.22.0" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.24.0" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
       <a href="/motion/">Motion</a>
       <a href="/surfaces/">Surfaces</a>
-      <a href="/palettes/">Tokens &amp; Palettes</a>
+      <a href="/palettes/">Tokens and palettes</a>
       <a href="/docs/">Docs</a>
     </nav>
-    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
-  <main id="content" class="cover">
-    <div class="intro">
-      <h1>Manaburn</h1>
-      <p>Components, motion and living surfaces.<br>Built with plain CSS and JavaScript.</p>
-      <div class="entrances">
-        <a class="mb-pill" href="/components/">Open playground <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="mb-pill mb-pill-secondary" href="/motion/">Try motion</a>
+  <main id="content" class="landing">
+    <div class="cover">
+      <div class="intro">
+        <h1>Manaburn</h1>
+        <p>Components, motion and living surfaces.<br>Built with plain CSS and JavaScript.</p>
+        <div class="entrances">
+          <a class="mb-pill" href="/components/">Open playground<svg data-manaburn-icon="arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="mb-pill mb-pill-secondary" href="/motion/">Try motion</a>
+        </div>
+        <div class="install" title="Requires access to the Misty Step repository">
+          <code id="command">npm install github:misty-step/manaburn</code>
+          <button type="button" data-copy="command" aria-label="Copy GitHub install command"><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
+        </div>
       </div>
-      <button class="install" type="button" data-copy="command" aria-label="Copy GitHub install command" title="Requires access to the Misty Step repository"><code id="command">npm install github:misty-step/manaburn</code><span class="icon" aria-hidden="true"></span><span role="status"></span></button>
-    </div>
-    <div class="instrument">
-      <div id="field"><canvas aria-hidden="true"></canvas></div>
-      <div id="shapes" role="group" aria-label="Stir the embers">
-        <button type="button" aria-pressed="false" title="Draw a ring of embers"><span class="mb-sr">Ring</span></button>
-        <button type="button" aria-pressed="true" title="Send a wave of embers"><span class="mb-sr">Wave</span></button>
-        <button type="button" aria-pressed="false" title="Gather a sphere of embers"><span class="mb-sr">Sphere</span></button>
+      <div class="instrument">
+        <div id="field"><canvas aria-hidden="true"></canvas></div>
+        <div id="shapes" role="group" aria-label="Stir the embers">
+          <button type="button" aria-pressed="false" title="Draw a ring of embers"><span class="mb-sr">Ring</span></button>
+          <button type="button" aria-pressed="true" title="Send a wave of embers"><span class="mb-sr">Wave</span></button>
+          <button type="button" aria-pressed="false" title="Gather a sphere of embers"><span class="mb-sr">Sphere</span></button>
+        </div>
+        <div class="wind"><span>Stir the embers</span><button id="pause" type="button" aria-label="Pause"></button></div>
       </div>
-      <div class="wind"><span>Stir the embers</span><button id="pause" type="button" aria-label="Pause"></button></div>
+      <a class="kit-jump" href="#kit">Reference kit<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
+    <section id="kit" aria-labelledby="kit-title">
+      <div class="kit-landscape">
+        <h2 id="kit-title">Reference kit</h2>
+        <p>Try the components and copy the code behind them.</p>
+      </div>
+      <div class="kit-bar">
+        <div class="mb-tabs" id="kit-tabs" aria-label="Reference kit">
+          <button type="button" aria-controls="status-rails" aria-selected="true"><svg data-manaburn-icon="status-live" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.75" fill="currentColor" stroke="none" stroke-width="1.5"/><path d="M5 5a4.25 4.25 0 0 0 0 6m6-6a4.25 4.25 0 0 1 0 6M3 3a7.1 7.1 0 0 0 0 10M13 3a7.1 7.1 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Status <span>rails</span></button>
+          <button type="button" aria-controls="press-controls"><svg data-manaburn-icon="press" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 10.5v3h12v-3M8 1.5V10M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tactile </span>Press</button>
+          <button type="button" aria-controls="motion-curves"><svg data-manaburn-icon="curve" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 13.5C4 3 6 2.5 14 2.5M2 3v2m0 3v1M7 13.5h1m3 0h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Motion <span>curves</span></button>
+          <button type="button" aria-controls="icon-specimen"><svg data-manaburn-icon="grid" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h4.25v4.25H2zM9.75 2H14v4.25H9.75zM2 9.75h4.25V14H2zM9.75 9.75H14V14H9.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Icons</button>
+        </div>
+        <div id="kit-theme" role="group" aria-label="Appearance">
+          <button type="button" value="system" aria-label="System" title="System"><svg data-manaburn-icon="system" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+          <button type="button" value="light" aria-label="Light" title="Light"><svg data-manaburn-icon="light" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.5m0 11V15M1 8h1.5m11 0H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" value="dark" aria-label="Dark" title="Dark"><svg data-manaburn-icon="dark" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M14 9.5A5.75 5.75 0 0 1 6.5 2 6.2 6.2 0 1 0 14 9.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div id="kit-panels">
+        <div id="status-rails" class="kit-split">
+          <div>
+            <h3>Semantic status rails</h3>
+            <p>Select a row to inspect its status or try another word.</p>
+            <div class="mb-rule-list" id="kit-rows"></div>
+          </div>
+          <div class="kit-inspector" id="badge-inspector">
+            <div class="kit-heading">
+              <h4><svg data-manaburn-icon="sliders" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 4.5h7m3 0h2M2 11.5h2m3 0h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="4.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.5" cy="11.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Badge inspector</h4>
+              <button type="button" class="mb-pill mb-icon mb-pill-ghost close-proof" popovertarget="badge-inspector" popovertargetaction="hide" aria-label="Close badge inspector"><svg data-manaburn-icon="x" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" id="restore-badge" class="mb-pill mb-pill-ghost"><svg data-manaburn-icon="reset" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3.2 6.2A5 5 0 1 1 3 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 2.8v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset</button>
+            </div>
+            <p id="badge-source"></p>
+            <div class="kit-plate">
+              <output class="mb-badge" id="kit-badge" for="status-word status-tone"></output>
+            </div>
+            <div class="kit-fields">
+              <label>Status word<select class="mb-select" id="status-word"></select></label>
+              <label>Tone<select class="mb-select" id="status-tone"><option value="">Auto</option></select></label>
+            </div>
+            <div class="kit-facts">
+              <code id="kit-tone"></code>
+              <span><svg data-manaburn-icon="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><output id="badge-ratio"></output> contrast</span>
+            </div>
+            <div class="kit-heading">
+              <div id="badge-format" role="group" aria-label="Code example">
+                <button type="button" value="html" aria-pressed="true">HTML</button>
+                <button type="button" value="class" aria-pressed="false">Class</button>
+                <button type="button" value="js" aria-pressed="false">JS</button>
+              </div>
+              <button type="button" data-copy="badge-code" aria-label="Copy badge code"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="badge-code"></code></pre>
+          </div>
+        </div>
+        <div id="press-controls" class="kit-split" hidden>
+          <div>
+            <h3>Tactile press controls</h3>
+            <p>Hold a control with a pointer or the space bar. Release to activate it.</p>
+            <div id="press-bench" class="mb-rule-list">
+              <div><b>Button</b><button type="button" id="press-count">Count presses</button></div>
+              <div><b>Pill</b><button type="button" class="mb-pill" id="pin" aria-pressed="false"><svg data-manaburn-icon="pin" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m8 1.5 6.5 6.5-1.75.25L10 11l-.25 2L3 6.25 5 6l2.75-2.75ZM6.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pin item</span></button></div>
+              <div><b>Tabs</b>
+                <div>
+                  <div class="mb-segment" id="sample-tabs" aria-label="View">
+                    <button aria-controls="sample-list" aria-selected="true"><svg data-manaburn-icon="list" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="2" cy="3.5" r="1" fill="currentColor"/><circle cx="2" cy="8" r="1" fill="currentColor"/><circle cx="2" cy="12.5" r="1" fill="currentColor"/><path d="M5.5 3.5H14M5.5 8H14m-8.5 4.5H14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>List</button>
+                    <button aria-controls="sample-grid"><svg data-manaburn-icon="grid" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h4.25v4.25H2zM9.75 2H14v4.25H9.75zM2 9.75h4.25V14H2zM9.75 9.75H14V14H9.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Grid</button>
+                  </div>
+                  <span class="mb-sr" id="sample-list">List view selected</span>
+                  <span class="mb-sr" id="sample-grid" hidden>Grid view selected</span>
+                </div>
+              </div>
+              <div><b>Trigger</b>
+                <button class="mb-pill mb-pill-secondary" type="button" popovertarget="sample-menu">More actions<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <div id="sample-menu" class="mb-popover" popover>
+                  <button type="button" class="mb-pill mb-pill-ghost" popovertarget="sample-menu" popovertargetaction="hide" id="reset-count"><svg data-manaburn-icon="reset" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3.2 6.2A5 5 0 1 1 3 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 2.8v3.6h3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset count</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="kit-inspector">
+            <h4><svg data-manaburn-icon="pick" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Press inspector</h4>
+            <div class="kit-plate"><output id="press-scale">1.000</output></div>
+            <div class="kit-facts"><code id="press-depth"></code><span id="press-state">At rest</span></div>
+            <div class="kit-heading"><b>CSS</b>
+              <button type="button" data-copy="press-code" aria-label="Copy press CSS"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="press-code">@media (prefers-reduced-motion:
+        no-preference) {
+  .key {
+    transition: scale var(--mb-press-time)
+      var(--mb-ease-out);
+  }
+  .key:active {
+    scale: var(--mb-press-scale);
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div id="motion-curves" class="kit-split" hidden>
+          <div>
+            <div class="kit-heading">
+              <h3>Motion curves</h3>
+              <button type="button" class="mb-pill" id="replay-curve"><svg data-manaburn-icon="play" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><polygon points="5,3.3 13,8 5,12.7" fill="currentColor"/></svg>Replay</button>
+            </div>
+            <p>Follow the same distance at two speeds. Both stop exactly at the value.</p>
+            <div class="mb-rule-list" id="curve-tracks">
+              <div><b>Row hover</b><span>0 ms</span></div>
+              <div><b>Ease out</b><span>160 ms</span><span class="mb-bar-track"><span class="mb-bar-fill"></span></span></div>
+              <div><b>Linear</b><span>160 ms</span><span class="mb-bar-track"><span class="mb-bar-fill" data-tone="secondary"></span></span></div>
+            </div>
+            <label class="mb-switch kit-check"><input type="checkbox" id="slow-curve"><span class="mb-switch-track"></span>Slow playback to ¼ speed</label>
+            <p id="motion-state" role="status"></p>
+          </div>
+          <div class="kit-inspector">
+            <h4><svg data-manaburn-icon="curve" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 13.5C4 3 6 2.5 14 2.5M2 3v2m0 3v1M7 13.5h1m3 0h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Ease out</h4>
+            <div class="kit-plot">
+              <svg viewBox="-6 -6 312 172" role="img" aria-label="Ease out reaches its target from below, with no overshoot.">
+                <path d="M0 160H300V0H0ZM75 0V160M150 0V160M225 0V160M0 40H300M0 80H300M0 120H300"/>
+                <path d="M0 160L300 0" stroke-dasharray="4 5"/>
+                <path id="curve-line"/>
+                <circle id="curve-point" cx="300" cy="0" r="5"/>
+              </svg>
+            </div>
+            <div class="kit-facts"><code>--mb-ease-out</code><span>0% overshoot</span></div>
+            <div class="kit-heading"><b>CSS</b>
+              <button type="button" data-copy="curve-code" aria-label="Copy timing CSS"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="curve-code"></code></pre>
+          </div>
+        </div>
+        <div id="icon-specimen" class="kit-split" hidden>
+          <div>
+            <div class="kit-heading">
+              <h3>Icon specimen</h3>
+              <output class="mb-meta" id="icon-total" for="icon-search"></output>
+            </div>
+            <div class="kit-search">
+              <label><svg data-manaburn-icon="search" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="search" class="mb-input" placeholder="Search icons" id="icon-search" aria-label="Search icons"></label>
+              <div id="icon-size" role="group" aria-label="Icon size">
+                <button type="button" value="16" aria-pressed="false">16 px</button>
+                <button type="button" value="20" aria-pressed="true">20 px</button>
+                <button type="button" value="24" aria-pressed="false">24 px</button>
+              </div>
+            </div>
+            <div id="icon-grid"></div>
+            <p id="no-icons" hidden>No matching icons. <button type="button" class="mb-pill mb-pill-secondary">Clear search</button></p>
+          </div>
+          <div class="kit-inspector" id="icon-inspector">
+            <div class="kit-heading">
+              <h4 id="icon-name"></h4>
+              <button type="button" class="mb-pill mb-icon mb-pill-ghost close-proof" popovertarget="icon-inspector" popovertargetaction="hide" aria-label="Close icon inspector"><svg data-manaburn-icon="x" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <div class="kit-plate" id="icon-large"></div>
+            <div class="kit-proofs">
+              <div class="proof-light">Light</div>
+              <div class="proof-dark">Dark</div>
+            </div>
+            <div class="kit-heading"><b>JavaScript</b>
+              <button type="button" data-copy="icon-code" aria-label="Copy icon JavaScript"><span class="icon"></span>Copy<span role="status"></span></button>
+            </div>
+            <pre><code id="icon-code"></code></pre>
+            <p>16 × 16 grid, 1.5 px stroke. Icons inherit the text color.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="shell-end" data-shell="footer">
     <div class="shell-legal">

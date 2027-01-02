@@ -190,9 +190,26 @@ export function mountRail(rail, toggle, { storageKey, collapsed, onChange, name 
     if (event && event.target !== rail) return
     if (!rail.getAnimations?.().some(a => sizes.includes(a.transitionProperty))) rail.removeAttribute('data-rail-moving')
   }
+  // Some touch browsers never focus a tapped button. Disclose on contact,
+  // including on hybrid screens, without consuming the link's first tap.
+  let touched, expiry
+  function dismiss() {
+    clearTimeout(expiry)
+    touched?.removeAttribute('data-rail-touch')
+    touched = null
+  }
+  rail.addEventListener('pointerdown', event => {
+    dismiss()
+    if (!state || event.pointerType !== 'touch') return
+    touched = event.target.closest('.mb-rail-item')
+    touched?.setAttribute('data-rail-touch', '')
+  }, { signal })
+  rail.addEventListener('pointerup', () => { if (touched) expiry = setTimeout(dismiss, 1800) }, { signal })
+  rail.addEventListener('pointercancel', dismiss, { signal })
   // Only name a toggle that shows no words and was not named by its app.
   const naming = !toggle.textContent?.trim() && !toggle.getAttribute('aria-label')
   function set(next, initial = false) {
+    dismiss()
     state = !!next
     if (!initial) rail.setAttribute('data-rail-live', ''), rail.setAttribute('data-rail-moving', '')
     rail.setAttribute('data-collapsed', String(state))
@@ -215,6 +232,7 @@ export function mountRail(rail, toggle, { storageKey, collapsed, onChange, name 
     isCollapsed: () => state,
     destroy() {
       controller.abort()
+      dismiss()
       rail.removeAttribute('data-rail-live')
       rail.removeAttribute('data-rail-moving')
       toggle.removeAttribute('aria-expanded')

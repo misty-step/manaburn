@@ -179,10 +179,14 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   color: var(--mb-cta-fg);
   font: 500 .8125rem/1.2 var(--mb-sans);
   pointer-events: none;
+  inline-size: max-content;
+  max-inline-size: min(20rem, 65vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
   overflow: visible;
 }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) { overflow: visible; }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) .mb-rail-label { opacity: 1; translate: 0 -50%; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active, [data-rail-touch]) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active, [data-rail-touch]) .mb-rail-label { opacity: 1; translate: 0 -50%; }
 @media (hover: hover) and (pointer: fine) {
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
@@ -219,7 +223,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item .mb-rail-label { transition: opacity 120ms var(--mb-ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
+    .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover:where(:not(:focus-visible, :active, [data-rail-touch])) .mb-rail-label { transition: opacity 120ms var(--mb-ease-out) 260ms; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -250,7 +254,6 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 /* A fill reaches a little past its words. The clip leaves that much showing. */
 .mb-views { overflow: clip; overflow-clip-margin: var(--mb-room); }
 @media (prefers-reduced-motion: no-preference) {
-  .mb-view-tabs > button:active { transform: scale(var(--mb-press-scale)); }
   :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
   :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }
   :root:has(.mb-views.mb-route)::view-transition-group(mb-page) {

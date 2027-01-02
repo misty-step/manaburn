@@ -67,3 +67,29 @@ Use a `div` when there is nothing to open. Put a `<video controls preload="none"
   <figure class="mb-receipt-preview"><video controls preload="none" src="/clip.mp4"></video><figcaption>Both harbors agree with the gauge.</figcaption></figure>
 </details>
 ```
+
+## Status rails
+
+Use one child for the title and description, one for the status. The rail holds the right edge while both columns wrap. Keep the actual word; a check mark alone cannot tell “verified” from “shipped”.
+
+```html
+<ul class="mb-rule-list">
+  <li class="mb-rule-row">
+    <div><strong>Release checks</strong><br>All 28 checks passed.</div>
+    <span class="mb-badge" data-tone="good">Verified</span>
+  </li>
+</ul>
+```
+
+```js
+import { semanticStatus } from '@misty-step/manaburn'
+
+function showStatus(badge, label, tone) {
+  badge.textContent = label
+  badge.dataset.tone = semanticStatus(label, tone)
+}
+```
+
+A known explicit tone wins. Otherwise the label determines the tone, with unknown words falling back to `quiet`. For static markup the modifiers `.mb-badge-live`, `.mb-badge-ok`, `.mb-badge-warn`, `.mb-badge-bad` and `.mb-badge-quiet` correspond to `live`, `good`, `warn`, `bad` and `quiet`. Use a modifier **or** a data attribute. A supplied SVG replaces the automatic mark.
+
+Try the [reference kit](https://manaburn.mistystep.io/#kit) to see all the words, override a tone and check the contrast.

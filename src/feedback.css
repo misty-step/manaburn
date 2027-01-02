@@ -49,8 +49,9 @@
       border-color var(--mb-feedback-tint), box-shadow var(--mb-feedback-tint),
       scale var(--mb-feedback-press) var(--mb-feedback-ease);
   }
-  :where(.mb-feedback) :where(button:enabled:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [role="tab"]), [role="button"]:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [aria-disabled="true"])):active {
-    scale: .97;
+  /* Standalone legacy feedback only; .mb already handles all controls. */
+  :where(.mb-feedback) :where(button:enabled:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [role="tab"]), [role="button"]:not(.mb-pill, .mb-lift, .ug-pill, .ug-lift, [aria-disabled="true"])):where(:not(.mb *, [aria-disabled=true], :disabled)):active {
+    scale: var(--mb-press-scale, .97);
   }
   :where(.mb-feedback) :where(dialog:not(.mb-dialog, .ug-dialog), [popover]:not(.mb-floating)) {
     transition: opacity var(--mb-feedback-press), translate var(--mb-feedback-lift) var(--mb-feedback-ease);

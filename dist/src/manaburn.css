@@ -230,7 +230,7 @@
   --mb-hairline: var(--mb-stroke) solid var(--mb-line);
   --mb-shadow: none;
   --mb-shadow-float: 0 40px 80px light-dark(rgb(0 0 0 / 0.078), rgb(0 0 0 / 0.235)), 0 20px 40px light-dark(rgb(0 0 0 / 0.094), rgb(0 0 0 / 0.281)), 0 10px 20px light-dark(rgb(0 0 0 / 0.109), rgb(0 0 0 / 0.328)), 0 5px 10px light-dark(rgb(0 0 0 / 0.125), rgb(0 0 0 / 0.374)), 0 2.5px 5px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42));
-  --mb-press-scale: 0.94;
+  --mb-press-scale: 0.97;
 }
 :root[data-mb-theme='light'] { color-scheme: light; }
 :root[data-mb-theme='dark'] { color-scheme: dark; }
@@ -287,6 +287,10 @@
     --mb-viz-hatch: color-mix(in srgb, var(--mb-ink) 34%, transparent);
 
     /* Always use both halves of a pair. Each clears 4.5:1, hovered and pressed too. */
+    --mb-live-bg: light-dark(#DBE9FF, #162E50);
+    --mb-live-fg: light-dark(#114BA0, #90C1FF);
+    --mb-quiet-bg: light-dark(#E7E8ED, #303039);
+    --mb-quiet-fg: light-dark(#44485A, #CBCADA);
     --mb-signal-bg: color-mix(in srgb, var(--mb-accent) 14%, var(--mb-surface));
     --mb-signal-fg: color-mix(in srgb, var(--mb-accent-text) 60%, var(--mb-ink));
     --mb-ok-bg: color-mix(in srgb, var(--mb-viz-positive) 14%, var(--mb-surface));

@@ -146,7 +146,7 @@ html:has(.mb-table-wrap) {
   letter-spacing: inherit;
   text-align: start;
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+  transition: scale var(--mb-press-time) var(--mb-ease-out), color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
 }
 
 .mb-table thead th[data-align='end'] .mb-table-sort {
@@ -263,7 +263,6 @@ html:has(.mb-table-wrap) {
 .mb-table tbody tr.mb-table-row {
   position: relative;
   background: var(--mb-surface);
-  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
 }
 
 .mb-table tbody tr.mb-table-row > :is(th, td) {
@@ -420,7 +419,7 @@ html:has(.mb-table-wrap) {
   background: transparent;
   color: var(--mb-muted);
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+  transition: scale var(--mb-press-time) var(--mb-ease-out), color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
 }
 
 .mb-table-expand svg {

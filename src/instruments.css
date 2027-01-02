@@ -71,7 +71,7 @@
   border-radius: 12% 8px 13% 10px / 8px 12% 10px 12%;
   border: 1.6px solid;
   box-shadow: 1px 3px 0 currentColor;
-  transition: transform 140ms var(--mb-ease-out);
+  transition: transform 140ms var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
   cursor: pointer;
 }
 .mb-node small { color: var(--mb-muted); font: .71rem var(--mb-mono); text-transform: uppercase; letter-spacing: .07em; }
@@ -367,8 +367,8 @@ button.mb-viewport {
 .mb-ruler > span { width: 1px; height: 5px; align-self: end; background: currentColor; }
 .mb-ruler > :is(:nth-child(5n + 1), :last-child) { height: 10px; }
 @media (prefers-reduced-motion: no-preference) {
-  .mb-key { transition: transform var(--mb-press-time) var(--mb-ease-out), box-shadow var(--mb-press-time); }
-  .mb-key:active { transform: translateY(1px) scale(var(--mb-press-scale)); }
+  .mb-key { transition: scale var(--mb-press-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out), box-shadow var(--mb-press-time); }
+  .mb-key:active { transform: translateY(1px); }
 }
 [data-manaburn-register=cantrip-particles] .mb-well {
   background: radial-gradient(ellipse at 48% 52%, color-mix(in srgb, var(--mb-accent) 12%, var(--mb-surface)), var(--mb-surface-inset) 72%);
@@ -395,8 +395,9 @@ button.mb-viewport {
   & :is(.mb-key[aria-pressed], .mb-view-tabs > button)::before {
     display: inline-block;
     content: '';
+    flex: none;
     inline-size: 7px;
-    block-size: 7px;
+    aspect-ratio: 1;
     margin-inline-end: 8px;
     border-radius: 50%;
     background: var(--mb-line-strong);

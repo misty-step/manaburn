@@ -361,6 +361,19 @@
 .mb-chrome > :first-child { justify-self: start; }
 .mb-chrome > :last-child { justify-self: end; }
 
+/* One depth channel, separate from transforms that place, lift or turn
+   a control. The explicit ink spring and game squash own their own scale. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.mb) :where(button, summary, input:is([type=button], [type=reset], [type=submit]),
+    [role=button], [role=tab], [popovertarget], .mb-pill, .mb-key, .mb-lift, .mb-tabs a,
+    .mb-rail-item, .mb-select-trigger, .mb-menu-item, .mb-tray-item, .mb-rule-row[href]) {
+    transition: scale var(--mb-press-time) var(--mb-ease-out);
+    &:where(:active):not(:where(:disabled, [aria-disabled=true], .mb-squish, .mb-feedback [data-mb-press])) {
+      scale: var(--mb-press-scale);
+    }
+  }
+}
+
 .mb .mb-pill {
   display: inline-flex;
   align-items: center;
@@ -378,14 +391,13 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform var(--mb-press-time) var(--mb-ease-out),
+  transition: scale var(--mb-press-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out),
     box-shadow var(--mb-tint-time) var(--mb-ease-out),
     background-color var(--mb-tint-time) var(--mb-ease-out),
     color var(--mb-tint-time) var(--mb-ease-out);
 }
 /* Press feedback is a scale and a tint, so it still reads with motion off. */
 .mb .mb-pill:active {
-  transform: scale(var(--mb-press-scale));
   background-color: color-mix(in srgb, var(--mb-cta-bg) 82%, var(--mb-canvas));
 }
 .mb .mb-pill:disabled, .mb .mb-pill[aria-disabled='true'] {
@@ -456,14 +468,13 @@
   color: var(--mb-muted);
   background: transparent;
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
+  transition: color var(--mb-tint-time) var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
 }
-.mb .mb-segment > button:active { transform: scale(var(--mb-press-scale)); }
 .mb .mb-segment > button:focus-visible { outline-offset: -2px; }
 .mb .mb-segment > button[aria-selected='true'] {
   background: var(--mb-cta-bg);
   color: var(--mb-cta-fg);
-  transition: transform var(--mb-press-time) var(--mb-ease-out);
+  transition: scale var(--mb-press-time) var(--mb-ease-out);
 }
 /* The spring overlay is decorative. On keyboard focus the real buttons paint
    both the selection and the focus ring, with no second label covering either. */
@@ -472,6 +483,12 @@
   color: var(--mb-ink);
 }
 .mb-segment:has(> button:focus-visible) > .mb-segment-ink { visibility: hidden; }
+/* Don't leave a motionless inverse copy on top of a pressed selection. */
+.mb-segment:has(> button[aria-selected='true']:active) > .mb-segment-ink { visibility: hidden; }
+.mb .mb-segment:has(> .mb-segment-ink):not(:has(> button:focus-visible)) > button[aria-selected='true']:active {
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+}
 .mb-segment-ink {
   position: absolute;
   inset: var(--mb-space-1);
@@ -544,7 +561,7 @@
   color: var(--mb-muted);
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out);
+  transition: color var(--mb-tint-time) var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
 }
 .mb-tabs a[aria-current='page'], .mb-tabs button[aria-selected='true'] {
   color: var(--mb-ink);
@@ -571,7 +588,7 @@
 }
 .mb-card-divide + .mb-card-divide { border-block-start: var(--mb-hairline); }
 .mb .mb-lift {
-  transition: transform var(--mb-lift-time) var(--mb-ease-out),
+  transition: scale var(--mb-press-time) var(--mb-ease-out), transform var(--mb-lift-time) var(--mb-ease-out),
     border-color var(--mb-tint-time) var(--mb-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -584,10 +601,10 @@
   .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
   .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
 }
-.mb .mb-lift:active { transform: translateY(-1px) scale(var(--mb-press-scale)); }
+.mb .mb-lift:active { transform: translateY(-1px); }
 
 /* Semantic badges, inline notices, empty states and keyboard caps. */
-.mb-badge {
+.mb-badge, :where(.mb-badge-live, .mb-badge-ok, .mb-badge-warn, .mb-badge-bad, .mb-badge-quiet) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -603,9 +620,46 @@
   overflow-wrap: anywhere;
 }
 .mb-badge svg { inline-size: 12px; block-size: 12px; flex: none; }
-.mb-badge-ok { background: color-mix(in srgb, var(--mb-ink) 12%, transparent); }
-.mb-badge-warn { background: var(--mb-surface); box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-accent); color: var(--mb-accent-text); }
-.mb-badge-bad { background: var(--mb-accent-text); color: var(--mb-surface); }
+/* Pair each ink with an opaque ground, even inside a pressed row. Live is
+   blue, independent of a product's accent (which can itself be red or green). */
+.mb-badge-live, .mb-badge[data-tone='live'] {
+  --mb-status-mark: '●';
+  background: var(--mb-live-bg);
+  color: var(--mb-live-fg);
+}
+.mb-badge-ok, .mb-badge[data-tone='ok'], .mb-badge[data-tone='good'] {
+  --mb-status-mark: '✓';
+  background: var(--mb-ok-bg);
+  color: var(--mb-ok-fg);
+}
+.mb-badge-warn, .mb-badge[data-tone='warn'] {
+  --mb-status-mark: '◆';
+  background: var(--mb-warn-bg);
+  color: var(--mb-warn-fg);
+}
+.mb-badge-bad, .mb-badge[data-tone='bad'] {
+  --mb-status-mark: '✕';
+  background: var(--mb-bad-bg);
+  color: var(--mb-bad-fg);
+}
+.mb-badge-quiet, .mb-badge[data-tone='quiet'] {
+  --mb-status-mark: '◌';
+  background: var(--mb-quiet-bg);
+  color: var(--mb-quiet-fg);
+}
+.mb-badge[data-tone], .mb-badge-live, .mb-badge-ok, .mb-badge-warn, .mb-badge-bad, .mb-badge-quiet {
+  border-radius: var(--mb-radius-sm);
+  padding: 4px 8px;
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, currentColor 18%, transparent);
+  /* A supplied status icon replaces the mark. Only the word is read aloud. */
+  &:not(:has(svg))::before {
+    content: var(--mb-status-mark, none) / '';
+    flex: none;
+    text-align: center;
+    inline-size: 1em;
+    font: 600 1em/1 var(--mb-sans);
+  }
+}
 /* New: one quiet word marking something recently added. It never wraps,
    shrinks or splits, so it can ride inside a moving rail label or a list row. */
 .mb-badge-new {
@@ -848,7 +902,7 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out);
+  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
 }
 .mb-select-value { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-select-placeholder .mb-select-value { color: var(--mb-muted); }
@@ -1141,7 +1195,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-radius: 4px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
 }
 :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) { --mb-room: 4px; }
 .mb .mb-lit { border: 0; border-radius: var(--mb-control-radius, var(--mb-gap-siblings)); color: inherit; font: inherit; text-align: start; text-decoration: none; }
@@ -1442,6 +1496,36 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 }
 .mb-keyline-row:is(a[href], button:enabled):active { background: var(--mb-wash-press); }
 
+/* Title and description in the first child, status last. Cap the rail
+   so a long translated status can wrap without crowding out the title. */
+.mb-rule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  gap: var(--mb-gap-siblings);
+  align-items: center;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.mb-rule-row > * { min-inline-size: 0; }
+.mb-rule-row > :last-child { justify-self: end; }
+.mb-rule-row:is(a, button) {
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding: var(--mb-gap-siblings);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-block-end: 1px solid var(--mb-line);
+  text-align: start;
+  text-decoration: none;
+  transition: scale var(--mb-press-time) var(--mb-ease-out);
+}
+@media (hover: hover) {
+  .mb-rule-row:is(a[href], button:enabled):hover { background-color: var(--mb-wash-hover); }
+}
+.mb-rule-row:is(a[href], button:enabled):active { background-color: var(--mb-wash-press); }
+
 /* A bar with its name and its number beside it, so it needs no legend or axis:
    <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
      <span class="mb-bar-fill"></span></span><b>62%</b></li>
@@ -1546,11 +1630,10 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition: scale min(160ms, var(--mb-press-time)) ease-out, background-color var(--mb-tint-time) ease-out;
+    transition: scale var(--mb-press-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
   }
   .mb-tray-item:is([aria-pressed='true'], [aria-current], [aria-selected='true']) { background: var(--mb-signal-bg); color: var(--mb-signal-fg); }
   @media (hover: hover) { .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):hover { background: var(--mb-wash-hover); } }
-  .mb-tray-item:active { scale: 0.97; }
   .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):active { background: var(--mb-wash-press); }
   .mb-tray-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; scale: none; }
   @media (prefers-reduced-motion: reduce) {

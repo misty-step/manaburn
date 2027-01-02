@@ -7,7 +7,9 @@ import { join } from 'node:path'
 import { test, after, before } from 'node:test'
 import { audit, auditStrict, chromium, openTarget } from '../bin/manaburn-audit.mjs'
 import { buildStoryboard } from '../bin/manaburn.mjs'
-import { createUiRules } from '../src/lint-ui.mjs'
+import { auditExpression, createUiRules } from '../src/lint-ui.mjs'
+import { inspectSlop } from '../src/lint-slop.mjs'
+import { ICON_NAMES } from '../src/icons.mjs'
 import { KIT_MODULES, KIT_SHEETS } from '../src/lint-kit.mjs'
 
 const { contrast } = createUiRules()
@@ -143,7 +145,7 @@ test('mountKit springs every marked button, now or later, and lets go on destroy
   await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('#late')).scale) < .98)
   await page.keyboard.up('Space')
   await press('#plain')
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('#plain')).transform !== 'none')
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#plain')).scale === '0.97')
   await page.mouse.up()
   await page.evaluate(() => kit.destroy())
   await press('[data-mb-press].mb-pill')
@@ -300,4 +302,110 @@ test('the storyboard fails on faint brand words and on a state that cannot draw'
   const said = findings.map(f => f.message).join('\n')
   assert.match(said, /--mb-accent-text reaches 1\.\d+:1 in light/)
   assert.match(said, /Stepper, Broken: missing is not defined/)
+})
+
+test('all controls have a single token-driven press; disabled and reduced motion stay still', async t => {
+  const entry = await openTarget(await plant('depth', { 'index.html': `${HEAD}${KIT}</head>
+    <body><button>Plain</button><button class="mb-pill">Pill</button>
+    <div class="mb-tabs"><button role="tab">Tab</button><a href="#details">Link</a></div>
+    <button class="mb-select-trigger">Trigger</button><button class="mb-flipbook-turn">Turn</button>
+    <button aria-disabled="true">Unavailable</button></body>` }))
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion })
+    for (const control of await page.locator('button, a').all()) {
+      await control.hover()
+      await page.mouse.down()
+      const [scale, timing, transform] = await control.evaluate(async el => {
+        const css = getComputedStyle(el)
+        const timing = css.transition
+        await Promise.all(el.getAnimations().map(a => a.finished))
+        return [css.scale, timing, css.transform]
+      })
+      const moves = reducedMotion === 'no-preference' && !await control.getAttribute('aria-disabled')
+      assert.equal(scale, moves ? '0.97' : 'none', await control.textContent())
+      if (moves) assert.match(timing, /scale 0\.16s cubic-bezier\(0\.23, 1, 0\.32, 1\)/)
+      assert.equal(transform, 'none')
+      await page.mouse.up()
+    }
+  }
+})
+
+test('the public reference keeps its rails, inspector, icon sizes and motion usable in both themes and widths', async t => {
+  const entry = await openTarget('dist')
+  for (const width of [1440, 390]) for (const colorScheme of ['light', 'dark']) {
+    const mobile = width === 390
+    const page = await browser.newPage({ viewport: { width, height: mobile ? 844 : 900 }, colorScheme, isMobile: mobile, hasTouch: mobile })
+    t.after(() => page.close())
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('console', e => { if (e.type() === 'error') errors.push(e.text()) })
+    await page.route('**/*', entry.route)
+    await page.goto(entry.url + '#kit')
+    await page.evaluate(() => document.fonts.ready)
+    const clean = async () => {
+      assert.deepEqual(await page.evaluate(auditExpression()), [])
+      assert.deepEqual(await page.evaluate(inspectSlop), [])
+    }
+    await clean()
+    const rows = page.locator('#kit-rows .mb-rule-row')
+    const edges = await rows.locator('.mb-badge').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().right))
+    assert.equal(edges.length, 5)
+    assert.equal(new Set(edges).size, 1)
+    for (const [i, mark] of ['●', '✓', '◆', '✕', '◌'].entries()) {
+      await rows.nth(i).click()
+      const badge = page.locator('#kit-badge')
+      assert.ok(await badge.isVisible())
+      assert.ok((await badge.evaluate(el => getComputedStyle(el, '::before').content)).includes(mark))
+      assert.ok(parseFloat(await page.locator('#badge-ratio').textContent()) >= 4.5)
+      if (mobile) await page.keyboard.press('Escape')
+    }
+    await page.locator('[aria-controls=icon-specimen]').click()
+    await clean()
+    assert.equal(await page.locator('#icon-grid button').count(), ICON_NAMES.length)
+    await page.locator('#icon-search').fill('radar')
+    assert.equal(await page.locator('#icon-grid button:visible').count(), 1)
+    for (const size of [16, 20, 24]) {
+      await page.locator(`#icon-size [value="${size}"]`).click()
+      assert.equal((await page.locator('#icon-grid button:visible svg').boundingBox()).width, size)
+    }
+    await page.locator('#icon-grid button:visible').click()
+    assert.match(await page.locator('#icon-code').textContent(), /'radar-off', \{ size: 24 \}/)
+    await clean()
+    if (mobile) await page.keyboard.press('Escape')
+    await page.locator('[aria-controls=press-controls]').click()
+    await clean()
+    await page.locator('[aria-controls=motion-curves]').click()
+    await clean()
+    await page.locator('#replay-curve').click()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.locator('#replay-curve:disabled').waitFor()
+    assert.equal(await page.locator('#curve-tracks').evaluate(el => el.getAnimations({ subtree: true }).length), 0)
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+})
+
+test('badge modifiers and normalized tones paint the same five readable, distinct pairs', async t => {
+  const tones = ['live', 'good', 'warn', 'bad', 'quiet']
+  const badges = tones.map(tone => `<span class="mb-badge-${tone === 'good' ? 'ok' : tone}">Label</span>
+    <span class="mb-badge" data-tone="${tone}">Label</span>`).join('')
+  const entry = await openTarget(await plant('badges', { 'index.html': `${HEAD}${KIT}</head><body>${badges}</body>` }))
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  t.after(() => page.close())
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    const looks = await page.locator('span').evaluateAll(elements => elements.map(el => {
+      const css = getComputedStyle(el)
+      return [css.color, css.backgroundColor, getComputedStyle(el, '::before').content]
+    }))
+    for (const [i, tone] of tones.entries()) assert.deepEqual(looks[2 * i], looks[2 * i + 1], tone)
+    for (const pos of [0, 1, 2]) assert.equal(new Set(looks.map(pair => pair[pos])).size, 5)
+    assert.deepEqual(await page.evaluate(auditExpression()), [], colorScheme)
+  }
 })

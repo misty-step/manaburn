@@ -1,5 +1,6 @@
 import { createIcon } from '../src/icons.mjs'
 import { mountSegment } from '../src/motion.mjs'
+import { semanticStatus } from '../src/status.mjs'
 import { mountTable } from '../src/table.mjs'
 
 const REPAIRS = Object.freeze([
@@ -65,20 +66,6 @@ const REPAIRS = Object.freeze([
   },
 ])
 
-const BADGE_CLASS = {
-  passed: 'mb-badge mb-badge-ok',
-  review: 'mb-badge mb-badge-warn',
-  failed: 'mb-badge mb-badge-bad',
-  running: 'mb-badge',
-}
-
-const BADGE_ICON = {
-  passed: 'st-passed',
-  review: 'st-review',
-  failed: 'st-failed',
-  running: 'st-running',
-}
-
 const $ = (id) => document.getElementById(id)
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag)
@@ -123,10 +110,7 @@ function buildRows() {
     }, createIcon('chevron'))
     const expandCell = make('td', { class: 'mb-table-cell-expand' }, expandBtn)
 
-    const statusBadge = make('span', { class: BADGE_CLASS[repair.statusKey] ?? 'mb-badge' },
-      createIcon(BADGE_ICON[repair.statusKey] ?? 'info'),
-      repair.status,
-    )
+    const statusBadge = make('span', { class: 'mb-badge', 'data-tone': semanticStatus(repair.statusKey) }, repair.status)
 
     tr.append(
       checkCell,

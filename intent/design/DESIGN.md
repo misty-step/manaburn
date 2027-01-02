@@ -257,3 +257,9 @@ The eye comes from Overmind’s Stage B specimen (`thing-06ha1vd9fg0kjrg0/static
 ## Reference decisions
 
 Phaedrus kept the valley cover over Harbour, Score and Dye on 22 December 2026. Preserve the Book lettering, clear space around the rider, and the two entrances. Use Slate Prism for the craft lab, Salt Murmur for the nine motion settings and Amber Relay for sound. The lab choices behind the specimens were the paired surfaces in wave 2, the drawn fork and drag filter in LAB-3, stipple in LAB-4 and the scrubbed topology with distinct actors in LAB-5. The retained field family is Organic, Currents and Caustics. Use these references to judge a change in context.
+
+## Status and inspection
+
+A reader scanning for failures should not have to follow the changing length of each title. Keep status in the last track of a rule row. Leave the description whole, let long translations reflow, and reserve an opaque ink/ground pair for each shape and word. Mark live work in blue: borrowing an app’s accent could make “running” read as “failed” or “verified”.
+
+In the reference kit, keep the inspector beside the work. On narrow screens use the same inspector as a native popover so closing it returns to the chosen row or icon, even hundreds of choices down a list. A press can compress a control; a data mark must never travel past its reading.

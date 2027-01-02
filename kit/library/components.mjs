@@ -617,10 +617,10 @@ export const components = [
     }),
 
   bars,
-  feedback('badges', 'Badges', '.mb-badge', 'Compare four states and a New marker, with or without an icon. The label carries the meaning.',
+  feedback('badges', 'Badges', '.mb-badge', 'Compare four states and a New marker, with drawn icons or geometric marks. The label carries the meaning.',
     [choice('icon', 'Icons', 'Show', 'Hide')], (stage, v) => {
       const badge = (text, cls, icon) => make('span', { class: 'mb-badge ' + cls }, v.icon === 'Show' ? createIcon(icon) : '', text)
-      stage.append(box('cp-line cp-badges', badge('Queued', '', 'st-running'), badge('Passed', 'mb-badge-ok', 'st-passed'),
+      stage.append(box('cp-line cp-badges', badge('Running', 'mb-badge-live', 'status-live'), badge('Passed', 'mb-badge-ok', 'st-passed'),
         badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed'), badge('New', 'mb-badge-new', 'plus')))
     }),
   feedback('toast', 'Toasts', 'mountToast · controls.css', 'Show a confirmation, pause it with hover or focus, or dismiss it early.',
