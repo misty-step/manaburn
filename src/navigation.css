@@ -30,8 +30,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   display: flex;
   align-items: center;
   min-block-size: var(--mb-tap);
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-gap-siblings) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
   border-block-end: var(--mb-hairline);
   text-decoration: none;
 }
@@ -252,7 +252,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   background: var(--mb-cta-bg);
 }
 /* A fill reaches a little past its words. The clip leaves that much showing. */
-.mb-views { overflow: clip; overflow-clip-margin: var(--mb-room); }
+.mb-views { overflow: clip; overflow-clip-margin: var(--mb-row-pad-x); }
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
   :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }

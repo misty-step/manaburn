@@ -363,6 +363,21 @@ test('the public reference keeps its rails, inspector, icon sizes and motion usa
       assert.ok(parseFloat(await page.locator('#badge-ratio').textContent()) >= 4.5)
       if (mobile) await page.keyboard.press('Escape')
     }
+    // Measure the painted rows: the words keep 12px from the highlight and 8px from the focus ring.
+    for (const row of await page.locator('#kit-rows .mb-rule-row, #kit-room summary').all()) {
+      const { name, room, ring } = await row.evaluate(node => {
+        node.focus({ focusVisible: true })
+        const edge = node.getBoundingClientRect(), inside = document.createRange(), now = getComputedStyle(node)
+        inside.selectNodeContents(node)
+        const room = Math.min(...[...inside.getClientRects()].filter(box => box.width).flatMap(box => [box.left - edge.left, edge.right - box.right]))
+        return { name: node.textContent.trim(), room, ring: now.outlineStyle === 'solid' ? room + Math.min(0, parseFloat(now.outlineOffset)) : 0 }
+      })
+      assert.ok(room >= 11.5, `${name}: ${room}px beside the words`)
+      assert.ok(ring >= 7.5, `${name}: ${ring}px inside the ring`)
+    }
+    assert.equal(await page.locator('#room-clear').textContent(), '12 px')
+    await page.locator('#room-text').click()
+    assert.equal(await page.locator('#room-clear').textContent(), '12 px', 'larger text keeps the same space')
     await page.locator('[aria-controls=icon-specimen]').click()
     await clean()
     assert.equal(await page.locator('#icon-grid button').count(), ICON_NAMES.length)

@@ -74,8 +74,8 @@
   align-items: center;
   gap: var(--mb-gap-fact) var(--mb-gap-sections);
   min-block-size: max(60px, var(--mb-tap));
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-space-4) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-space-4) var(--mb-row-pad-x);
   border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
   list-style: none;
   cursor: pointer;
@@ -192,8 +192,8 @@
   align-items: center;
   gap: 0 var(--mb-space-3);
   min-block-size: max(52px, var(--mb-tap));
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-space-2) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-space-2) var(--mb-row-pad-x);
   border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
   list-style: none;
 }

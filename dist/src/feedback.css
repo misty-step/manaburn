@@ -93,7 +93,8 @@
     :where(.mb-feedback) details[open]::details-content {
       block-size: auto;
       opacity: 1;
-      overflow-clip-margin: 6px;
+      /* A row inside the answer lights up past its words. Clip beyond that, never through it. */
+      overflow-clip-margin: var(--mb-row-pad-x, 12px);
     }
     @media (forced-colors: none) {
       /* The details element stays rendered while its contents are hidden.
