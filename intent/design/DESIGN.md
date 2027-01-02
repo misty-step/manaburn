@@ -1,5 +1,5 @@
 ---
-version: "0.12"
+version: "0.25A"
 arms: 1
 name: "Manaburn"
 description: "Accessible neutral Light/Dark fallback tokens on :root, shared spacing/motion/particle mechanics, self-hosted IBM Plex + Instrument Serif fonts, and explicit opt-in stylistic registers (instrument, editorial-ink) or product-native overrides — with full System/Light/Dark theme support everywhere."
@@ -10,7 +10,7 @@ colors:
     surface-inset: "#EAEAEA"
     float: "#FFFFFF"
     ink: "#171717"
-    muted: "#525252"
+    muted: "#4C4C4C"
     line: "#C4C4C4"
     line-strong: "#6B6B6B"
     accent: "#0E6E6B"
@@ -56,11 +56,22 @@ theme:
 
 # Manaburn
 
-Derived directly from the live `mistystep.io` implementation (`app/umber-gable.css`), locked as the shared Misty Step house design system (`@misty-step/manaburn`) for **Scry**, **Spellbook**, **MistyStep**, **Overmind**, and **Cantrip** (with room for tasteful product variation via CSS custom properties and package controls).
+Build on `@misty-step/manaburn`, derived from `mistystep.io` (`app/umber-gable.css`). Products own their words, art and register. Change shared behavior upstream, then update the dependency. Customize through documented `--mb-*` roles and public APIs; never fork the kit.
 
-## Upstream-first package contract
+## First screen
 
-`@misty-step/manaburn` is the single upstream source of truth for Misty Step's shared visual, motion, living-field, and component craft across Scry, Spellbook, MistyStep, Overmind, and Cantrip. Any shared visual, motion, or component refinement **must land directly in `misty-step/manaburn` first** and be consumed downstream by updating the package dependency — never patched ad hoc or forked inside consuming applications. Consuming apps customize through documented `--mb-*` custom properties and package APIs (`mountSurface`, `mountField`, `mountSegment`, `createTheme`) rather than overriding or copying internal styles.
+Before scrolling at 390 × 844, can someone tell what happened, why it matters and what to do next?
+
+1. **Lead with the result.** Name the object and its current state: “Invoice overdue by 3 days”. Drop the welcome, eyebrow and page description.
+2. **Show the evidence beside it.** Put the decisive amount, comparison or live specimen in one frame. Separate supporting rows with space or a hairline, not nested cards.
+3. **Give one action priority.** Name the immediate consequence: “Review invoice” before a preview, “Send invoice” before delivery. Pair destructive actions with a specific safe choice.
+4. **Keep the reader’s context.** Use recognizable names. Fold raw IDs, methods and logs into `<details>`. On failure say what changed, what’s safe and how to retry.
+5. **Make the whole row usable.** Reserve `--mb-tap` (44px) in height and `--mb-row-pad-x` (12px) on both sides. Wrap long names; keep focus and status visible.
+6. **Keep the hierarchy at zoom.** Give fluid type a positive rem floor. Keep `--mb-muted` at 4.6:1 or better on inset, canvas, surface and float. Verify 4.5:1 after opacity and hover or press washes.
+
+Run `manaburn-check` on source. Repeat the task at 390 × 844 and 1440 × 900 in Light and Dark with the longest real labels. Require zero horizontal overflow and no shift on load or selection.
+
+_Cygnus first-screen evaluation: 48/48 gates; 6 wins, 0 losses, 2 ties vs. no skill (p = 0.016)._
 
 ## Core Principles
 

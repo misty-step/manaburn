@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { contrast, mix } from '../src/color.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = (file) => readFileSync(join(root, file), 'utf8')
@@ -12,7 +13,7 @@ const css = read('src/manaburn.css')
 
 const colors = {
   light: {
-    canvas: '#F5F5F5', surface: '#FFFFFF', 'surface-inset': '#EAEAEA', float: '#FFFFFF', ink: '#171717', muted: '#525252',
+    canvas: '#F5F5F5', surface: '#FFFFFF', 'surface-inset': '#EAEAEA', float: '#FFFFFF', ink: '#171717', muted: '#4C4C4C',
     line: '#C4C4C4', 'line-strong': '#6B6B6B', accent: '#0E6E6B', 'accent-text': '#005F5D', 'accent-secondary': '#3A51A3', 'cta-bg': '#171717', 'cta-fg': '#FFFFFF',
   },
   dark: {
@@ -29,6 +30,26 @@ test('the exact intent palette is represented in both JSON and CSS', () => {
   }
   assert.match(css, /:root\s*\{\s*color-scheme: light dark;/)
   for (const mode of ['light', 'dark']) assert.ok(css.includes(`:root[data-mb-theme='${mode}'] { color-scheme: ${mode}; }`))
+})
+
+test('muted clears 4.6:1 on every shipped surface in Light and Dark', () => {
+  const sheets = css + read('src/palettes.css')
+  const blocks = sheets.split('}').filter(block => block.includes('--mb-muted:'))
+  assert.equal(blocks.length, 13, 'neutral, six palettes and six registers')
+  for (const block of blocks) {
+    const name = block.split('{')[0].trim().split('\n').at(-1)
+    const pairs = [...block.matchAll(/--mb-([\w-]+): light-dark\((#\w+), (#\w+)\)/g)]
+    for (const [i, mode] of ['light', 'dark'].entries()) {
+      const set = Object.fromEntries(pairs.map(pair => [pair[1], pair[i + 2]]))
+      for (const role of ['surface-inset', 'canvas', 'surface', 'float']) {
+        const ratio = contrast(set.muted, set[role])
+        assert.ok(ratio >= 4.6, `${name} ${mode} muted on ${role}: ${ratio}`)
+      }
+    }
+  }
+  // Leave headroom for a faded label, not just the opaque swatch.
+  const { muted, canvas } = tokens.colors.light
+  assert.ok(contrast(mix(muted, canvas, .2), canvas) >= 4.6)
 })
 
 test('type, spacing, radius, motion and theme roles are complete and agree with CSS', () => {

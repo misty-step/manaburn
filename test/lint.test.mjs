@@ -223,3 +223,58 @@ test('colors written on an element count, in HTML and JSX', () => {
   assert.deepEqual(check('app.tsx', jsx).map(f => [f.rule, f.line, f.column]), [['raw-color', 1, 31]])
   assert.equal(check('app.tsx', "<p style={{ ...base, color: '#123456', padding: `${pick({ a: { b } })}px` }}>Ferry</p>").length, 1)
 })
+
+test('name the action, including both choices in a decision deck', () => {
+  for (const file of ['app.html', 'app.tsx']) {
+    const buttons = ['Submit', 'Click here', 'OK', 'Learn more', 'Yes', 'No']
+    const deck = labels => '<div>' + labels.map(label => '\n<button><span>' + label + '</span></button>').join('') + '</div>'
+    assert.deepEqual(check(file, deck(buttons)).map(f => [f.rule, f.line]),
+      buttons.map((_, i) => ['ux/vague-or-fluff-copy', i + 2]))
+    assert.deepEqual(check(file, deck(['Submit order', 'Keep draft']) + deck(['Yes']) + deck(['No'])), [])
+  }
+})
+
+test('only visible copy leaks internal identifiers, not attributes, expressions or traces', () => {
+  for (const file of ['app.html', 'app.tsx']) {
+    const ids = ['run_a32f', 'cast_1891', 'need_357', 'eval_123abc']
+    const copy = ids.map(id => '<p>Ready: ' + id + '</p>').join('\n')
+    assert.deepEqual(check(file, copy).map(f => [f.rule, f.line, f.column]),
+      ids.map((_, i) => ['ux/internal-id', i + 1, 11]))
+    assert.deepEqual(check(file, `
+      <details><summary>Trace</summary><div>${copy}</div></details>
+      <section data-trace>${copy}</section><pre>${copy}</pre><code>cast_123</code>
+      <div hidden>${copy}</div><a href="/run_123" id="need_123">Open run</a>
+      <p>{run_123}</p><!-- eval_456 --><script>const id = "cast_123"</script>
+    `), [])
+    assert.equal(check(file, '<details>run_123</details><p>cast_321</p>').length, 1)
+  }
+})
+
+test('interactive rows keep a 44px target and 12px on both sides', () => {
+  const css = `button.mb-rule-row { min-block-size: 43px; padding: 12px 16px 12px 0 }
+.mb-rule-list > a { height: 2rem; padding-inline: 1rem .5rem }
+.mb-lit-row { padding-left: 8px }
+:root { --mb-row-pad-x: 10px }`
+  assert.deepEqual(check('rows.css', css).map(f => f.rule),
+    ['mobile/touch-target', 'layout/row-padding', 'mobile/touch-target', 'layout/row-padding', 'layout/row-padding', 'layout/row-padding'])
+  assert.deepEqual(check('rows.css', `
+    .mb-rule-list > button { min-height: var(--mb-tap); padding: 0 var(--mb-row-pad-x) }
+    a.mb-keyline-row { height: 2.75rem; padding-inline: .75rem 12px }
+    .mb-rule-row > span, .mb-rule-list > li { height: 16px; padding: 0 }
+    .mb-rule-list > a { padding: 0; padding-inline: var(--mb-row-pad-x); min-height: var(--mb-tap); height: 36px }
+    li:has(> .mb-rule-row) { padding: 0 }
+    .mb-lit-row { padding-block: 4px; padding-inline: calc(var(--room) * 2) }
+  `), [])
+})
+
+test('fluid typography needs a zoomable base when the clamp floor is zero', () => {
+  const css = `h1 { font-size: clamp(0rem, 5vw, 3rem) }
+h2 { font: 500 clamp(0px, calc(0rem + 4cqi), 32px)/1.2 sans-serif }
+h3 { font-size: clamp(1rem, 0rem + 4vw, 2rem) }`
+  assert.deepEqual(check('type.css', css).map(f => [f.rule, f.line]), [['type/zoom-safe', 1], ['type/zoom-safe', 2], ['type/zoom-safe', 3]])
+  assert.deepEqual(check('type.css', `
+    h1 { font-size: clamp(1rem, 3vw, 3rem); padding: clamp(0px, 2vw, 10px) }
+    h2 { font-size: clamp(0rem, calc(.75rem + 2cqi), 2rem) }
+    h3 { font-size: clamp(0rem, var(--size), 3rem) }
+  `), [])
+})
