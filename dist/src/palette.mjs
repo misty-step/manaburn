@@ -179,20 +179,59 @@ function craftRoles(set, isDark) {
   return out
 }
 
+/** OKLCH lightness-stepped hairline with guaranteed >= minRatio contrast across all 4 surfaces. */
+function solveHairline(ladder, backLums, isDark, minRatio = LINE_TARGET) {
+  const list = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
+  const [cL, cC, cH] = toLch(ladder.canvas)
+  const [fL] = toLch(ladder.float)
+  const ls = list.map(s => toLch(s)[0])
+  const minL = Math.min(...ls), maxL = Math.max(...ls)
+  const chroma = Math.min(.035, cC * .7)
+  if (isDark) {
+    const step = Math.max(.03, (fL - cL) / 2)
+    const startL = Math.min(.85, maxL + 2 * step)
+    for (let L = startL; L <= .95; L += .008) {
+      const rgb = fromLchRgb(L, chroma, cH)
+      if (clearsLum(rgbLum(rgb), backLums, minRatio)) return rgbHex(rgb)
+    }
+    return solveLum(fromLch(startL, chroma, cH), backLums, minRatio) ?? '#FFFFFF'
+  }
+  const startL = Math.max(.1, minL - .095)
+  for (let L = startL; L >= .05; L -= .008) {
+    const rgb = fromLchRgb(L, chroma, cH)
+    if (clearsLum(rgbLum(rgb), backLums, minRatio)) return rgbHex(rgb)
+  }
+  return solveLum(fromLch(startL, chroma, cH), backLums, minRatio) ?? '#000000'
+}
+
 /** Four seeds to the full 4-surface, wash-safe role set for one theme. */
 function roles(seeds) {
   let ladder = surfaceLadder(seeds.paper)
   let backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
   let backLums = backs.map(luminance)
+  const canSolveAll = (b, inkColor) => {
+    if (!inkColor) return false
+    const wbLums = washed(b, inkColor).map(luminance)
+    if (!clearsLum(luminance(inkColor), wbLums, 4.5)) return false
+    return clearsLum(0, wbLums, 4.5) || clearsLum(1, wbLums, 4.5)
+  }
   let ink = solveLum(seeds.ink, backLums, TARGETS.ink)
-  // Mid greys can't carry 7:1 text in either direction. Move the paper, least first.
-  for (const [L, C, h] = toLch(seeds.paper), away = L >= .5 ? .01 : -.01; !ink;) {
+  // Mid greys can't carry 7:1 text or 4.5:1 wash text in either direction. Move the paper, least first.
+  const [initL, initC, initH] = toLch(seeds.paper), away = initL >= .5 ? .01 : -.01
+  for (let guard = 0; guard < 100 && !canSolveAll(backs, ink); guard++) {
     const [now] = toLch(ladder.canvas)
-    ladder = surfaceLadder(fromLch(now + away, C, h))
+    const nextL = Math.min(1, Math.max(0, now + away))
+    ladder = surfaceLadder(fromLch(nextL, initC, initH))
     backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
     backLums = backs.map(luminance)
     ink = solveLum(seeds.ink, backLums, TARGETS.ink)
-    if (now <= 0 || now >= 1) break
+    if (nextL <= 0 || nextL >= 1) break
+  }
+  if (!canSolveAll(backs, ink)) {
+    ladder = surfaceLadder(initL >= .5 ? '#FFFFFF' : '#000000')
+    backs = [ladder['surface-inset'], ladder.canvas, ladder.surface, ladder.float]
+    backLums = backs.map(luminance)
+    ink = solveLum(seeds.ink, backLums, TARGETS.ink) ?? (initL >= .5 ? '#000000' : '#FFFFFF')
   }
   const { canvas, surface, float: flt } = ladder, inset = ladder['surface-inset']
   // Interactive .mb-lit hover and press washes paint over every surface, wells included.
@@ -200,13 +239,14 @@ function roles(seeds) {
   const on = (role, color) => solveLum(color, WASH_SAFE.has(role) ? allLums : backLums, TARGETS[role])
   const isDark = toLch(canvas)[0] < .5
   const set = {
+    inset,
     canvas,
     surface,
     'surface-inset': inset,
     float: flt,
     ink,
     muted: on('muted', mix(ink, canvas, .36)),
-    line: solveLum(mix(canvas, ink, .17), backLums, LINE_TARGET),
+    line: solveHairline(ladder, backLums, isDark, LINE_TARGET),
     'line-strong': on('line-strong', mix(canvas, ink, .46)),
     accent: on('accent', seeds.accent),
     'accent-text': on('accent-text', seeds.accent),
@@ -243,12 +283,15 @@ export function createPalette(given = HOUSE) {
   return Object.freeze({ seeds: chosen ? { ...seeds, dark: chosen } : seeds, night, light, dark, moved, code: encodePalette(chosen ? { ...seeds, dark: chosen } : seeds) })
 }
 
-/** The lowest contrast of each role against the page and a card, in both themes. */
+/** The lowest contrast of each role across all four surfaces (and 8%/14% washes for wash-safe roles), in both themes. */
 export function auditPalette(palette) {
   return ['light', 'dark'].flatMap(theme => {
-    const set = palette[theme], backs = [set.canvas, set.surface]
-    return [...Object.entries(TARGETS).map(([role, target]) => ({ theme, role, target, ratio: Math.min(...backs.map(back => contrast(set[role], back))) })),
-      { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) }].map(row => ({ ...row, ok: row.ratio >= row.target }))
+    const set = palette[theme], backs = surfacesOf(set), allBacks = washed(backs, set.ink)
+    return [...Object.entries(TARGETS).map(([role, target]) => ({
+      theme, role, target,
+      ratio: Math.min(...(WASH_SAFE.has(role) ? allBacks : backs).map(back => contrast(set[role], back))),
+    })),
+    { theme, role: 'cta-fg', target: 4.5, ratio: contrast(set['cta-fg'], set['cta-bg']) }].map(row => ({ ...row, ok: row.ratio >= row.target }))
   })
 }
 

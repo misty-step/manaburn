@@ -75,6 +75,30 @@ part('House controls', 'Straight from Manaburn in this app’s tokens. Hover, pr
 ])
 mountSegment(choices, { manageSelection: true })
 
+// ---- Architectural cardless primitives: planes, hairline grids, keyline rows --
+const plane = make('div', { className: 'mb-plane', data: { tone: 'inset', hairline: 'both', pad: 'compact' } },
+  make('div', { className: 'mb-stack', data: { gap: 'label' } },
+    make('strong', { textContent: 'Recessed inset band' }),
+    make('p', { className: 'mb-meta', textContent: 'Separated by surface tone, spacing and a 1px hairline — zero nested cards.' })))
+const grid = make('ul', { className: 'mb-hairline-grid', data: { columns: '3', surface: 'canvas' } },
+  ...[['Surface roles', '4 steps', 'inset · canvas · surface · float'],
+      ['Hairline floor', '1.35:1', 'OKLCH contrast-floored --mb-line'],
+      ['Wash AA target', '4.5:1', '8% hover and 14% press washes']].map(([label, reading, detail]) =>
+    make('li', { className: 'mb-stack', data: { gap: 'label' } },
+      make('span', { className: 'mb-meta', textContent: label }),
+      make('strong', { className: 'mb-title sb-mono', textContent: reading }),
+      make('span', { className: 'mb-meta', textContent: detail }))))
+const keylines = make('ul', { className: 'mb-rule-list', data: { density: 'dense' } },
+  ...[['--mb-inset', 'Recessed well'], ['--mb-canvas', 'Page ground'], ['--mb-surface', 'Flat archival card'], ['--mb-float', 'Elevated menu layer']].map(([token, roleLabel]) =>
+    make('li', { className: 'mb-keyline-row' },
+      make('span', { className: 'mb-keyline-key', textContent: roleLabel }),
+      make('span', { className: 'mb-keyline-val', textContent: token }))))
+part('Architectural cardless', 'Planes, 1px drawn construction grids and dense keyline rows replace rounded cards-in-cards.', [
+  wide(piece('Drawn construction grid (.mb-hairline-grid)', grid)),
+  piece('Borderless plane (.mb-plane)', plane),
+  piece('Keyline rows (.mb-rule-list + .mb-keyline-row)', keylines),
+])
+
 // ---- Briefs and cockpits: one decision, what moves, what shipped, the detail --
 for (const { title, note, pieces } of cockpit({ make, button })) part(title, note, pieces.map(({ label, all, nodes }) => all ? wide(piece(label, ...nodes)) : piece(label, ...nodes)))
 
@@ -120,17 +144,24 @@ const bars = ['fact', 'label', 'siblings', 'groups', 'sections', 'regions'].map(
   return piece(`gap-${name} ${role('--mb-gap-' + name)}`, bar)
 })
 part('Space', 'Distance says what belongs together, from two parts of one fact to two regions of a page.', bars, 'small')
-const corners = ['card', 'drawer', 'pill'].map(name => {
-  const corner = make('span', { className: 'sb-corner' })
-  pinFrame(corner).set({ borderRadius: `var(--mb-${name}-radius)` })
-  return piece(`${name}-radius ${role(`--mb-${name}-radius`)}`, corner)
-})
-const heights = [['page', 'canvas', 'none'], ['card', 'surface', 'var(--mb-shadow)'], ['floating', 'float', 'var(--mb-shadow-float)']].map(([name, ground, boxShadow]) => {
+const corners = [
+  ...['xs', 'sm', 'md'].map(step => {
+    const corner = make('span', { className: 'sb-corner' })
+    pinFrame(corner).set({ borderRadius: `var(--mb-radius-${step})` })
+    return piece(`radius-${step} ${role(`--mb-radius-${step}`)}`, corner)
+  }),
+  ...['card', 'drawer', 'pill'].map(name => {
+    const corner = make('span', { className: 'sb-corner' })
+    pinFrame(corner).set({ borderRadius: `var(--mb-${name}-radius)` })
+    return piece(`${name}-radius ${role(`--mb-${name}-radius`)}`, corner)
+  }),
+]
+const heights = [['inset', 'inset', 'none'], ['page', 'canvas', 'none'], ['card', 'surface', 'var(--mb-shadow)'], ['floating', 'float', 'var(--mb-shadow-float)']].map(([name, ground, boxShadow]) => {
   const block = make('span', { className: 'sb-lifted' })
   pinFrame(block).set({ backgroundColor: `var(--mb-${ground})`, boxShadow })
   return piece(name, block)
 })
-part('Corners and height', 'Cards lie flat. Only what floats over the page casts a shadow.', [...corners, ...heights], 'small')
+part('Corners and height', 'Architectural radii stay crisp and concentric. Cards lie flat; only floating layers cast a geometric shadow.', [...corners, ...heights], 'small')
 
 // ---- Motion, touch and sound -------------------------------------------------
 const still = matchMedia('(prefers-reduced-motion: reduce)')

@@ -107,6 +107,10 @@
   --mb-gutter: clamp(var(--mb-space-5), 3.4vw, var(--mb-space-12));
   --mb-measure: 68ch;
   --mb-pad: 20px;
+  --mb-pad-inner: var(--mb-pad);
+  --mb-radius-xs: 2px;
+  --mb-radius-sm: 4px;
+  --mb-radius-md: 6px;
   --mb-row: 44px;
   --mb-tap: 44px;
   --mb-field-intensity: 0.8;
@@ -292,7 +296,8 @@
     --mb-bad-fg: color-mix(in srgb, var(--mb-viz-danger) 60%, var(--mb-ink));
 
     /* Corners that share a centre: the inner one gives up exactly the padding. */
+    --mb-pad-inner: var(--mb-pad);
     --mb-radius-outer: var(--mb-card-radius);
-    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   }
 }

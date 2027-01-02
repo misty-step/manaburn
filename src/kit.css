@@ -111,6 +111,10 @@
   --mb-gutter: clamp(var(--mb-space-5), 3.4vw, var(--mb-space-12));
   --mb-measure: 68ch;
   --mb-pad: 20px;
+  --mb-pad-inner: var(--mb-pad);
+  --mb-radius-xs: 2px;
+  --mb-radius-sm: 4px;
+  --mb-radius-md: 6px;
   --mb-row: 44px;
   --mb-tap: 44px;
   --mb-field-intensity: 0.8;
@@ -296,8 +300,9 @@
     --mb-bad-fg: color-mix(in srgb, var(--mb-viz-danger) 60%, var(--mb-ink));
 
     /* Corners that share a centre: the inner one gives up exactly the padding. */
+    --mb-pad-inner: var(--mb-pad);
     --mb-radius-outer: var(--mb-card-radius);
-    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   }
 }
 
@@ -457,7 +462,7 @@
   --mb-muted: light-dark(#505356, #b3b7bd);
   --mb-line: light-dark(#b1b4b6, #484b4e);
   --mb-line-strong: light-dark(#696c70, #92969c);
-  --mb-accent: light-dark(#e1560d, #e1560d);
+  --mb-accent: light-dark(#de5306, #e1560d);
   --mb-accent-text: light-dark(#121315, #f1f2f2);
   --mb-accent-secondary: light-dark(#383a3c, #d5d6d7);
   --mb-cta-bg: light-dark(#191a1c, #f1f2f2);
@@ -1905,6 +1910,71 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-scrolly-step { min-block-size: 60svh; }
 }
 
+/* Architectural cardless band: separation by surface tone, spacing and optional
+   1px hairlines, never by nested rounded boxes or colored accent stripes. */
+.mb-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap-groups);
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--mb-gap-sections);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mb-plane > * { min-inline-size: 0; margin-block: 0; }
+.mb-plane[data-tone='inset'] {
+  background: var(--mb-inset);
+  padding-inline: var(--mb-card-padding);
+}
+.mb-plane[data-tone='surface'] {
+  background: var(--mb-surface);
+  padding-inline: var(--mb-card-padding);
+}
+.mb-plane[data-pad='compact'] { padding-block: var(--mb-gap-groups); }
+.mb-plane[data-hairline='top'],
+.mb-plane[data-hairline='both'] { border-block-start: var(--mb-hairline); }
+.mb-plane[data-hairline='bottom'],
+.mb-plane[data-hairline='both'] { border-block-end: var(--mb-hairline); }
+
+/* Drawn 1px construction grid using --mb-line instead of cards-in-cards.
+   Shared interior edges stay 1px without doubled borders or empty gutter fills. */
+.mb-hairline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mb-grid-min, 14rem)), 1fr));
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--mb-hairline);
+  border-inline-start: var(--mb-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+.mb-hairline-grid > * {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--mb-card-padding);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  border-block-end: var(--mb-hairline);
+  border-inline-end: var(--mb-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mb-hairline-grid[data-surface='surface'] > * { background: var(--mb-surface); }
+.mb-hairline-grid[data-surface='inset'] > * { background: var(--mb-inset); }
+@media (min-width: 40rem) {
+  .mb-hairline-grid[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mb-hairline-grid[data-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mb-hairline-grid[data-columns='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* Rows on hairlines, for a ul, ol, dl or div. */
 .mb-rule-list {
   margin: 0;
@@ -1920,6 +1990,55 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   padding-block: var(--mb-gap-siblings);
   border-block-end: var(--mb-hairline);
   overflow-wrap: anywhere;
+}
+.mb-rule-list[data-density='dense'] > * { padding-block: var(--mb-space-1); }
+
+/* Dense operational keyline row: 4px spacing, tabular figures, zero pill bloat or accent stripes. */
+.mb-keyline-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--mb-space-1) var(--mb-gap-groups);
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--mb-space-1);
+  border-block-end: var(--mb-hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--mb-ink);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.mb-rule-list > .mb-keyline-row { padding-block: var(--mb-space-1); }
+.mb-keyline-row > * { min-inline-size: 0; margin: 0; }
+.mb-keyline-key { color: var(--mb-muted); }
+.mb-keyline-val { font-family: var(--mb-mono); text-align: end; }
+.mb-keyline-meta { color: var(--mb-muted); font-size: calc(.8125rem * var(--mb-type-scale) * var(--mb-meta-scale)); }
+:is(a, button).mb-keyline-row,
+.mb-keyline-row[data-interactive] {
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding-inline: var(--mb-space-2);
+  border-inline: 0;
+  border-block-start: 0;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
+}
+@media (hover: hover) {
+  :is(a, button).mb-keyline-row:not(:disabled, [aria-disabled='true']):hover,
+  .mb-keyline-row[data-interactive]:hover { background-color: var(--mb-wash-hover); }
+}
+:is(a, button).mb-keyline-row:not(:disabled, [aria-disabled='true']):active,
+.mb-keyline-row[data-interactive]:active { background-color: var(--mb-wash-press); }
+.mb :is(a, button).mb-keyline-row:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button).mb-keyline-row,
+  .mb-keyline-row[data-interactive] { transition: none; }
 }
 
 /* A bar with its name and its number beside it, so it needs no legend or axis:
@@ -1983,8 +2102,9 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
    corner of what sits inside. Plain buttons of a product keep their colors. */
 .mb-tray {
   --mb-pad: var(--mb-tray-pad, var(--mb-space-2));
+  --mb-pad-inner: var(--mb-pad);
   --mb-radius-outer: var(--mb-card-radius);
-  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;

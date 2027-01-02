@@ -27,6 +27,7 @@
 .sb-corner { display: block; block-size: var(--mb-space-12); border: var(--mb-stroke) solid var(--mb-line-strong); }
 .sb-lifted { display: block; block-size: calc(var(--mb-space-12) * 2); border: var(--mb-hairline); border-radius: var(--mb-card-radius); }
 .sb-sample { margin: 0; overflow-wrap: anywhere; }
+.sb-mono { font-family: var(--mb-mono); font-variant-numeric: tabular-nums; }
 .sb-track { display: block; }
 .sb-dot { display: block; inline-size: var(--mb-space-4); block-size: var(--mb-space-4); border-radius: 50%; background: var(--mb-accent); }
 
