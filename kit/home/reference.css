@@ -122,15 +122,14 @@ html.site { scroll-padding-top: var(--shell); }
 .kit-split p { font-size: .9375rem; margin-top: 6px; }
 .kit-split .mb-rule-list { margin-top: 22px; }
 #kit-rows .mb-rule-row {
-  padding: 11px 16px;
+  padding-block: 11px;
   border-radius: 0;
   font: 400 .875rem/1.42 var(--mb-sans);
   color: var(--mb-muted);
 }
-#kit-rows .mb-rule-row[aria-pressed=true] {
+#kit-rows .mb-rule-row[aria-pressed=true]:not(:active) {
   background-color: color-mix(in srgb, var(--mb-accent) 7%, var(--mb-canvas));
 }
-#kit-rows button:focus-visible { outline-offset: -2px; }
 #kit-rows strong {
   display: flex;
   align-items: center;
@@ -143,6 +142,21 @@ html.site { scroll-padding-top: var(--shell); }
 #kit-rows strong svg { flex: none; margin: 0 16px 0 -36px; }
 #kit-rows [aria-pressed=true] strong svg { color: var(--mb-accent-text); }
 #kit-rows .mb-badge { font-size: .8125rem; }
+.kit-split .kit-room-title { margin-top: 40px; }
+#kit-room { margin-top: 16px; border-block-start: var(--mb-hairline); }
+#kit-room .mb-lit-row { justify-content: space-between; min-block-size: 60px; cursor: pointer; }
+#kit-room .mb-disclose { border-block-end: 0; }
+#kit-room .mb-lit-row b { font-weight: 500; }
+#kit-room :is(p, .mb-disclose-gist) { margin-top: 0; font-size: .9375em; }
+#kit-room .mb-receipt p { padding-block: 4px 20px; }
+#kit-room[data-large] { font-size: 1.25rem; }
+/* Hatch the padding itself, so a reader sees what the highlight leaves free. */
+#kit-room :is(.mb-lit-row, summary):is(:hover, :focus-visible, :has(:focus-visible)) {
+  background-image: repeating-linear-gradient(135deg, var(--mb-viz-hatch) 0 1px, transparent 1px 5px), repeating-linear-gradient(135deg, var(--mb-viz-hatch) 0 1px, transparent 1px 5px);
+  background-position: left, right;
+  background-size: var(--mb-row-pad-x) 100%;
+  background-repeat: no-repeat;
+}
 .kit-inspector {
   padding: 12px 24px 24px;
   background: var(--mb-surface);
@@ -236,7 +250,7 @@ html.site { scroll-padding-top: var(--shell); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--mb-space-3);
-  padding: 22px var(--mb-space-3);
+  padding: 22px var(--mb-row-pad-x);
 }
 #press-bench b, #curve-tracks b { font-weight: 500; }
 #press-count { font-size: .9375rem; }
@@ -289,11 +303,11 @@ html.site { scroll-padding-top: var(--shell); }
 #icon-inspector p { margin-top: 20px; }
 @media (min-width: 801px) {
   #kit-panels { overflow: visible; }
+  #kit-rows { --mb-row-pad-x: var(--mb-space-4); }
   #icon-inspector { position: sticky; top: calc(var(--shell) + 24px); }
 }
 @media (max-width: 960px) {
   .kit-landscape p { max-width: 38%; }
-  #kit-rows .mb-rule-row { padding-inline: 8px; }
   #kit-rows .mb-rule-row > :first-child { padding-left: 0; }
   #kit-rows strong svg { display: none; }
   .kit-inspector { padding-inline: 16px; }
@@ -322,7 +336,7 @@ html.site { scroll-padding-top: var(--shell); }
   .kit-split h3 { font-size: 1.4375rem; }
   .kit-split p { font-size: .875rem; }
   .kit-split .mb-rule-list { margin-top: 16px; }
-  #kit-rows .mb-rule-row { font-size: .8125rem; align-items: start; padding: 14px 6px; }
+  #kit-rows .mb-rule-row { font-size: .8125rem; align-items: start; padding-block: 14px; }
   #kit-rows .mb-badge { font-size: .75rem; }
   #kit-rows strong { font-size: 1rem; }
 

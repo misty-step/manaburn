@@ -124,6 +124,21 @@ theme.subscribe(measure)
 inspect(0)
 inspector('badge-inspector', 'kit-rows')
 
+// Read the space off the page: from each row's edge to the nearest letter or mark inside it.
+function clearance() {
+  const gaps = [...document.querySelectorAll('#kit-room :is(.mb-lit-row, summary)')].flatMap(row => {
+    const edge = row.getBoundingClientRect(), inside = document.createRange()
+    inside.selectNodeContents(row)
+    return [...inside.getClientRects()].filter(box => box.width).flatMap(box => [box.left - edge.left, edge.right - box.right])
+  })
+  if (gaps.length) $('room-clear').value = Math.round(Math.min(...gaps)) + ' px'
+}
+new ResizeObserver(clearance).observe($('kit-room'))
+$('room-text').onchange = () => {
+  $('kit-room').toggleAttribute('data-large', $('room-text').checked)
+  clearance()
+}
+
 // Observe the CSS press rather than synthesizing a different movement for the meter.
 mountSegmentedTabs($('sample-tabs'))
 let count = 0

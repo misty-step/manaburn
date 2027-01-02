@@ -33,6 +33,11 @@
   }
   :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
   :where(.mb) :where(button, select, summary) { cursor: pointer; }
+  /* A row that answers to the hand keeps its words off both ends of the highlight. No margin
+     to match: a product that sets its own padding must not inherit half of a pair. */
+  :where(.mb) :where(summary, .mb-rule-list > :is(a[href], button, label, [role=button], [tabindex])) { padding-inline: var(--mb-row-pad-x); }
+  @media (hover: hover) { :where(.mb) :where(summary:hover) { background-color: var(--mb-wash-hover); } }
+  :where(.mb) :where(summary:active) { background-color: var(--mb-wash-press); }
   /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
   @media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
   :where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
@@ -361,15 +366,22 @@
 .mb-chrome > :first-child { justify-self: start; }
 .mb-chrome > :last-child { justify-self: end; }
 
+/* A row that shrinks moves its ends out from under the finger, and a click there is lost.
+   Rows answer with the wash alone. Not inherited, so a button inside a row still presses. */
+@property --mb-row-press { syntax: '*'; inherits: false; }
+:where(.mb) :where(summary, .mb-lit-row, .mb-menu-item, .mb-rail-item, .mb-rail-toggle,
+  .mb-rule-row, .mb-keyline-row, .mb-rule-list > :is(a, button, label, [role=button]):not(.mb-pill, .mb-key, .mb-lift),
+  .mb-rule-list > li > :is(a, button):only-child:not([class]), :is(.mb-drawer, .mb-capsule) a) { --mb-row-press: 1; }
+
 /* One depth channel, separate from transforms that place, lift or turn
-   a control. The explicit ink spring and game squash own their own scale. */
+   a control. The mounted press and game squash own their own scale. */
 @media (prefers-reduced-motion: no-preference) {
   :where(.mb) :where(button, summary, input:is([type=button], [type=reset], [type=submit]),
     [role=button], [role=tab], [popovertarget], .mb-pill, .mb-key, .mb-lift, .mb-tabs a,
     .mb-rail-item, .mb-select-trigger, .mb-menu-item, .mb-tray-item, .mb-rule-row[href]) {
     transition: scale var(--mb-press-time) var(--mb-ease-out);
     &:where(:active):not(:where(:disabled, [aria-disabled=true], .mb-squish, .mb-feedback [data-mb-press])) {
-      scale: var(--mb-press-scale);
+      scale: var(--mb-row-press, var(--mb-press-scale));
     }
   }
 }
@@ -940,7 +952,7 @@
   inline-size: 100%;
   min-block-size: var(--mb-tap);
   margin: 0;
-  padding: 0 var(--mb-space-3);
+  padding: 0 var(--mb-row-pad-x);
   border: 0;
   border-radius: var(--mb-radius-inner);
   background: transparent;
@@ -962,7 +974,7 @@
 .mb-listbox-option[aria-selected='true'] .mb-listbox-check { visibility: visible; }
 .mb-listbox-option[aria-disabled='true'], .mb-menu-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; }
 .mb-listbox-label {
-  padding: var(--mb-space-3) var(--mb-space-3) var(--mb-space-1);
+  padding: var(--mb-space-3) var(--mb-row-pad-x) var(--mb-space-1);
   color: var(--mb-muted);
   font: 500 calc(.6875rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.2 var(--mb-mono);
   letter-spacing: .08em;
@@ -1025,7 +1037,7 @@
   align-items: center;
   gap: var(--mb-space-3);
   min-block-size: var(--mb-tap);
-  padding: var(--mb-space-2) var(--mb-space-3);
+  padding: var(--mb-space-2) var(--mb-row-pad-x);
   border-radius: var(--mb-control-radius, var(--mb-space-3));
   text-align: start;
   cursor: pointer;
@@ -1115,8 +1127,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   min-block-size: var(--mb-tap);
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-space-3) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-space-3) var(--mb-row-pad-x);
   border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
   list-style: none;
   font-weight: 500;
@@ -1187,8 +1199,9 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 
 /* Anything that lights up: a link, a button, a whole row. The highlight reaches
    --mb-room past the words on both sides and the words stay in line with what
-   is above and below. .mb-lit-row spans its column. In running text a plain
-   link does this by itself, with half the room so it never covers a neighbour. */
+   is above and below. .mb-lit-row spans its column and takes --mb-row-pad-x.
+   In running text a plain link does this by itself, with half the room so it
+   never covers a neighbour. */
 .mb-lit, :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) {
   margin-inline: calc(-1 * var(--mb-room));
   padding-inline: var(--mb-room);
@@ -1206,13 +1219,14 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   align-items: center;
   gap: var(--mb-gap-groups);
   box-sizing: border-box;
-  inline-size: calc(100% + 2 * var(--mb-room));
+  inline-size: calc(100% + 2 * var(--mb-row-pad-x));
   max-inline-size: none;
   min-block-size: var(--mb-tap);
-  padding-block: var(--mb-gap-siblings);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
 }
 /* With the room built in, the ring hugs the highlight and stays off the neighbours. */
-.mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
+.mb :is(.mb-lit:not(.mb-lit-row), .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
 .mb .mb-lit-row:focus-visible { outline-offset: -2px; }
 /* Between words there is only a space to spare, so the ring stays inside the highlight. */
 .mb :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])):focus-visible, .mb .mb-footer .mb-credit a:focus-visible { outline-offset: -2px; }
@@ -1476,6 +1490,30 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-radius: 0;
   font-variant-numeric: tabular-nums;
 }
+/* A plain link or button is the whole row, straight in the list or alone in an li. It spans the
+   hairline and the li gives up its own padding. One with a class, such as a pill, keeps its shape. */
+:where(.mb-rule-list > :is(a[href], button):not([class]), .mb-rule-list > li > :is(a[href], button):only-child:not([class])) {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--mb-tap);
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
+  align-content: center;
+  border: 0;
+  border-block-end: 1px solid var(--mb-line);
+  border-radius: 0;
+  background-color: transparent;
+  font: inherit;
+  text-align: start;
+  &:active:not(:disabled, [aria-disabled=true]) { background-color: var(--mb-wash-press); }
+  @media (hover: hover) { &:hover:not(:active, :disabled, [aria-disabled=true]) { background-color: var(--mb-wash-hover); } }
+}
+:is(.mb-rule-list, .mb-rule-list[data-density='dense']) > li:has(> :where(a[href], button):where(:only-child):where(:not([class]), .mb-rule-row, .mb-keyline-row)) { padding: 0; border: 0; }
+/* Once one row answers, the rows that only tell start on the same line. A list that only tells stays flush. */
+:where(.mb-rule-list:has(> :is(a[href], button, label, [role=button], [tabindex]), > details:not([class]) > summary,
+  > li > :is(a[href], button):only-child:is(:not([class]), .mb-rule-row, .mb-keyline-row)) > :not(details)) { padding-inline: var(--mb-row-pad-x); }
+/* The fill ends where the hairline does, so the ring stays inside it, clear of the words and the next row. */
+.mb :where(.mb-rule-row, .mb-keyline-row, .mb-rule-list > :is(a, button, label, [role=button], [tabindex]), .mb-rule-list > li > :is(a, button):only-child:not([class]), .mb-rule-list > details > summary):focus-visible { outline-offset: -2px; }
 .mb-keyline-row > * { min-inline-size: 0; }
 .mb-keyline-row:is(a, button) {
   inline-size: 100%;
@@ -1483,7 +1521,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   color: inherit;
   font: inherit;
   min-block-size: var(--mb-tap);
-  padding-inline: var(--mb-space-2);
+  padding-inline: var(--mb-row-pad-x);
   align-items: center;
   background: transparent;
   border: 0;
@@ -1511,7 +1549,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-rule-row:is(a, button) {
   inline-size: 100%;
   min-block-size: var(--mb-tap);
-  padding: var(--mb-gap-siblings);
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1519,7 +1557,6 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-block-end: 1px solid var(--mb-line);
   text-align: start;
   text-decoration: none;
-  transition: scale var(--mb-press-time) var(--mb-ease-out);
 }
 @media (hover: hover) {
   .mb-rule-row:is(a[href], button:enabled):hover { background-color: var(--mb-wash-hover); }
@@ -1609,7 +1646,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-tray[hidden] { opacity: 0; translate: 0 8px; }
 @starting-style { .mb-tray:not([hidden]) { opacity: 0; translate: 0 8px; } }
 .mb-tray > * { min-inline-size: 0; margin-block: 0; }
-.mb-tray-head, .mb-tray-well { padding: var(--mb-space-2) var(--mb-space-3); }
+.mb-tray-head, .mb-tray-well { padding: var(--mb-space-2) var(--mb-row-pad-x); }
 .mb-tray-well { background: var(--mb-inset); border-radius: var(--mb-radius-inner); }
 .mb-tray-item { border-radius: var(--mb-radius-inner); }
 
@@ -1622,7 +1659,7 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
     gap: var(--mb-gap-groups);
     inline-size: 100%;
     min-block-size: var(--mb-tap);
-    padding: var(--mb-space-2) var(--mb-space-3);
+    padding: var(--mb-space-2) var(--mb-row-pad-x);
     border: 0;
     background: transparent;
     color: inherit;

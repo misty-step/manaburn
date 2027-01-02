@@ -4,7 +4,7 @@
   --mb-feedback-tint: var(--mb-tint-time, var(--ug-tint-time, 120ms));
   --mb-feedback-press: var(--mb-press-time, var(--ug-press-time, 160ms));
   --mb-feedback-lift: var(--mb-lift-time, var(--ug-lift-time, 220ms));
-  --mb-feedback-ease: var(--mb-ease-out, var(--ug-ease-out, ease-out));
+  --mb-feedback-ease: var(--mb-ease-out, var(--ug-ease-out, cubic-bezier(0.23, 1, 0.32, 1)));
 }
 
 /* Avoid duplicate focus rings when an option container paints :focus-visible. */
@@ -28,7 +28,7 @@
   initial-value: 0%;
 }
 
-/* mountKit() gives these a spring that owns depth and scale. One press, not two. */
+/* mountKit() owns depth and scale for marked controls. One press, not two. */
 .mb :is(.mb-pill, .mb-lift, .mb-key)[data-mb-press]:active { transform: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -93,7 +93,8 @@
     :where(.mb-feedback) details[open]::details-content {
       block-size: auto;
       opacity: 1;
-      overflow-clip-margin: 6px;
+      /* A row inside the answer lights up past its words. Clip beyond that, never through it. */
+      overflow-clip-margin: var(--mb-row-pad-x, 12px);
     }
     @media (forced-colors: none) {
       /* The details element stays rendered while its contents are hidden.

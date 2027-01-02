@@ -278,6 +278,7 @@ legend.kc-top + * { clear: both; }
 .kp-export { position: relative; }
 .kp-export .kp-btn { position: absolute; inset: 0 0 auto auto; }
 .kp-export summary {
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
   inline-size: fit-content;
   max-inline-size: calc(100% - 10.5rem);
   min-block-size: 44px;

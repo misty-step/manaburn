@@ -121,7 +121,7 @@ test('words stay readable on a dark panel in Light, and focus rings survive a pr
   }
 })
 
-test('mountKit springs every marked button, now or later, and lets go on destroy', async () => {
+test('mountKit presses every marked button, now or later, and lets go on destroy', async () => {
   const dir = await plant('press', { 'index.html': `${HEAD}${KIT}</head><body><button class="mb-pill" data-mb-press>Save note</button><button class="mb-pill" id="plain">Plain</button></body></html>` })
   const entry = await openTarget(dir), page = await browser.newPage({ reducedMotion: 'no-preference' })
   await page.route('**/*', entry.route)
@@ -135,15 +135,18 @@ test('mountKit springs every marked button, now or later, and lets go on destroy
   const press = async selector => { await page.locator(selector).hover(); await page.mouse.down() }
   for (const selector of ['[data-mb-press].mb-pill', '#late']) {
     await press(selector)
-    await page.waitForFunction(s => parseFloat(getComputedStyle(document.querySelector(s)).scale) < .98, selector)
+    await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === '0.97', selector)
     assert.equal((await scale(selector)).transform, 'none', 'one press, not two')
     await page.mouse.up()
     await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === 'none', selector)
   }
-  // The keyboard gets the same spring, and an unmarked button keeps its CSS press.
+  // The keyboard gets the same curve, a switch to reduced motion stops it, and an unmarked button keeps its CSS press.
   await page.locator('#late').focus(); await page.keyboard.down('Space')
   await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('#late')).scale) < .98)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#late')).scale === 'none')
   await page.keyboard.up('Space')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await press('#plain')
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#plain')).scale === '0.97')
   await page.mouse.up()
@@ -334,6 +337,56 @@ test('all controls have a single token-driven press; disabled and reduced motion
   }
 })
 
+test('every row keeps its words clear, lines up with its neighbours and stays under the finger', async t => {
+  const entry = await openTarget(await plant('rows', { 'index.html': `${HEAD}${KIT}</head><body><main class="mb-gutters">
+    <div class="mb-rule-list" id="mixed"><div class="mb-rule-row" id="told"><span>Told</span><span>Done</span></div><button>Plain button</button>
+      <a href="#a">Plain link</a><button class="mb-rule-row"><span>Release checks</span><span>Verified</span></button></div>
+    <ul class="mb-rule-list" data-density="dense"><li id="fact">A fact</li><li><a href="#b">Review run</a></li><li><button>Retry run</button></li>
+      <li><button class="mb-keyline-row" data-mb-press>Open trace</button></li></ul>
+    <a href="#c" class="mb-lit mb-lit-row">All runs</a>
+    <details><summary>Details</summary></details>
+    <div class="mb-accordion"><details><summary>History</summary></details></div>
+    <details class="mb-disclose"><summary><span>How it was checked</span></summary></details>
+    <details class="mb-receipt"><summary class="mb-receipt-line"><span></span><span>Shipped</span></summary></details>
+    </main><ul class="mb-rule-list" id="flush"><li class="mb-rule-row"><span>Only told</span><span>Done</span></li><li><button class="mb-pill" id="pill">Pill</button></li></ul>
+    <div role="button" tabindex="0" class="mb-lit mb-lit-row" id="outer">Row <button id="inner">Inside</button></div></body>` }))
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' })
+  t.after(() => page.close())
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  await page.evaluate(async () => { (await import('/manaburn/kit.mjs')).mountKit(); document.addEventListener('click', e => { window.hit = e.target.closest('a, button, summary') }) })
+  const settle = row => row.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
+  for (const row of await page.locator('main :is(button, a, summary)').all()) {
+    const label = await row.textContent()
+    const [left, right, offset, ring] = await row.evaluate(el => {
+      el.focus({ focusVisible: true })
+      const css = getComputedStyle(el)
+      return [parseFloat(css.paddingInlineStart), parseFloat(css.paddingInlineEnd), parseFloat(css.outlineOffset), css.outlineStyle]
+    })
+    assert.equal(ring, 'solid', label)
+    assert.ok(left === right && left >= 12 && left <= 16 && left + Math.min(0, offset) >= 10, `${label}: ${left}px and ${right}px, ring at ${offset}px`)
+    const box = await row.boundingBox(), rest = await row.evaluate(el => getComputedStyle(el).backgroundColor)
+    if (await row.evaluate(el => !!el.closest('.mb-rule-list'))) assert.ok(box.height >= 44, `${label} is ${box.height}px tall`)
+    await page.mouse.move(box.x + 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(60); await settle(row)
+    assert.deepEqual(await row.boundingBox(), box, label + ' stays under the pointer')
+    assert.notEqual(await row.evaluate(el => getComputedStyle(el).backgroundColor), rest, label + ' answers')
+    await page.mouse.up()
+    assert.ok(await row.evaluate(el => window.hit === el), label + ' takes a click 2px from its end')
+  }
+  const starts = selector => page.evaluate(s => [...document.querySelectorAll(s)].map(el => { const r = document.createRange(); r.selectNode(document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()); return Math.round(r.getClientRects()[0].left) }), selector)
+  for (const list of ['#mixed > *', 'ul[data-density] > li']) assert.equal(new Set(await starts(list)).size, 1, list + ' starts on one line')
+  // A list that only tells stays flush, and a pill alone in an li is still a pill.
+  assert.equal(await page.locator('#flush > :first-child').evaluate(el => getComputedStyle(el).paddingInlineStart), '0px')
+  assert.ok((await page.locator('#pill').boundingBox()).width < 200)
+  // The row holds still. The button inside it does not.
+  await page.locator('#inner').hover(); await page.mouse.down(); await page.waitForTimeout(60); await settle(page.locator('#inner'))
+  assert.equal(await page.locator('#inner').evaluate(el => getComputedStyle(el).scale), '0.97')
+  assert.match(await page.locator('#outer').evaluate(el => getComputedStyle(el).scale), /^(1|none)$/)
+  await page.mouse.up()
+})
+
 test('the public reference keeps its rails, inspector, icon sizes and motion usable in both themes and widths', async t => {
   const entry = await openTarget('dist')
   for (const width of [1440, 390]) for (const colorScheme of ['light', 'dark']) {
@@ -356,13 +409,29 @@ test('the public reference keeps its rails, inspector, icon sizes and motion usa
     assert.equal(edges.length, 5)
     assert.equal(new Set(edges).size, 1)
     for (const [i, mark] of ['●', '✓', '◆', '✕', '◌'].entries()) {
-      await rows.nth(i).click()
+      // Hold near the end: a row that shrank would leave the pointer behind.
+      await rows.nth(i).click({ position: { x: 3, y: 24 }, delay: 200 })
       const badge = page.locator('#kit-badge')
       assert.ok(await badge.isVisible())
       assert.ok((await badge.evaluate(el => getComputedStyle(el, '::before').content)).includes(mark))
       assert.ok(parseFloat(await page.locator('#badge-ratio').textContent()) >= 4.5)
       if (mobile) await page.keyboard.press('Escape')
     }
+    // Measure the painted rows: the words keep 12px from the highlight and 8px from the focus ring.
+    for (const row of await page.locator('#kit-rows .mb-rule-row, #kit-room summary').all()) {
+      const { name, room, ring } = await row.evaluate(node => {
+        node.focus({ focusVisible: true })
+        const edge = node.getBoundingClientRect(), inside = document.createRange(), now = getComputedStyle(node)
+        inside.selectNodeContents(node)
+        const room = Math.min(...[...inside.getClientRects()].filter(box => box.width).flatMap(box => [box.left - edge.left, edge.right - box.right]))
+        return { name: node.textContent.trim(), room, ring: now.outlineStyle === 'solid' ? room + Math.min(0, parseFloat(now.outlineOffset)) : 0 }
+      })
+      assert.ok(room >= 11.5, `${name}: ${room}px beside the words`)
+      assert.ok(ring >= 7.5, `${name}: ${ring}px inside the ring`)
+    }
+    assert.equal(await page.locator('#room-clear').textContent(), '12 px')
+    await page.locator('#room-text').click()
+    assert.equal(await page.locator('#room-clear').textContent(), '12 px', 'larger text keeps the same space')
     await page.locator('[aria-controls=icon-specimen]').click()
     await clean()
     assert.equal(await page.locator('#icon-grid button').count(), ICON_NAMES.length)

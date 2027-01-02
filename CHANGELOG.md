@@ -2,6 +2,23 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.24.1 — 2027-01-02
+
+Rows that light up keep their words 12 px clear of the highlight on both sides. They used to keep 8 px or less, and a plain summary kept none. Try them in the [reference kit](/#kit).
+
+- `--mb-row-pad-x` sets the space beside every row: rule rows, keyline rows, `.mb-lit-row`, disclosures, receipts, accordions, menus, options, tray items, table cells, and drawer and capsule links. Set it once to widen them all. `--mb-room` stays at 8 px for a single link, tab or button.
+- Where the hairlines belong to the list, the highlight ends where they end. Disclosures, receipts, accordions and `.mb-lit-row` reach 12 px past their column instead, so their words stay in line with the text around them.
+- A link, button or label placed straight in a `.mb-rule-list` gets the same space, and so does a plain `summary`. Any padding of your own still wins.
+- A plain link or button alone in an `li` of a rule list is now the whole row, with its hairline, its padding and its highlight. If words sit beside the link, wrap the sentence in a `p` to keep it on one line.
+- Once one row in a list can be pressed, the rows that can’t start on the same line. A list of plain facts stays flush.
+- Pressing a row no longer shrinks it, so a click near either end lands. Rows, menu items, rail items and summaries answer with a tint instead. A button inside a row still presses, and so does a button in a tray.
+- Everything marked `data-mb-press` sinks and returns in 160 ms and never past its mark. Turning on reduced motion stops a press already under way. `mountPress(button, motion)` keeps its spring when you pass one.
+- Plain summaries and the links in a drawer or capsule light up on hover and press.
+- The focus ring on a rule row sits inside the row, 10 px from the words, and no longer crosses the next one.
+- An open disclosure no longer trims the highlight of a row inside it.
+
+**If you upgrade:** a plain `summary` now starts 12 px in. To line it up with the text around it again, add `margin-inline: calc(-1 * var(--mb-row-pad-x))`, or use `.mb-disclose`. A scrolling panel with less than 12 px of padding needs 12 px to hold a `.mb-lit-row`.
+
 ## 0.24.0 — 2027-01-02
 
 Open the [reference kit](/#kit) to try a status word, measure a press, replay a curve or copy an icon at 16, 20 or 24 px.

@@ -195,7 +195,7 @@ The kit turns native feedback on for the whole page with `mb-feedback` on the ro
 
 Lead with one decision a person can read in nine seconds: the ask, one reason, at most three facts, the answer. Fold detail under a line that already answers most readers. Say what shipped in one line. Show live work on one clock, with a shape and a word for every state; a bar or a row moves only when its number does. Never pulse a dot.
 
-Everything settles on three springs, none of which visibly bounces: press, settle and sheet. Arrivals take up to 280 ms and departures 180. Whatever is moving can be turned around from where it is. A film of the product takes its positions from the same springs, frame by frame.
+A button sinks and returns on the same 160 ms ease-out, never past its mark. A full row holds still and answers with its wash: one that shrank would slip out from under a finger near its end, and the click would be lost. Everything that travels settles on a spring that doesn’t visibly bounce. Arrivals take up to 280 ms and departures 180. Whatever is moving can be turned around from where it is. A film of the product takes its positions from the same springs, frame by frame.
 
 ## Select and popovers
 
@@ -228,7 +228,7 @@ Designers and engineers comparing products need to see what carries across befor
 
 Ask in order: parts of one fact (2), a label and its target (4), siblings (8), groups (16), sections (24), or regions (40 pixels). Cards have 16 pixels of padding. Subtract that and the stroke from the outer corner for the inner radius, stopping at zero. Balance a single leading heading, constrain reading measure, align comparisons with tabular digits and correct asymmetric glyphs optically inside stationary targets. Reserve the rail track and dialog frame; scroll the contents, not the action row.
 
-**Room to light up.** A fill needs 8 px beside its words, a fill inside a sentence 4 px, a focus ring 4 px. In a sentence the ring stays inside the fill, clear of the next word. Padding makes the room and an equal negative margin gives it back, so the words hold their line at rest, on hover, on focus and on press. `--mb-room` is the one value; `checkCraft` measures it.
+**Room to light up.** A fill needs 8 px beside its words, a whole row 12 px, a fill inside a sentence 4 px, a focus ring 4 px. In a sentence the ring stays inside the fill, clear of the next word. Padding makes the room and an equal negative margin gives it back, so the words hold their line at rest, on hover, on focus and on press. `--mb-room` is the value for a word and `--mb-row-pad-x` for a row; `checkCraft` measures both against the 8 px floor. When the hairline belongs to the list, inset the words and end the fill at the hairline. When it belongs to the section, let the fill reach past the column so the words stay in line. Give a plain `summary` the padding only: a product that replaces it must not be left with half of a pair.
 
 ## Table behaviors
 

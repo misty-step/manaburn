@@ -88,6 +88,8 @@
   --mb-gap-groups: 16px;
   /* Space a highlight leaves beside its words. Pad by it and pull the margin back by it: the words stay in line. */
   --mb-room: 8px;
+  /* The same space beside a whole row: list rows, summaries, menu and drawer items. A row lights up wider than a word, so it needs more. */
+  --mb-row-pad-x: 12px;
   --mb-gap-sections: 24px;
   --mb-gap-regions: 40px;
   --mb-card-padding: 16px;

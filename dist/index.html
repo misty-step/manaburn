@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <link rel="stylesheet" href="/src/navigation.css">
+  <link rel="stylesheet" href="/src/cockpit.css">
   <link rel="stylesheet" href="/shell/shell.css">
   <link rel="stylesheet" href="/shell/page.css">
   <script type="module" src="/shell/shell.mjs"></script>
@@ -26,7 +27,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.24.0" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.24.1" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -86,6 +87,20 @@
             <h3>Semantic status rails</h3>
             <p>Select a row to inspect its status or try another word.</p>
             <div class="mb-rule-list" id="kit-rows"></div>
+            <h3 class="kit-room-title">Room beside a row</h3>
+            <p>Hover, press or tab to one. The hatching marks the space the words keep on each side.</p>
+            <div id="kit-room">
+              <label class="mb-lit mb-lit-row"><b>Larger text</b><span class="mb-switch"><input type="checkbox" id="room-text"><span class="mb-switch-track"></span></span></label>
+              <details class="mb-disclose">
+                <summary><span class="mb-disclose-title">How it was measured</span><span class="mb-disclose-gist">From the edge of the highlight to the nearest letter.</span></summary>
+                <div class="mb-disclose-body"><p>The number below is read from these rows in your browser, at this width and text size.</p></div>
+              </details>
+              <details class="mb-receipt" data-tone="ok">
+                <summary class="mb-receipt-line"><svg data-manaburn-icon="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mb-receipt-title">Row padding widened</span><span class="mb-receipt-meta">From 8 to 12 px</span></summary>
+                <p>List rows, summaries, menus and drawer items share one value. The status rows above set it to 16 px where there is space.</p>
+              </details>
+            </div>
+            <div class="kit-facts"><code>--mb-row-pad-x</code><span><svg data-manaburn-icon="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><output id="room-clear"></output> clear on each side</span></div>
           </div>
           <div class="kit-inspector" id="badge-inspector">
             <div class="kit-heading">

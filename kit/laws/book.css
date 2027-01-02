@@ -85,7 +85,7 @@ main h3 { font: 600 1.0625rem/1.35 var(--mb-sans); }
 .mb-rail-toggle::after { content: 'Collapse'; }
 .mb-rail[data-collapsed=true] .mb-rail-toggle::after { display:none; }
 main :is(label, summary) { font-weight: 500; }
-main summary { line-height: 1.4; padding-block: 12px; }
+main summary { margin-inline: calc(-1 * var(--mb-row-pad-x)); line-height: 1.4; padding-block: 12px; }
 main details { margin-top: 28px; border-block: var(--mb-hairline); }
 main details a { padding-block: 12px; }
 main pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--mb-gap-groups); background: var(--mb-surface); font-size: .875rem; }

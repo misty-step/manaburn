@@ -15,7 +15,7 @@ Run `manaburn_audit({target})` before review. Stdio command: `manaburn-mcp`.
    `/manaburn/`, fonts and licenses intact. Never import the playground (`kit/`).
 2. Copy [the runnable starter](guide/starter/index.html), [CSS](guide/starter/phase.css)
    and [module](guide/starter/phase.mjs). Serve same-origin. **All or nothing:** `kit-init.js` in
-   the head, then `kit.css`, then one `mountKit()` for theme, palette, sound and `<button data-mb-press>` springs. Import
+   the head, then `kit.css`, then one `mountKit()` for theme, palette, sound and `<button data-mb-press>` feedback. Import
    every name from the root: `import { mountKit, mountViewTabs } from '@misty-step/manaburn'`.
    Never load a part such as `primitives.css` or `table.mjs`; the audit rejects it.
 3. Pick the task and longest real labels. Keep `<html class="mb">` and

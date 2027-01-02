@@ -63,6 +63,7 @@
   border-block: var(--mb-hairline);
 }
 .mo-fold summary {
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
   line-height: 1.4;
   padding-block: var(--mb-space-3);
   cursor: pointer;

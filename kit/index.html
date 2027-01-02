@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
   <link rel="stylesheet" href="/src/navigation.css">
+  <link rel="stylesheet" href="/src/cockpit.css">
   <!-- shell:head -->
   <link rel="stylesheet" href="/tune/identity.css">
   <link rel="stylesheet" href="/home/home.css">
@@ -72,6 +73,20 @@
             <h3>Semantic status rails</h3>
             <p>Select a row to inspect its status or try another word.</p>
             <div class="mb-rule-list" id="kit-rows"></div>
+            <h3 class="kit-room-title">Room beside a row</h3>
+            <p>Hover, press or tab to one. The hatching marks the space the words keep on each side.</p>
+            <div id="kit-room">
+              <label class="mb-lit mb-lit-row"><b>Larger text</b><span class="mb-switch"><input type="checkbox" id="room-text"><span class="mb-switch-track"></span></span></label>
+              <details class="mb-disclose">
+                <summary><span class="mb-disclose-title">How it was measured</span><span class="mb-disclose-gist">From the edge of the highlight to the nearest letter.</span></summary>
+                <div class="mb-disclose-body"><p>The number below is read from these rows in your browser, at this width and text size.</p></div>
+              </details>
+              <details class="mb-receipt" data-tone="ok">
+                <summary class="mb-receipt-line"><!-- icon:check --><span class="mb-receipt-title">Row padding widened</span><span class="mb-receipt-meta">From 8 to 12 px</span></summary>
+                <p>List rows, summaries, menus and drawer items share one value. The status rows above set it to 16 px where there is space.</p>
+              </details>
+            </div>
+            <div class="kit-facts"><code>--mb-row-pad-x</code><span><!-- icon:check --><output id="room-clear"></output> clear on each side</span></div>
           </div>
           <div class="kit-inspector" id="badge-inspector">
             <div class="kit-heading">
