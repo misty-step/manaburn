@@ -30,11 +30,15 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   display: flex;
   align-items: center;
   min-block-size: var(--mb-tap);
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-gap-siblings) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
   border-block-end: var(--mb-hairline);
   text-decoration: none;
 }
+@media (hover: hover) {
+  :is(.mb-drawer, .mb-capsule) a:where(:not([class])):hover { background-color: var(--mb-wash-hover); }
+}
+:is(.mb-drawer, .mb-capsule) a:where(:not([class])):active { background-color: var(--mb-wash-press); }
 .mb-drawer a { font: 400 clamp(2rem, 7vw, 3.5rem)/1.1 var(--mb-display); }
 .mb :is(.mb-drawer, .mb-capsule) a:not(:where([class])):is(:hover, :focus-visible) { color: var(--mb-accent-text); }
 
@@ -135,6 +139,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 .mb-rail-foot { display: flex; flex-direction: column; gap: 2px; }
 .mb-rail :is(.mb-rail-item, .mb-rail-toggle) > :is(svg, img, .mb-rail-icon) { inline-size: var(--mb-rail-icon); block-size: var(--mb-rail-icon); flex: none; }
 @media (hover: hover) and (pointer: fine) { :where(.mb-rail) :is(.mb-rail-item, .mb-rail-toggle):hover { background: var(--mb-wash-hover); } }
+.mb-rail :is(.mb-rail-item, .mb-rail-toggle):not(:disabled, [aria-disabled=true]):active { background-color: var(--mb-wash-press); }
 .mb-rail-item:is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
   background: var(--mb-surface);
   color: var(--mb-accent-text);
@@ -173,7 +178,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   inset-inline-start: calc(100% + 8px);
   inset-block-start: 50%;
   z-index: 3;
-  padding: 6px 10px;
+  padding: 6px var(--mb-space-3);
   border-radius: 8px;
   background: var(--mb-cta-bg);
   color: var(--mb-cta-fg);
@@ -252,7 +257,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   background: var(--mb-cta-bg);
 }
 /* A fill reaches a little past its words. The clip leaves that much showing. */
-.mb-views { overflow: clip; overflow-clip-margin: var(--mb-room); }
+.mb-views { overflow: clip; overflow-clip-margin: var(--mb-row-pad-x); }
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
   :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }

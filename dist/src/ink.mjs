@@ -8,7 +8,7 @@
  *   ink.set({ stiffness: 400 }) // retune while it moves
  */
 import { pinFrame } from './motion.mjs'
-import { SPRINGS } from './kinetic.mjs'
+import { TIMING, tween } from './kinetic.mjs'
 import { clamp, mountStage } from './stage.mjs'
 import { cancelSpringTask, runSprings, snapSpring, spring, stepSpring } from './springs.mjs'
 
@@ -201,45 +201,63 @@ export function mountInk(canvas, { paint, quiet, waiting, motion = SALT_MURMUR }
   }
 }
 
-/** The house press for a control on its own, with no ink behind it: short, firm and back without a wobble. */
-const KEY = Object.freeze({ k: SPRINGS.press.stiffness, c: 2 * Math.sqrt(SPRINGS.press.stiffness) * SPRINGS.press.ratio, sink: 1.5 })
-
 /**
- * Make a control sink under a finger and come back. It follows the hand: slide off and it
- * rises, slide back on and it sinks again, and a press mid-return turns it around at the
- * speed it had. A tap too quick to see still lands. Pass `motion` to borrow the feel of an
- * ink; leave it out for the house press.
+ * Follow the hand, even on a quick tap or a reversal. The default press uses
+ * the same ease-out as CSS. Only an explicit ink study supplies a spring.
  */
 export function mountPress(button, motion) {
   const face = pinFrame(button), depth = spring(1, 1), life = new AbortController(), { signal } = life
   const reduced = button.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
   const idle = () => button.disabled || button.getAttribute('aria-disabled') === 'true'
-  let sink = KEY.sink, shrink = .03, held = false, letGo = false
+  let sink = 1.5, shrink = .03, held = false, letGo = false
+  let from = 0, elapsed = 0, seconds = TIMING.press / 1000
+  const aim = target => {
+    from = depth.x
+    elapsed = 0
+    depth.t = target
+  }
+  const step = dt => {
+    if (motion) return stepSpring(depth, dt)
+    elapsed += dt
+    depth.x = tween(elapsed, { from, to: depth.t, seconds })
+    return elapsed >= seconds
+  }
   const run = dt => {
-    const rest = stepSpring(depth, dt)
-    // Let go only once the key has been seen to go down.
-    if (letGo && depth.x > .6) { letGo = false; depth.t = 0 }
+    let rest = step(dt)
+    // Paint at least one pressed frame, even when a tap ends between frames.
+    if (letGo && depth.x > .6) { letGo = false; aim(0); rest = false }
     if (rest && !depth.t) { snapSpring(depth, 0); face.clear(); return true }
     face.set({ translate: `0 ${(depth.x * sink).toFixed(2)}px`, scale: (1 - depth.x * shrink).toFixed(4) })
     return rest && !letGo
   }
   const to = target => {
-    if (reduced.matches) { snapSpring(depth, 0); letGo = false; return face.clear() }
+    if (reduced.matches) return
     if (motion) {
       // A button is lighter than a page of ink: six times the pull, the same bounce.
       const { stiffness, damping, push } = motion(); depth.k = stiffness * 6; depth.c = damping * Math.sqrt(6); sink = push * .45
-    } else {
+    } else if (target) {
+      const css = getComputedStyle(button)
+      const scale = parseFloat(css.getPropertyValue('--mb-press-scale'))
+      // Full-width rows use a wash instead, even when marked data-mb-press.
+      if (scale === 1) return
+      const time = css.getPropertyValue('--mb-press-time').trim()
+      const ms = parseFloat(time) * (time.endsWith('ms') ? 1 : 1000)
+      seconds = (Number.isFinite(ms) ? ms : TIMING.press) / 1000
       // Three percent of a key is a press. Three percent of a card is a lurch.
-      depth.k = KEY.k; depth.c = KEY.c
-      const scale = parseFloat(getComputedStyle(button).getPropertyValue('--mb-press-scale'))
       shrink = Math.min(Number.isFinite(scale) ? 1 - scale : .03, 8 / (button.offsetWidth || 1))
     }
     letGo = !target && depth.t === 1 && depth.x < .6
-    if (!letGo) depth.t = target
+    if (!letGo) aim(target)
     runSprings(run)
   }
   const up = () => { if (depth.t) to(0) }, release = () => { held = false; up() }
-  reduced.addEventListener('change', release, { signal })
+  // A preference change must also stop a key already on its way back.
+  reduced.addEventListener('change', () => {
+    cancelSpringTask(run)
+    held = letGo = false
+    snapSpring(depth, 0)
+    face.clear()
+  }, { signal })
   const key = event => event.key === ' ' || event.key === 'Enter'
   // A control inside a pressable card answers for itself.
   const mine = event => { const nearest = event.target.closest('a,button,input,select,textarea,summary,label'); return !nearest || nearest === button || !button.contains(nearest) }

@@ -121,7 +121,7 @@ test('words stay readable on a dark panel in Light, and focus rings survive a pr
   }
 })
 
-test('mountKit springs every marked button, now or later, and lets go on destroy', async () => {
+test('mountKit animates every marked button, now or later, and lets go on destroy', async () => {
   const dir = await plant('press', { 'index.html': `${HEAD}${KIT}</head><body><button class="mb-pill" data-mb-press>Save note</button><button class="mb-pill" id="plain">Plain</button></body></html>` })
   const entry = await openTarget(dir), page = await browser.newPage({ reducedMotion: 'no-preference' })
   await page.route('**/*', entry.route)
@@ -135,15 +135,18 @@ test('mountKit springs every marked button, now or later, and lets go on destroy
   const press = async selector => { await page.locator(selector).hover(); await page.mouse.down() }
   for (const selector of ['[data-mb-press].mb-pill', '#late']) {
     await press(selector)
-    await page.waitForFunction(s => parseFloat(getComputedStyle(document.querySelector(s)).scale) < .98, selector)
+    await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === '0.97', selector)
     assert.equal((await scale(selector)).transform, 'none', 'one press, not two')
     await page.mouse.up()
     await page.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === 'none', selector)
   }
-  // The keyboard gets the same spring, and an unmarked button keeps its CSS press.
+  // The keyboard gets the same curve, and an unmarked button keeps its CSS press.
   await page.locator('#late').focus(); await page.keyboard.down('Space')
   await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('#late')).scale) < .98)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#late')).scale === 'none')
   await page.keyboard.up('Space')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await press('#plain')
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#plain')).scale === '0.97')
   await page.mouse.up()
@@ -334,6 +337,41 @@ test('all controls have a single token-driven press; disabled and reduced motion
   }
 })
 
+test('rows and summaries keep a padded, stationary hit area through focus and press', async t => {
+  const entry = await openTarget(await plant('rows', { 'index.html': `${HEAD}${KIT}</head><body class="mb-gutters">
+    <div class="mb-rule-list"><button>List item</button>
+      <button class="mb-rule-row"><span>Release checks</span><span>Verified</span></button></div>
+    <ul class="mb-rule-list" data-density="dense"><li><a href="#run">Review run</a></li>
+      <li><button class="mb-keyline-row" data-mb-press>Open trace</button></li></ul>
+    <a href="#all" class="mb-lit mb-lit-row">All runs</a>
+    <details><summary>Details</summary></details>
+    <div class="mb-accordion"><details><summary>History</summary></details></div>
+    <details class="mb-disclose"><summary><span>How it was checked</span></summary></details>
+    <details class="mb-receipt"><summary class="mb-receipt-line"><span></span><span>Shipped</span></summary></details>
+  </body>` }))
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  t.after(() => page.close())
+  await page.route('**/*', entry.route)
+  await page.goto(entry.url)
+  await page.evaluate(async () => { (await import('/manaburn/kit.mjs')).mountKit() })
+  for (const row of await page.locator('button, a, summary').all()) {
+    const label = await row.textContent()
+    await page.keyboard.press('Tab')
+    const [left, right, inset, ring] = await row.evaluate(el => {
+      const css = getComputedStyle(el)
+      return [parseFloat(css.paddingInlineStart), parseFloat(css.paddingInlineEnd), -parseFloat(css.outlineOffset), css.outlineStyle]
+    })
+    assert.equal(ring, 'solid', label)
+    assert.ok(left === right && left >= 12 && left <= 16 && left - inset >= 10, label)
+    const box = await row.boundingBox()
+    await page.mouse.move(box.x + 3, box.y + box.height / 2)
+    await page.mouse.down()
+    await row.evaluate(el => Promise.all(el.getAnimations().filter(a => a.playState === 'running').map(a => a.finished)))
+    assert.deepEqual(await row.boundingBox(), box, label + ' stays under the pointer')
+    await page.mouse.up()
+  }
+})
+
 test('the public reference keeps its rails, inspector, icon sizes and motion usable in both themes and widths', async t => {
   const entry = await openTarget('dist')
   for (const width of [1440, 390]) for (const colorScheme of ['light', 'dark']) {
@@ -356,7 +394,8 @@ test('the public reference keeps its rails, inspector, icon sizes and motion usa
     assert.equal(edges.length, 5)
     assert.equal(new Set(edges).size, 1)
     for (const [i, mark] of ['●', '✓', '◆', '✕', '◌'].entries()) {
-      await rows.nth(i).click()
+      // Holding just inside the edge used to shrink the row away from the pointer.
+      await rows.nth(i).click({ position: { x: 3, y: 24 }, delay: 200 })
       const badge = page.locator('#kit-badge')
       assert.ok(await badge.isVisible())
       assert.ok((await badge.evaluate(el => getComputedStyle(el, '::before').content)).includes(mark))

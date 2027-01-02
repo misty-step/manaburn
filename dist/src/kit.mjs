@@ -52,7 +52,7 @@ const HANDLE = Symbol.for('manaburn.kit')
  * The page-wide services, once per document: theme, palette and sound, synced
  * between tabs. Sound stays silent until someone turns it on, for instance with
  * mountSoundToggle(button, sound). From then on every button answers with a tap.
- * Anything marked data-mb-press sinks and returns on the house spring, whether it
+ * Anything marked data-mb-press sinks and returns on the house curve, whether it
  * is on the page now or arrives later. Folding a receipt away pauses its video.
  */
 export function mountKit({ sound: options, env = window } = {}) {
@@ -62,7 +62,7 @@ export function mountKit({ sound: options, env = window } = {}) {
   env.document.addEventListener('click', ({ target }) => {
     if (target.closest?.('button, summary, [role=button]')?.matches(':not([data-mb-sound])')) sound.play('tap')
   }, { signal: life.signal })
-  // Capture, so the spring is listening by the time this same press reaches the button.
+  // Capture, so the control is listening by the time this same press reaches the button.
   const presses = new Map()
   const press = ({ target }) => {
     const button = target.closest?.('[data-mb-press]')

@@ -120,17 +120,17 @@ html.site { scroll-padding-top: var(--shell); }
 .kit-split > * { min-width: 0; }
 .kit-split h3 { margin: 0; font: 600 1.75rem/1.2 var(--mb-sans); letter-spacing: -.035em; }
 .kit-split p { font-size: .9375rem; margin-top: 6px; }
-.kit-split .mb-rule-list { margin-top: 22px; }
+.kit-split .mb-rule-list { margin-top: var(--mb-space-4); }
+#row-inset { color: var(--mb-muted); font: 500 .8125rem var(--mb-mono); }
+#kit-rows + .mb-accordion { border-block-start: 0; }
 #kit-rows .mb-rule-row {
-  padding: 11px 16px;
   border-radius: 0;
   font: 400 .875rem/1.42 var(--mb-sans);
   color: var(--mb-muted);
 }
-#kit-rows .mb-rule-row[aria-pressed=true] {
+#kit-rows .mb-rule-row[aria-pressed=true]:not(:active) {
   background-color: color-mix(in srgb, var(--mb-accent) 7%, var(--mb-canvas));
 }
-#kit-rows button:focus-visible { outline-offset: -2px; }
 #kit-rows strong {
   display: flex;
   align-items: center;
@@ -139,8 +139,8 @@ html.site { scroll-padding-top: var(--shell); }
   font: 600 1.0625rem/1.35 var(--mb-sans);
   letter-spacing: -.015em;
 }
-#kit-rows .mb-rule-row > :first-child { padding-left: 36px; }
-#kit-rows strong svg { flex: none; margin: 0 16px 0 -36px; }
+#kit-rows .mb-rule-row > :first-child { padding-inline-start: 36px; }
+#kit-rows strong svg { flex: none; margin-inline: -36px var(--mb-space-4); }
 #kit-rows [aria-pressed=true] strong svg { color: var(--mb-accent-text); }
 #kit-rows .mb-badge { font-size: .8125rem; }
 .kit-inspector {
@@ -187,7 +187,7 @@ html.site { scroll-padding-top: var(--shell); }
 .kit-inspector h4 svg { color: var(--mb-muted); }
 .kit-inspector .kit-heading button {
   gap: 7px;
-  padding-inline: 8px;
+  padding-inline: var(--mb-space-3);
   border: none;
   background: transparent;
   font: 500 .875rem var(--mb-sans);
@@ -236,7 +236,7 @@ html.site { scroll-padding-top: var(--shell); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--mb-space-3);
-  padding: 22px var(--mb-space-3);
+  padding-block: 22px;
 }
 #press-bench b, #curve-tracks b { font-weight: 500; }
 #press-count { font-size: .9375rem; }
@@ -293,8 +293,7 @@ html.site { scroll-padding-top: var(--shell); }
 }
 @media (max-width: 960px) {
   .kit-landscape p { max-width: 38%; }
-  #kit-rows .mb-rule-row { padding-inline: 8px; }
-  #kit-rows .mb-rule-row > :first-child { padding-left: 0; }
+  #kit-rows .mb-rule-row > :first-child { padding-inline-start: 0; }
   #kit-rows strong svg { display: none; }
   .kit-inspector { padding-inline: 16px; }
 }
@@ -321,8 +320,7 @@ html.site { scroll-padding-top: var(--shell); }
   #kit-tabs button svg { margin: 0; }
   .kit-split h3 { font-size: 1.4375rem; }
   .kit-split p { font-size: .875rem; }
-  .kit-split .mb-rule-list { margin-top: 16px; }
-  #kit-rows .mb-rule-row { font-size: .8125rem; align-items: start; padding: 14px 6px; }
+  #kit-rows .mb-rule-row { font-size: .8125rem; align-items: start; padding-block: 10px; }
   #kit-rows .mb-badge { font-size: .75rem; }
   #kit-rows strong { font-size: 1rem; }
 

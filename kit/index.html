@@ -69,9 +69,18 @@
       <div id="kit-panels">
         <div id="status-rails" class="kit-split">
           <div>
-            <h3>Semantic status rails</h3>
-            <p>Select a row to inspect its status or try another word.</p>
+            <div class="kit-heading">
+              <h3>Semantic status rails</h3>
+              <span id="row-inset"></span>
+            </div>
+            <p>Hover or tab to a row. Select it to inspect the badge.</p>
             <div class="mb-rule-list" id="kit-rows"></div>
+            <div class="mb-accordion">
+              <details>
+                <summary>Row spacing and focus</summary>
+                <p><code>--mb-row-pad-x</code> sets the space on each side. The focus ring sits 2px inside the row. This summary uses matching negative margins to line up with the heading.</p>
+              </details>
+            </div>
           </div>
           <div class="kit-inspector" id="badge-inspector">
             <div class="kit-heading">

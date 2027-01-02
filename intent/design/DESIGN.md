@@ -191,11 +191,13 @@ Preserve the ink at the center of each dot when a canvas cell is larger than its
 
 The kit turns native feedback on for the whole page with `mb-feedback` on the root. Links and choices tint in 120 ms. Buttons press by 3% in 160 ms without double-pressing `.mb-pill` or `.mb-lift` primitives. Native disclosures open and close in 220 ms. Dialogs and popovers travel six pixels as they fade, with no delay before input. Option inputs inside `.mb-option` deduplicate focus rings cleanly. Reduced motion keeps immediate feedback. Leave continuous motion and content choreography to the product.
 
+List rows need more room than neighbouring links in a sentence. Keep 16 px on either side of a full row, even when vertical spacing tightens. Inset its focus ring 2 px so a scroller cannot clip it. Use a wash instead of shrinking a full row: a press near the edge must still land when the pointer lifts. Where a disclosure lines up with prose, extend the highlight into the gutter instead of indenting the words.
+
 ## Cockpits, briefs and films
 
 Lead with one decision a person can read in nine seconds: the ask, one reason, at most three facts, the answer. Fold detail under a line that already answers most readers. Say what shipped in one line. Show live work on one clock, with a shape and a word for every state; a bar or a row moves only when its number does. Never pulse a dot.
 
-Everything settles on three springs, none of which visibly bounces: press, settle and sheet. Arrivals take up to 280 ms and departures 180. Whatever is moving can be turned around from where it is. A film of the product takes its positions from the same springs, frame by frame.
+Functional controls use the same 160 ms ease-out on press and release, without overshoot. Reserve spring motion for ink, selection and travel. Arrivals take up to 280 ms and departures 180. Whatever is moving can be turned around from where it is. A film of the product takes its positions from the same springs, frame by frame.
 
 ## Select and popovers
 

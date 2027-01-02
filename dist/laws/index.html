@@ -29,7 +29,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.24.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.24.1" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -253,7 +253,7 @@
       </details>
     </section>
     <section id="room" class="part">
-      <div class="part-head"><h2>Room to light up</h2><p>Hover, press or tab through these. A highlight reaches 8 px past the words on each side, and the words stay put.</p></div>
+      <div class="part-head"><h2>Room to light up</h2><p>Hover, press or tab through these. Full rows leave 16 px on each side, short links 8 px. The words stay put.</p></div>
       <div class="demos">
         <div>
           <h3>Recent releases</h3>
@@ -270,12 +270,12 @@
         </div>
       </div>
       <details><summary>Use it, and catch it when it slips</summary>
-        <p>Add <code>mb-lit</code> to a link or button that lights up, and <code>mb-lit-row</code> when it spans a list. For your own component, pad the sides by <code>--mb-room</code> and take the same amount off the margin.</p>
+        <p>Add <code>mb-lit</code> to a link or button that lights up, and <code>mb-lit-row</code> when it spans a list. For your own row, pad the sides by <code>--mb-row-pad-x</code> and take the same amount off the margin.</p>
         <pre>&lt;button class="mb-lit mb-lit-row"&gt;Night print&lt;/button&gt;
 
 .my-row {
-  padding-inline: var(--mb-room);
-  margin-inline: calc(-1 * var(--mb-room));
+  padding-inline: var(--mb-row-pad-x);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
 }</pre>
         <p>Then run the check on your page. It hovers, presses and focuses everything on screen and names each highlight that sits too close.</p>
         <pre>import { checkCraft } from '@misty-step/manaburn'

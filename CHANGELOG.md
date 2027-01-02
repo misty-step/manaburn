@@ -2,6 +2,13 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.24.1 — 2027-01-02
+
+Hover or tab through the [reference kit](/#kit). The label and status now have 16 px on either side, even on a phone.
+
+- Rule lists, full-width highlights, disclosures and drawer links share `--mb-row-pad-x`. Stacked rows keep their focus ring inside the edges, away from neighbouring rows.
+- Rows stay under the pointer on press. Buttons return without bouncing. Reduced motion keeps them still.
+
 ## 0.24.0 — 2027-01-02
 
 Open the [reference kit](/#kit) to try a status word, measure a press, replay a curve or copy an icon at 16, 20 or 24 px.

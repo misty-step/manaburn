@@ -26,7 +26,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.24.0" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.24.1" href="/" aria-current="page"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -83,9 +83,18 @@
       <div id="kit-panels">
         <div id="status-rails" class="kit-split">
           <div>
-            <h3>Semantic status rails</h3>
-            <p>Select a row to inspect its status or try another word.</p>
+            <div class="kit-heading">
+              <h3>Semantic status rails</h3>
+              <span id="row-inset"></span>
+            </div>
+            <p>Hover or tab to a row. Select it to inspect the badge.</p>
             <div class="mb-rule-list" id="kit-rows"></div>
+            <div class="mb-accordion">
+              <details>
+                <summary>Row spacing and focus</summary>
+                <p><code>--mb-row-pad-x</code> sets the space on each side. The focus ring sits 2px inside the row. This summary uses matching negative margins to line up with the heading.</p>
+              </details>
+            </div>
           </div>
           <div class="kit-inspector" id="badge-inspector">
             <div class="kit-heading">

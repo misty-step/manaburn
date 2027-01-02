@@ -24,7 +24,7 @@
   :where(.mb) :where(button, input:not([type]), input[type=text], select, textarea):not(:where([class])) {
     min-block-size: var(--mb-tap);
     max-inline-size: 100%;
-    padding-inline: var(--mb-gap-siblings);
+    padding-inline: var(--mb-space-3);
     color: var(--mb-ink);
     background: var(--mb-surface);
     border: var(--mb-hairline);
@@ -33,6 +33,16 @@
   }
   :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
   :where(.mb) :where(button, select, summary) { cursor: pointer; }
+  :where(.mb) :where(summary) {
+    min-block-size: var(--mb-tap);
+    padding-block: var(--mb-gap-siblings);
+    padding-inline: var(--mb-row-pad-x);
+    overflow-wrap: anywhere;
+  }
+  @media (hover: hover) {
+    :where(.mb) :where(summary:hover) { background-color: var(--mb-wash-hover); }
+  }
+  :where(.mb) :where(summary:active) { background-color: var(--mb-wash-press); }
   /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
   @media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
   :where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
@@ -361,8 +371,16 @@
 .mb-chrome > :first-child { justify-self: start; }
 .mb-chrome > :last-child { justify-self: end; }
 
+/* A shrinking row can move out from under a pointer pressed near its edge.
+   Use the wash alone. Scope the override to targets, not their list or a
+   static wrapper that might contain buttons of its own. */
+:where(.mb) :is(summary, .mb-lit-row, .mb-menu-item,
+  .mb-listbox-option, .mb-rail-item, .mb-rail-toggle, .mb-drawer a, .mb-capsule a) {
+  --mb-press-scale: 1;
+}
+
 /* One depth channel, separate from transforms that place, lift or turn
-   a control. The explicit ink spring and game squash own their own scale. */
+   a control. The mounted press and game squash own their own scale. */
 @media (prefers-reduced-motion: no-preference) {
   :where(.mb) :where(button, summary, input:is([type=button], [type=reset], [type=submit]),
     [role=button], [role=tab], [popovertarget], .mb-pill, .mb-key, .mb-lift, .mb-tabs a,
@@ -456,7 +474,7 @@
   box-sizing: border-box;
   min-block-size: var(--mb-tap);
   min-inline-size: var(--mb-seg-width);
-  padding: 0 12px;
+  padding: 0 var(--mb-space-3);
   border: 0;
   border-radius: var(--mb-seg-inner-radius);
   font: 500 calc(.875rem * var(--mb-type-scale) * var(--mb-body-scale))/1.1 var(--mb-sans);
@@ -534,17 +552,17 @@
 @media (max-width: 520px) {
   .mb .mb-segment-scroll > .mb-segment > button,
   .mb-segment-scroll > .mb-segment .mb-segment-ink > span {
-    padding: 0 10px;
     gap: 5px;
   }
 }
 
 /* Underlined horizontal tabs with optional spring bar (.mb-tabs-bar). */
 .mb-tabs {
+  --mb-room: var(--mb-space-3);
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-space-5);
+  gap: var(--mb-space-6);
   border-block-end: var(--mb-hairline);
 }
 .mb-tabs a, .mb-tabs button {
@@ -1115,8 +1133,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   min-block-size: var(--mb-tap);
-  margin-inline: calc(-1 * var(--mb-room));
-  padding: var(--mb-space-3) var(--mb-room);
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding: var(--mb-space-3) var(--mb-row-pad-x);
   border-radius: var(--mb-control-radius, var(--mb-gap-siblings));
   list-style: none;
   font-weight: 500;
@@ -1198,6 +1216,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   transition: background-color var(--mb-tint-time) var(--mb-ease-out), scale var(--mb-press-time) var(--mb-ease-out);
 }
 :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) { --mb-room: 4px; }
+/* A standalone control can take more space than a link between words. */
+.mb-lit:where(button, [role=button], nav a) { --mb-room: var(--mb-space-3); }
 .mb .mb-lit { border: 0; border-radius: var(--mb-control-radius, var(--mb-gap-siblings)); color: inherit; font: inherit; text-align: start; text-decoration: none; }
 .mb .mb-lit:not([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: transparent; }
 .mb .mb-lit:is([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
@@ -1206,14 +1226,18 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   align-items: center;
   gap: var(--mb-gap-groups);
   box-sizing: border-box;
-  inline-size: calc(100% + 2 * var(--mb-room));
+  inline-size: calc(100% + 2 * var(--mb-row-pad-x));
   max-inline-size: none;
+  margin-inline: calc(-1 * var(--mb-row-pad-x));
+  padding-inline: var(--mb-row-pad-x);
   min-block-size: var(--mb-tap);
   padding-block: var(--mb-gap-siblings);
 }
 /* With the room built in, the ring hugs the highlight and stays off the neighbours. */
-.mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-accordion > details > summary, .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
-.mb .mb-lit-row:focus-visible { outline-offset: -2px; }
+.mb :is(.mb-lit, .mb-tabs > :is(a, button), .mb-footer a, .mb-footer-illustrated a, .mb-studio-footer a, .mb-drawer a, .mb-capsule a, .mb-signature nav a):focus-visible { outline-offset: 0; }
+/* Inset the ring on stacked targets. It stays visible inside a scroller
+   without painting over the next row or touching either column. */
+.mb :is(.mb-lit-row, .mb-rule-list > *, .mb-rule-list > li > :only-child, .mb-keyline-row, .mb-rule-row, summary):focus-visible { outline-offset: -2px; }
 /* Between words there is only a space to spare, so the ring stays inside the highlight. */
 .mb :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])):focus-visible, .mb .mb-footer .mb-credit a:focus-visible { outline-offset: -2px; }
 @media (hover: hover) {
@@ -1459,6 +1483,11 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-block-start: var(--mb-hairline);
   font-variant-numeric: tabular-nums;
 }
+/* The rule spans the column. Inset both static and interactive content
+   equally, so a status never shifts when a row becomes actionable. */
+.mb-rule-list > *, .mb-keyline-row, .mb-rule-row {
+  padding-inline: var(--mb-row-pad-x);
+}
 .mb-rule-list > *, .mb-keyline-row {
   min-inline-size: 0;
   margin: 0;
@@ -1477,24 +1506,6 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .mb-keyline-row > * { min-inline-size: 0; }
-.mb-keyline-row:is(a, button) {
-  inline-size: 100%;
-  box-sizing: border-box;
-  color: inherit;
-  font: inherit;
-  min-block-size: var(--mb-tap);
-  padding-inline: var(--mb-space-2);
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-block-end: 1px solid var(--mb-line);
-  text-align: start;
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .mb-keyline-row:is(a[href], button:enabled):hover { background: var(--mb-wash-hover); }
-}
-.mb-keyline-row:is(a[href], button:enabled):active { background: var(--mb-wash-press); }
 
 /* Title and description in the first child, status last. Cap the rail
    so a long translated status can wrap without crowding out the title. */
@@ -1508,23 +1519,35 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 }
 .mb-rule-row > * { min-inline-size: 0; }
 .mb-rule-row > :last-child { justify-self: end; }
-.mb-rule-row:is(a, button) {
-  inline-size: 100%;
-  min-block-size: var(--mb-tap);
-  padding: var(--mb-gap-siblings);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  border: 0;
-  border-block-end: 1px solid var(--mb-line);
-  text-align: start;
-  text-decoration: none;
-  transition: scale var(--mb-press-time) var(--mb-ease-out);
+
+/* A single row control inside an li owns the inset and divider itself. */
+.mb-rule-list > li:has(> :is(a, button):only-child) { padding: 0; border: 0; }
+:where(.mb-rule-list > a, .mb-rule-list > li > a:only-child) { display: block; }
+.mb-rule-list > li > :is(a, button):only-child, .mb-rule-row:is(a, button) {
+  padding: var(--mb-gap-siblings) var(--mb-row-pad-x);
 }
-@media (hover: hover) {
-  .mb-rule-row:is(a[href], button:enabled):hover { background-color: var(--mb-wash-hover); }
+:is(.mb-rule-list > *, .mb-rule-list > li > :where(:only-child), .mb-keyline-row, .mb-rule-row) {
+  &:is(a, button) {
+    inline-size: 100%;
+    margin-inline: 0;
+    align-items: center;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    border: 0;
+    border-block-end: var(--mb-hairline);
+    text-align: start;
+    text-decoration: none;
+  }
+  &:where(a[href], button, [role=button], [role=link], [data-mb-press]) {
+    --mb-press-scale: 1;
+    min-block-size: var(--mb-tap);
+    @media (hover: hover) {
+      &:not(:disabled, [aria-disabled=true]):hover { background-color: var(--mb-wash-hover); }
+    }
+    &:not(:disabled, [aria-disabled=true]):active { background-color: var(--mb-wash-press); }
+  }
 }
-.mb-rule-row:is(a[href], button:enabled):active { background-color: var(--mb-wash-press); }
 
 /* A bar with its name and its number beside it, so it needs no legend or axis:
    <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">

@@ -448,13 +448,24 @@ if (want('pages')) {
     await waitFor(() => t.ev("document.readyState === 'complete' && !!document.querySelector('#field canvas')"), 'the front page')
     check(`${label}: one live surface and one five-item navigation`, await t.ev(`(() => {
       const links = [...document.querySelectorAll('.shell-main a')]
+      const jump = document.querySelector('.cover .kit-jump[href="#kit"]')
       const menu = document.querySelector('.shell-more')
       if (innerWidth < 760) menu.click()
       return document.querySelector('.cover h1').textContent.trim() === 'Manaburn'
         && links.map(a => a.pathname).join() === '/components/,/motion/,/surfaces/,/palettes/,/docs/'
         && links.every(a => { const b = a.getBoundingClientRect(); return b.bottom < innerHeight && b.height >= 44 })
         && menu.checkVisibility() === (innerWidth < 760)
-        && document.links.length <= 14 && document.documentElement.scrollWidth <= innerWidth
+        && jump && [...document.links].filter(link => link !== jump).length <= 14
+        && document.documentElement.scrollWidth <= innerWidth
+    })()`))
+    check(`${label}: status rows and disclosure keep their words clear of the focus ring`, await t.ev(`(() => {
+      const rows = [...document.querySelectorAll('#kit-rows .mb-rule-row, #status-rails summary')]
+      return rows.length === 6 && rows.every(row => {
+        row.focus({ preventScroll: true, focusVisible: true })
+        const css = getComputedStyle(row)
+        const pad = Math.min(parseFloat(css.paddingInlineStart), parseFloat(css.paddingInlineEnd))
+        return pad >= 12 && pad <= 16 && css.outlineStyle === 'solid' && pad + parseFloat(css.outlineOffset) >= 10
+      })
     })()`))
     await t.send('Page.navigate', { url: url + '#kit?v=2&view=ledger&radius=6' })
     check(`${label}: old tuner links still arrive`, await waitFor(() => t.ev(`location.pathname === '/tune/' && document.querySelector('#stage')?.dataset.view === 'ledger'`), 'the tuner').then(() => true, () => false))

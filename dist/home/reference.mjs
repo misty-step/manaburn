@@ -118,6 +118,7 @@ examples.forEach(([icon, name, first, second, status], index) => {
   row.onclick = () => inspect(index)
   $('kit-rows').append(row)
 })
+$('row-inset').textContent = getComputedStyle($('kit-rows').firstElementChild).paddingInlineStart + ' inset'
 word.onchange = tone.onchange = renderBadge
 $('restore-badge').onclick = () => inspect(current)
 theme.subscribe(measure)

@@ -108,6 +108,8 @@
   --mb-measure: 68ch;
   --mb-pad: 20px;
   --mb-row: 44px;
+  /* Full rows need more room than adjacent inline links, even at compact density. */
+  --mb-row-pad-x: 16px;
   --mb-tap: 44px;
   --mb-radius-xs: 2px;
   --mb-radius-sm: 4px;
