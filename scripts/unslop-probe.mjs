@@ -203,45 +203,44 @@ export function evaluateAuditGate(report, {
   allowDrift = false,
   allowRuntimeErrors = false,
 } = {}) {
+  if (!report?.metrics || !Object.keys(report.metrics).length) {
+    return { pass: false, failures: ['Empty audit report: missing metrics (overflowPx, cls, broadsheetScore)'] }
+  }
   const failures = []
-  const metrics = report?.metrics ?? {}
-  const findings = Array.isArray(report?.findings) ? report.findings : []
-  const runtime = report?.runtime ?? { consoleErrors: [], pageErrors: [], failedRequests: [] }
+  const { metrics, runtime } = report
+  const findings = Array.isArray(report.findings) ? report.findings : []
 
   for (const key of ['overflowPx', 'cls', 'broadsheetScore']) {
     if (!Number.isFinite(metrics[key]) || metrics[key] < 0) failures.push(`${key} measurement unavailable or invalid`)
   }
-  if (!Array.isArray(report?.findings)) failures.push('Missing findings')
+  if (metrics.clsAvailable === false || metrics.clsError) failures.push('CLS observer unavailable: ' + (metrics.clsError || 'not observing'))
+  if (!Array.isArray(report.findings)) failures.push('Missing findings')
   for (const key of ['consoleErrors', 'pageErrors', 'failedRequests']) {
-    if (!Array.isArray(report?.runtime?.[key])) failures.push(`Missing runtime.${key}`)
+    if (!Array.isArray(runtime?.[key])) failures.push(`Missing runtime.${key}`)
+    else if (!allowRuntimeErrors && runtime[key].length) failures.push(`${key}: ${runtime[key].join('; ')}`)
   }
 
-  if ((metrics.overflowPx ?? 0) > UNSLOP_THRESHOLDS.overflowPx) {
+  if (metrics.overflowPx > UNSLOP_THRESHOLDS.overflowPx) {
     failures.push(`horizontal overflow ${metrics.overflowPx}px`)
   }
-  if ((metrics.cls ?? 0) > maxCls) {
+  if (metrics.cls > maxCls) {
     failures.push(`CLS ${metrics.cls} > ${maxCls}`)
   }
-  if ((metrics.broadsheetScore ?? 0) > maxBroadsheetScore) {
+  if (metrics.broadsheetScore > maxBroadsheetScore) {
     failures.push(`broadsheetScore ${metrics.broadsheetScore} > ${maxBroadsheetScore}`)
   }
-  if ((metrics.broadsheetScore ?? 0) < minBroadsheetScore) {
+  if (metrics.broadsheetScore < minBroadsheetScore) {
     failures.push(`broadsheetScore ${metrics.broadsheetScore} < ${minBroadsheetScore} (explicit editorial-ink opt-in did not render)`)
   }
 
   for (const f of findings) {
+    if (!f?.rule || !f.severity) { failures.push('Invalid finding'); continue }
     if (mode === 'editorial-ink' && f.rule === 'slop/newspaper-broadsheet') continue
     if (f.severity === 'error') {
       failures.push(`${f.rule}: ${f.message}`)
     } else if (!allowDrift && f.rule === 'layout/card-row-baseline-drift') {
       failures.push(`${f.rule}: ${f.message}`)
     }
-  }
-
-  if (!allowRuntimeErrors) {
-    if (runtime.consoleErrors?.length) failures.push(`consoleErrors: ${runtime.consoleErrors.join('; ')}`)
-    if (runtime.pageErrors?.length) failures.push(`pageErrors: ${runtime.pageErrors.join('; ')}`)
-    if (runtime.failedRequests?.length) failures.push(`failedRequests: ${runtime.failedRequests.join('; ')}`)
   }
 
   return { pass: failures.length === 0, failures }
@@ -500,8 +499,10 @@ export function buildBrowserAuditExpression() {
     // 2. layout/cls-layout-shift (CLS + unreserved media + hover/active jitter)
     // -------------------------------------------------------------------------
     const clsData = window.__unslopCLS
-    if (!Number.isFinite(clsData?.total)) {
-      add('layout/cls-layout-shift', 'error', 'CLS observer unavailable', { selector: 'document' })
+    const clsAvailable = clsData?.available === true && !clsData.error && Number.isFinite(clsData.total) && clsData.total >= 0
+    const clsError = clsAvailable ? null : clsData?.error || 'No layout-shift observation'
+    if (!clsAvailable) {
+      add('layout/cls-layout-shift', 'error', 'CLS observer unavailable: ' + clsError, { selector: 'document' })
     } else if (clsData.total > 0.01) {
       add('layout/cls-layout-shift', clsData.total > 0.05 ? 'error' : 'warn',
         `Measured Cumulative Layout Shift (CLS) = ${clsData.total.toFixed(4)} across ${clsData.entries.length} shift(s).`,
@@ -1172,7 +1173,9 @@ export function buildBrowserAuditExpression() {
         colorScheme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
         overflowPx,
         clippedTextCount: clippedCount,
-        cls: Number.isFinite(clsData?.total) ? Number(clsData.total.toFixed(4)) : null,
+        cls: clsAvailable ? clsData.total : null,
+        clsAvailable,
+        clsError,
         broadsheetScore,
         isWarmCream,
         isSerifH1,
@@ -1191,14 +1194,16 @@ export function buildBrowserAuditExpression() {
 }
 
 export const CLS_OBSERVER_BOOTSTRAP = `
-  window.__unslopCLS = { total: null, entries: [] };
+  window.__unslopCLS = { available: false, total: null, entries: [] };
   try {
     if (!PerformanceObserver.supportedEntryTypes?.includes('layout-shift')) throw Error('layout-shift unsupported');
+    const state = window.__unslopCLS;
     const obs = new PerformanceObserver((list) => {
+      if (!state.available) return;
       for (const e of list.getEntries()) {
         if (!e.hadRecentInput) {
-          window.__unslopCLS.total += e.value;
-          window.__unslopCLS.entries.push({
+          state.total += e.value;
+          state.entries.push({
             value: Number(e.value.toFixed(5)),
             startTime: Math.round(e.startTime),
             sources: (e.sources || []).slice(0, 3).map((s) => {
@@ -1215,7 +1220,8 @@ export const CLS_OBSERVER_BOOTSTRAP = `
       }
     });
     obs.observe({ type: 'layout-shift', buffered: true });
-    window.__unslopCLS.total = 0;
+    state.total = 0;
+    state.available = true;
   } catch (error) {
     window.__unslopCLS.error = String(error);
   }

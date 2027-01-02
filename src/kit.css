@@ -113,6 +113,9 @@
   --mb-pad: 20px;
   --mb-row: 44px;
   --mb-tap: 44px;
+  --mb-radius-xs: 2px;
+  --mb-radius-sm: 4px;
+  --mb-radius-md: 6px;
   --mb-field-intensity: 0.8;
   --mb-field-cell: 12px;
   --mb-field-dot: 0.7;
@@ -212,9 +215,9 @@
   --mb-ink: light-dark(#05080C, #F4F8FF);
   --mb-muted: light-dark(#3A4452, #A9B6C8);
   --mb-line: light-dark(#B0B4B9, #3A3D41);
-  --mb-line-strong: light-dark(#626C7B, #798AA3);
+  --mb-line-strong: light-dark(#616B7A, #7B8CA5);
   --mb-accent: light-dark(#0047D6, #4D9BFF);
-  --mb-accent-text: light-dark(#0042CD, #6AACFF);
+  --mb-accent-text: light-dark(#003FCA, #6FAFFF);
   --mb-accent-secondary: light-dark(#9E2000, #FF8A4C);
   --mb-cta-bg: light-dark(#0047D6, #4D9BFF);
   --mb-cta-fg: light-dark(#FFFFFF, #05080C);
@@ -276,10 +279,12 @@
        never with opacity. A status color always comes with a word. */
     --mb-viz-primary: var(--mb-accent);
     --mb-viz-primary-ink: var(--mb-accent-text);
-    --mb-viz-secondary: var(--mb-accent-secondary);
-    --mb-viz-positive: light-dark(#005832, #5FD08F);
+    /* Leave the picked secondary alone; ink its text twin just enough
+       to absorb the rounding of an 8-bit press wash. */
+    --mb-viz-secondary: color-mix(in srgb, var(--mb-accent-secondary) 97%, var(--mb-ink));
+    --mb-viz-positive: light-dark(#00552F, #5FD08F);
     --mb-viz-caution: light-dark(#6F4000, #F0B35A);
-    --mb-viz-danger: light-dark(#9D0104, #FF9B91);
+    --mb-viz-danger: light-dark(#990003, #FF9B91);
     --mb-viz-wire: color-mix(in srgb, var(--mb-line-strong) 80%, var(--mb-canvas));
     --mb-viz-label-muted: var(--mb-muted);
     --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);
@@ -297,7 +302,8 @@
 
     /* Corners that share a centre: the inner one gives up exactly the padding. */
     --mb-radius-outer: var(--mb-card-radius);
-    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+    --mb-pad-inner: var(--mb-space-1);
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   }
 }
 
@@ -317,11 +323,11 @@
   --mb-surface-inset: light-dark(#E8E9EC, #07070A);
   --mb-float: light-dark(#FFFFFF, #242529);
   --mb-ink: light-dark(#0C0D10, #F3F4F6);
-  --mb-muted: light-dark(#4D525B, #A9AEB8);
+  --mb-muted: light-dark(#4D525B, #ABB1BB);
   --mb-line: light-dark(#BFC5CE, #3A3F48);
-  --mb-line-strong: light-dark(#69707C, #868D9A);
+  --mb-line-strong: light-dark(#686F7B, #888F9C);
   --mb-accent: light-dark(#D23F1E, #FF6A45);
-  --mb-accent-text: light-dark(#A42300, #FF8F71);
+  --mb-accent-text: light-dark(#A12100, #FF9376);
   --mb-accent-secondary: light-dark(#1846CE, #8FB4FF);
   --mb-cta-bg: light-dark(#0C0D10, #F3F4F6);
   --mb-cta-fg: light-dark(#FFFFFF, #0C0D10);
@@ -351,9 +357,9 @@
   --mb-surface-inset: light-dark(#F2F2F2, #100508);
   --mb-float: light-dark(#FFFFFF, #2D2023);
   --mb-ink: light-dark(#12151C, #F7EEEE);
-  --mb-muted: light-dark(#555B67, #BBA6AA);
+  --mb-muted: light-dark(#545A66, #BEA8AC);
   --mb-line: light-dark(#C6CBD3, #4E3139);
-  --mb-line-strong: light-dark(#707784, #A68089);
+  --mb-line-strong: light-dark(#6E7582, #A9828B);
   --mb-accent: light-dark(#8C1D2B, #F0A3AA);
   --mb-accent-text: light-dark(#8C1D2B, #F0A3AA);
   --mb-accent-secondary: light-dark(#735700, #E8C66A);
@@ -368,11 +374,11 @@
   --mb-surface-inset: light-dark(#D2D6CF, #070B08);
   --mb-float: light-dark(#F0F2EE, #222723);
   --mb-ink: light-dark(#1B211B, #DEE5DA);
-  --mb-muted: light-dark(#454E44, #A4AFA2);
+  --mb-muted: light-dark(#444D43, #A6B2A4);
   --mb-line: light-dark(#B0B9AD, #343E35);
-  --mb-line-strong: light-dark(#5E685D, #818F81);
+  --mb-line-strong: light-dark(#5D675C, #829082);
   --mb-accent: light-dark(#3A5C34, #A9CA98);
-  --mb-accent-text: light-dark(#335230, #A9CA98);
+  --mb-accent-text: light-dark(#32512F, #A9CA98);
   --mb-accent-secondary: light-dark(#773C00, #E3B27A);
   --mb-cta-bg: light-dark(#3A5C34, #A9CA98);
   --mb-cta-fg: light-dark(#F3F6F0, #0E140D);
@@ -385,11 +391,11 @@
   --mb-surface-inset: light-dark(#D4D7DA, #0B0C0E);
   --mb-float: light-dark(#FAFBFC, #2A2C2F);
   --mb-ink: light-dark(#14161A, #ECEDEF);
-  --mb-muted: light-dark(#464C54, #AFB5BD);
+  --mb-muted: light-dark(#454B53, #B2B8C0);
   --mb-line: light-dark(#A4AAB1, #41464D);
-  --mb-line-strong: light-dark(#5F666E, #8D939C);
+  --mb-line-strong: light-dark(#5E656D, #8F959E);
   --mb-accent: light-dark(#D94100, #FF5A14);
-  --mb-accent-text: light-dark(#902300, #FF9C71);
+  --mb-accent-text: light-dark(#8D2100, #FF9E74);
   --mb-accent-secondary: light-dark(#14161A, #C9CDD2);
   --mb-cta-bg: light-dark(#FF4D00, #FF5A14);
   --mb-cta-fg: light-dark(#14161A, #111214);
@@ -402,18 +408,24 @@
   --mb-surface-inset: light-dark(#E2E7F1, #050830);
   --mb-float: light-dark(#FFFFFF, #222B4E);
   --mb-ink: light-dark(#1A25C4, #E9EEFF);
-  --mb-muted: light-dark(#434DB0, #A9B5F0);
+  --mb-muted: light-dark(#414BAD, #A9B5F0);
   --mb-line: light-dark(#A9B6F2, #3E4BA8);
-  --mb-line-strong: light-dark(#5E6BC7, #7D8CF0);
+  --mb-line-strong: light-dark(#5C69C4, #7F8FF3);
   --mb-accent: light-dark(#E8482A, #FFE04A);
-  --mb-accent-text: light-dark(#A82300, #FFE04A);
+  --mb-accent-text: light-dark(#A72200, #FFE04A);
   --mb-accent-secondary: light-dark(#1A25C4, #FF9B83);
   --mb-cta-bg: light-dark(#1A25C4, #FFE04A);
   --mb-cta-fg: light-dark(#FFFFFF, #0A1036);
 }
 
 /* A palette can start anywhere, so it brings its own paper, rules and focus color. */
-[data-mb-palette] { --mb-hairline: var(--mb-stroke) solid var(--mb-line); }
+[data-mb-palette] {
+  --mb-hairline: var(--mb-stroke) solid var(--mb-line);
+  /* Resolve the washes here, not against a parent palette's ink. */
+  --mb-wash-hover: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  --mb-wash-press: color-mix(in srgb, var(--mb-ink) 14%, transparent);
+  --mb-shadow: none;
+}
 :where([data-mb-palette]) { background-color: var(--mb-canvas); color: var(--mb-ink); }
 [data-mb-palette] :focus-visible { outline-color: var(--mb-accent-text); }
 
@@ -425,7 +437,7 @@
   --mb-ink: light-dark(#101c42, #eef7ff);
   --mb-muted: light-dark(#465675, #a9bdde);
   --mb-line: light-dark(#b4c3dc, #344664);
-  --mb-line-strong: light-dark(#617594, #869dbe);
+  --mb-line-strong: light-dark(#5f7392, #869dbe);
   --mb-accent: light-dark(#1757e8, #60defd);
   --mb-accent-text: light-dark(#194ac4, #88eaff);
   --mb-accent-secondary: light-dark(#633bc1, #c2abff);
@@ -457,7 +469,7 @@
   --mb-muted: light-dark(#505356, #b3b7bd);
   --mb-line: light-dark(#b1b4b6, #484b4e);
   --mb-line-strong: light-dark(#696c70, #92969c);
-  --mb-accent: light-dark(#e1560d, #e1560d);
+  --mb-accent: light-dark(#de5306, #e1560d);
   --mb-accent-text: light-dark(#121315, #f1f2f2);
   --mb-accent-secondary: light-dark(#383a3c, #d5d6d7);
   --mb-cta-bg: light-dark(#191a1c, #f1f2f2);
@@ -492,7 +504,7 @@
   --mb-line: light-dark(#C2C2C2, #373737);
   --mb-line-strong: light-dark(#6A6A6A, #8A8A8A);
   --mb-accent: light-dark(#1F5F9C, #9AC7F8);
-  --mb-accent-text: light-dark(#185996, #9AC7F8);
+  --mb-accent-text: light-dark(#165794, #9AC7F8);
   --mb-accent-secondary: light-dark(#854705, #E39A58);
   --mb-cta-bg: light-dark(#060606, #F7F7F7);
   --mb-cta-fg: light-dark(#FAFAFA, #060606);
@@ -1134,7 +1146,7 @@
     border-color: color-mix(in srgb, var(--mb-ink) 26%, transparent);
   }
   .mb .mb-pill-secondary:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-ink) 36%, transparent); }
-  .mb .mb-pill-ghost:hover { background-color: var(--mb-wash-hover); }
+  .mb .mb-pill-ghost:hover:not(:active) { background-color: var(--mb-wash-hover); }
   .mb .mb-segment > button:not([aria-selected='true'], [aria-current='page']):hover { color: var(--mb-ink); }
   .mb-tabs a:hover, .mb-tabs button:hover { color: var(--mb-ink); }
 }
@@ -1415,11 +1427,17 @@
 
 /* Floating layers (popover.mjs) are placed and animated from script. */
 .mb-floating { position: fixed; inset: auto; margin: 0; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; }
+/* Recompute concentric corners locally when a layer changes its padding. */
+.mb-listbox, .mb-menu, .mb-popover {
+  --mb-radius-outer: var(--mb-card-radius);
+  --mb-pad-inner: var(--mb-space-1);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
+}
 .mb-listbox, .mb-menu {
   max-inline-size: min(28rem, calc(100vw - 16px));
-  padding: var(--mb-space-1);
+  padding: var(--mb-pad-inner);
   border: var(--mb-hairline);
-  border-radius: var(--mb-card-radius);
+  border-radius: var(--mb-radius-outer);
   background: var(--mb-float);
   color: var(--mb-ink);
   box-shadow: var(--mb-shadow-float);
@@ -1436,7 +1454,7 @@
   margin: 0;
   padding: 0 var(--mb-space-3);
   border: 0;
-  border-radius: max(2px, calc(var(--mb-card-radius) - var(--mb-space-1)));
+  border-radius: var(--mb-radius-inner);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1505,11 +1523,11 @@
 
 .mb-popover {
   margin: 0;
-  padding: var(--mb-space-1);
+  padding: var(--mb-pad-inner);
   background: var(--mb-float);
   color: var(--mb-ink);
   border: var(--mb-hairline);
-  border-radius: var(--mb-card-radius);
+  border-radius: var(--mb-radius-outer);
   box-shadow: var(--mb-shadow-float);
 }
 .mb-options { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
@@ -1526,6 +1544,10 @@
 }
 .mb-option:has(:checked), .mb-option:hover {
   background: var(--mb-wash-hover);
+}
+.mb-popover .mb-option { border-radius: var(--mb-radius-inner); }
+:is(.mb-listbox-option, .mb-menu-item, .mb-option):not(:disabled, [aria-disabled='true']):active {
+  background: var(--mb-wash-press);
 }
 .mb-option:has(:focus-visible) { outline: 2px solid var(--mb-accent); outline-offset: -2px; }
 .mb-option input { margin: 0; accent-color: var(--mb-cta-bg); }
@@ -1905,6 +1927,41 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   .mb-scrolly-step { min-block-size: 60svh; }
 }
 
+/* Flat bands. Separate sections with space first; opt into a single rule. */
+.mb-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap-groups);
+  min-inline-size: 0;
+  padding-block: var(--mb-gap-sections);
+  background: var(--mb-canvas);
+  color: var(--mb-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mb-plane[data-tone='inset'] { background: var(--mb-inset); }
+.mb-plane[data-rule] { border-block-start: 1px solid var(--mb-line); }
+
+/* Neighbouring outlines overlap in the 1px gutters. An unfinished row
+   leaves open paper, not a solid rectangle of line ink. */
+.mb-hairline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--mb-cell-min, 14rem)), 1fr));
+  min-inline-size: 0;
+  gap: 1px;
+  padding: 1px;
+  margin: 0;
+  list-style: none;
+}
+.mb-hairline-grid > * {
+  min-inline-size: 0;
+  padding: var(--mb-gap-groups);
+  overflow-wrap: anywhere;
+  outline: 1px solid var(--mb-line);
+}
+.mb-hairline-grid > :focus-visible { z-index: 1; outline-offset: -2px; }
+
 /* Rows on hairlines, for a ul, ol, dl or div. */
 .mb-rule-list {
   margin: 0;
@@ -1914,13 +1971,42 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   border-block-start: var(--mb-hairline);
   font-variant-numeric: tabular-nums;
 }
-.mb-rule-list > * {
+.mb-rule-list > *, .mb-keyline-row {
   min-inline-size: 0;
   margin: 0;
   padding-block: var(--mb-gap-siblings);
-  border-block-end: var(--mb-hairline);
+  border-block-end: 1px solid var(--mb-line);
   overflow-wrap: anywhere;
 }
+.mb-rule-list[data-density='dense'] > *, .mb-rule-list > .mb-keyline-row, .mb-keyline-row { padding-block: var(--mb-space-1); }
+.mb-keyline-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--mb-space-1) var(--mb-gap-groups);
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mb-keyline-row > * { min-inline-size: 0; }
+.mb-keyline-row:is(a, button) {
+  inline-size: 100%;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  min-block-size: var(--mb-tap);
+  padding-inline: var(--mb-space-2);
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--mb-line);
+  text-align: start;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .mb-keyline-row:is(a[href], button:enabled):hover { background: var(--mb-wash-hover); }
+}
+.mb-keyline-row:is(a[href], button:enabled):active { background: var(--mb-wash-press); }
 
 /* A bar with its name and its number beside it, so it needs no legend or axis:
    <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
@@ -1984,7 +2070,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 .mb-tray {
   --mb-pad: var(--mb-tray-pad, var(--mb-space-2));
   --mb-radius-outer: var(--mb-card-radius);
-  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+  --mb-pad-inner: var(--mb-pad);
+  --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;

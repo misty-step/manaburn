@@ -1,5 +1,5 @@
 .sb { max-inline-size: 88rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mb-gap-regions); }
-.sb-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--mb-gap-sections); }
+.sb-head { padding-block-end: var(--mb-gap-regions); }
 .sb-mark { inline-size: var(--mb-space-12); block-size: var(--mb-space-12); }
 .sb-head p { margin: 0; max-inline-size: 60ch; }
 :is(.sb-head, .sb-part, .sb-screen) .mb-meta { color: var(--mb-muted); }
@@ -39,3 +39,117 @@
 .sb-screen[data-size=phone] .sb-frame { aspect-ratio: 390 / 844; max-inline-size: 390px; }
 .sb-screen[data-size=phone] iframe { inline-size: 390px; block-size: 844px; }
 @media (max-width: 44rem) { .sb-screens { grid-template-columns: minmax(0, 1fr); } }
+
+/* The same navigation stays in reach when comparing the app and its surfaces. */
+.mb-gutters { padding-block-start: var(--mb-space-4); }
+.sb-toolbar, .sb-brand, .sb-intro, .sb-level, .sb-legend, #contrast-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--mb-gap-siblings);
+}
+.sb-toolbar { padding-block-end: var(--mb-space-4); border-block-end: var(--mb-hairline); }
+.sb-brand { justify-content: start; font-size: 1.125rem; letter-spacing: -.02em; }
+#app-name::before { content: '/'; margin-inline-end: var(--mb-gap-siblings); }
+#tools { gap: var(--mb-gap-siblings); }
+#theme { --mb-seg-width: var(--mb-tap); }
+#views-bar > button { border-radius: var(--mb-radius-sm); }
+@media (max-width: 56rem) {
+  #views-bar { order: 1; inline-size: 100%; justify-content: space-between; gap: 0; }
+  #views-bar > button { padding-inline: var(--mb-space-2); font-size: .875rem; }
+  .sb-toolbar { padding-block-end: var(--mb-space-2); }
+  .sb { gap: var(--mb-gap-sections); }
+}
+
+/* Surface ladder: the cell is the actual ground. Change the wash, not the type. */
+.sb-intro { align-items: end; gap: var(--mb-gap-groups); }
+.sb-intro p, .sb-construction p { margin: var(--mb-gap-siblings) 0 0; color: var(--mb-muted); }
+.sb-intro .mb-text-display { font-size: clamp(2.5rem, 4vw, 4rem); }
+#ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#ladder > .sb-ground { padding: 0; }
+.sb-ground[data-surface=inset] { background: var(--mb-inset); }
+.sb-ground[data-surface=canvas] { background: var(--mb-canvas); }
+.sb-ground[data-surface=surface] { background: var(--mb-surface); }
+.sb-ground[data-surface=float] { background: var(--mb-float); }
+.sb-wash { padding: var(--mb-gap-sections); }
+[data-wash=hover] .sb-wash { background: var(--mb-wash-hover); }
+[data-wash=press] .sb-wash { background: var(--mb-wash-press); }
+.sb-level .mb-title, .sb-construction .mb-title { margin: 0; font-size: clamp(1.375rem, 2vw, 2rem); }
+#surfaces .mb-plane { padding-block: var(--mb-space-5); }
+#surfaces .mb-segment:has(:focus-visible) [aria-pressed=true] { background: var(--mb-cta-bg); color: var(--mb-cta-fg); }
+.sb-level .mb-meta, .sb-legend .mb-meta { color: var(--mb-muted); }
+#surfaces dd { margin: 0; font: 500 .875rem/1.5 var(--mb-mono); }
+#surfaces .mb-rule-list { font-size: .9375rem; }
+#surfaces .mb-keyline-row:last-child { border-block-end: 0; }
+.sb-wash [data-role=muted] { color: var(--mb-muted); }
+.sb-wash [data-role=accent-text] { color: var(--mb-accent-text); }
+.sb-wash [data-failed] dd { text-decoration: underline double; }
+#contrast-result { color: var(--mb-accent-text); font-weight: 500; }
+#contrast-result svg { inline-size: var(--mb-space-4); block-size: var(--mb-space-4); }
+
+/* Axonometric cross-section. The vertical interval is one semantic layer. */
+.sb-section {
+  --side: clamp(5.5rem, 8.5vw, 8rem);
+  --step: calc(var(--side) / 5);
+  position: relative;
+  block-size: calc(var(--side) * 1.55);
+  margin-block: var(--mb-space-3);
+  background: radial-gradient(circle, var(--mb-line) .75px, transparent 1px) center / var(--mb-space-3) var(--mb-space-3);
+}
+.sb-section > span {
+  position: absolute;
+  inline-size: var(--side);
+  aspect-ratio: 1;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  transform: translate(-50%, -50%) scaleY(.48) rotate(45deg);
+  border: 1px solid var(--mb-muted);
+  background: var(--mb-surface);
+}
+.sb-section > span:nth-child(1) { margin-block-start: calc(1.5 * var(--step)); }
+.sb-section > span:nth-child(2) { margin-block-start: calc(.5 * var(--step)); }
+.sb-section > span:nth-child(3) { margin-block-start: calc(-.5 * var(--step)); }
+.sb-section > span:nth-child(4) { margin-block-start: calc(-1.5 * var(--step)); }
+.sb-section > [data-position=above] { border-style: dashed; background: transparent; opacity: .6; }
+.sb-section > [data-position=here] {
+  border: 2px solid var(--mb-accent-text);
+  background: repeating-linear-gradient(90deg, var(--mb-accent-text), var(--mb-accent-text) .8px, transparent 1.6px, transparent 5px),
+    color-mix(in srgb, var(--mb-accent-text) 24%, var(--mb-surface));
+}
+
+.sb-construction { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mb-gap-regions); }
+.sb-construction dd { color: var(--mb-accent-text); }
+.sb-radius-scale h3 { margin: 0 0 var(--mb-gap-siblings); font-size: .9375rem; font-weight: 500; }
+.sb-radii { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--mb-gap-groups); }
+.sb-radii span { display: grid; align-content: start; gap: var(--mb-gap-siblings); }
+.sb-radii span::before {
+  content: '';
+  block-size: var(--mb-space-12);
+  background: var(--mb-inset);
+  border: 1px solid var(--mb-line-strong);
+  border-radius: var(--corner);
+}
+[data-radius=xs] { --corner: var(--mb-radius-xs); }
+[data-radius=sm] { --corner: var(--mb-radius-sm); }
+[data-radius=md] { --corner: var(--mb-radius-md); }
+@media (max-width: 64rem) {
+  #ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sb-construction { grid-template-columns: 1fr; gap: var(--mb-gap-groups); }
+}
+@media (max-width: 34rem) {
+  #app-name { display: none; }
+  .sb-brand { font-size: 1rem; gap: var(--mb-space-1); }
+  .sb-brand img { width: var(--mb-space-6); height: var(--mb-space-6); }
+  #wash { width: 100%; }
+  .sb-intro p { font-size: .875rem; }
+  .sb-wash { padding: var(--mb-space-2) var(--mb-space-3); }
+  #surfaces .mb-plane { padding-block: var(--mb-space-3); gap: var(--mb-gap-siblings); }
+  .sb { gap: var(--mb-gap-groups); }
+  .sb-intro { gap: var(--mb-space-3); }
+  .sb-level { gap: var(--mb-space-1); }
+  .sb-level .mb-title { font-size: 1rem; }
+  .sb-section { --side: 3.875rem; margin-block: var(--mb-space-1); }
+  #surfaces .mb-keyline-row { column-gap: var(--mb-space-1); font-size: .8125rem; }
+  #surfaces dd { font-size: .75rem; }
+}

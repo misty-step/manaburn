@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { createRequire } from 'node:module'
-import { realpath, stat, mkdir, lstat } from 'node:fs/promises'
+import { realpath, stat, mkdir, lstat, readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { check } from '../src/lint.mjs'
+import { blank, check, cssLiteral, testFile } from '../src/lint.mjs'
 import { auditExpression } from '../src/lint-ui.mjs'
 import { appRoot, auditDesign } from '../src/lint-design.mjs'
 import { inspectSlop } from '../src/lint-slop.mjs'
@@ -54,6 +54,121 @@ export async function openTarget(target) {
   }
 }
 
+// Source-only audits cannot use coverage. Read actual module specifiers, not
+// package names in comments, example strings, test fixtures or a manifest.
+const jsPiece = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g
+const kitPath = /(?:^|\/)manaburn\/(?:src\/)?kit\.(css|mjs)(?:[?#].*)?$/
+function recordImport(specifier, found, expected) {
+  const match = kitPath.exec(specifier)
+  const kind = specifier === '@misty-step/manaburn' ? 'js' : match && (match[1] === 'css' ? 'css' : 'js')
+  if (kind && (!expected || expected === kind)) found.add(kind)
+}
+function scriptImports(source, found) {
+  const code = source.replace(jsPiece, blank)
+  for (const { 0: part, index } of source.matchAll(jsPiece)) {
+    if (part.startsWith('/') || !part.includes('manaburn')) continue
+    const before = code.slice(0, index).trimEnd()
+    if (/(?:\bimport\s*(?!\s*type\b)(?:[\w$]+\s*,?\s*)?(?:\{[^{}]*\}|\*\s+as\s+[\w$]+)?\s*\bfrom|\bimport|\b(?:import|require)\s*\()$/.test(before)) {
+      recordImport(part.slice(1, -1), found)
+    }
+  }
+}
+function styleImports(source, found) {
+  for (const [, url] of source.matchAll(/(?:^|[;}])\s*@import\s*(?:url\(\s*)?['"]?([^'"\s;)]+)/gi)) recordImport(url, found, 'css')
+}
+
+const cardMessage = 'A .mb-card inside another .mb-card. Use .mb-plane, .mb-hairline-grid or .mb-rule-list instead.'
+// Check authored declarations before the CSSOM converts hex to rgb(). This
+// also covers dormant states, inline styles and JS style objects.
+function strictSource(file, source, found) {
+  if (testFile.test(file) || canonicalName(source) || /\.(?:json|svg)$/i.test(file)) return []
+  const findings = []
+  function report(index, rule, message) {
+    const before = source.slice(0, index)
+    findings.push({ file, rule, message, line: before.split('\n').length, column: index - before.lastIndexOf('\n') })
+  }
+  const css = /\.(?:css|scss|less|pcss)$/i.test(file)
+  const script = /\.[cm]?[jt]sx?$/i.test(file)
+  const uncomment = text => text.replace(jsPiece, part => part.startsWith('/') ? blank(part) : part)
+  let text = source.replace(/<!--[\s\S]*?-->/g, blank)
+  if (script) {
+    if (found) scriptImports(text, found)
+    text = uncomment(text)
+  } else {
+    text = text.replace(/\/\*[\s\S]*?\*\//g, blank)
+    if (css) {
+      if (found) styleImports(text, found)
+      text = text.replace(cssLiteral, blank)
+    } else {
+      text = text.replace(/<(pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, blank)
+        .replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)/gi, (_, open, body, close) => {
+          if (found) scriptImports(body, found)
+          return open + uncomment(body) + close
+        })
+      if (found) {
+        const html = text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script\s*>/gi, '$1')
+        for (const [, body] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) styleImports(body, found)
+        for (const [tag] of html.matchAll(/<(?:link|script)\b[^>]*>/gi)) {
+          const link = /^<link/i.test(tag)
+          if (link && !/\srel\s*=\s*['"]?stylesheet\b/i.test(tag)) continue
+          recordImport(/\s(?:href|src)\s*=\s*['"]?([^'"\s>]+)/i.exec(tag)?.[1], found, link ? 'css' : 'js')
+        }
+      }
+    }
+  }
+  for (const m of text.matchAll(/\b(?:(?:box|text)-?shadow\s*[:=]|drop-shadow\()[^;{}]*?#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/gi)) {
+    report(m.index, 'slop/raw-hex-shadow', 'Use var(--mb-shadow-float) for floating layers, not a raw hex shadow.')
+  }
+  for (const m of text.matchAll(/\bborder-?(left|top|inline-start|block-start)\s*[:=]\s*['"]?([^;{}"'\n]+)/gi)) {
+    if (!/\b[34](?:\.0+)?px\b/i.test(m[2]) || /\b(?:none|transparent|hidden)\b/i.test(m[2])) continue
+    const side = /left|inline/i.test(m[1]) ? 'left' : 'top'
+    report(m.index, 'slop/colored-' + side + '-border', 'Replace the accent stripe with a 1px keyline.')
+  }
+  // JSX and templates need a stack: two siblings are not nested.
+  if (!css && text.includes('mb-card')) {
+    const stack = []
+    for (const m of text.matchAll(/<(\/?)([a-z][\w.-]*)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
+      const [, closing, tag, attrs] = m
+      if (closing) {
+        const at = stack.findLastIndex(node => node.tag === tag)
+        if (at >= 0) stack.length = at
+        continue
+      }
+      const classes = /\sclass(?:Name)?\s*=\s*\{?\s*["'`]([^"'`]*)/.exec(attrs)?.[1]
+      const card = classes?.split(/\s+/).includes('mb-card')
+      if (card && stack.some(node => node.card)) report(m.index, 'surface/nested-card-soup', cardMessage)
+      if (!attrs.endsWith('/') && !/^(?:img|br|input|hr|link|meta|source|wbr|area|base|embed|col|track)$/i.test(tag)) stack.push({ tag, card })
+    }
+  }
+  return findings
+}
+
+// Include structures created after load. The kit flattens nested cards as a
+// fallback, so a visual count of borders alone would miss the second card.
+function inspectStructure(cardMessage) {
+  const findings = []
+  for (const el of document.querySelectorAll('.mb-card .mb-card')) {
+    const selector = el.id ? '#' + CSS.escape(el.id) : '.mb-card .mb-card'
+    findings.push({ rule: 'surface/nested-card-soup', selector, message: cardMessage })
+  }
+  // The regular audit checks cards and panels. Also catch isolated stripes
+  // on plain rows, including widths assembled from variables or longhands.
+  const sides = ['Left', 'Top', 'Right', 'Bottom']
+  for (const el of document.querySelectorAll('main,section,div,li,aside,tr,blockquote,a')) {
+    if (!el.checkVisibility()) continue
+    const style = getComputedStyle(el)
+    for (const edge of ['Left', 'Top']) {
+      const width = parseFloat(style['border' + edge + 'Width'])
+      if (width !== 3 && width !== 4) continue
+      const color = style['border' + edge + 'Color']
+      if (color === 'rgba(0, 0, 0, 0)' || sides.some(side => side !== edge && parseFloat(style['border' + side + 'Width']) > 1)) continue
+      findings.push({ rule: 'slop/colored-' + edge.toLowerCase() + '-border',
+        selector: el.id ? '#' + CSS.escape(el.id) : el.localName, message: width + 'px ' + color + ' accent stripe' })
+    }
+  }
+  return findings
+}
+
 // Read what arrived by its bytes, so a renamed or fingerprinted file still counts
 // and a file that only borrows a Manaburn name doesn't.
 const extensions = { document: ['.html', /\.html?$/i], stylesheet: ['.css', /\.css$/i], script: ['.js', /\.[cm]?[jt]sx?$/i] }
@@ -67,13 +182,18 @@ const extensions = { document: ['.html', /\.html?$/i], stylesheet: ['.css', /\.c
  *  applied   whether Manaburn's tokens reach the body
  *  mounted   whether a bundle ran mountKit()
  */
-export function inspectKit({ files, executed, sheets, inline, applied, mounted }) {
+export function inspectKit({ files, executed, sheets, inline, applied, mounted, strict = false }) {
   const findings = [], budget = { used: 0 }, drift = new Set()
   const fail = (rule, message) => findings.push({ rule, message })
   for (const { url, type, source } of files) {
     const path = new URL(url).pathname, [extension, pattern] = extensions[type]
     if (canonicalName(source) && !vendoredName(path)) continue
-    for (const issue of check(pattern.test(path) ? path : path + extension, source, { budget })) {
+    const file = pattern.test(path) ? path : path + extension
+    const issues = check(file, source, { budget })
+    if (strict) for (const issue of strictSource(file, source)) {
+      if (!issues.some(other => other.rule === issue.rule && other.line === issue.line)) issues.push(issue)
+    }
+    for (const issue of issues) {
       if (issue.rule === 'foundation/vendored-drift') drift.add(url)
       findings.push({ ...issue, phase: 'static' })
     }
@@ -92,7 +212,8 @@ export function inspectKit({ files, executed, sheets, inline, applied, mounted }
     fail('foundation/vendored-drift', file ? url + ': ' + driftMessage(name) : url + ' never arrived. Vendor src/ whole.')
   }
   const css = [...sheets].map(url => at.get(url)?.source ?? '').concat(inline).join('\n')
-  const styled = applied && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking'].every(token => css.includes(token))
+  const declarations = new Set(css.replace(cssLiteral, blank).match(/--mb-[\w-]+(?=\s*:)/g))
+  const styled = applied && ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking', '--mb-ink', '--mb-canvas'].every(token => declarations.has(token))
   const missing = [!styled && 'css', !loaded.size && !mounted && 'js'].filter(Boolean)
   if (missing.length) fail('foundation/missing-import', 'Missing Manaburn ' + missing.join(' + ') + ' in loaded resources. Link kit.css and run mountKit() from the package root')
   // All of Manaburn or none of it, however the stylesheets were renamed, merged or minified.
@@ -114,11 +235,13 @@ function inForce() {
   }
   for (const sheet of document.styleSheets) visit(sheet)
   const style = getComputedStyle(document.body)
-  const { theme, palette, sound } = document[Symbol.for('manaburn.kit')] ?? {}
+  const { theme, palette, sound, destroy } = document[Symbol.for('manaburn.kit')] ?? {}
   return {
     sheets: [...sheets], inline,
-    applied: ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking'].every(token => style.getPropertyValue(token).trim()),
-    mounted: ['light', 'dark'].includes(theme?.resolved) && typeof palette?.set === 'function' && typeof sound?.play === 'function',
+    applied: ['--mb-page-fold', '--mb-body-leading', '--mb-display-tracking'].every(token => style.getPropertyValue(token).trim())
+      && ['ink', 'canvas', 'surface', 'float', 'line'].every(role => CSS.supports('color', style.getPropertyValue('--mb-' + role))),
+    mounted: document.documentElement.matches('.mb.mb-feedback') && ['light', 'dark'].includes(theme?.resolved)
+      && [theme?.subscribe, palette?.set, sound?.play, destroy].every(method => typeof method === 'function'),
   }
 }
 
@@ -155,11 +278,14 @@ async function runPage(browser, target, viewport, colorScheme, { screenshots, re
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
     findings.push(...await page.evaluate(auditExpression()))
-    if (strict) findings.push(...await page.evaluate(inspectSlop))
+    if (strict) {
+      findings.push(...await page.evaluate(inspectSlop))
+      findings.push(...await page.evaluate(inspectStructure, cardMessage))
+    }
     if (screenshots) await page.screenshot({ path: join(screenshots, key + '.png') })
     const files = (await Promise.all(sources)).filter(Boolean)
     const executed = (await page.coverage.stopJSCoverage()).filter(script => script.functions.some(fn => fn.ranges[0].count)).map(script => script.url)
-    findings.push(...inspectKit({ files, executed, ...await page.evaluate(inForce) }))
+    findings.push(...inspectKit({ files, executed, strict, ...await page.evaluate(inForce) }))
   } catch (error) {
     fail('runtime/audit-error', error.message)
   } finally { await page.close() }
@@ -188,6 +314,19 @@ export async function auditStrict(target, options) {
   const url = /^https?:\/\//i.test(target ?? ''), path = url || target === undefined ? '.' : target
   const info = await stat(path), { root, files, findings } = auditDesign(appRoot(path))
   const page = target !== undefined && (url || info.isFile() || await stat(join(path, 'index.html')).then(() => true, () => false))
+  const found = new Set()
+  for (const file of files) {
+    const source = await readFile(join(root, file), 'utf8')
+    for (const issue of strictSource(file, source, page ? undefined : found)) {
+      if (!findings.some(f => f.file === file && f.rule === issue.rule && f.line === issue.line)) findings.push({ phase: 'design', ...issue })
+    }
+  }
+  // With a rendered target, execution and active stylesheets are stronger
+  // evidence than import spelling (bundlers can erase every path).
+  if (!page && (!found.has('css') || !found.has('js'))) findings.push({
+    phase: 'design', rule: 'foundation/missing-import',
+    message: 'Import kit.css and the Manaburn JS entry. Comments, package metadata and preloads are not imports.',
+  })
   const live = page ? await audit(target, { ...options, strict: true }) : { checks: 0, findings: [] }
   return { target: target ?? '.', app: root, pass: !findings.length && !live.findings.length, files: files.length, checks: live.checks, findings: [...findings, ...live.findings] }
 }

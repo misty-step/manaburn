@@ -109,6 +109,9 @@
   --mb-pad: 20px;
   --mb-row: 44px;
   --mb-tap: 44px;
+  --mb-radius-xs: 2px;
+  --mb-radius-sm: 4px;
+  --mb-radius-md: 6px;
   --mb-field-intensity: 0.8;
   --mb-field-cell: 12px;
   --mb-field-dot: 0.7;
@@ -208,9 +211,9 @@
   --mb-ink: light-dark(#05080C, #F4F8FF);
   --mb-muted: light-dark(#3A4452, #A9B6C8);
   --mb-line: light-dark(#B0B4B9, #3A3D41);
-  --mb-line-strong: light-dark(#626C7B, #798AA3);
+  --mb-line-strong: light-dark(#616B7A, #7B8CA5);
   --mb-accent: light-dark(#0047D6, #4D9BFF);
-  --mb-accent-text: light-dark(#0042CD, #6AACFF);
+  --mb-accent-text: light-dark(#003FCA, #6FAFFF);
   --mb-accent-secondary: light-dark(#9E2000, #FF8A4C);
   --mb-cta-bg: light-dark(#0047D6, #4D9BFF);
   --mb-cta-fg: light-dark(#FFFFFF, #05080C);
@@ -272,10 +275,12 @@
        never with opacity. A status color always comes with a word. */
     --mb-viz-primary: var(--mb-accent);
     --mb-viz-primary-ink: var(--mb-accent-text);
-    --mb-viz-secondary: var(--mb-accent-secondary);
-    --mb-viz-positive: light-dark(#005832, #5FD08F);
+    /* Leave the picked secondary alone; ink its text twin just enough
+       to absorb the rounding of an 8-bit press wash. */
+    --mb-viz-secondary: color-mix(in srgb, var(--mb-accent-secondary) 97%, var(--mb-ink));
+    --mb-viz-positive: light-dark(#00552F, #5FD08F);
     --mb-viz-caution: light-dark(#6F4000, #F0B35A);
-    --mb-viz-danger: light-dark(#9D0104, #FF9B91);
+    --mb-viz-danger: light-dark(#990003, #FF9B91);
     --mb-viz-wire: color-mix(in srgb, var(--mb-line-strong) 80%, var(--mb-canvas));
     --mb-viz-label-muted: var(--mb-muted);
     --mb-viz-track: color-mix(in srgb, var(--mb-ink) 8%, transparent);
@@ -293,6 +298,7 @@
 
     /* Corners that share a centre: the inner one gives up exactly the padding. */
     --mb-radius-outer: var(--mb-card-radius);
-    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad)));
+    --mb-pad-inner: var(--mb-space-1);
+    --mb-radius-inner: max(0px, calc(var(--mb-radius-outer) - var(--mb-pad-inner)));
   }
 }
