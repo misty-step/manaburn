@@ -200,7 +200,7 @@ function styles(source, report) {
 }
 
 // Kit classes that make a real control, and the hosts whose mounts dress the controls inside them.
-const CONTROL = /^mb-(?:pill|key|input|select(?:-trigger)?|segment|rail-(?:item|toggle)|menu-item|option|listbox-option|tray-item|table-(?:sort|expand|check|check-all|resizer)|node|swatch|lit|bin|steppable|action-labels|scrub|flipbook-turn|flipbook-source-toggle)$/
+const CONTROL = /^mb-(?:pill|key|input|select(?:-trigger)?|segment|rail-(?:item|toggle)|menu-item|option|listbox-option|tray-item|rule-row|table-(?:sort|expand|check|check-all|resizer)|node|swatch|lit|bin|steppable|action-labels|scrub|flipbook-turn|flipbook-source-toggle)$/
 const HOST = /^mb-(?:segment|view-tabs|tabs|tabs-bar|switch|range|transport|scrub|rail|drawer|capsule|menu|popover|tray|table|table-wrap|options?|select|filmstrip|flipbook|flipbook-stage|flipbook-turns)$/
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'area', 'col', 'wbr', 'embed', 'track'])
 const FAKE = /\srole\s*=\s*\{?["'](button|checkbox|switch|slider|radio|combobox|textbox|spinbutton|searchbox)["']/i

@@ -11,6 +11,9 @@
   <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/navigation.css">
+  <link rel="stylesheet" href="/src/instruments.css">
+  <link rel="stylesheet" href="/src/flipbook.css">
   <script src="/src/palette-init.js"></script>
   <link rel="stylesheet" href="/shell/shell.css">
   <link rel="stylesheet" href="/shell/page.css">
@@ -24,7 +27,7 @@
 <body>
   <a class="shell-skip" href="#content">Skip to content</a>
   <header class="shell" data-shell="nav">
-    <a class="shell-brand" data-version="v0.22.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
+    <a class="shell-brand" data-version="v0.24.0" href="/"><img src="/src/manaburn.svg" width="30" height="30" alt="">Manaburn</a>
     <button class="shell-more" type="button" popovertarget="shell-index">Menu<svg data-manaburn-icon="chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m5 6 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav class="shell-main" id="shell-index" popover aria-label="Main">
       <a href="/components/">Components</a>
@@ -33,7 +36,7 @@
       <a href="/palettes/" aria-current="true">Tokens &amp; Palettes</a>
       <a href="/docs/">Docs</a>
     </nav>
-    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
+    <button class="shell-theme" id="theme" type="button" aria-label="Theme"><svg data-manaburn-icon="system" aria-hidden="true" width="18" height="18" viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></svg></button>
   </header>
   <svg class="mb-sr" aria-hidden="true" focusable="false">
     <symbol id="m-boat" viewBox="0 0 32 32"><path d="M3 19h26c-1.6 5.6-5.4 8-10 8h-6c-4.8 0-8.4-2.4-10-8Z" fill="currentColor"/><path d="M15 4v12H6.5C10.4 13 13.4 9 15 4Z" fill="currentColor"/><path d="M18 8c3 2 5.4 4.7 7 8h-7Z" fill="var(--mb-accent)"/></symbol>
@@ -100,7 +103,7 @@
 <a href="/components/#keycaps" data-entry="keycaps" data-search="keycaps .mb-kbd Compare compact modifier symbols with written names.">Keyboard shortcuts</a>
 <a href="/components/#bars" data-entry="bars" data-search="bars .mb-rule-list · .mb-bar-row · .mb-bar-fill Each bar carries its own name and number, so it needs no legend. By meaning, a bar turns when the store runs low. A share too small to draw still shows, and zero stays empty.">Labeled bars</a></section>
 <section class="rail-group"><h2>Feedback</h2>
-<a href="/components/#badges" data-entry="badges" data-search="badges .mb-badge Compare four states and a New marker, with or without an icon. The label carries the meaning.">Badges</a>
+<a href="/components/#badges" data-entry="badges" data-search="badges .mb-badge · .mb-rule-row · semanticStatus Compare all five semantic tones paired with geometric glyphs, aligned on a flush right rail beside unwrapped descriptions.">Badges and status rails</a>
 <a href="/components/#toast" data-entry="toast" data-search="toast mountToast · controls.css Show a confirmation, pause it with hover or focus, or dismiss it early.">Toasts<span class="mb-badge mb-badge-new">New</span></a>
 <a href="/components/#notices" data-entry="notices" data-search="notices .mb-notice Dismiss a message or retry a failed booking and watch the status change in place.">Notices</a>
 <a href="/components/#empty-state" data-entry="empty-state" data-search="empty-state .mb-empty Clear the filter to go from no matches to the works on show.">Empty results</a>
@@ -117,7 +120,7 @@
 <a href="/components/#marks" data-entry="marks" data-search="marks createProductMark Six invented businesses drawn the same way: a few solid shapes, one of them in the accent. Check each at the size of a tab icon.">Product marks</a>
 <a href="/components/#identity-kit" data-entry="identity-kit" data-search="identity-kit Product brief Try your name and mark at two sizes. Choose lettering, ink and a print, then take the brief into your product.">Identity kit</a>
 <a href="/components/#custom-palette" data-entry="custom-palette" data-search="custom-palette palette.mjs · createPaletteStore Choose four colors and every component follows, in Light and Dark, with text that stays easy to read. This card shows the palette the page is wearing now.">Custom palette<span class="mb-badge mb-badge-new">New</span></a>
-<a href="/components/#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 81 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
+<a href="/components/#icons" data-entry="icons" data-search="icons createIcon Search Manaburn’s 89 original icons. Copy or download the SVG at the selected size. It inherits the surrounding text color.">Icons</a>
 <a href="/components/#print" data-entry="print" data-search="print print.mjs · mountPrint Print an atlas plate as halftone, stipple, dither or particles. Move across it or tap it to push the ink around.">Imagery and print</a>
 <a href="/components/#field-glyphs" data-entry="field-glyphs" data-search="field-glyphs createFieldGlyph · mountField Each five-by-five symbol stands for a different pattern in the moving halftone. Pick one to see the field it represents.">Field glyphs</a></section>
 <section class="rail-group"><h2>Transitions</h2>
@@ -287,7 +290,7 @@
           <form class="kit-search" id="search" role="search">
             <h1 class="kit-question"><label for="q">What would you like <em>to grow?</em></label></h1>
             <div class="kit-searchbox">
-              <svg data-manaburn-icon="search" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg data-manaburn-icon="search" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="A crop, a variety or a month">
               <button class="mb-pill" type="submit">Search</button>
             </div>
@@ -532,7 +535,7 @@
                 <button class="mb-pill" type="button">Primary</button>
                 <button class="mb-pill mb-pill-secondary" type="button">Secondary</button>
                 <button class="mb-pill mb-pill-ghost" type="button">Ghost</button>
-                <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><svg data-manaburn-icon="search" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="mb-pill mb-pill-secondary mb-icon" type="button" aria-label="Search"><svg data-manaburn-icon="search" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <button class="mb-pill" type="button" disabled>Disabled</button>
               </div>
               <div class="cx-row">
@@ -596,10 +599,115 @@
                 </tbody>
               </table></div>
             </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-status-h"><h2 id="cx-status-h" class="cx-h">Semantic status rails</h2>
+              <p class="cx-sub">Lifecycle verbs normalize through <code>semanticStatus()</code> into five contrast-verified tints paired with geometric glyphs, aligned on a flush right rail beside unwrapped descriptions.</p>
+              <div class="cx-status-bar">
+                <label class="k-field cx-status-input"><span class="mb-meta">Test a status verb</span><input id="cx-status-q" type="text" value="streaming" autocomplete="off" spellcheck="false" placeholder="streaming, landed, needs-you, bounced, draft"></label>
+                <div class="cx-status-out" aria-live="polite">
+                  <span id="cx-status-preview" class="mb-badge mb-badge-live" data-tone="live"><span class="mb-badge-glyph" aria-hidden="true">●</span>Streaming</span>
+                  <code id="cx-status-meta" class="mb-meta">tone: live · .mb-badge-live</code>
+                </div>
+              </div>
+              <div class="cx-row" id="cx-status-presets" role="group" aria-label="Sample lifecycle verbs">
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="streaming">streaming</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="landed">landed</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="needs-you">needs-you</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="bounced">bounced</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="draft">draft</button>
+              </div>
+              <ul class="mb-rule-list cx-status-list" id="cx-status-rails" aria-label="Bakery floor status rails"></ul>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-tactile-h"><h2 id="cx-tactile-h" class="cx-h">Tactile press controls</h2>
+              <p class="cx-sub">Every Manaburn button, pill, tab and trigger answers with <code>scale(var(--mb-press-scale))</code> over <code>160ms</code> on <code>cubic-bezier(0.23, 1, 0.32, 1)</code>, and holds still when reduced motion is active.</p>
+              <div class="cx-row" id="cx-tactile-controls">
+                <button class="mb-pill" type="button" data-press-demo="Primary pill">Bake batch</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-press-demo="Secondary pill">Print ticket</button>
+                <button class="mb-pill mb-pill-accent" type="button" data-press-demo="Accent pill">Send alert</button>
+                <button class="mb-pill mb-pill-ghost" type="button" data-press-demo="Ghost pill">Inspect tray</button>
+                <button class="mb-key" type="button" data-press-demo="Hardware key">Hold key</button>
+                <div class="mb-view-tabs" role="tablist" aria-label="Press tab triggers" id="cx-press-tabs">
+                  <button type="button" role="tab" aria-selected="true" data-press-demo="View tab: Deck">Deck</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-press-demo="View tab: Proof">Proof</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-press-demo="View tab: Crates">Crates</button>
+                </div>
+              </div>
+              <p class="mb-meta" id="cx-tactile-readout" role="status">Press and hold any control to feel 0.97 scale depth.</p>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-motion-h"><h2 id="cx-motion-h" class="cx-h">Motion curves</h2>
+              <p class="cx-sub">Decisive <code>--mb-ease-out</code> transitions, instant <code>0ms</code> row hover for dense scanning, and zero spring bounce on quantitative bars.</p>
+              <div class="cx-motion-grid">
+                <div class="cx-motion-card">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Ease-out curve</span>
+                    <code class="mb-meta">cubic-bezier(0.23, 1, 0.32, 1)</code>
+                  </div>
+                  <svg class="cx-curve-svg" viewBox="0 0 220 96" aria-label="Monotone cubic-bezier(0.23, 1, 0.32, 1) ease-out curve" role="img">
+                    <line x1="12" y1="84" x2="208" y2="84" class="cx-curve-axis"/>
+                    <line x1="12" y1="12" x2="12" y2="84" class="cx-curve-axis"/>
+                    <path d="M 12 84 C 57 12, 75 12, 208 12" class="cx-curve-line"/>
+                    <circle cx="12" cy="84" r="3" class="cx-curve-end"/>
+                    <circle cx="208" cy="12" r="3" class="cx-curve-end"/>
+                  </svg>
+                  <div class="cx-curve-track" aria-hidden="true"><span class="cx-curve-runner" id="cx-curve-runner"></span></div>
+                  <div class="cx-row">
+                    <button class="mb-pill mb-pill-secondary" type="button" id="cx-curve-play">Run curve</button>
+                    <span class="mb-meta" id="cx-curve-status" role="status">160ms press · 220ms lift</span>
+                  </div>
+                </div>
+                <div class="cx-motion-card">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Instant row hover</span>
+                    <code class="mb-meta">0ms hover lag</code>
+                  </div>
+                  <ul class="mb-rule-list" aria-label="Zero-delay hover rows">
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Deck one · 232 °C</span><p class="mb-rule-row-desc">Sourdough boules steaming on hearth stone.</p></div><span class="mb-badge mb-badge-live" data-tone="live"><span class="mb-badge-glyph" aria-hidden="true">●</span>Live</span></li>
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Deck two · 218 °C</span><p class="mb-rule-row-desc">Seeded rye tin loaves five minutes from pull.</p></div><span class="mb-badge mb-badge-ok" data-tone="good"><span class="mb-badge-glyph" aria-hidden="true">✓</span>Ready</span></li>
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Prover · 26 °C</span><p class="mb-rule-row-desc">Brioche trays holding steady before glaze.</p></div><span class="mb-badge mb-badge-warn" data-tone="warn"><span class="mb-badge-glyph" aria-hidden="true">◆</span>Waiting</span></li>
+                  </ul>
+                </div>
+                <div class="cx-motion-card cx-motion-card-bars">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Zero-bounce data bars</span>
+                    <code class="mb-meta">no spring overshoot</code>
+                  </div>
+                  <div class="cx-row" id="cx-bars-shifts" role="group" aria-label="Oven load snapshots">
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="morning" aria-pressed="true">Morning</button>
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="midday" aria-pressed="false">Midday</button>
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="close" aria-pressed="false">Close</button>
+                  </div>
+                  <ul class="mb-rule-list" id="cx-motion-bars" aria-label="Flour and deck utilization">
+                    <li class="mb-bar-row"><span>Deck load</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-0" data-live></span></span><b id="cx-mbar-v0">84%</b></li>
+                    <li class="mb-bar-row"><span>Rye stock</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-1" data-tone="positive" data-live></span></span><b id="cx-mbar-v1">62%</b></li>
+                    <li class="mb-bar-row"><span>Steam reserve</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-2" data-tone="caution" data-live></span></span><b id="cx-mbar-v2">38%</b></li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-icons-h"><h2 id="cx-icons-h" class="cx-h">Icon specimen</h2>
+              <p class="cx-sub">Uniform <code>1.5px</code> architectural stroke icons. Inspect any glyph at 16px, 20px and 24px in Light and Dark.</p>
+              <div class="cx-icon-toolbar">
+                <label class="k-field cx-icon-search"><span class="mb-meta">Search icons</span><input id="cx-icon-q" type="search" autocomplete="off" spellcheck="false" placeholder="fleet, trace, shield, capture, model"></label>
+                <div class="mb-segment cx-icon-sizes" id="cx-icon-sizes" role="tablist" aria-label="Icon specimen size">
+                  <button type="button" role="tab" aria-selected="true" data-icon-size="16">16px</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-icon-size="20">20px</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-icon-size="24">24px</button>
+                </div>
+                <span class="mb-meta" id="cx-icon-count" role="status"></span>
+              </div>
+              <div class="cx-icon-inspector">
+                <div class="cx-icon-meta">
+                  <code id="cx-icon-name">fleet</code>
+                  <button class="mb-pill mb-pill-secondary" type="button" id="cx-icon-copy">Copy SVG</button>
+                </div>
+                <div class="cx-icon-plates" id="cx-icon-plates"></div>
+              </div>
+              <div class="cx-icon-grid" id="cx-icon-grid" role="radiogroup" aria-label="Architectural icon gallery"></div>
+              <p class="mb-meta" id="cx-icon-empty" hidden>No icons match that query. Try fleet, trace or shield.</p>
+            </section>
             <section class="cx-sec cx-wide" aria-labelledby="cx-fb"><h2 id="cx-fb" class="cx-h">Feedback</h2>
-              <p class="k-note is-ok"><svg data-manaburn-icon="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved. Tomorrow’s labels use these settings.</p>
+              <p class="k-note is-ok"><svg data-manaburn-icon="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3.5 8.4 2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved. Tomorrow’s labels use these settings.</p>
               <p class="k-note is-bad"><svg data-manaburn-icon="x" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Could not reach the printer. Try again in a minute.</p>
-              <p class="k-note"><svg data-manaburn-icon="info" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.8v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Orders older than a week move to the archive.</p>
+              <p class="k-note"><svg data-manaburn-icon="info" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.25v3.75M8 4.75v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Orders older than a week move to the archive.</p>
               <div class="k-progress" role="progressbar" aria-label="Bake progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span></span></div>
             </section>
           </div>

@@ -146,8 +146,10 @@ html:has(.mb-table-wrap) {
   letter-spacing: inherit;
   text-align: start;
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
 }
+.mb .mb-table-sort:enabled:active,
+.mb-table-sort:enabled:active { transform: scale(var(--mb-press-scale)); }
 
 .mb-table thead th[data-align='end'] .mb-table-sort {
   flex-direction: row-reverse;
@@ -259,11 +261,10 @@ html:has(.mb-table-wrap) {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--mb-accent) 34%, transparent);
 }
 
-/* Data rows and cells. */
+/* Data rows and cells. 0ms hover tint keeps dense cockpit scanning immediate. */
 .mb-table tbody tr.mb-table-row {
   position: relative;
   background: var(--mb-surface);
-  transition: background-color var(--mb-tint-time) var(--mb-ease-out);
 }
 
 .mb-table tbody tr.mb-table-row > :is(th, td) {
@@ -420,8 +421,10 @@ html:has(.mb-table-wrap) {
   background: transparent;
   color: var(--mb-muted);
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+  transition: color var(--mb-tint-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
 }
+.mb .mb-table-expand:enabled:active,
+.mb-table-expand:enabled:active { transform: scale(var(--mb-press-scale)); }
 
 .mb-table-expand svg {
   inline-size: 16px;
@@ -521,6 +524,10 @@ html:has(.mb-table-wrap) {
   .mb-table-expand svg,
   .mb-table-detail-clip {
     transition: none;
+  }
+  .mb-table-sort:enabled:active,
+  .mb-table-expand:enabled:active {
+    transform: none;
   }
 }
 

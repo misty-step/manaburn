@@ -40,6 +40,29 @@
   border-radius: 8px;
   background: var(--mb-canvas);
 }
+.br-icon-plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--mb-space-2);
+}
+.br-icon-plate {
+  display: grid;
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-3);
+  border: var(--mb-hairline);
+  border-radius: var(--mb-card-radius);
+}
+.br-icon-scales {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--mb-space-2);
+}
+.br-icon-scale {
+  display: grid;
+  justify-items: center;
+  gap: var(--mb-space-1);
+}
 .br-link {
   display: inline-flex;
   align-items: center;

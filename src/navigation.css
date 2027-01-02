@@ -35,7 +35,7 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   border-block-end: var(--mb-hairline);
   text-decoration: none;
 }
-.mb-drawer a { font: 400 clamp(2rem, 7vw, 3.5rem)/1.1 var(--mb-display); }
+.mb-drawer a { font: 400 clamp(2rem, 1rem + 4.5vw, 3.5rem)/1.1 var(--mb-display); }
 .mb :is(.mb-drawer, .mb-capsule) a:not(:where([class])):is(:hover, :focus-visible) { color: var(--mb-accent-text); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -181,28 +181,50 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   pointer-events: none;
   overflow: visible;
 }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) { overflow: visible; }
-.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:focus-visible, :active) .mb-rail-label { opacity: 1; translate: 0 -50%; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-toggle .mb-rail-label {
+  position: absolute;
+  inset-inline-start: calc(100% + 8px);
+  inset-block-start: 50%;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--mb-cta-bg);
+  color: var(--mb-cta-fg);
+  font: 500 .8125rem/1.2 var(--mb-sans);
+  pointer-events: none;
+  overflow: visible;
+}
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) :is(.mb-rail-item, .mb-rail-toggle):is(:focus-visible, :active, [data-rail-disclose='true']) { overflow: visible; }
+.mb-rail[data-collapsed='true']:not([data-rail-moving]) :is(.mb-rail-item, .mb-rail-toggle):is(:focus-visible, :active, [data-rail-disclose='true']) .mb-rail-label { opacity: 1; translate: 0 -50%; box-shadow: var(--mb-shadow-float); }
 @media (hover: hover) and (pointer: fine) {
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover { overflow: visible; }
   .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-toggle:hover { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-toggle:hover .mb-rail-label { opacity: 1; translate: 0 -50%; }
 }
-/* Touch focus can outlast the tap and cover the newly opened content. */
-@media (pointer: coarse) {
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus-within { overflow: visible; }
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:is(:active, :focus-within) .mb-rail-label {
+/* Touch and hover-none devices: reveal chip on touch press or focus disclosure,
+   then expire stale tap focus so it never lingers over newly opened content. */
+@media (hover: none), (pointer: coarse) {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) :is(.mb-rail-item, .mb-rail-toggle):focus-within { overflow: visible; }
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) :is(.mb-rail-item, .mb-rail-toggle):is(:active, :focus-within, [data-rail-disclose='true']) .mb-rail-label {
     opacity: 1;
     translate: 0 -50%;
     box-shadow: var(--mb-shadow-float);
   }
   /* Keep the accessible name and focus. Only the painted chip expires,
      with no motion, after release. Keyboard focus and a held press persist. */
-  .mb-rail[data-collapsed='true']:not([data-rail-moving]) .mb-rail-item:focus:not(:focus-visible):not(:active) .mb-rail-label {
+  .mb-rail[data-collapsed='true']:not([data-rail-moving]) :is(.mb-rail-item, .mb-rail-toggle):focus:not(:focus-visible):not(:active):not([data-rail-disclose='true']) .mb-rail-label {
     animation: mb-rail-end-tap 0s 1.8s forwards;
   }
   @keyframes mb-rail-end-tap { to { opacity: 0; } }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .mb-rail :is(.mb-rail-item, .mb-rail-toggle) {
+    transition: transform var(--mb-press-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
+  }
+  .mb-rail :is(.mb-rail-item, .mb-rail-toggle):not(:disabled, [aria-disabled='true']):active {
+    transform: scale(var(--mb-press-scale));
+  }
   .mb-rail[data-rail-live] { transition: inline-size var(--mb-rail-time) var(--mb-rail-ease); }
   /* Opening: labels arrive once the rail has room for them. Closing: they leave first. */
   .mb-rail[data-rail-live] :is(.mb-rail-label, .mb-rail-wide:not(.mb-rail-label *)) {
@@ -223,7 +245,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mb-rail, .mb-rail *, .mb-rail-toggle > svg { transition: none; }
+  .mb-rail, .mb-rail *, .mb-rail-toggle > svg, .mb .mb-view-tabs > button { transition: none; }
+  .mb-rail :is(.mb-rail-item, .mb-rail-toggle):active, .mb-view-tabs > button:active { transform: none; }
 }
 
 .mb-view-tabs {
@@ -250,7 +273,8 @@ html:has(.mb-drawer[open]) { overflow: hidden; }
 /* A fill reaches a little past its words. The clip leaves that much showing. */
 .mb-views { overflow: clip; overflow-clip-margin: var(--mb-room); }
 @media (prefers-reduced-motion: no-preference) {
-  .mb-view-tabs > button:active { transform: scale(var(--mb-press-scale)); }
+  .mb .mb-view-tabs > button { transition: transform var(--mb-press-time) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out), color var(--mb-tint-time) var(--mb-ease-out); }
+  .mb-view-tabs > button:enabled:active { transform: scale(var(--mb-press-scale)); }
   :root:has(.mb-views.mb-route) { --mb-travel: 12px; }
   :root:has(.mb-views.mb-route-back) { --mb-travel: -12px; }
   :root:has(.mb-views.mb-route)::view-transition-group(mb-page) {

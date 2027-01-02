@@ -4,6 +4,7 @@ import { bars, tray } from './cardless.mjs'
 import { studies } from '../atlas/studies.mjs'
 import { createProductMark } from '../src/brand.mjs'
 import { createIcon } from '../src/icons.mjs'
+import { createStatusBadge, createStatusRow } from '../src/status.mjs'
 import { mountTabs } from '../src/motion.mjs'
 import { mountCapsule, mountDrawer, mountPillBar, mountRouteShell } from '../src/navigation.mjs'
 import { createPopoverGroup, mountPopover } from '../src/popover.mjs'
@@ -617,11 +618,30 @@ export const components = [
     }),
 
   bars,
-  feedback('badges', 'Badges', '.mb-badge', 'Compare four states and a New marker, with or without an icon. The label carries the meaning.',
+  feedback('badges', 'Badges and status rails', '.mb-badge · .mb-rule-row · semanticStatus', 'Compare all five semantic tones paired with geometric glyphs, aligned on a flush right rail beside unwrapped descriptions.',
     [choice('icon', 'Icons', 'Show', 'Hide')], (stage, v) => {
-      const badge = (text, cls, icon) => make('span', { class: 'mb-badge ' + cls }, v.icon === 'Show' ? createIcon(icon) : '', text)
-      stage.append(box('cp-line cp-badges', badge('Queued', '', 'st-running'), badge('Passed', 'mb-badge-ok', 'st-passed'),
-        badge('Needs review', 'mb-badge-warn', 'st-review'), badge('Failed', 'mb-badge-bad', 'st-failed'), badge('New', 'mb-badge-new', 'plus')))
+      const badge = (verb, label, cls, icon) => {
+        if (v.icon === 'Show') return make('span', { class: 'mb-badge ' + cls }, createIcon(icon), label)
+        return createStatusBadge(verb, { label })
+      }
+      const rail = make('ul', { class: 'mb-rule-list', 'aria-label': 'Harbour status rail' },
+        createStatusRow({ title: 'North ferry telemetry', description: 'Live bridge sensors streaming wind speed and berth clearance every ten seconds.', status: 'streaming' }),
+        createStatusRow({ title: 'Saltholm morning crossing', description: 'Cleared harbour wall on time with forty-two passengers and twelve bicycles aboard.', status: 'landed' }),
+        createStatusRow({ title: 'Grey Skerry fog buoy', description: 'Battery reading dipped below target overnight and needs a deck check before dusk.', status: 'needs-you' }),
+        createStatusRow({ title: 'East slipway winch', description: 'Hydraulic line tripped on start; launch schedule is paused until pressure holds.', status: 'blocked' }),
+        createStatusRow({ title: 'Autumn timetable draft', description: 'Proposed shoulder-season crossings waiting on harbour master confirmation.', status: 'draft' }),
+      )
+      stage.append(stack(
+        box('cp-line cp-badges',
+          badge('streaming', 'Live', 'mb-badge-live', 'status-live'),
+          badge('passed', 'Passed', 'mb-badge-ok', 'st-passed'),
+          badge('needs-you', 'Needs review', 'mb-badge-warn', 'st-review'),
+          badge('failed', 'Failed', 'mb-badge-bad', 'st-failed'),
+          badge('draft', 'Draft', 'mb-badge-quiet', 'clock'),
+          make('span', { class: 'mb-badge mb-badge-new' }, v.icon === 'Show' ? createIcon('plus') : '', 'New'),
+        ),
+        rail,
+      ))
     }),
   feedback('toast', 'Toasts', 'mountToast · controls.css', 'Show a confirmation, pause it with hover or focus, or dismiss it early.',
     [choice('duration', 'Duration', '5 seconds', 'Persistent')], (stage, v, signal) => {

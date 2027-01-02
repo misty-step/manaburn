@@ -34,8 +34,11 @@
   :where(.mb) :where(input, select, textarea):not(:where([class])) { border-color: var(--mb-line-strong); }
   :where(.mb) :where(button, select, summary) { cursor: pointer; }
   /* The edge answers, not the fill: a button stripped of its own padding must not gain a tight background. */
+  :where(.mb) :where(button):not(:where([class])) { transition: transform var(--mb-press-time) var(--mb-ease-out), border-color var(--mb-tint-time) var(--mb-ease-out); }
   @media (hover: hover) { :where(.mb) :where(button:enabled:hover):not(:where([class])) { border-color: var(--mb-line-strong); } }
   :where(.mb) :where(button:enabled:active):not(:where([class])) { border-color: var(--mb-ink); }
+  @media (prefers-reduced-motion: no-preference) { :where(.mb) :where(button:enabled:active):not(:where([class])) { transform: scale(var(--mb-press-scale)); } }
+  @media (prefers-reduced-motion: reduce) { :where(.mb) :where(button):not(:where([class])) { transition: none; } }
 }
 
 .mb {
@@ -67,7 +70,7 @@
 .mb-display {
   margin: 0;
   color: var(--mb-ink);
-  font: var(--mb-display-weight) calc(clamp(3rem, 6.7vw, 6.25rem) * var(--mb-type-scale) * var(--mb-display-scale))/var(--mb-display-leading) var(--mb-display);
+  font: var(--mb-display-weight) calc(clamp(3rem, 1.5rem + 4.8vw, 6.25rem) * var(--mb-type-scale) * var(--mb-display-scale))/var(--mb-display-leading) var(--mb-display);
   letter-spacing: var(--mb-display-tracking);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -244,7 +247,7 @@
 
 .mb-title {
   margin: 0;
-  font: var(--mb-display-weight) calc(clamp(1.875rem, 3vw, 2.5rem) * var(--mb-type-scale) * var(--mb-display-scale))/1.05 var(--mb-display);
+  font: var(--mb-display-weight) calc(clamp(1.875rem, 1rem + 1.8vw, 2.5rem) * var(--mb-type-scale) * var(--mb-display-scale))/1.05 var(--mb-display);
   letter-spacing: var(--mb-display-tracking);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -459,6 +462,7 @@
   transition: color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
 }
 .mb .mb-segment > button:active { transform: scale(var(--mb-press-scale)); }
+.mb .mb-segment > button:disabled { cursor: not-allowed; transform: none; }
 .mb .mb-segment > button:focus-visible { outline-offset: -2px; }
 .mb .mb-segment > button[aria-selected='true'] {
   background: var(--mb-cta-bg);
@@ -544,8 +548,9 @@
   color: var(--mb-muted);
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--mb-tint-time) var(--mb-ease-out);
+  transition: color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
 }
+.mb-tabs :is(a, button:enabled):active { transform: scale(var(--mb-press-scale)); }
 .mb-tabs a[aria-current='page'], .mb-tabs button[aria-selected='true'] {
   color: var(--mb-ink);
   background: linear-gradient(var(--mb-accent), var(--mb-accent)) 50% 100% / calc(100% - 2 * var(--mb-room)) 2px no-repeat;
@@ -595,17 +600,54 @@
   margin: 0;
   padding: 3px 10px;
   border-radius: var(--mb-pill-radius);
-  background: color-mix(in srgb, var(--mb-ink) 8%, transparent);
+  background: var(--mb-inset);
   color: var(--mb-ink);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
   font: 500 calc(.75rem * var(--mb-type-scale) * var(--mb-meta-scale))/1.4 var(--mb-mono);
   letter-spacing: var(--mb-meta-tracking);
+  font-variant-numeric: tabular-nums;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 .mb-badge svg { inline-size: 12px; block-size: 12px; flex: none; }
-.mb-badge-ok { background: color-mix(in srgb, var(--mb-ink) 12%, transparent); }
-.mb-badge-warn { background: var(--mb-surface); box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-accent); color: var(--mb-accent-text); }
-.mb-badge-bad { background: var(--mb-accent-text); color: var(--mb-surface); }
+.mb-badge-glyph { flex: none; font-size: .85em; line-height: 1; }
+.mb-badge:is(.mb-badge-live, [data-tone='live']) {
+  background: var(--mb-signal-bg);
+  color: var(--mb-signal-fg);
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-accent) 34%, transparent);
+}
+.mb-badge:is(.mb-badge-ok, .mb-badge-good, [data-tone='ok'], [data-tone='good']) {
+  background: var(--mb-ok-bg);
+  color: var(--mb-ok-fg);
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-viz-positive) 34%, transparent);
+}
+.mb-badge:is(.mb-badge-warn, [data-tone='warn']) {
+  background: var(--mb-warn-bg);
+  color: var(--mb-warn-fg);
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-viz-caution) 36%, transparent);
+}
+.mb-badge:is(.mb-badge-bad, [data-tone='bad']) {
+  background: var(--mb-bad-bg);
+  color: var(--mb-bad-fg);
+  box-shadow: inset 0 0 0 var(--mb-stroke) color-mix(in srgb, var(--mb-viz-danger) 36%, transparent);
+}
+.mb-badge:is(.mb-badge-quiet, [data-tone='quiet']) {
+  background: var(--mb-inset);
+  color: var(--mb-muted);
+  box-shadow: inset 0 0 0 var(--mb-stroke) var(--mb-line);
+}
+/* Pair every semantic tint with a distinct geometric glyph unless the caller
+   provides an icon/glyph element or opts out via data-glyph="none". */
+.mb-badge:is(.mb-badge-live, .mb-badge-ok, .mb-badge-good, .mb-badge-warn, .mb-badge-bad, .mb-badge-quiet, [data-tone]):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before {
+  flex: none;
+  font-size: .85em;
+  line-height: 1;
+}
+.mb-badge:is(.mb-badge-live, [data-tone='live']):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before { content: '●'; }
+.mb-badge:is(.mb-badge-ok, .mb-badge-good, [data-tone='ok'], [data-tone='good']):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before { content: '✓'; }
+.mb-badge:is(.mb-badge-warn, [data-tone='warn']):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before { content: '◆'; }
+.mb-badge:is(.mb-badge-bad, [data-tone='bad']):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before { content: '✕'; }
+.mb-badge:is(.mb-badge-quiet, [data-tone='quiet']):not([data-glyph='none']):not(:has(> svg, > .mb-badge-glyph))::before { content: '◌'; }
 /* New: one quiet word marking something recently added. It never wraps,
    shrinks or splits, so it can ride inside a moving rail label or a list row. */
 .mb-badge-new {
@@ -848,8 +890,9 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out);
+  transition: box-shadow var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out);
 }
+.mb-select-trigger:enabled:active { transform: scale(var(--mb-press-scale)); }
 .mb-select-value { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-select-placeholder .mb-select-value { color: var(--mb-muted); }
 .mb-select-chevron { flex: none; inline-size: 16px; block-size: 16px; color: var(--mb-muted); }
@@ -1044,8 +1087,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .mb-field-lens { transition: none; }
   .mb-chrome::before, .mb .mb-pill, .mb .mb-lift, .mb-switch-track, .mb-switch-track::after, .mb-progress > span { transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease; }
-  .mb .mb-segment > button { transition: none; }
-  .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active { transform: none; }
+  .mb .mb-segment > button, .mb-tabs a, .mb-tabs button, .mb-select-trigger, .mb .mb-lit { transition: none; }
+  .mb .mb-pill:active, .mb .mb-lift:hover, .mb .mb-lift:active, .mb .mb-segment > button:active, .mb-tabs :is(a, button:enabled):active, .mb-select-trigger:enabled:active, .mb .mb-lit:not(.mb-lit-row):active { transform: none; }
   .mb-pulse i { animation: none; transform: skewX(-16deg) scaleY(.72); opacity: .75; }
   .mb-pulse i:nth-child(2) { transform: skewX(-16deg) scaleY(.92); opacity: .95; }
   .mb-progress[data-indeterminate] > span { animation: none; transform: scaleX(.5); opacity: .75; }
@@ -1145,6 +1188,8 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 }
 :where(.mb) :where(p, dd, td, blockquote, figcaption):not(:where(nav *)) > :where(a[href]:not([class])) { --mb-room: 4px; }
 .mb .mb-lit { border: 0; border-radius: var(--mb-control-radius, var(--mb-gap-siblings)); color: inherit; font: inherit; text-align: start; text-decoration: none; }
+.mb .mb-lit:not(.mb-lit-row) { transition: background-color var(--mb-tint-time) var(--mb-ease-out), transform var(--mb-press-time) var(--mb-ease-out); }
+.mb .mb-lit:not(.mb-lit-row, :disabled, [aria-disabled='true']):active { transform: scale(var(--mb-press-scale)); }
 .mb .mb-lit:not([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: transparent; }
 .mb .mb-lit:is([aria-current], [aria-pressed='true'], [aria-selected='true']) { background-color: color-mix(in srgb, var(--mb-ink) 6%, transparent); }
 .mb .mb-lit-row {
@@ -1442,6 +1487,79 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
 }
 .mb-keyline-row:is(a[href], button:enabled):active { background: var(--mb-wash-press); }
 
+/* Right-aligned status-rail row: title and full multi-line description occupy
+   the primary flexible column while the status badge locks to a flush right rail
+   instead of sitting jaggedly inline after variable-width titles. */
+.mb-rule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mb-gap-label) var(--mb-gap-groups);
+  min-inline-size: 0;
+  padding-block: var(--mb-space-3);
+  border-block-end: var(--mb-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.mb-rule-list > .mb-rule-row { padding-block: var(--mb-space-3); }
+.mb-rule-list[data-density='dense'] > .mb-rule-row { padding-block: var(--mb-space-2); }
+.mb-rule-row > * { min-inline-size: 0; }
+.mb-rule-row-body {
+  display: grid;
+  gap: var(--mb-gap-fact);
+  min-inline-size: 0;
+}
+.mb-rule-row-title {
+  margin: 0;
+  color: var(--mb-ink);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.mb-rule-row-desc {
+  margin: 0;
+  color: var(--mb-muted);
+  font-size: .875em;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mb-rule-row-rail,
+.mb-rule-row > .mb-badge {
+  grid-column: 2;
+  justify-self: end;
+  align-self: start;
+  white-space: nowrap;
+}
+.mb-rule-row-rail {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--mb-gap-siblings);
+}
+.mb-rule-row-rail > .mb-badge { white-space: nowrap; }
+.mb-rule-row:is(a, button) {
+  inline-size: 100%;
+  color: inherit;
+  font: inherit;
+  min-block-size: var(--mb-tap);
+  padding-inline: var(--mb-space-2);
+  background: transparent;
+  border: 0;
+  border-block-end: var(--mb-hairline);
+  border-radius: 0;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: none;
+}
+.mb-rule-row[data-interactive] { transition: none; }
+@media (hover: hover) {
+  .mb-rule-row:is(a[href], button:enabled, [data-interactive]):hover { background: var(--mb-wash-hover); }
+}
+.mb-rule-row:is(a[href], button:enabled, [data-interactive]):active { background: var(--mb-wash-press); }
+.mb-rule-row:is(a, button):focus-visible { outline-offset: -2px; }
+
 /* A bar with its name and its number beside it, so it needs no legend or axis:
    <li class="mb-bar-row"><span>Paper</span><span class="mb-bar-track">
      <span class="mb-bar-fill"></span></span><b>62%</b></li>
@@ -1471,6 +1589,10 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   min-inline-size: min(2px, calc(var(--mb-bar, 0) * 100px));
   background: var(--mb-bar-ink, var(--mb-viz-primary));
 }
+.mb-bar-fill[data-live] { transition: inline-size var(--mb-lift-time) var(--mb-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .mb-bar-fill[data-live] { transition: none; }
+}
 .mb-bar-fill[data-tone='secondary'] { --mb-bar-ink: var(--mb-viz-secondary); }
 .mb-bar-fill[data-tone='positive'] { --mb-bar-ink: var(--mb-viz-positive); }
 .mb-bar-fill[data-tone='caution'] { --mb-bar-ink: var(--mb-viz-caution); }
@@ -1481,11 +1603,11 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
   box-shadow: inset 0 0 0 1px var(--mb-viz-wire);
 }
 @media (min-width: 40rem) {
-  .mb-bar-row { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6ch; }
+  .mb-bar-row { grid-template-columns: fit-content(12rem) minmax(5rem, 1fr) 6ch; }
   /* In a list, one set of columns for every row: bars compare only from the same start on the same scale. */
   .mb-rule-list:has(> .mb-bar-row) {
     display: grid;
-    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(12rem) minmax(5rem, 1fr) auto;
     column-gap: var(--mb-gap-groups);
   }
   .mb-rule-list:has(> .mb-bar-row) > * { grid-column: 1 / -1; }
@@ -1546,11 +1668,11 @@ html:has(.mb-dialog:modal) { overflow: hidden; }
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition: scale min(160ms, var(--mb-press-time)) ease-out, background-color var(--mb-tint-time) ease-out;
+    transition: scale min(160ms, var(--mb-press-time)) var(--mb-ease-out), background-color var(--mb-tint-time) var(--mb-ease-out);
   }
   .mb-tray-item:is([aria-pressed='true'], [aria-current], [aria-selected='true']) { background: var(--mb-signal-bg); color: var(--mb-signal-fg); }
   @media (hover: hover) { .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):hover { background: var(--mb-wash-hover); } }
-  .mb-tray-item:active { scale: 0.97; }
+  .mb-tray-item:active { scale: var(--mb-press-scale); }
   .mb-tray-item:not([aria-pressed='true'], [aria-current], [aria-selected='true']):active { background: var(--mb-wash-press); }
   .mb-tray-item:is(:disabled, [aria-disabled='true']) { color: var(--mb-muted); cursor: not-allowed; scale: none; }
   @media (prefers-reduced-motion: reduce) {

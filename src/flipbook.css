@@ -96,3 +96,7 @@
 .mb-plate-voice blockquote { margin: 0; font: 400 clamp(1.75rem, 1rem + 3.75cqi, 3.25rem)/1.08 var(--mb-display); letter-spacing: -.01em; text-wrap: balance; }
 .mb-plate-voice ul { display: grid; gap: var(--mb-space-2); margin: 0; padding: 0; list-style: none; }
 .mb-plate-voice li { padding-block-start: var(--mb-space-2); border-block-start: var(--mb-hairline); font: 400 1rem/1.5 var(--mb-sans); }
+@media (prefers-reduced-motion: reduce) {
+  .mb .mb-flipbook-turn { transition: none; }
+  .mb .mb-flipbook-turn:active { transform: none; }
+}

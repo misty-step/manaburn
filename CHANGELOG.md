@@ -2,6 +2,17 @@
 
 Manaburn is v0 until the owner graduates it: a minor release may change things and a patch only fixes. The two releases tagged v2.0.0 and v2.0.1 were numbered too early. They are 0.10.0 and 0.10.1 below, and their tags still work.
 
+## 0.24.0 — 2027-01-02
+
+A canonical status kit, sharper 1.5px cockpit icons, universal tactile press, and two responsive accessibility fixes across the entire kit.
+
+- **Semantic Status Kit** (`status.mjs`): `semanticStatus(raw, explicitTone?)` normalizes studio and app lifecycle verbs into five contrast-verified tones (`live`, `good`, `warn`, `bad`, `quiet`) paired with distinct geometric glyphs (`●`, `✓`, `◆`, `✕`, `◌`). `createStatusBadge()` and `createStatusRow()` build strict-CSP markup with zero raw `snake_case` leaks.
+- **Tinted badges and flush status rails** (`primitives.css`): `.mb-badge-live`, `.mb-badge-ok`, `.mb-badge-warn`, `.mb-badge-bad`, `.mb-badge-quiet` and matching `[data-tone]` selectors replace flat grey badges with 4.5:1 paired tints in Light and Dark. `.mb-rule-row` locks status badges to a flush right CSS Grid rail beside full, unwrapped multi-line descriptions with 0ms hover feedback.
+- **Icon craft audit and specimen** (`icons.mjs`): replaced the sparkle `model` icon with a crisp isometric prism, unified icons on a 1.5px architectural stroke, added cockpit icons (`fleet`, `trace`, `status-live`, `scry`, `capture`, `eval`, `shield`, `radar-off`), and upgraded the searchable Icon Specimen with 16px, 20px and 24px Light and Dark plates.
+- **Universal tactile press**: `--mb-press-scale` (`0.97`, 160ms `cubic-bezier(0.23, 1, 0.32, 1)`, gated by `prefers-reduced-motion: reduce`) now applies cleanly across pills, plain buttons, tabs, view tabs, select triggers, rail controls, table sort/expand controls and flipbook turns.
+- **Responsive accessibility fixes**: collapsed rail tooltips (`navigation.css`) now disclose cleanly on `:focus-visible`, touch (`@media (hover: none), (pointer: coarse)`), and `[data-rail-disclose="true"]`; fluid headings across `flipbook.css`, `primitives.css`, `navigation.css`, `instruments.css` and `manaburn.css` include `rem` intercepts so 200% browser zoom scales cleanly per WCAG 1.4.4.
+- **Live `/#kit` playground**: added interactive sections for Semantic Status Rails, Tactile Press Controls, Motion Curves (`--mb-ease-out`, 0ms row hover, zero-bounce data bars) and the searchable Icon Specimen.
+
 ## 0.22.0 — 2027-01-01
 
 Briefs and cockpits get four pieces of their own, and everything in Manaburn now moves on the same few springs, in the app and on film. See each one live in `npx manaburn storyboard`.

@@ -1,6 +1,6 @@
 {
   "name": "@misty-step/manaburn",
-  "version": "0.22.0",
+  "version": "0.24.0",
   "description": "Manaburn, Misty Step’s design system: CSS, type, halftone, and tactile motion.",
   "type": "module",
   "license": "MIT",
@@ -66,6 +66,7 @@
     "./print.mjs": "./src/print.mjs",
     "./field.mjs": "./src/field.mjs",
     "./springs.mjs": "./src/springs.mjs",
+    "./status.mjs": "./src/status.mjs",
     "./range.mjs": "./src/range.mjs",
     "./select.mjs": "./src/select.mjs",
     "./popover.mjs": "./src/popover.mjs",

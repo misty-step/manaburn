@@ -76,7 +76,11 @@ const aliases = {
   minus: 'remove', pick: 'target', play: 'start', bell: 'notifications', trash: 'delete',
   bookmark: 'save', edit: 'pencil write', user: 'profile person', heart: 'like favorite',
   alert: 'warning caution', mail: 'email envelope', image: 'photo picture', sliders: 'settings',
-  dark: 'moon', light: 'sun', grid: 'tiles', link: 'chain url', search: 'find magnify',
+  dark: 'moon', light: 'sun', grid: 'tiles layout matrix', link: 'chain url', search: 'find magnify',
+  model: 'prism cube architecture ai', fleet: 'nodes topology cluster orchestration',
+  trace: 'timeline spans waterfall telemetry', 'status-live': 'live active signal streaming',
+  capture: 'frame lens viewfinder screenshot', eval: 'scorecard verify check audit',
+  shield: 'security guard policy safe', 'radar-off': 'mute offline quiet signal',
 }
 
 // Size changes remount the example. Keep the glyph being inspected.
@@ -96,18 +100,29 @@ function icons(stage, { size }, signal) {
   manual.hidden = manual.readOnly = true
   manual.setAttribute('aria-label', 'Select to copy SVG')
   const details = group('br-export', preview, name, group('br-tools', copy, download))
+  const plates = group('br-icon-plates')
   const grid = group('br-icons')
   grid.setAttribute('role', 'radiogroup')
   grid.setAttribute('aria-label', 'Choose an icon')
-  const empty = node('p', 'br-caption', 'No icons match. Try “book” or “save”.')
-  stage.append(group('br-study', details, manual, group('br-search', search, count), group('br-tray', grid, empty)))
+  const empty = node('p', 'br-caption', 'No icons match. Try “fleet”, “trace” or “shield”.')
+  stage.append(group('br-study', details, plates, manual, group('br-search', search, count), group('br-tray', grid, empty)))
   let address, timer, svg
+  function specimenPlate(id, mode, label) {
+    const row = group('br-icon-scales', ...[16, 20, 24].map(px =>
+      node('span', 'br-icon-scale', createIcon(id, { size: px }), node('span', 'mb-meta', px + 'px')),
+    ))
+    return node('div', 'br-icon-plate ' + mode, node('span', 'mb-meta', label), row)
+  }
   function select(id) {
     chosen = id
     manual.hidden = true
     name.textContent = id
     copy.textContent = 'Copy SVG'
     preview.replaceChildren(createIcon(id, { size: 38 }))
+    plates.replaceChildren(
+      specimenPlate(id, 'mb-plate-paper', 'Light'),
+      specimenPlate(id, 'mb-plate-slate', 'Dark'),
+    )
     svg = new XMLSerializer().serializeToString(createIcon(id, { size }))
     if (address) URL.revokeObjectURL(address)
     address = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
@@ -152,6 +167,7 @@ function icons(stage, { size }, signal) {
     count.textContent = matches.length + ' / ' + radios.length
     grid.hidden = !matches.length
     details.classList.toggle('br-blank', !matches.length)
+    plates.hidden = !matches.length
     empty.hidden = !!matches.length
     manual.hidden = true
     if (!matches.length) return

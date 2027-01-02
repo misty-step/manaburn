@@ -5,7 +5,8 @@ import { mountRange } from '../../src/range.mjs'
 import { mountSelect } from '../../src/select.mjs'
 import { mountSurface } from '../../src/design.mjs'
 import { createFlowMachine, createSwapper, mountSegment, mountTabs } from '../../src/motion.mjs'
-import { createIcon } from '../../src/icons.mjs'
+import { createIcon, ICON_NAMES } from '../../src/icons.mjs'
+import { createStatusBadge, createStatusRow, semanticStatus } from '../../src/status.mjs'
 import { createCadenceMark, createFieldGlyph } from '../../src/brand.mjs'
 import { paletteCSS } from '../../src/palette.mjs'
 import {
@@ -1454,6 +1455,216 @@ $('#s-revert').addEventListener('click', () => {
     flowMachine.reset()
   })
   renderFlow(flowMachine.snapshot())
+
+  // ---- v0.24 Semantic Status Rails (live normalizer + right-aligned rows) --------------------
+  const statusInput = $('#cx-status-q')
+  const statusPreview = $('#cx-status-preview')
+  const statusMeta = $('#cx-status-meta')
+  const statusList = $('#cx-status-rails')
+  const STATUS_ROWS = [
+    {
+      title: 'Sourdough proof chamber',
+      description: 'Humidity steady at 78% with live probe telemetry streaming every ten seconds from deck sensors.',
+      status: 'streaming',
+    },
+    {
+      title: 'Morning wholesale crates',
+      description: 'Forty-eight country loaves packed, labeled, and verified against three bicycle courier routes.',
+      status: 'shipped',
+    },
+    {
+      title: 'Rye levain temperature check',
+      description: 'Starter cooled two degrees below target after night venting and needs a manual refresh before mixing.',
+      status: 'needs-you',
+    },
+    {
+      title: 'Deck two steam valve',
+      description: 'Boiler pressure dropped during preheat; baking on deck two is halted until the seal is replaced.',
+      status: 'blocked',
+    },
+    {
+      title: 'Weekend brioche schedule',
+      description: 'Draft batch quantities waiting for Friday flour delivery totals before locking oven slots.',
+      status: 'draft',
+    },
+  ]
+  if (statusList) {
+    statusList.replaceChildren(...STATUS_ROWS.map((row) => {
+      const item = createStatusRow(row)
+      item.dataset.interactive = 'true'
+      return item
+    }))
+  }
+  const updateStatusPreview = (raw) => {
+    const info = semanticStatus(raw)
+    const current = $('#cx-status-preview')
+    if (current) {
+      const next = createStatusBadge(raw)
+      next.id = 'cx-status-preview'
+      current.replaceWith(next)
+    }
+    if (statusMeta) statusMeta.textContent = `tone: ${info.tone} · .mb-badge-${info.variant}`
+  }
+  if (statusInput) {
+    statusInput.addEventListener('input', () => updateStatusPreview(statusInput.value))
+    updateStatusPreview(statusInput.value)
+  }
+  for (const preset of $$('#cx-status-presets [data-verb]')) {
+    preset.addEventListener('click', () => {
+      if (statusInput) statusInput.value = preset.dataset.verb
+      updateStatusPreview(preset.dataset.verb)
+    })
+  }
+
+  // ---- v0.24 Tactile Press Controls ----------------------------------------------------------
+  const tactileReadout = $('#cx-tactile-readout')
+  const pressTabs = $$('#cx-press-tabs [role="tab"]')
+  for (const control of $$('#cx-tactile-controls [data-press-demo]')) {
+    const announcePress = () => {
+      if (!tactileReadout) return
+      const name = control.dataset.pressDemo
+      tactileReadout.textContent = motion.matches
+        ? `${name} pressed · reduced motion holds scale at 1.00.`
+        : `${name} pressed · scale(var(--mb-press-scale)) over 160ms ease-out.`
+    }
+    control.addEventListener('pointerdown', announcePress)
+    control.addEventListener('click', () => {
+      announcePress()
+      if (control.getAttribute('role') === 'tab') {
+        for (const tab of pressTabs) {
+          const on = tab === control
+          tab.setAttribute('aria-selected', String(on))
+          tab.tabIndex = on ? 0 : -1
+        }
+      }
+    })
+  }
+
+  // ---- v0.24 Motion Curves (ease-out runner + zero-bounce data bars) -------------------------
+  const motionBarSheet = new CSSStyleSheet()
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, motionBarSheet]
+  const SHIFT_DATA = {
+    morning: [84, 62, 38],
+    midday: [96, 41, 72],
+    close: [18, 24, 91],
+  }
+  const applyShift = (shift) => {
+    const vals = SHIFT_DATA[shift] ?? SHIFT_DATA.morning
+    motionBarSheet.replaceSync(vals.map((v, i) => `#cx-mbar-${i} { --mb-bar: ${v}; }`).join('\n'))
+    vals.forEach((v, i) => {
+      const readout = $(`#cx-mbar-v${i}`)
+      if (readout) readout.textContent = `${v}%`
+    })
+    for (const btn of $$('#cx-bars-shifts [data-shift]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.shift === shift))
+    }
+  }
+  for (const btn of $$('#cx-bars-shifts [data-shift]')) {
+    btn.addEventListener('click', () => applyShift(btn.dataset.shift))
+  }
+  applyShift('morning')
+
+  const curveRunner = $('#cx-curve-runner')
+  const curvePlay = $('#cx-curve-play')
+  const curveStatus = $('#cx-curve-status')
+  let curveAnim
+  curvePlay?.addEventListener('click', () => {
+    if (!curveRunner) return
+    curveAnim?.cancel()
+    if (motion.matches) {
+      if (curveStatus) curveStatus.textContent = 'Reduced motion active: instant state jump.'
+      return
+    }
+    const travel = Math.max(0, (curveRunner.parentElement?.clientWidth ?? 160) - curveRunner.offsetWidth)
+    curveAnim = curveRunner.animate(
+      [{ transform: 'translateX(0px)' }, { transform: `translateX(${travel}px)` }, { transform: 'translateX(0px)' }],
+      { duration: 920, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    )
+    if (curveStatus) curveStatus.textContent = 'Running cubic-bezier(0.23, 1, 0.32, 1) — zero bounce.'
+  })
+
+  // ---- v0.24 Searchable Icon Specimen (16px / 20px / 24px Light & Dark) ----------------------
+  const iconSearch = $('#cx-icon-q')
+  const iconCount = $('#cx-icon-count')
+  const iconGrid = $('#cx-icon-grid')
+  const iconPlates = $('#cx-icon-plates')
+  const iconNameEl = $('#cx-icon-name')
+  const iconCopyBtn = $('#cx-icon-copy')
+  const iconEmpty = $('#cx-icon-empty')
+  const iconSizeBar = $('#cx-icon-sizes')
+  let activeIcon = 'fleet'
+  let activeIconSize = 16
+  let iconCopyTimer
+
+  const renderIconPlates = (id) => {
+    if (!iconPlates) return
+    const plate = (cls, heading) => {
+      const scales = el('div', 'cx-icon-scales')
+      for (const px of [16, 20, 24]) {
+        const cell = el('span', 'cx-icon-scale')
+        cell.append(createIcon(id, { size: px }), el('span', 'mb-meta', `${px}px`))
+        scales.append(cell)
+      }
+      const box = el('div', `cx-icon-plate ${cls}`)
+      box.append(el('span', 'mb-meta', heading), scales)
+      return box
+    }
+    iconPlates.replaceChildren(plate('mb-plate-paper', 'Light'), plate('mb-plate-slate', 'Dark'))
+  }
+
+  const selectIconSpecimen = (id) => {
+    activeIcon = id
+    if (iconNameEl) iconNameEl.textContent = id
+    if (iconCopyBtn) iconCopyBtn.textContent = 'Copy SVG'
+    renderIconPlates(id)
+  }
+
+  const renderIconGrid = () => {
+    if (!iconGrid) return
+    const q = (iconSearch?.value ?? '').trim().toLowerCase()
+    const matches = ICON_NAMES.filter((id) => !q || id.includes(q))
+    if (iconCount) iconCount.textContent = `${matches.length} / ${ICON_NAMES.length}`
+    if (iconEmpty) iconEmpty.hidden = matches.length > 0
+    iconGrid.hidden = matches.length === 0
+    if (!matches.length) {
+      iconGrid.replaceChildren()
+      return
+    }
+    if (!matches.includes(activeIcon)) activeIcon = matches[0]
+    iconGrid.replaceChildren(...matches.map((id) => {
+      const label = el('label', 'cx-icon-cell')
+      const input = el('input', 'mb-sr')
+      input.type = 'radio'
+      input.name = 'cx-icon-specimen'
+      input.value = id
+      input.checked = id === activeIcon
+      input.setAttribute('aria-label', id)
+      input.addEventListener('change', () => selectIconSpecimen(id))
+      label.append(input, createIcon(id, { size: activeIconSize }), el('span', null, id))
+      return label
+    }))
+    selectIconSpecimen(activeIcon)
+  }
+
+  if (iconSizeBar) {
+    const sizeBtns = $$('[data-icon-size]', iconSizeBar)
+    mountSegment(iconSizeBar, {
+      manageSelection: true,
+      onSelect(index) {
+        activeIconSize = Number(sizeBtns[index]?.dataset.iconSize) || 16
+        renderIconGrid()
+      },
+    })
+  }
+  iconSearch?.addEventListener('input', renderIconGrid)
+  iconCopyBtn?.addEventListener('click', async () => {
+    const svg = new XMLSerializer().serializeToString(createIcon(activeIcon, { size: activeIconSize }))
+    const ok = await copy(svg)
+    clearTimeout(iconCopyTimer)
+    iconCopyBtn.textContent = ok ? 'Copied' : 'Copy SVG'
+    if (ok) iconCopyTimer = setTimeout(() => { iconCopyBtn.textContent = 'Copy SVG' }, 1600)
+  })
+  renderIconGrid()
 }
 
 // ---- Trace: where a control lands, and pick an element to find its controls ----------------------------

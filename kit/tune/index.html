@@ -11,6 +11,9 @@
   <link rel="icon" href="/src/manaburn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/manaburn.css">
   <link rel="stylesheet" href="/src/primitives.css">
+  <link rel="stylesheet" href="/src/navigation.css">
+  <link rel="stylesheet" href="/src/instruments.css">
+  <link rel="stylesheet" href="/src/flipbook.css">
   <!-- shell:head -->
   <link rel="stylesheet" href="/tune/kit.css">
   <link rel="stylesheet" href="/interaction.css">
@@ -476,6 +479,111 @@
                   <tr><td class="mono">B-316</td><td><span class="k-badge is-bad">Burnt</span></td><td class="num">12</td><td class="num">£4.10</td></tr>
                 </tbody>
               </table></div>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-status-h"><h2 id="cx-status-h" class="cx-h">Semantic status rails</h2>
+              <p class="cx-sub">Lifecycle verbs normalize through <code>semanticStatus()</code> into five contrast-verified tints paired with geometric glyphs, aligned on a flush right rail beside unwrapped descriptions.</p>
+              <div class="cx-status-bar">
+                <label class="k-field cx-status-input"><span class="mb-meta">Test a status verb</span><input id="cx-status-q" type="text" value="streaming" autocomplete="off" spellcheck="false" placeholder="streaming, landed, needs-you, bounced, draft"></label>
+                <div class="cx-status-out" aria-live="polite">
+                  <span id="cx-status-preview" class="mb-badge mb-badge-live" data-tone="live"><span class="mb-badge-glyph" aria-hidden="true">●</span>Streaming</span>
+                  <code id="cx-status-meta" class="mb-meta">tone: live · .mb-badge-live</code>
+                </div>
+              </div>
+              <div class="cx-row" id="cx-status-presets" role="group" aria-label="Sample lifecycle verbs">
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="streaming">streaming</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="landed">landed</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="needs-you">needs-you</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="bounced">bounced</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-verb="draft">draft</button>
+              </div>
+              <ul class="mb-rule-list cx-status-list" id="cx-status-rails" aria-label="Bakery floor status rails"></ul>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-tactile-h"><h2 id="cx-tactile-h" class="cx-h">Tactile press controls</h2>
+              <p class="cx-sub">Every Manaburn button, pill, tab and trigger answers with <code>scale(var(--mb-press-scale))</code> over <code>160ms</code> on <code>cubic-bezier(0.23, 1, 0.32, 1)</code>, and holds still when reduced motion is active.</p>
+              <div class="cx-row" id="cx-tactile-controls">
+                <button class="mb-pill" type="button" data-press-demo="Primary pill">Bake batch</button>
+                <button class="mb-pill mb-pill-secondary" type="button" data-press-demo="Secondary pill">Print ticket</button>
+                <button class="mb-pill mb-pill-accent" type="button" data-press-demo="Accent pill">Send alert</button>
+                <button class="mb-pill mb-pill-ghost" type="button" data-press-demo="Ghost pill">Inspect tray</button>
+                <button class="mb-key" type="button" data-press-demo="Hardware key">Hold key</button>
+                <div class="mb-view-tabs" role="tablist" aria-label="Press tab triggers" id="cx-press-tabs">
+                  <button type="button" role="tab" aria-selected="true" data-press-demo="View tab: Deck">Deck</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-press-demo="View tab: Proof">Proof</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-press-demo="View tab: Crates">Crates</button>
+                </div>
+              </div>
+              <p class="mb-meta" id="cx-tactile-readout" role="status">Press and hold any control to feel 0.97 scale depth.</p>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-motion-h"><h2 id="cx-motion-h" class="cx-h">Motion curves</h2>
+              <p class="cx-sub">Decisive <code>--mb-ease-out</code> transitions, instant <code>0ms</code> row hover for dense scanning, and zero spring bounce on quantitative bars.</p>
+              <div class="cx-motion-grid">
+                <div class="cx-motion-card">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Ease-out curve</span>
+                    <code class="mb-meta">cubic-bezier(0.23, 1, 0.32, 1)</code>
+                  </div>
+                  <svg class="cx-curve-svg" viewBox="0 0 220 96" aria-label="Monotone cubic-bezier(0.23, 1, 0.32, 1) ease-out curve" role="img">
+                    <line x1="12" y1="84" x2="208" y2="84" class="cx-curve-axis"/>
+                    <line x1="12" y1="12" x2="12" y2="84" class="cx-curve-axis"/>
+                    <path d="M 12 84 C 57 12, 75 12, 208 12" class="cx-curve-line"/>
+                    <circle cx="12" cy="84" r="3" class="cx-curve-end"/>
+                    <circle cx="208" cy="12" r="3" class="cx-curve-end"/>
+                  </svg>
+                  <div class="cx-curve-track" aria-hidden="true"><span class="cx-curve-runner" id="cx-curve-runner"></span></div>
+                  <div class="cx-row">
+                    <button class="mb-pill mb-pill-secondary" type="button" id="cx-curve-play">Run curve</button>
+                    <span class="mb-meta" id="cx-curve-status" role="status">160ms press · 220ms lift</span>
+                  </div>
+                </div>
+                <div class="cx-motion-card">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Instant row hover</span>
+                    <code class="mb-meta">0ms hover lag</code>
+                  </div>
+                  <ul class="mb-rule-list" aria-label="Zero-delay hover rows">
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Deck one · 232 °C</span><p class="mb-rule-row-desc">Sourdough boules steaming on hearth stone.</p></div><span class="mb-badge mb-badge-live" data-tone="live"><span class="mb-badge-glyph" aria-hidden="true">●</span>Live</span></li>
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Deck two · 218 °C</span><p class="mb-rule-row-desc">Seeded rye tin loaves five minutes from pull.</p></div><span class="mb-badge mb-badge-ok" data-tone="good"><span class="mb-badge-glyph" aria-hidden="true">✓</span>Ready</span></li>
+                    <li class="mb-rule-row" data-interactive="true"><div class="mb-rule-row-body"><span class="mb-rule-row-title">Prover · 26 °C</span><p class="mb-rule-row-desc">Brioche trays holding steady before glaze.</p></div><span class="mb-badge mb-badge-warn" data-tone="warn"><span class="mb-badge-glyph" aria-hidden="true">◆</span>Waiting</span></li>
+                  </ul>
+                </div>
+                <div class="cx-motion-card cx-motion-card-bars">
+                  <div class="cx-motion-head">
+                    <span class="cx-motion-label">Zero-bounce data bars</span>
+                    <code class="mb-meta">no spring overshoot</code>
+                  </div>
+                  <div class="cx-row" id="cx-bars-shifts" role="group" aria-label="Oven load snapshots">
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="morning" aria-pressed="true">Morning</button>
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="midday" aria-pressed="false">Midday</button>
+                    <button class="mb-pill mb-pill-secondary" type="button" data-shift="close" aria-pressed="false">Close</button>
+                  </div>
+                  <ul class="mb-rule-list" id="cx-motion-bars" aria-label="Flour and deck utilization">
+                    <li class="mb-bar-row"><span>Deck load</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-0" data-live></span></span><b id="cx-mbar-v0">84%</b></li>
+                    <li class="mb-bar-row"><span>Rye stock</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-1" data-tone="positive" data-live></span></span><b id="cx-mbar-v1">62%</b></li>
+                    <li class="mb-bar-row"><span>Steam reserve</span><span class="mb-bar-track"><span class="mb-bar-fill" id="cx-mbar-2" data-tone="caution" data-live></span></span><b id="cx-mbar-v2">38%</b></li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="cx-sec cx-wide" aria-labelledby="cx-icons-h"><h2 id="cx-icons-h" class="cx-h">Icon specimen</h2>
+              <p class="cx-sub">Uniform <code>1.5px</code> architectural stroke icons. Inspect any glyph at 16px, 20px and 24px in Light and Dark.</p>
+              <div class="cx-icon-toolbar">
+                <label class="k-field cx-icon-search"><span class="mb-meta">Search icons</span><input id="cx-icon-q" type="search" autocomplete="off" spellcheck="false" placeholder="fleet, trace, shield, capture, model"></label>
+                <div class="mb-segment cx-icon-sizes" id="cx-icon-sizes" role="tablist" aria-label="Icon specimen size">
+                  <button type="button" role="tab" aria-selected="true" data-icon-size="16">16px</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-icon-size="20">20px</button>
+                  <button type="button" role="tab" aria-selected="false" tabindex="-1" data-icon-size="24">24px</button>
+                </div>
+                <span class="mb-meta" id="cx-icon-count" role="status"></span>
+              </div>
+              <div class="cx-icon-inspector">
+                <div class="cx-icon-meta">
+                  <code id="cx-icon-name">fleet</code>
+                  <button class="mb-pill mb-pill-secondary" type="button" id="cx-icon-copy">Copy SVG</button>
+                </div>
+                <div class="cx-icon-plates" id="cx-icon-plates"></div>
+              </div>
+              <div class="cx-icon-grid" id="cx-icon-grid" role="radiogroup" aria-label="Architectural icon gallery"></div>
+              <p class="mb-meta" id="cx-icon-empty" hidden>No icons match that query. Try fleet, trace or shield.</p>
             </section>
             <section class="cx-sec cx-wide" aria-labelledby="cx-fb"><h2 id="cx-fb" class="cx-h">Feedback</h2>
               <p class="k-note is-ok"><!-- icon:check -->Saved. Tomorrow’s labels use these settings.</p>
