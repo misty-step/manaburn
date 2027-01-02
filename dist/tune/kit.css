@@ -459,7 +459,7 @@ legend.kc-top + * { clear: both; }
 .ms-hero { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
 .ms h1 {
   margin: 0;
-  font: var(--mb-display-weight) calc(clamp(48px, 6.7cqi, 100px) * var(--k-display)) / calc(var(--mb-display-leading) * .96875) var(--mb-display);
+  font: var(--mb-display-weight) calc(clamp(3rem, 6.7cqi, 6.25rem) * var(--k-display)) / calc(var(--mb-display-leading) * .96875) var(--mb-display);
   letter-spacing: calc(var(--mb-display-tracking) * 1.2);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -472,7 +472,7 @@ legend.kc-top + * { clear: both; }
   max-inline-size: 40ch;
   margin: 22px 0 0;
   color: var(--mb-muted);
-  font-size: calc(clamp(16px, 1.32cqi, 19px) * var(--k-body));
+  font-size: calc(clamp(1rem, 1.32cqi, 1.1875rem) * var(--k-body));
   line-height: 1.5;
   text-wrap: pretty;
   overflow-wrap: anywhere;

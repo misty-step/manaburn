@@ -156,7 +156,7 @@
   --mb-surface-inset: light-dark(#e1e3e4, #08090b);
   --mb-float: light-dark(#ffffff, #28292c);
   --mb-ink: light-dark(#121315, #f1f2f2);
-  --mb-muted: light-dark(#505356, #b3b7bd);
+  --mb-muted: light-dark(#4E5154, #b3b7bd);
   --mb-line: light-dark(#b1b4b6, #484b4e);
   --mb-line-strong: light-dark(#696c70, #92969c);
   --mb-accent: light-dark(#de5306, #e1560d);
@@ -224,7 +224,7 @@
   --mb-surface-inset: light-dark(#ECEAE5, #0C0C0A);
   --mb-float: light-dark(#FEFCFA, #272725);
   --mb-ink: light-dark(#262420, #EAE7DF);
-  --mb-muted: light-dark(#5C574D, #B2AEA2);
+  --mb-muted: light-dark(#5B564C, #B5B1A4);
   --mb-line: light-dark(#D0CABF, #3D3C38);
   --mb-line-strong: light-dark(#787265, #908C80);
   --mb-accent: light-dark(#3C5878, #A9C1DC);

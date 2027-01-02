@@ -1,6 +1,6 @@
 // CI companion to Oxlint. Inspect text only; never load the app or its tests.
 
-import { createUiRules, checkFoundation, checkIcon, checkDimensions, checkStripe } from './lint-ui.mjs'
+import { createUiRules, checkFoundation, checkIcon, checkDimensions, checkStripe, checkRow, checkFluidType, checkLeakedIds } from './lint-ui.mjs'
 import { HEX_BUDGET, HEX_ROLES, canonicalName, checkImport, driftMessage, isCanonical, kitColors, vendoredName } from './lint-kit.mjs'
 
 const { evaluateCubicOvershoot, interactiveState, vagueControl } = createUiRules()
@@ -60,14 +60,19 @@ function styles(source, report, budget) {
       states.push({
         selector,
         active: parent?.active || (!selector.startsWith('@') && interactiveState(selector)),
+        set: new Map(),
+        mouse: parent?.mouse || /^@media[^{]*\(\s*(?:any-)?pointer\s*:\s*fine/i.test(selector),
         mobile: parent?.mobile || /^@media.*max-width:\s*(?:39\d|[4-9]\d\d)px/i.test(selector),
       })
       continue
     }
     const scope = states.at(-1) ?? {}
-    if (end === '}') states.pop()
+    declare(part, scope)
+    if (end === '}' && states.pop()) checkRow(scope, report)
+  }
+  function declare(part, scope) {
     const declaration = /^\s*([\w-]+)\s*:\s*/.exec(part[0])
-    if (!declaration) continue
+    if (!declaration) return
     const role = declaration[1].startsWith('--mb-')
     for (const color of part[0].matchAll(hex)) {
       const index = part.index + color.index
@@ -83,10 +88,13 @@ function styles(source, report, budget) {
       }
       report(index, 'raw-color', `Replace ${color[0]} with a color token.${marked ? ` manaburn-allow-hex works only on ${HEX_ROLES.join(' or ')}.` : ''}`)
     }
-    if (role) continue
-    const name = declaration[1].toLowerCase()
     const value = part[0].slice(declaration[0].length).replace(/[;}]$/, '').trim().replace(/!important$/i, '').trim()
     const offset = part.index + part[0].indexOf(declaration[1])
+    if (declaration[1] === '--mb-row-pad-x' && parseFloat(value) * (/rem$/.test(value) ? 16 : 1) < 12) report(offset, 'layout/row-padding', `--mb-row-pad-x: ${value} tightens every row at once. Keep it at 12px or more.`)
+    if (role) return
+    const name = declaration[1].toLowerCase()
+    scope.set?.set(name, { value, index: offset })
+    checkFluidType(name, value, offset, report)
     const pixels = /(?:^|\s)(\d+(?:\.\d+)?)px\b/i.exec(value)?.[1]
     checkDimensions(name, value, scope, offset, report)
     checkStripe(name, value, pixels, scope.selector, offset, report)
@@ -136,7 +144,7 @@ function markup(source, report, budget, { jsx, art } = {}) {
   let text = source.replace(ignoredMarkup, blank)
   if (jsx) text = text.replace(jsLiteral, (literal, i) => {
     // Preserve quoted attributes while masking examples inside JS strings.
-    if (/^["'][^<>]*$/.test(literal) && /\s(?:d|value|type|width|height)\s*=\s*$/i.test(text.slice(Math.max(0, i - 40), i))) return literal
+    if (/^["'][^<>]*$/.test(literal) && /\s(?:d|value|type|width|height|class|className|alt|aria-label|placeholder)\s*=\s*$/i.test(text.slice(Math.max(0, i - 40), i))) return literal
     return blank(literal)
   }).replace(/=>/g, '  ')
   // Exported artwork keeps its own inks.
@@ -157,6 +165,7 @@ function markup(source, report, budget, { jsx, art } = {}) {
       inside(source.slice(start, end), (offset, ...args) => report(start + offset, ...args), budget)
     }
   }
+  if (!art) checkLeakedIds(text, report, { jsx })
   let button = false
   for (const label of text.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/gi)) {
     if (!/<input\b/i.test(label[0])) continue
@@ -195,8 +204,11 @@ function markup(source, report, budget, { jsx, art } = {}) {
       label = /\svalue\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]
     } else {
       const start = match.index + match[0].length
-      const body = /^([^<{}]+)<\/(button|a|summary)\s*>/i.exec(text.slice(start))
-      if (body?.[2].toLowerCase() === name) label = body[1]
+      const body = /^([\s\S]*?)<\/(button|a|summary)\s*>/i.exec(text.slice(start))
+      // An icon or a span around the words changes nothing. A picture's alt does.
+      if (body?.[2].toLowerCase() === name && !/[{}]|<%|<(?:button|a|summary|input)\b|\salt\s*=\s*["'][^"']/i.test(body[1])) {
+        label = body[1].replace(/<svg\b[\s\S]*?<\/svg\s*>|<[^>]*>/gi, '').replace(/&(?:nbsp|rarr|#8594|#160);/gi, ' ')
+      }
     }
     const suggestion = label && vagueControl(label)
     if (suggestion) report(match.index, 'ux/vague-or-fluff-copy', `Vague label "${label.trim().replace(/\s+/g, ' ')}". ${suggestion}.`)

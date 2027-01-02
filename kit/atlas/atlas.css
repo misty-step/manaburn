@@ -23,7 +23,7 @@
 .mb .transport button { min-width: 54px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .mb-footer-illustrated { width: 100%; }
 .mb-footer-illustrated > header { padding-top: 2cqi; gap: 2px; }
-.mb-footer-illustrated header > a { font: 400 clamp(22px,4cqi,48px) var(--mb-display); }
+.mb-footer-illustrated header > a { font: 400 clamp(1.375rem,4cqi,3rem) var(--mb-display); }
 .mb-footer-illustrated header nav { gap: 2cqi; font-size: clamp(.8125rem,2cqi,1rem); }
 .mb-footer-art { block-size: 43cqi; }
 .inks { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 16px; border-bottom: 1px solid var(--mb-line); }
@@ -76,7 +76,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .plate { margin: 0; }
 .plate img, .trio img, .duet img, .live { border-radius: var(--frame); overflow: clip; }
 .plate figcaption { margin-top: 12px; color: var(--mb-muted); font-size: .875rem; }
-.prose > blockquote { padding-left: 1em; border-left: 2px solid var(--mb-accent); font: 400 clamp(25px,2.4vw,34px)/1.25 var(--mb-display); }
+.prose > blockquote { padding-left: 1em; border-left: 2px solid var(--mb-accent); font: 400 clamp(1.5625rem,2.4vw,2.125rem)/1.25 var(--mb-display); }
 .prose > * + blockquote, .prose > blockquote + p { margin-top: 28px; }
 :is(.trio,.duet,.guide .part > .plate) { margin-top: 32px; }
 .trio, .duet { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }

@@ -62,6 +62,33 @@ Derived directly from the live `mistystep.io` implementation (`app/umber-gable.c
 
 `@misty-step/manaburn` is the single upstream source of truth for Misty Step's shared visual, motion, living-field, and component craft across Scry, Spellbook, MistyStep, Overmind, and Cantrip. Any shared visual, motion, or component refinement **must land directly in `misty-step/manaburn` first** and be consumed downstream by updating the package dependency — never patched ad hoc or forked inside consuming applications. Consuming apps customize through documented `--mb-*` custom properties and package APIs (`mountSurface`, `mountField`, `mountSegment`, `createTheme`) rather than overriding or copying internal styles.
 
+## How to use this contract
+
+Start with the reader's job: who is here, what they must decide, and what would change their mind. When two rules pull apart, the earlier one wins:
+
+1. Facts, units and states stay true.
+2. The reader's question and its answer come first.
+3. The product keeps its own subject, name and voice.
+4. Manaburn supplies type, space, surfaces and feedback.
+5. Decoration goes last, and goes first when space runs out.
+
+Every border, color and movement needs a reason you can say in one sentence. If you can't, remove it.
+
+### The first screen
+
+Check these at 1440 × 900 and 390 × 844, in Light and Dark, before anything below the fold:
+
+1. **One focal point.** The answer, the decision or the working tool is the largest thing on the screen.
+2. **Real content.** Show the product's own data or work. No stock panels, invented numbers or filler art.
+3. **One primary action.** Its label is a verb and an object: “Send invoice”, never “Submit”. Everything else is quieter.
+4. **Type and space before boxes.** Group with the spacing scale and hairlines. A frame marks something that stands alone.
+5. **Plain words.** Say what happened and what to do next. Internal IDs stay in a folded trace.
+6. **Readable and reachable.** Quiet text clears 4.6:1, rows are 44px tall with 12px beside their words, type follows the reader's text size, and nothing scrolls sideways.
+
+Cygnus tested six first-screen rules against no skill at all: 48 of 48 gates passed, with 6 wins, no losses and 2 ties (one-sided sign test, p = 0.016). Eight pairs is a small trial. Its record isn't in this repository, so the rules above are this contract's wording of that idea, not the tested text.
+
+`manaburn-check` catches vague labels, leaked IDs, tight rows and type that ignores text size. `manaburn-audit --strict` measures contrast and overflow in the page. Focus, truth and restraint need a person.
+
 ## Core Principles
 
 1. **System-first Light & Dark everywhere:** Default to OS `prefers-color-scheme`, react live when the OS setting changes (unless the visitor explicitly toggled a theme), and provide a clean Light/Dark toggle on every route with zero flash of wrong theme.

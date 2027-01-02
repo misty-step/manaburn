@@ -6,6 +6,7 @@ export function createUiRules() {
     ['ok', 'Name the confirmed action (e.g., "Confirm changes")'],
     ['okay', 'Name the confirmed action'],
     ['yes', 'Repeat the action verb instead of bare "Yes"'],
+    ['no', 'Repeat the action verb instead of bare "No"'],
     ['click here', 'Name the destination instead of "Click here"'],
     ['tap here', 'Name the destination instead of "Tap here"'],
     ['learn more', 'Name what the reader will read (e.g., "Read pricing guide")'],
@@ -409,6 +410,95 @@ export function checkStripe(name, value, pixels, selector, index, report) {
       /\b(?:solid|dashed|dotted|double)\b/i.test(value) && !/\btransparent\b/i.test(value)) {
     report(index, left ? 'slop/colored-left-border' : 'slop/colored-top-border', 'Remove the accent stripe. Use a hairline around the whole surface.')
   }
+}
+
+// ---- Rows, fluid type and leaked IDs: literal values only ----
+// What the shared spacing tokens measure, so padding: 0 var(--mb-room) reads as 8px.
+const SPACE = { '--mb-room': 8, '--mb-space-1': 4, '--mb-space-2': 8, '--mb-gap-fact': 2, '--mb-gap-label': 4, '--mb-gap-siblings': 8 }
+function length(value = '') {
+  const [, number, unit] = /^(\d*\.?\d+)(px|rem)?$/i.exec(value) ?? []
+  if (number !== undefined) return unit ? number * (unit.toLowerCase() === 'rem' ? 16 : 1) : Number(number) === 0 ? 0 : NaN
+  return SPACE[/^var\(\s*(--[\w-]+)/.exec(value)?.[1]] ?? NaN
+}
+const pieces = value => value.match(/(?:[^\s()]|\((?:[^()]|\([^()]*\))*\))+/g) ?? []
+
+const KIT_ROW = /\.mb-(?:lit-row|menu-item|listbox-option|tray-item|option)(?![\w-])/
+const ROW = /\.(?:[\w-]+-)?row(?![\w-])/
+const LIST_CHILD = /\.mb-rule-list(?![\w-])[^\s>]*\s*>\s*(?:li\s*>\s*)?(?:a|button)(?![\w-])[^\s>]*$/
+const PRESSABLE = /^(?:a|button|summary)(?![\w-])|:(?:is|where)\(\s*(?:a|button|summary)(?![\w-])|\[(?:href|onclick|role=["']?(?:button|link|option|menuitem))/
+/** Does this rule style a whole row someone can press? A .row that only lays things out does not count. */
+function pressableRow(selector, set) {
+  return selector.split(/,(?![^(]*\))/).some(part => {
+    const last = part.trim().match(/(?:[^\s>+~()]|\((?:[^()]|\([^()]*\))*\))+$/)?.[0] ?? ''
+    if (/::/.test(last)) return false
+    return KIT_ROW.test(last) || LIST_CHILD.test(part.trim()) || ROW.test(last) && (PRESSABLE.test(last) || set.get('cursor')?.value === 'pointer')
+  })
+}
+
+/** One finished rule. `set` maps each property to { value, index }, in source order. */
+export function checkRow({ selector, set, mouse }, report) {
+  if (!set.size || !pressableRow(selector, set)) return
+  const heights = ['height', 'block-size', 'min-height', 'min-block-size'].map(name => set.get(name)).filter(held => held && held.value !== 'auto')
+  const tallest = Math.max(...heights.map(held => length(held.value)))
+  if (!mouse && tallest > 0 && tallest < 44) report(heights[0].index, 'mobile/row-target', `This row is ${tallest}px tall. Rows people press need 44px: use min-block-size: var(--mb-tap).`)
+  const sides = {}
+  for (const [name, { value, index }] of set) {
+    const [, side] = /^padding(?:-(inline|inline-start|inline-end|left|right))?$/.exec(name) ?? [null]
+    if (side === null) continue
+    const parts = pieces(value), put = (key, text) => { sides[key] = { size: length(text), index } }
+    if (!side) { put('start', parts[3] ?? parts[1] ?? parts[0]); put('end', parts[1] ?? parts[0]) }
+    else if (side === 'inline') { put('start', parts[0]); put('end', parts[1] ?? parts[0]) }
+    else put(/start|left/.test(side) ? 'start' : 'end', parts[0])
+  }
+  // Zero may hand the space to the row's cells, so the rendered check judges that.
+  const tight = Object.values(sides).filter(({ size }) => size > 0 && size < 12).sort((a, b) => a.size - b.size)[0]
+  if (tight) report(tight.index, 'layout/row-padding', `This row leaves ${tight.size}px beside its words. Keep 12px or more: use padding-inline: var(--mb-row-pad-x).`)
+}
+
+const FLUID = /\d(?:[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\b/i
+const SCALES = /(?<![\d.])(?!0*\.?0*r?em)(?:\d*\.)?\d+r?em\b|var\(|%/i
+/** Text sized by the window alone ignores the reader's own text size. */
+export function checkFluidType(name, value, index, report) {
+  if (name !== 'font-size' && name !== 'font') return
+  for (const { 1: body } of value.matchAll(/\bclamp\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/gi)) {
+    const [floor, preferred = ''] = body.split(/,(?![^(]*\))/)
+    if (FLUID.test(preferred) && !SCALES.test(floor + ' ' + preferred)) {
+      report(index, 'type/zoom-unsafe-clamp', `clamp(${body.trim()}) ignores the reader’s text size. Give it a rem floor, such as clamp(1.5rem, 1rem + 2vw, 3rem).`)
+    }
+  }
+}
+
+// An ID carries digits mixed into its tail. run_tests, eval_set and eval_v2 are words.
+const LEAK = /(?<!\w)(?:run|cast|need|eval)_(?![a-z]+(?:_[a-z]+)*_?\d{0,2}(?!\w))(?=\w*\d)\w{3,}/gi
+const TECHNICAL = /^(?:details|code|pre|kbd|samp|script|style|textarea)$|trace/i
+const TRACE = /\sdata-(?:trace|technical|debug)(?![\w-])|\sclass(?:Name)?\s*=\s*["'](?:[^"']*[\s-])?(?:trace|technical|debug)(?:[\s-][^"']*)?["']/i
+const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i
+/** Words on the page, and labels read aloud, outside folded or technical blocks. */
+export function checkLeakedIds(source, report, { jsx } = {}) {
+  const hide = text => text.replace(/[^\n]/g, ' ')
+  const markup = source.replace(/<%[\s\S]*?%>/g, hide), open = []
+  let end = 0
+  const look = (text, start) => {
+    if (open.some(node => node.technical) || jsx && /[;=]/.test(text)) return
+    for (const id of text.replace(/\{[^{}]*\}/g, hide).matchAll(LEAK)) report(start + id.index, 'ux/internal-id-leak', `“${id[0]}” is an internal ID. Name the thing instead, or move the ID into <details> or <code>.`)
+  }
+  for (const tag of markup.matchAll(/<(\/?)([a-z][\w.:-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
+    const [all, close, name, attrs] = tag
+    if (!jsx || end) look(markup.slice(end, tag.index), end)
+    end = tag.index + all.length
+    if (close) {
+      const at = open.findLastIndex(node => node.name === name)
+      if (at >= 0) open.length = at
+      continue
+    }
+    const technical = TECHNICAL.test(name) || TRACE.test(attrs)
+    if (!technical) for (const label of attrs.matchAll(/\s(?:aria-label|placeholder|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+      const text = label[1] ?? label[2]
+      look(text, tag.index + 1 + name.length + label.index + label[0].length - 1 - text.length)
+    }
+    if (!attrs.endsWith('/') && !VOID.test(name)) open.push({ name, technical })
+  }
+  if (!jsx) look(markup.slice(end), end)
 }
 
 // Self-contained so Playwright can run this function in the page without

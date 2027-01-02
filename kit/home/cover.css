@@ -19,8 +19,8 @@
   background:linear-gradient(90deg, var(--mb-mist) 8%, transparent 64%), var(--art) 81% 50% / cover;
 }
 .cover:not(:has(.imprint)) .intro { width:fit-content; position:relative; z-index:1; }
-.site .cover h1:not(.imprint) { font:600 clamp(68px,8.6vw,152px)/1 var(--mb-sans); letter-spacing:-.08em; }
-.cover .intro > p { font-size:clamp(17px,1.56vw,26px); line-height:1.42; color:inherit; margin:22px 0 0; }
+.site .cover h1:not(.imprint) { font:600 clamp(4.25rem,8.6vw,9.5rem)/1 var(--mb-sans); letter-spacing:-.08em; }
+.cover .intro > p { font-size:clamp(1.0625rem,1.56vw,1.625rem); line-height:1.42; color:inherit; margin:22px 0 0; }
 .site .cover .entrances { gap:12px; margin-top:32px; justify-content:start; }
 .cover .entrances a { font:500 1rem var(--mb-sans); padding:0 20px; min-height:50px; border-radius:12px; }
 .cover .entrances a:first-child { background:var(--mb-ink); color:var(--mb-canvas); box-shadow:0 2px 6px #260b0321; }

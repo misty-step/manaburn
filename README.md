@@ -363,7 +363,11 @@ The same file scan checks these UI patterns without starting a browser.
 | `layout/cls-layout-shift` | Hover, active, selected and current CSS rules that set a font weight or a border width of at least 2px. Reserve the space in the resting state. |
 | `slop/colored-left-border` | Visible `border-left` and `border-inline-start` shorthands at least 2.5px wide. Use a hairline around the surface. |
 | `viz/chart-curve-overshoot` | Open SVG lines with at least two forward-moving cubic or quadratic segments. A curve that goes more than 1.5 units beyond its endpoints can suggest a false peak. Closed paths need `data-chart-curve` to opt in. |
-| `ux/vague-or-fluff-copy` | Literal labels on buttons, links, summaries and submit or button inputs in HTML, JSX and TSX. Replace “Submit” with “Send request” or “Continue” with “Continue to billing”. |
+| `ux/vague-or-fluff-copy` | Literal labels on buttons, links, summaries and submit or button inputs in HTML, JSX and TSX, including words wrapped in a `span` or beside an icon. Replace “Submit” with “Send request”, and “Yes” or “No” with the action each one takes. |
+| `ux/internal-id-leak` | IDs such as `run_a9e51563`, `cast_…`, `need_…` and `eval_…` in page text, `aria-label`, `alt` or `placeholder`. Name the thing, or put the ID in `<details>`, `<code>` or an element marked `data-trace`. Plain words such as `run_tests` pass. |
+| `mobile/row-target` | Rows people press that set a height under 44px. Use `min-block-size: var(--mb-tap)`. Rules inside `@media (pointer: fine)` may be shorter. |
+| `layout/row-padding` | Rows people press that leave under 12px beside their words, and `--mb-row-pad-x` set below 12px. Zero passes here, because the cells may hold the space. |
+| `type/zoom-unsafe-clamp` | A `font-size` or `font` whose `clamp()` grows with the window (`vw`, `cqi`) and has no `rem` in its floor or middle value. Use `clamp(1.5rem, 1rem + 2vw, 3rem)`. |
 
 For editor integrations in Node, import `{ check }` from `@misty-step/manaburn/lint`. Pass a file path and its source text to get an array of `{ file, line, column, rule, message }` with one-based locations. The scanner skips dynamic labels and never executes source files.
 

@@ -266,6 +266,12 @@ export function accentText(design) {
     solve(design.accentD, backsD, 4.5) ?? textAccent(design.accentD, backsD, textD),
   ]
 }
+/** Quiet text for a tuned page: softened ink, moved only until it reads on every surface and wash. */
+function mutedText(design, side) {
+  const canvas = design[`canvas${side}`], ink = design[`text${side}`], soft = mix(ink, canvas, 0.36)
+  const backs = accentBackgrounds(canvas, design[`surface${side}`], ink, canvas === DEFAULTS[`canvas${side}`], side === 'L' ? 'light' : 'dark')
+  return solve(soft, backs, 4.6) ?? soft
+}
 const pair = (design, base) => `light-dark(${design[`${base}L`]}, ${design[`${base}D`]})`
 
 export function cssLines(design) {
@@ -278,7 +284,7 @@ export function cssLines(design) {
   if (any('surfaceL', 'surfaceD')) add('surface', pair(d, 'surface'))
   if (any('textL', 'textD')) add('ink', pair(d, 'text'))
   if (any('textL', 'textD', 'canvasL', 'canvasD', 'surfaceL', 'surfaceD')) {
-    add('muted', `light-dark(${mix(d.textL, d.canvasL, 0.36)}, ${mix(d.textD, d.canvasD, 0.36)})`)
+    add('muted', `light-dark(${mutedText(d, 'L')}, ${mutedText(d, 'D')})`)
     add('line-strong', `light-dark(${fieldEdge(d.textL, [d.canvasL, d.surfaceL])}, ${fieldEdge(d.textD, [d.canvasD, d.surfaceD])})`)
     add('cta-bg', `light-dark(${d.textL}, ${d.textD})`)
     add('cta-fg', `light-dark(${d.surfaceL}, ${d.canvasD})`)
